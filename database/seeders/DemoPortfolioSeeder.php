@@ -325,7 +325,8 @@ class DemoPortfolioSeeder extends Seeder
         $content = $title.' — contenu fictif de démonstration.';
         $name = str($title)->slug().'.txt';
         Storage::disk('local')->put("ged/$folder/$name", $content);
-        $document = Document::query()->create(['project_id' => $project->id, 'category' => $category, 'title' => $title, 'folder' => $folder, 'scan_status' => 'controle_simule', 'is_demo' => true]);
+        // VF = final version: validated, so it cannot be deleted for good (GED-15).
+        $document = Document::query()->create(['project_id' => $project->id, 'category' => $category, 'title' => $title, 'folder' => $folder, 'scan_status' => 'controle_simule', 'retention_years' => 10, 'keywords' => 'démonstration', 'validated_at' => now(), 'is_demo' => true]);
         $document->versions()->create(['version_label' => 'VF', 'original_name' => $name, 'stored_name' => $name, 'path' => "ged/$folder/$name", 'mime' => 'text/plain', 'size' => strlen($content), 'hash' => hash('sha256', $content), 'uploaded_by' => $user->id]);
 
         return $document;

@@ -51,6 +51,8 @@ class HandleInertiaRequests extends Middleware
             'announcement' => Announcement::query()->where('active', true)->latest()->first(),
             'unreadNotifications' => $user ? $user->unreadNotifications()->count() : 0,
             'institution' => config('dgf.institution'),
+            // One-shot messages set with back()->with(...), e.g. the GED share link (GED-11).
+            'flash' => ['share_url' => fn () => $request->session()->get('share_url')],
             // Environment marker shown outside production (ACS standard).
             'environment' => match (app()->environment()) {
                 'production' => null,
