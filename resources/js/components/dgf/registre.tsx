@@ -1,25 +1,33 @@
 import { LIFECYCLE, money, moneyShort, pct, statusLabel, statusTone } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
+import { type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 /* ------------------------------------------------------------------ Page frame */
 
-export function PageHead({ eyebrow, title, meta, actions }: { eyebrow?: string; title: string; meta?: ReactNode; actions?: ReactNode }) {
+export function PageHead({ eyebrow, title, meta, actions, icon: Icon }: { eyebrow?: string; title: string; meta?: ReactNode; actions?: ReactNode; icon?: LucideIcon }) {
     return (
-        <div className="dgf-hero relative overflow-hidden rounded-3xl px-6 pt-6 pb-10 text-white shadow-[0_24px_48px_-28px_rgba(120,50,0,0.9)] md:px-8 md:pt-7">
-            <span aria-hidden className="absolute -top-24 -right-10 size-72 rounded-full bg-white/10" />
-            <span aria-hidden className="absolute top-10 right-56 size-28 rounded-full bg-white/[0.07]" />
+        <div className="dgf-hero relative overflow-hidden rounded-3xl px-6 pt-6 pb-10 text-dgf-ink shadow-[0_22px_44px_-30px_rgba(160,80,0,0.75)] md:px-8 md:pt-7">
+            <span aria-hidden className="absolute -top-24 -right-10 size-72 rounded-full bg-white/25" />
+            <span aria-hidden className="absolute top-10 right-56 size-28 rounded-full bg-white/20" />
             <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-start gap-4">
+                    {Icon && (
+                        <span aria-hidden className="mt-1 hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-[#C25B00] shadow-[0_8px_20px_-10px_rgba(150,70,0,0.7)] sm:flex">
+                            <Icon className="size-7" />
+                        </span>
+                    )}
+                    <div className="min-w-0">
                     {eyebrow && (
                         <p className="inline-flex items-center gap-2 rounded-full bg-[#00783A] px-3 py-1 text-[0.7rem] font-semibold tracking-[0.1em] text-white uppercase shadow-sm">
                             <span aria-hidden className="size-1.5 rounded-full bg-white" />
                             {eyebrow}
                         </p>
                     )}
-                    <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-bold tracking-tight [text-shadow:0_2px_14px_rgba(80,30,0,0.35)]">{title}</h1>
-                    {meta && <div className="mt-1.5 text-sm font-medium text-white/95">{meta}</div>}
+                    <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-bold tracking-tight text-dgf-ink">{title}</h1>
+                    {meta && <div className="mt-1.5 text-sm font-medium text-[#5A3A1A]">{meta}</div>}
+                    </div>
                 </div>
                 {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
             </div>
@@ -82,65 +90,104 @@ export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?
     return <span className={cn('inline-flex rounded-sm px-1.5 py-0.5 text-[0.7rem] font-semibold', toneClass[tone])}>{children}</span>;
 }
 
-/* ------------------------------------------------------------------ Lifecycle thread (signature element) */
+/* ------------------------------------------------------------------ Lifecycle pipeline (signature element) */
+
+// Main path and branch states follow config/dgf.php `transitions` (proposal noted as Q7: the CDC lists statuses only).
+const STAGE_STYLE: Record<string, string> = {
+    en_maturation: 'from-[#FFF4E8] to-[#FFE6CC]',
+    signe: 'from-[#FFE6CC] to-[#FFD6AA]',
+    en_vigueur: 'from-[#FFD2A0] to-[#FDBB74]',
+    en_execution: 'from-[#FBAE5C] to-[#F39A45]',
+    en_cloture: 'from-[#DDF1E4] to-[#C2E6CF]',
+    cloture: 'from-[#A9DCBD] to-[#86CDA3]',
+};
 
 /**
- * The eight CDC statuses on one thread. Portfolio mode: each node carries a count and links to the filtered list.
- * Project mode: nodes before `current` are passed, `current` is sealed in orange.
- * Suspendu and Prorogé are branch states drawn below the main line.
+ * Portfolio mode (`counts`): chevron pipeline with counts and share, branch states hanging off « En exécution ».
+ * Project mode (`current`): same pipeline, passed stages filled, current stage sealed, others muted.
  */
 export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<string, number>; current?: string; hrefFor?: (status: string) => string }) {
     const main = LIFECYCLE.filter((s) => s.key !== 'suspendu' && s.key !== 'proroge');
-    const branch = LIFECYCLE.filter((s) => s.key === 'suspendu' || s.key === 'proroge');
+    const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
     const order = main.map((s) => s.key as string);
-    const reached = current ? Math.max(order.indexOf(current === 'suspendu' || current === 'proroge' ? 'en_execution' : current), 0) : -1;
+    const reached = current ? order.indexOf(current === 'suspendu' || current === 'proroge' ? 'en_execution' : current) : -1;
 
-    const node = (s: (typeof LIFECYCLE)[number], i: number, isBranch = false) => {
+    const Stage = ({ s, i }: { s: (typeof LIFECYCLE)[number]; i: number }) => {
         const count = counts?.[s.key] ?? 0;
-        const isCurrent = current === s.key;
-        const passed = !isBranch && current !== undefined && i <= reached;
+        const isCurrent = current === s.key || (i === reached && current !== undefined);
+        const muted = counts ? count === 0 : i > reached;
+        const clip = i === 0 ? 'polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%)' : 'polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%)';
         const body = (
-            <>
-                <span
-                    aria-hidden
-                    className={cn(
-                        'relative z-10 flex size-3.5 items-center justify-center rounded-full border-2 bg-white transition-colors',
-                        isCurrent ? 'border-dgf-orange bg-dgf-orange' : passed ? 'border-dgf-orange' : counts && count > 0 ? 'border-dgf-ink' : 'border-dgf-stone',
-                        isBranch && s.key === 'suspendu' && (isCurrent || count > 0) && 'border-dgf-danger',
-                        isBranch && s.key === 'suspendu' && isCurrent && 'bg-dgf-danger',
-                    )}
-                />
-                {counts && <span className={cn('dgf-num mt-2 font-serif text-xl leading-none font-semibold', count ? 'text-dgf-ink' : 'text-dgf-stone')}>{count}</span>}
-                <span className={cn('mt-1 text-center text-[0.68rem] leading-tight font-medium', isCurrent ? 'text-dgf-orange-ink' : 'text-dgf-muted')}>{s.short}</span>
-            </>
+            <div
+                className={cn('relative flex h-[76px] flex-col justify-center bg-gradient-to-br pr-5 transition-[filter,opacity]', i === 0 ? 'pl-4' : 'pl-7', STAGE_STYLE[s.key], muted && 'opacity-55 saturate-50', isCurrent && 'ring-0 brightness-[1.02]')}
+                style={{ clipPath: clip }}
+            >
+                {counts ? (
+                    <>
+                        <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-dgf-ink">{count}</span>
+                        <span className="mt-1 truncate text-[0.72rem] font-semibold text-[#3A2A18]">{s.short}</span>
+                        <span className="text-[0.65rem] text-[#5A3A1A]">{total ? pct((count / total) * 100) : '—'}</span>
+                    </>
+                ) : (
+                    <span className={cn('text-[0.78rem] font-semibold', isCurrent ? 'text-dgf-ink' : 'text-[#5A3A1A]')}>{s.short}</span>
+                )}
+            </div>
         );
-        const cls = 'group flex min-w-0 flex-1 flex-col items-center rounded px-0.5 pb-1 outline-offset-4';
         return hrefFor && counts ? (
-            <Link key={s.key} href={hrefFor(s.key)} className={cn(cls, 'hover:[&>span:first-child]:border-dgf-orange')} aria-label={`${s.label} : ${count} projet(s)`}>
+            <Link href={hrefFor(s.key)} className="min-w-0 flex-1 hover:brightness-105" aria-label={`${s.label} : ${count} projet(s)`}>
                 {body}
             </Link>
         ) : (
-            <div key={s.key} className={cls} aria-current={isCurrent ? 'step' : undefined}>
+            <div className="min-w-0 flex-1" aria-current={isCurrent ? 'step' : undefined}>
                 {body}
             </div>
         );
     };
 
-    const progress = current ? (reached / (main.length - 1)) * 100 : 0;
+    const branch = [
+        { key: 'suspendu', label: 'Suspendu', hint: 'retour en exécution', cls: 'border-[#F5B4AE] bg-[#FDECEA] text-dgf-danger', dot: 'bg-dgf-danger' },
+        { key: 'proroge', label: 'Prorogé', hint: 'exécution ou clôture', cls: 'border-[#EBD38A] bg-dgf-warn-soft text-dgf-warn', dot: 'bg-[#C9A227]' },
+    ];
+
     return (
-        <div className="w-full">
-            <div className="relative flex">
-                <span aria-hidden className="absolute top-[6px] right-[6%] left-[6%] h-0.5 bg-dgf-line" />
-                {current && <span aria-hidden className="absolute top-[6px] left-[6%] h-0.5 bg-dgf-orange" style={{ width: `${progress * 0.88}%` }} />}
-                {main.map((s, i) => node(s, i))}
-            </div>
-            <div className="mt-3 flex justify-center gap-6 border-t border-dashed border-dgf-rule pt-3">
-                <span className="self-center text-[0.68rem] text-dgf-muted">Hors trajectoire</span>
-                {branch.map((s) => (
-                    <div key={s.key} className="w-24">
-                        {node(s, -1, true)}
+        <div className="w-full overflow-x-auto pb-1">
+            <div className="min-w-[640px]">
+                <div className="flex gap-1">
+                    {main.map((s, i) => (
+                        <Stage key={s.key} s={s} i={i} />
+                    ))}
+                </div>
+                {/* branch states hang off « En exécution » (4th stage) */}
+                <div className="grid grid-cols-6 gap-1">
+                    <div className="col-span-3" />
+                    <div className="col-span-3 flex items-start gap-3 pt-0">
+                        <svg aria-hidden viewBox="0 0 40 46" className="ml-[7%] h-11 w-9 shrink-0 text-[#D9C3A5]">
+                            <path d="M6 0 V30 Q6 40 16 40 H38" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
+                            <path d="M32 35 L38 40 L32 45" fill="none" stroke="currentColor" strokeWidth="2" />
+                        </svg>
+                        <div className="mt-6 flex flex-wrap gap-2">
+                            {branch.map((b) => {
+                                const count = counts?.[b.key] ?? 0;
+                                const active = current === b.key;
+                                const inner = (
+                                    <span className={cn('inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold', b.cls, counts && !count && 'opacity-55', current && !active && 'opacity-45')}>
+                                        <span aria-hidden className={cn('size-2 rounded-full', b.dot)} />
+                                        {b.label}
+                                        {counts && <span className="dgf-num rounded-full bg-white/80 px-1.5 text-dgf-ink">{count}</span>}
+                                        <span className="font-normal opacity-80">↺ {b.hint}</span>
+                                    </span>
+                                );
+                                return hrefFor && counts ? (
+                                    <Link key={b.key} href={hrefFor(b.key)} className="hover:brightness-95">
+                                        {inner}
+                                    </Link>
+                                ) : (
+                                    <span key={b.key}>{inner}</span>
+                                );
+                            })}
+                        </div>
                     </div>
-                ))}
+                </div>
             </div>
         </div>
     );

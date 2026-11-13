@@ -3,7 +3,8 @@ import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Printer } from 'lucide-react';
+import { ArrowRight, ChevronDown, LayoutDashboard, Printer } from 'lucide-react';
+import { useState } from 'react';
 
 type Profile = 'dg' | 'directeur' | 'sous_directeur' | 'chef_projet' | 'suivi' | 'superviseur' | 'externe' | 'standard';
 type Row = {
@@ -61,12 +62,13 @@ export default function Dashboard(props: Props) {
         <AppLayout breadcrumbs={[{ title: 'Tableau de bord', href: '/dashboard' }]}>
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
                 <PageHead
+                    icon={LayoutDashboard}
                     eyebrow={head.eyebrow}
                     title={head.title}
                     meta={<>Situation au {props.asOf} · contre-valeur FCFA, taux de change datés</>}
                     actions={
                         <>
-                            <button type="button" onClick={() => window.print()} className="no-print inline-flex h-10 items-center gap-2 rounded-full bg-white/90 px-4 text-sm font-semibold text-dgf-ink shadow-sm hover:bg-white">
+                            <button type="button" onClick={() => window.print()} className="no-print inline-flex h-10 items-center gap-2 rounded-full bg-white/85 px-4 text-sm font-semibold text-dgf-ink shadow-sm hover:bg-white">
                                 <Printer className="size-4" /> Imprimer / PDF
                             </button>
                             <Link href="/projets" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#00783A] px-4 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(0,80,40,0.9)] hover:bg-[#006B32]">
@@ -321,7 +323,11 @@ function Quality({ items }: { items: Props['quality'] }) {
     );
 }
 
+const PAGE = 10;
+
 export function Portfolio({ rows }: { rows: Row[] }) {
+    const [expanded, setExpanded] = useState(false);
+    const shown = expanded ? rows : rows.slice(0, PAGE);
     return (
         <Section title="Portefeuille détaillé" aside={`${rows.length} projet(s)`} className="overflow-hidden">
             {rows.length === 0 ? (
@@ -340,23 +346,21 @@ export function Portfolio({ rows }: { rows: Row[] }) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-dgf-rule">
-                            {rows.map((row) => (
+                            {shown.map((row) => (
                                 <tr key={row.id} className="group hover:bg-dgf-orange-wash">
-                                    <td className="max-w-80 px-4 py-2.5">
+                                    <td className="max-w-72 px-4 py-2">
                                         <Link href={`/projets/${row.id}`} className="block">
-                                            <span className="block truncate font-medium text-dgf-ink group-hover:text-dgf-orange-ink">{row.title}</span>
-                                            <span className="block truncate text-xs text-dgf-muted">
-                                                <span className="font-mono">{row.code}</span> · {row.sector ?? '—'}
-                                            </span>
+                                            <span className="block truncate text-[0.84rem] font-medium text-dgf-ink group-hover:text-dgf-orange-ink">{row.title.replace(/ — (démonstration|fictif)$/u, '')}</span>
+                                            <span className="block truncate font-mono text-[0.68rem] text-dgf-muted">{row.code}</span>
                                         </Link>
                                     </td>
-                                    <td className="px-3 py-2.5">
+                                    <td className="px-3 py-2">
                                         <StatusPill status={row.status} />
                                     </td>
-                                    <td className="dgf-num px-3 py-2.5 text-right whitespace-nowrap text-dgf-ink" title={money(row.envelope)}>
+                                    <td className="dgf-num px-3 py-2 text-right whitespace-nowrap text-dgf-ink" title={money(row.envelope)}>
                                         {moneyShort(row.envelope)}
                                     </td>
-                                    <td className="px-3 py-2.5">
+                                    <td className="px-3 py-2">
                                         <div className="flex items-center gap-2">
                                             <div className="flex-1">
                                                 <ExecutionBar compact ceiling={Number(row.envelope)} disbursed={Number(row.disbursed)} committed={Number(row.committed)} />
@@ -364,12 +368,28 @@ export function Portfolio({ rows }: { rows: Row[] }) {
                                             <span className="dgf-num w-12 text-right text-xs font-semibold text-dgf-ink">{pct(row.rate)}</span>
                                         </div>
                                     </td>
-                                    <td className="dgf-num px-3 py-2.5 text-right text-dgf-ink">{row.physical === null ? '—' : pct(row.physical)}</td>
-                                    <td className="dgf-num px-4 py-2.5 text-right whitespace-nowrap text-dgf-muted">{date(row.deadline)}</td>
+                                    <td className="dgf-num px-3 py-2 text-right text-dgf-ink">{row.physical === null ? '—' : pct(row.physical)}</td>
+                                    <td className="dgf-num px-4 py-2 text-right whitespace-nowrap text-dgf-muted">{date(row.deadline)}</td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
+                    {rows.length > PAGE && (
+                        <div className="flex items-center justify-between gap-3 border-t border-[#F4ECE1] bg-[#FFFBF6] px-4 py-2.5">
+                            <button
+                                type="button"
+                                onClick={() => setExpanded((v) => !v)}
+                                aria-expanded={expanded}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#F3DFC8] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#9A4600] hover:border-dgf-orange"
+                            >
+                                <ChevronDown className={cn('size-4 transition-transform', expanded && 'rotate-180')} />
+                                {expanded ? 'Voir moins' : `Voir plus (${rows.length - PAGE})`}
+                            </button>
+                            <Link href="/projets" className="dgf-link text-sm">
+                                Tout le portefeuille →
+                            </Link>
+                        </div>
+                    )}
                 </div>
             )}
         </Section>
