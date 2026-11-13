@@ -6,7 +6,11 @@ use App\Http\Controllers\Api\V1\PlatformApiController;
 use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ExemptionController;
 use App\Http\Controllers\IndicatorController;
+use App\Http\Controllers\MarketController;
+use App\Http\Controllers\MeetingController;
+use App\Http\Controllers\MissionController;
 use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TwoFactorController;
@@ -99,6 +103,37 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::post('administration/taux', [AdminController::class, 'storeRate'])->name('admin.rates.store');
         Route::post('administration/annonce', [AdminController::class, 'announcement'])->name('admin.announcement');
     });
+
+    // Lot P2 (CDC § 5.6 to 5.9). Each action re-checks the matrix right and the project scope in its controller.
+    Route::middleware('module:marches,L')->group(function () {
+        Route::get('marches', [MarketController::class, 'index'])->name('markets.index');
+        Route::post('marches/{market}/avancer', [MarketController::class, 'advance'])->name('markets.advance');
+        Route::post('marches/{market}/ano', [MarketController::class, 'requestAno'])->name('markets.ano');
+        Route::post('ano/{ano}/reponse', [MarketController::class, 'answerAno'])->name('ano.answer');
+    });
+    Route::middleware('module:exonerations,L')->group(function () {
+        Route::get('exonerations', [ExemptionController::class, 'index'])->name('exemptions.index');
+        Route::post('exonerations/{exemption}/piece', [ExemptionController::class, 'toggle'])->name('exemptions.toggle');
+        Route::post('exonerations/{exemption}/transmettre', [ExemptionController::class, 'transmit'])->name('exemptions.transmit');
+        Route::post('exonerations/{exemption}/decision', [ExemptionController::class, 'decide'])->name('exemptions.decide');
+    });
+    Route::middleware('module:missions,L')->group(function () {
+        Route::get('missions', [MissionController::class, 'index'])->name('missions.index');
+        Route::post('missions', [MissionController::class, 'store'])->name('missions.store');
+        Route::post('missions/{mission}/soumettre', [MissionController::class, 'submit'])->name('missions.submit');
+        Route::post('missions/{mission}/decision', [MissionController::class, 'decide'])->name('missions.decide');
+        Route::post('missions/{mission}/cloture', [MissionController::class, 'complete'])->name('missions.complete');
+        Route::post('recommandations/{recommendation}', [MissionController::class, 'recommendation'])->name('recommendations.update');
+    });
+    Route::middleware('module:reunions,L')->group(function () {
+        Route::get('reunions', [MeetingController::class, 'index'])->name('meetings.index');
+        Route::post('reunions', [MeetingController::class, 'store'])->name('meetings.store');
+        Route::post('reunions/{meeting}/statut', [MeetingController::class, 'status'])->name('meetings.status');
+        Route::post('reunions/{meeting}/decisions', [MeetingController::class, 'decision'])->name('meetings.decision');
+        Route::post('decisions/{decision}', [MeetingController::class, 'decisionStatus'])->name('decisions.status');
+    });
+    // QR check-in: any authenticated user may sign the attendance sheet of the meeting the code belongs to.
+    Route::get('presences/emargement/{token}', [MeetingController::class, 'checkin'])->name('attendance.checkin');
 
     Route::get('modules/{module}', [PlatformController::class, 'planned'])->name('modules.planned');
 

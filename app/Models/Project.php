@@ -100,6 +100,31 @@ class Project extends Model
         return $this->hasMany(Document::class);
     }
 
+    public function markets(): HasMany
+    {
+        return $this->hasMany(Market::class);
+    }
+
+    public function exemptions(): HasMany
+    {
+        return $this->hasMany(Exemption::class);
+    }
+
+    public function counterpartLines(): HasMany
+    {
+        return $this->hasMany(CounterpartLine::class);
+    }
+
+    public function missions(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Mission::class);
+    }
+
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(Meeting::class);
+    }
+
     public function comments()
     {
         return $this->morphMany(Comment::class, 'commentable');
