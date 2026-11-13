@@ -1,0 +1,19 @@
+---
+description: Frontend interaction, accessibility, responsive layout, and visual-quality standards.
+globs: "**/*.{html,css,scss,js,jsx,ts,tsx,vue}"
+alwaysApply: false
+---
+
+# Interface and interaction standards
+
+- First inspect the existing design system, component library, routes, and visual conventions. Extend them instead of introducing a competing design language.
+- Aim for a polished, modern, credible public-administration interface: clear hierarchy, restrained visual effects, purposeful color, readable typography, and consistent spacing.
+- Prioritise operational clarity over decoration. Users must understand the current record, its status, the next permitted action, and any validation errors.
+- Build responsive layouts for desktop, tablet, and mobile. Do not leave large unexplained blank areas or allow tables, navigation, forms, or dialogs to overflow their containers.
+- Make every visible interactive control functional. Do not add decorative buttons, fake links, dead dropdowns, or controls with no meaningful action.
+- Provide loading, empty, success, error, disabled, and permission-denied states where relevant.
+- Use semantic HTML and accessible labels. Support keyboard navigation, visible focus states, adequate contrast, and clear validation messages.
+- Use confirmation for consequential actions such as deletion, submission, approval, rejection, or irreversible status changes. Follow the documented workflow and do not invent extra approval steps.
+- Use consistent formatting for dates, amounts, identifiers, statuses, and document references. Follow the locale and units established by the requirements.
+- Do not present fictional metrics or sample records as live DGF data. Clearly distinguish demo content from connected production data.
+- Before creating a new component, search for an existing equivalent and reuse it where appropriate.

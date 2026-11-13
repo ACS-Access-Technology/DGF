@@ -1,0 +1,24 @@
+---
+description: Core engineering and delivery guardrails for the DGF digitalisation POC.
+alwaysApply: true
+---
+
+# Project-wide guardrails
+
+- Treat this repository as a proof of concept (POC) for the digitalisation of a DGF directorate in Côte d'Ivoire.
+- The approved DGF requirements, validated process maps, and explicit user decisions are the source of truth. Do not invent business rules, legal obligations, approval levels, roles, deadlines, formulas, or integrations.
+- Before implementing a requirement, locate its source in the supplied documentation or ask for clarification if it is materially ambiguous. Record unresolved questions instead of silently guessing.
+- Preserve existing working functionality. Do not remove, replace, rename, or redesign existing modules, routes, components, data models, or workflows unless the user explicitly requests it or the approved scope clearly requires it.
+- Inspect the current repository and identify its actual framework, language, package manager, architecture, conventions, and test commands before proposing or making changes. Do not migrate the stack or introduce a new framework without explicit approval.
+- Prefer small, coherent, reversible changes. Avoid broad rewrites and unnecessary dependencies.
+- Keep business logic out of presentation components where the existing architecture supports separation of concerns.
+- Use clear, consistent naming and typed interfaces where the current stack supports them. Reuse established components, utilities, validation, and design tokens.
+- Never claim a feature works unless you have verified it with the available tests, build, or a reproducible manual check. Clearly report what was and was not verified.
+- Do not fabricate production data, statistics, balances, documents, status histories, or audit events. Use clearly labelled fictional demo data for the POC.
+- Do not place real taxpayer, employee, supplier, bank, confidential administrative, or other sensitive DGF data in prompts, source code, fixtures, screenshots, logs, or demo databases. Use synthetic data only.
+- Never expose secrets, tokens, passwords, private keys, connection strings, or personal data in code, logs, commits, or generated documentation. Use environment variables and update example environment files with placeholders only.
+- Do not run destructive commands, database resets, mass deletions, deployments, migrations against non-local environments, or external service actions without explaining the impact and obtaining explicit approval.
+- Before editing multiple files, explain the implementation plan and affected areas. For substantial work, use Plan mode and wait for approval before execution.
+- After each implementation slice, run the most relevant checks available (tests, lint, type-check, build) and resolve regressions caused by the change.
+- Update documentation when behavior, setup, architecture, permissions, or workflows change.
+- Communicate with the user in French. Keep code identifiers and technical conventions consistent with the existing repository. Any prompt or instruction file explicitly intended to be pasted into an AI coding agent should be written in English unless the user asks otherwise.

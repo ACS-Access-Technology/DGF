@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\FinancingAgreement;
+use App\Models\Indicator;
+use App\Models\IndicatorValue;
+use App\Models\Project;
+use App\Support\Money;
+use Carbon\Carbon;
+
+class IndicatorCalculator
+{
+    public static function forProject(Project $project, string $period): array
+    {
+        $start = Carbon::createFromFormat('Y-m', $period)->startOfMonth();
+        $end = $start->copy()->endOfMonth();
+        $agreements = $project->agreements()->with(['amendments', 'disbursements'])->get();
+        $ceiling = '0';
+        $disbursed = '0';
+        $disbursedPeriod = '0';
+        $committedPeriod = '0';
+        $disbursedBefore = '0';
+        $effectiveness = null;
+
+        foreach ($agreements as $agreement) {
+            if ($agreement->is_counterpart) {
+                continue;
+            }
+            $ceiling = Money::add($ceiling, $agreement->ceiling());
+            foreach ($agreement->disbursements as $row) {
+                if ($row->kind === 'disbursement') {
+                    $disbursed = Money::add($disbursed, (string) $row->amount_original);
+                    if ($row->happened_on->lt($start)) {
+                        $disbursedBefore = Money::add($disbursedBefore, (string) $row->amount_original);
+                    }
+                    if ($row->happened_on->between($start, $end)) {
+                        $disbursedPeriod = Money::add($disbursedPeriod, (string) $row->amount_original);
+                    }
+                }
+                if ($row->kind === 'commitment' && $row->happened_on->between($start, $end)) {
+                    $committedPeriod = Money::add($committedPeriod, (string) $row->amount_original);
+                }
+            }
+            if ($effectiveness === null && $agreement->signed_on && $agreement->effective_on) {
+                $effectiveness = (int) $agreement->signed_on->diffInDays($agreement->effective_on);
+            }
+        }
+
+        $planned = '0';
+        foreach ($project->ptbas()->where('year', $start->year)->with('activities')->get() as $ptba) {
+            foreach ($ptba->activities as $activity) {
+                $planned = Money::add($planned, (string) $activity->forecast_amount);
+            }
+        }
+        $remainingAtStart = Money::sub($ceiling, $disbursedBefore);
+        $logical = $project->logicalIndicators;
+        $logicalDone = $logical->filter(fn ($row) => $row->target !== null && $row->actual !== null && (float) $row->actual >= (float) $row->target)->count();
+        $recommendations = $project->recommendations;
+        $recommendationsDone = $recommendations->where('status', 'realisee')->count();
+
+        $values = [
+            'IND-01' => Money::percent($disbursedPeriod, $planned),
+            'IND-02' => Money::percent($committedPeriod, $remainingAtStart),
+            'IND-03' => Money::percent($disbursed, $ceiling),
+            'IND-04' => $disbursed,
+            'IND-05' => Money::sub($ceiling, $disbursed),
+            'IND-06' => null,
+            'IND-07' => $recommendations->count() ? Money::percent((string) $recommendationsDone, (string) $recommendations->count()) : null,
+            'IND-08' => $logical->count() ? Money::percent((string) $logicalDone, (string) $logical->count()) : null,
+            'IND-09' => $effectiveness === null ? null : (string) $effectiveness,
+            'IND-10' => null,
+        ];
+
+        $notes = [
+            'IND-06' => 'Méthode à arbitrer : pondération du PTBA non précisée.',
+            'IND-10' => 'Méthode à arbitrer : durée du projet non précisée.',
+        ];
+
+        foreach ($values as $code => $value) {
+            $indicator = Indicator::query()->where('code', $code)->first();
+            if (! $indicator) {
+                continue;
+            }
+            IndicatorValue::query()->updateOrCreate(
+                [
+                    'indicator_id' => $indicator->id,
+                    'period' => $period,
+                    'scope_type' => 'project',
+                    'scope_id' => $project->id,
+                ],
+                [
+                    'value' => $value,
+                    'note' => $notes[$code] ?? null,
+                    'calculated_at' => now(),
+                ],
+            );
+        }
+
+        return $values;
+    }
+
+    public static function portfolio(iterable $projects, string $period): array
+    {
+        $totals = [];
+        foreach ($projects as $project) {
+            foreach (self::forProject($project, $period) as $code => $value) {
+                if ($value === null || in_array($code, ['IND-01', 'IND-02', 'IND-03', 'IND-07', 'IND-08', 'IND-09'], true)) {
+                    continue;
+                }
+                $totals[$code] = Money::add($totals[$code] ?? '0', $value);
+            }
+        }
+
+        return $totals;
+    }
+}

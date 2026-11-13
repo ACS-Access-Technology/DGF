@@ -1,0 +1,114 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AlertController;
+use App\Http\Controllers\Api\V1\PlatformApiController;
+use App\Http\Controllers\CorrespondenceController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\IndicatorController;
+use App\Http\Controllers\PlatformController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TwoFactorController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return redirect()->route(auth()->check() ? 'dashboard' : 'login');
+})->name('home');
+
+Route::middleware('auth')->group(function () {
+    Route::get('deux-facteurs/configurer', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+    Route::post('deux-facteurs/configurer', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    Route::get('deux-facteurs', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('deux-facteurs', [TwoFactorController::class, 'verify'])->name('two-factor.verify');
+});
+
+Route::middleware(['auth', 'twofactor'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('recherche', [PlatformController::class, 'search'])->name('search');
+    Route::get('notifications', [PlatformController::class, 'notifications'])->name('notifications');
+    Route::post('notifications/{id}/lu', [PlatformController::class, 'readNotification'])->name('notifications.read');
+    Route::post('commentaires', [PlatformController::class, 'comment'])->name('comments.store');
+
+    Route::middleware('module:projets,L')->group(function () {
+        Route::get('projets', [ProjectController::class, 'index'])->name('projects.index');
+        Route::get('projets/creer', [ProjectController::class, 'create'])->name('projects.create');
+        Route::post('projets', [ProjectController::class, 'store'])->name('projects.store');
+        Route::get('projets/{project}', [ProjectController::class, 'show'])->name('projects.show');
+        Route::get('projets/{project}/modifier', [ProjectController::class, 'edit'])->name('projects.edit');
+        Route::put('projets/{project}', [ProjectController::class, 'update'])->name('projects.update');
+        Route::delete('projets/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+        Route::post('projets/{project}/statut', [ProjectController::class, 'transition'])->name('projects.transition');
+        Route::post('projets/{project}/valider', [ProjectController::class, 'validateRecord'])->name('projects.validate');
+        Route::post('projets/{project}/reouvrir', [ProjectController::class, 'reopen'])->name('projects.reopen');
+        Route::post('projets/{project}/conventions', [ProjectController::class, 'storeAgreement'])->name('projects.agreements.store');
+        Route::post('conventions/{agreement}/avenants', [ProjectController::class, 'storeAmendment'])->name('agreements.amendments.store');
+        Route::post('conventions/{agreement}/mouvements', [ProjectController::class, 'storeDisbursement'])->name('agreements.disbursements.store');
+        Route::post('decaissements/import', [ProjectController::class, 'importDisbursements'])->name('disbursements.import');
+        Route::post('projets/{project}/activites', [ProjectController::class, 'storeActivity'])->name('projects.activities.store');
+        Route::post('projets/{project}/elements/{kind}', [ProjectController::class, 'storeSimple'])->name('projects.simple.store');
+        Route::post('projets/{project}/cloture', [ProjectController::class, 'validateClosure'])->name('projects.closure');
+        Route::post('projets/{project}/achevement', [ProjectController::class, 'attachCompletion'])->name('projects.completion');
+    });
+
+    Route::middleware('module:ged,L')->group(function () {
+        Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::get('documents/partage/{token}', [DocumentController::class, 'shared'])->name('documents.shared');
+        Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+        Route::post('documents/{document}/versions', [DocumentController::class, 'version'])->name('documents.versions.store');
+        Route::post('documents/{document}/partage', [DocumentController::class, 'share'])->name('documents.share');
+        Route::get('versions/{version}/fichier', [DocumentController::class, 'file'])->name('documents.file');
+        Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+        Route::post('documents/{document}/restaurer', [DocumentController::class, 'restore'])->name('documents.restore');
+        Route::post('documents/{document}/archive', [DocumentController::class, 'archive'])->name('documents.archive');
+    });
+
+    Route::middleware('module:courriers,L')->group(function () {
+        Route::get('courriers', [CorrespondenceController::class, 'index'])->name('correspondences.index');
+        Route::post('courriers', [CorrespondenceController::class, 'store'])->name('correspondences.store');
+        Route::get('courriers/{correspondence}', [CorrespondenceController::class, 'show'])->name('correspondences.show');
+        Route::post('courriers/{correspondence}/imputer', [CorrespondenceController::class, 'assign'])->name('correspondences.assign');
+        Route::post('courriers/{correspondence}/envoyer', [CorrespondenceController::class, 'send'])->name('correspondences.send');
+        Route::post('circuits/{workflow}', [CorrespondenceController::class, 'act'])->name('workflows.act');
+    });
+
+    Route::middleware('module:indicateurs,L')->group(function () {
+        Route::get('indicateurs', [IndicatorController::class, 'index'])->name('indicators.index');
+    });
+
+    Route::get('alertes', [AlertController::class, 'index'])->name('alerts.index');
+    Route::post('alertes/{alert}', [AlertController::class, 'update'])->name('alerts.update');
+    Route::put('regles-alertes/{alertRule}', [AlertController::class, 'rule'])->name('alerts.rules.update');
+
+    Route::middleware('module:administration,L')->group(function () {
+        Route::get('administration', [AdminController::class, 'index'])->name('admin.index');
+        Route::get('administration/audit', [AdminController::class, 'audit'])->name('admin.audit');
+        Route::get('administration/habilitations.csv', [AdminController::class, 'rights'])->name('admin.rights');
+        Route::get('administration/referentiels.csv', [AdminController::class, 'exportReferentials'])->name('admin.referentials.export');
+    });
+    Route::middleware('module:administration,M')->group(function () {
+        Route::post('administration/utilisateurs', [AdminController::class, 'storeUser'])->name('admin.users.store');
+        Route::put('administration/utilisateurs/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
+        Route::post('administration/utilisateurs/{user}/affectations', [AdminController::class, 'assign'])->name('admin.users.assign');
+        Route::post('administration/utilisateurs/import', [AdminController::class, 'importUsers'])->name('admin.users.import');
+        Route::post('administration/demandes', [AdminController::class, 'storeRequest'])->name('admin.requests.store');
+        Route::post('administration/demandes/{accessRequest}', [AdminController::class, 'decideRequest'])->name('admin.requests.decide');
+        Route::post('administration/referentiels', [AdminController::class, 'storeReferential'])->name('admin.referentials.store');
+        Route::post('administration/referentiels/import', [AdminController::class, 'importReferentials'])->name('admin.referentials.import');
+        Route::post('administration/taux', [AdminController::class, 'storeRate'])->name('admin.rates.store');
+        Route::post('administration/annonce', [AdminController::class, 'announcement'])->name('admin.announcement');
+    });
+
+    Route::get('modules/{module}', [PlatformController::class, 'planned'])->name('modules.planned');
+
+    Route::prefix('api/v1')->group(function () {
+        Route::get('projects', [PlatformApiController::class, 'projects']);
+        Route::get('projects/{project}', [PlatformApiController::class, 'showProject']);
+        Route::get('indicators', [PlatformApiController::class, 'indicators']);
+        Route::get('alerts', [PlatformApiController::class, 'alerts']);
+    });
+});
+
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';

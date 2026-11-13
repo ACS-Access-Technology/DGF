@@ -1,0 +1,40 @@
+# Secrets and credentials (do not rely on this file as the only security control)
+.env
+.env.*
+!.env.example
+**/*secret*
+**/*credential*
+**/*.pem
+**/*.key
+**/id_rsa
+**/id_ed25519
+
+# Dependencies and generated output
+node_modules/
+vendor/
+dist/
+build/
+.next/
+.nuxt/
+coverage/
+.tmp/
+tmp/
+.cache/
+
+# Logs, local databases, and bulky generated files
+**/*.log
+storage/logs/
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.dump
+**/*.bak
+**/*.zip
+**/*.7z
+**/*.rar
+
+# Local machine/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
