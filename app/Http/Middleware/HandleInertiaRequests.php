@@ -51,6 +51,16 @@ class HandleInertiaRequests extends Middleware
             'announcement' => Announcement::query()->where('active', true)->latest()->first(),
             'unreadNotifications' => $user ? $user->unreadNotifications()->count() : 0,
             'institution' => config('dgf.institution'),
+            // Environment marker shown outside production (ACS standard).
+            'environment' => match (app()->environment()) {
+                'production' => null,
+                'preprod', 'staging' => 'PRÉPROD',
+                'testing' => 'TEST',
+                default => 'DEV',
+            },
+            'unreadAlerts' => $user && \App\Support\Access::for($user)->allows('projets', 'L')
+                ? \App\Models\Alert::query()->where('status', 'nouvelle')->whereIn('project_id', \App\Support\Access::for($user)->projects()->select('id'))->count()
+                : 0,
         ];
     }
 }

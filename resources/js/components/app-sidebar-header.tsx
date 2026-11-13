@@ -1,47 +1,72 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem as BreadcrumbItemType, type SharedData } from '@/types';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Bell, Search, TriangleAlert } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
-    const { unreadNotifications, announcement } = usePage<SharedData>().props;
+    const { unreadNotifications, unreadAlerts, announcement, environment } = usePage<SharedData>().props;
     const [q, setQ] = useState('');
 
     const search = (event: FormEvent) => {
         event.preventDefault();
-        window.location.href = `/recherche?q=${encodeURIComponent(q)}`;
+        if (q.trim()) router.get('/recherche', { q: q.trim() });
     };
 
     return (
-        <header className="border-sidebar-border/50 flex shrink-0 flex-col border-b bg-white">
+        <header className="sticky top-0 z-20 flex shrink-0 flex-col border-b border-dgf-rule bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
             {announcement && (
-                <div className="bg-dgf-orange-soft text-dgf-ink px-6 py-2 text-sm">
-                    <strong>{announcement.title}.</strong> {announcement.body}
+                <div role="status" className="border-b border-dgf-orange-soft bg-dgf-orange-wash px-4 py-2 text-sm text-dgf-ink md:px-6">
+                    <strong className="font-semibold">{announcement.title}.</strong> {announcement.body}
                 </div>
             )}
-            <div className="flex h-14 items-center gap-3 px-4">
-                <SidebarTrigger className="-ml-1" />
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
-                <form onSubmit={search} className="ml-auto hidden md:block">
+            <div className="flex h-14 items-center gap-2 px-3 md:gap-3 md:px-5">
+                <SidebarTrigger className="-ml-1 text-dgf-muted hover:text-dgf-ink" />
+                <span aria-hidden className="hidden h-5 w-px bg-dgf-line md:block" />
+                <div className="min-w-0 flex-1">
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
+                </div>
+                {environment && (
+                    <span
+                        className="hidden rounded-sm border border-dashed border-dgf-orange px-1.5 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-dgf-orange-ink sm:inline"
+                        title="Environnement hors production — données fictives"
+                    >
+                        {environment}
+                    </span>
+                )}
+                <form onSubmit={search} role="search" className="relative hidden md:block">
                     <label className="sr-only" htmlFor="global-search">
-                        Recherche
+                        Rechercher dans la plateforme
                     </label>
+                    <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-dgf-muted" />
                     <input
                         id="global-search"
                         value={q}
                         onChange={(event) => setQ(event.target.value)}
-                        placeholder="Rechercher un projet ou un document"
-                        className="border-dgf-line focus:ring-dgf-orange h-9 w-72 rounded-md border bg-white px-3 text-sm outline-none focus:ring-2"
+                        placeholder="Projet, convention, document…"
+                        className="h-9 w-64 rounded-sm border border-dgf-line bg-dgf-paper pr-3 pl-8 text-sm text-dgf-ink outline-none placeholder:text-dgf-muted focus:border-dgf-orange focus:bg-white lg:w-80"
                     />
                 </form>
-                <Link href="/notifications" className="text-dgf-ink relative text-sm font-medium">
-                    Notifications
-                    {unreadNotifications > 0 && (
-                        <span className="bg-dgf-orange ml-1 rounded-full px-1.5 text-xs text-white">{unreadNotifications}</span>
-                    )}
+                <Link href="/recherche" className="rounded-sm p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink md:hidden" aria-label="Rechercher">
+                    <Search className="size-4" />
                 </Link>
+                <HeaderCounter href="/alertes" label="Alertes ouvertes" count={unreadAlerts ?? 0} icon={<TriangleAlert className="size-4" />} />
+                <HeaderCounter href="/notifications" label="Notifications non lues" count={unreadNotifications} icon={<Bell className="size-4" />} />
             </div>
         </header>
+    );
+}
+
+function HeaderCounter({ href, label, count, icon }: { href: string; label: string; count: number; icon: React.ReactNode }) {
+    return (
+        <Link href={href} className="relative rounded-sm p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink" aria-label={`${label} : ${count}`} title={label}>
+            {icon}
+            {count > 0 && (
+                <span className="dgf-num absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-dgf-orange px-1 text-[0.62rem] font-bold text-dgf-ink">
+                    {count > 99 ? '99+' : count}
+                </span>
+            )}
+        </Link>
     );
 }

@@ -14,5 +14,13 @@ Artisan::command('dgf:digest', function () {
     $this->info('Synthèse envoyée.');
 })->purpose('Envoie la synthèse hebdomadaire des alertes');
 
+Artisan::command('dgf:indicators {period?}', function (?string $period = null) {
+    $period ??= now()->format('Y-m');
+    $projects = \App\Models\Project::query()->where('status', '!=', 'en_maturation')->get();
+    $projects->each(fn ($project) => \App\Services\IndicatorCalculator::forProject($project, $period));
+    $this->info($projects->count()." projet(s) historisé(s) pour $period.");
+})->purpose('Calcule et historise les indicateurs du référentiel commun (TDB-02, TDB-03)');
+
 Schedule::command('dgf:alerts')->daily();
+Schedule::command('dgf:indicators')->dailyAt('02:00');
 Schedule::command('dgf:digest')->weekly();
