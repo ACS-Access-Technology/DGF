@@ -25,5 +25,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Expired CSRF token (page left open beyond the 30-minute session): return to the form with a message
+        // instead of Laravel's bare "419 Page expired" modal.
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response) {
+            if ($response->getStatusCode() === 419) {
+                return back()->with('status', 'La session avait expiré. Veuillez réessayer.');
+            }
+
+            return $response;
+        });
     })->create();

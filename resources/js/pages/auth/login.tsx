@@ -1,12 +1,30 @@
-import { FinancingBackdrop } from '@/components/dgf/financing-backdrop';
+import { EntryCanvas, EntrySurface } from '@/components/dgf/entry-canvas';
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Eye, EyeOff, LoaderCircle, LockKeyhole } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Link, router, useForm } from '@inertiajs/react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 type Account = { name: string; email: string; role: string };
 
+// Short labels for the demo cards; the full CDC profile name stays in the tooltip and accessible name.
+const SHORT: Record<string, string> = {
+    'Administrateur général (DSI / DSEPPP)': 'Administrateur',
+    'Directeur Général (DGF)': 'Directeur Général',
+    'Directeur (DSEPPP)': 'Directeur DSEPPP',
+    'Sous-directeur / Chef de service': 'Sous-directeur',
+    'Chef de projet / Chargé de portefeuille': 'Chef de projet',
+    'Chargé de suivi-évaluation': 'Suivi-évaluation',
+    'Superviseur du portefeuille': 'Superviseur',
+    'Gestionnaire documentaire / Archiviste': 'Archiviste',
+    'Assistant administratif': 'Assistant',
+    'Coordonnateur de projet (UGP)': 'UGP',
+    'Acteur de la dépense': 'Acteur de la dépense',
+    'Acteur des marchés publics (DGMP)': 'DGMP',
+    'Ministère technique / MPD': 'Ministère / MPD',
+    'Partenaire technique et financier': 'Partenaire (PTF)',
+};
 const EXTERNAL = ['Coordonnateur de projet (UGP)', 'Acteur de la dépense', 'Acteur des marchés publics (DGMP)', 'Ministère technique / MPD', 'Partenaire technique et financier'];
 
 const field =
@@ -15,75 +33,68 @@ const field =
 export default function Login({ status, canResetPassword, accounts = [] }: { status?: string; canResetPassword?: boolean; accounts?: Account[] }) {
     const { data, setData, post, processing, errors, reset } = useForm({ email: '', password: '' });
     const [showPassword, setShowPassword] = useState(false);
-    const [demo, setDemo] = useState('');
-    const [entering, setEntering] = useState(false);
+    const [tab, setTab] = useState<'credentials' | 'demo'>('credentials');
+    const [entering, setEntering] = useState<string | null>(null);
 
     const submit: FormEventHandler = (event) => {
         event.preventDefault();
         post(route('login'), { onFinish: () => reset('password') });
     };
 
-    const enter: FormEventHandler = (event) => {
-        event.preventDefault();
-        if (!demo) return;
-        setEntering(true);
-        router.post(route('login.enter'), { email: demo }, { onFinish: () => setEntering(false) });
+    const enter = (email: string) => {
+        setEntering(email);
+        router.post(route('login.enter'), { email }, { onFinish: () => setEntering(null) });
     };
 
+    const hasDemo = accounts.length > 0;
+
     return (
-        <div className="relative isolate flex min-h-svh flex-col overflow-hidden bg-dgf-paper text-dgf-ink">
-            <Head title="Connexion" />
-
-            {/* Large screens: the financing model spans the whole viewport, the form floats in a calm centre.
-                Below 1024 px: the whole model as an edge-to-edge band, fading into the page, the form overlapping it. */}
-            <div className="absolute inset-0 -z-10">
-                <div className="absolute inset-0 hidden lg:block">
-                    <FinancingBackdrop />
-                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_30%_58%_at_50%_54%,rgba(255,252,248,0.97)_0%,rgba(255,252,248,0.9)_45%,rgba(255,252,248,0.35)_80%,rgba(255,252,248,0)_100%)]" />
-                    <div className="absolute -top-40 left-1/2 h-80 w-[46rem] -translate-x-1/2 rounded-full bg-dgf-orange/10 blur-3xl" />
-                </div>
-                <div className="absolute inset-x-0 top-0 aspect-[16/9] lg:hidden">
-                    <FinancingBackdrop />
-                    <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(255,252,248,0)_55%,rgba(255,252,248,1)_100%)]" />
-                </div>
-            </div>
-
-            <header className="flex items-center justify-between px-5 pt-5 md:px-10 md:pt-7">
-                <div className="flex items-center gap-3 rounded-lg bg-white/80 py-1.5 pr-3 pl-1.5 backdrop-blur-sm">
-                    <img src="/brand/dgf.png" alt="" className="h-9 w-auto" />
-                    <div className="leading-tight">
-                        <p className="font-serif text-[0.95rem] font-semibold">Direction Générale des Financements</p>
-                        <p className="text-xs text-dgf-muted">République de Côte d’Ivoire · DSEPPP</p>
+        <EntryCanvas title="Connexion">
+            <EntrySurface labelledBy="login-title">
+                <div className="mb-5 flex items-start justify-between gap-4">
+                    <div>
+                        <h1 id="login-title" className="font-serif text-2xl font-semibold tracking-tight">
+                            Connexion
+                        </h1>
+                        <p className="mt-1 text-sm text-dgf-muted">Accès réservé aux agents habilités et aux contributeurs autorisés.</p>
                     </div>
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-dgf-orange-soft text-dgf-orange-ink">
+                        <LockKeyhole className="size-[1.1rem]" />
+                    </span>
                 </div>
-            </header>
 
-            <main className="flex flex-1 flex-col items-center px-4 pt-[34vw] pb-6 lg:justify-center lg:pt-6">
-                <div className="mb-6 hidden max-w-xl text-center lg:block [@media(max-height:780px)]:hidden">
-                    <p className="text-[0.8rem] font-semibold tracking-[0.12em] text-dgf-orange-ink uppercase">Plateforme de suivi des financements publics</p>
-                    <p className="mt-2 font-serif text-[1.9rem] leading-tight font-semibold tracking-tight md:text-[2.15rem]">
-                        Chaque financement, de la signature <span className="text-dgf-orange-ink">à la clôture.</span>
+                {status && (
+                    <p role="status" className="mb-4 rounded-md border border-dgf-orange-soft bg-dgf-orange-wash px-3 py-2 text-sm text-dgf-ink">
+                        {status}
                     </p>
-                </div>
+                )}
 
-                <section
-                    aria-labelledby="login-title"
-                    className="dgf-rise w-full max-w-[420px] rounded-xl border border-dgf-line bg-white/96 p-6 shadow-[0_1px_2px_rgba(32,39,51,0.06),0_28px_60px_-18px_rgba(140,70,0,0.28)] backdrop-blur-sm sm:p-8"
-                >
-                    <div className="mb-6 flex items-start justify-between gap-4">
-                        <div>
-                            <h1 id="login-title" className="font-serif text-2xl font-semibold tracking-tight">
-                                Connexion
-                            </h1>
-                            <p className="mt-1 text-sm text-dgf-muted">Accès réservé aux agents habilités et aux contributeurs autorisés.</p>
-                        </div>
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-dgf-orange-soft text-dgf-orange-ink">
-                            <LockKeyhole className="size-[1.1rem]" />
-                        </span>
+                {hasDemo && (
+                    <div role="tablist" aria-label="Mode de connexion" className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-[#F5F0E9] p-1 text-sm font-semibold">
+                        {(
+                            [
+                                ['credentials', 'Identifiants'],
+                                ['demo', `Profils de démonstration`],
+                            ] as const
+                        ).map(([key, label]) => (
+                            <button
+                                key={key}
+                                type="button"
+                                role="tab"
+                                id={`tab-${key}`}
+                                aria-selected={tab === key}
+                                aria-controls={`panel-${key}`}
+                                onClick={() => setTab(key)}
+                                className={cn('rounded-md px-3 py-2 transition-colors', tab === key ? 'bg-white text-dgf-ink shadow-sm' : 'text-dgf-muted hover:text-dgf-ink')}
+                            >
+                                {label}
+                                {key === 'demo' && <span className="ml-1.5 rounded-full bg-dgf-orange-soft px-1.5 text-[0.7rem] text-dgf-orange-ink">{accounts.length}</span>}
+                            </button>
+                        ))}
                     </div>
+                )}
 
-                    {status && <p className="mb-4 rounded-md bg-dgf-green-soft px-3 py-2 text-sm text-dgf-green-ink">{status}</p>}
-
+                <div role="tabpanel" id="panel-credentials" aria-labelledby={hasDemo ? 'tab-credentials' : undefined} hidden={tab !== 'credentials'}>
                     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
                         <div className="grid gap-1.5">
                             <Label htmlFor="email">Adresse électronique</Label>
@@ -144,58 +155,63 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                             {processing ? 'Connexion…' : 'Se connecter'}
                         </button>
                     </form>
-
                     <p className="mt-4 text-xs leading-relaxed text-dgf-muted">
                         Double authentification pour les profils de validation et d’administration. Session fermée après 30 minutes d’inactivité.
                     </p>
+                </div>
 
-                    {accounts.length > 0 && (
-                        <form onSubmit={enter} className="mt-5 border-t border-dashed border-dgf-line pt-4">
-                            <label htmlFor="demo-profile" className="flex items-center gap-2 text-xs font-semibold">
-                                <span className="rounded-sm bg-dgf-warn-soft px-1.5 py-0.5 text-dgf-warn">Démonstration</span>
-                                Entrer avec un profil fictif
-                            </label>
-                            <div className="mt-2 flex gap-2">
-                                <select
-                                    id="demo-profile"
-                                    value={demo}
-                                    onChange={(e) => setDemo(e.target.value)}
-                                    className="h-10 min-w-0 flex-1 rounded-md border border-dgf-line bg-dgf-paper px-2 text-sm outline-none focus:border-dgf-orange focus:ring-4 focus:ring-dgf-orange/15"
-                                >
-                                    <option value="">Choisir un profil…</option>
-                                    <optgroup label="DGF / DSEPPP">
-                                        {accounts.filter((a) => !EXTERNAL.includes(a.role)).map((a) => (
-                                            <option key={a.email} value={a.email}>
-                                                {a.role} — {a.name}
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                    <optgroup label="Contributeurs externes">
-                                        {accounts.filter((a) => EXTERNAL.includes(a.role)).map((a) => (
-                                            <option key={a.email} value={a.email}>
-                                                {a.role} — {a.name}
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                </select>
-                                <button
-                                    type="submit"
-                                    disabled={!demo || entering}
-                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-dgf-orange px-3 text-sm font-semibold text-dgf-orange-ink hover:bg-dgf-orange-soft disabled:border-dgf-line disabled:text-dgf-muted"
-                                >
-                                    {entering && <LoaderCircle className="size-4 animate-spin" />}
-                                    Entrer
-                                </button>
-                            </div>
-                        </form>
-                    )}
-                </section>
-            </main>
+                {hasDemo && (
+                    <div role="tabpanel" id="panel-demo" aria-labelledby="tab-demo" hidden={tab !== 'demo'}>
+                        <p className="mb-3 flex items-center gap-2 text-xs text-dgf-muted">
+                            <span className="rounded-sm bg-dgf-warn-soft px-1.5 py-0.5 font-semibold text-dgf-warn">Démonstration</span>
+                            Comptes fictifs, entrée directe sans mot de passe.
+                        </p>
+                        <ProfileGroup title="DGF / DSEPPP" accounts={accounts.filter((a) => !EXTERNAL.includes(a.role))} entering={entering} onEnter={enter} />
+                        <ProfileGroup title="Contributeurs externes" accounts={accounts.filter((a) => EXTERNAL.includes(a.role))} entering={entering} onEnter={enter} />
+                    </div>
+                )}
+            </EntrySurface>
+        </EntryCanvas>
+    );
+}
 
-            <footer className="flex flex-col gap-1 px-5 pb-5 text-[0.72rem] text-dgf-muted md:flex-row md:justify-between md:px-10 md:pb-6">
-                <span>Direction Générale des Financements · Direction du Suivi et de l’Évaluation des Projets et Programmes</span>
-                <span>Illustration : modèle de financement schématique, sans données réelles.</span>
-            </footer>
+function ProfileGroup({ title, accounts, entering, onEnter }: { title: string; accounts: Account[]; entering: string | null; onEnter: (email: string) => void }) {
+    if (!accounts.length) return null;
+    return (
+        <div className="mt-3 first-of-type:mt-0">
+            <p className="mb-1.5 text-[0.68rem] font-semibold tracking-[0.1em] text-dgf-muted uppercase">{title}</p>
+            <ul className="grid grid-cols-2 gap-1.5">
+                {accounts.map((account) => {
+                    const busy = entering === account.email;
+                    const initials = account.name
+                        .split(/\s+/)
+                        .map((w) => w[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase();
+                    return (
+                        <li key={account.email}>
+                            <button
+                                type="button"
+                                disabled={entering !== null}
+                                onClick={() => onEnter(account.email)}
+                                title={`${account.role} — ${account.name}`}
+                                aria-label={`Entrer en tant que ${account.role}, ${account.name}`}
+                                className="group flex w-full items-center gap-2 rounded-md border border-dgf-line bg-white px-2 py-1.5 text-left transition-colors hover:border-dgf-orange hover:bg-dgf-orange-wash disabled:opacity-60"
+                            >
+                                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-dgf-orange-soft text-[0.65rem] font-bold text-dgf-orange-ink group-hover:bg-dgf-orange group-hover:text-dgf-ink">
+                                    {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : initials}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block truncate text-[0.8rem] leading-tight font-semibold text-dgf-ink">{SHORT[account.role] ?? account.role}</span>
+                                    <span className="block truncate text-[0.7rem] leading-tight text-dgf-muted">{account.name}</span>
+                                </span>
+                                <ArrowRight className="size-3.5 shrink-0 text-dgf-stone group-hover:text-dgf-orange-ink" />
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
         </div>
     );
 }
