@@ -4,7 +4,7 @@ Mise à jour : 13/11/2026, après cinq itérations validées une à une avec l'u
 
 ## Décision retenue
 
-- **Photo réelle** plein écran du Plateau d'Abidjan sur la lagune Ébrié. Un dessin ou un schéma faisait « trop dessin ». La carte de Côte d'Ivoire et les schémas de flux ont été abandonnés à la demande de l'utilisateur.
+- **Photo réelle** de la Tour F en construction (Plateau, Abidjan), sur toute la hauteur à droite et fondue dans le voile orange : l’investissement public en train de se réaliser. Logo officiel en version blanche transparente (`public/brand/dgf-blanc.png` : couleur retirée, formes inchangées). Un dessin ou un schéma faisait « trop dessin ». La carte de Côte d'Ivoire et les schémas de flux ont été abandonnés à la demande de l'utilisateur.
 - **Couleurs de la Côte d'Ivoire, franches.** Voile en dégradé orange profond → orange vif à gauche, qui porte le formulaire et s'efface vers la ville. Vague verte en dégradé avec un filet blanc en bas. Pastille verte pour la rubrique, soulignement vert du titre.
 - **Formes arrondies** : surface à 28 px de rayon, champs et onglets en pilule. Plus de composition « carrée ».
 - Préférence durable consignée : orange, blanc et vert francs, avec dégradés ; pas d'ivoire pâle uniforme.
@@ -13,9 +13,9 @@ Mise à jour : 13/11/2026, après cinq itérations validées une à une avec l'u
 
 | Élément | Valeur |
 |---|---|
-| Fichier | `public/brand/abidjan-plateau.jpg` (1600 × 961, 434 Ko) |
-| Source | « Plateau 2010, Abidjan », RyansWorld (Rjruiziii), https://commons.wikimedia.org/wiki/File:Plateau_2010,_Abidjan.jpg |
-| Licence | CC BY-SA 3.0. Le crédit est affiché en pied de page avec les liens vers la source et la licence. Le fichier n'est pas modifié ; les voiles sont des calques CSS. |
+| Fichier | `public/brand/abidjan-tour-f.jpg` (1280 × 1707, 424 Ko) |
+| Source | « Tour F en construction, Le Plateau, Abidjan », Zaizone, https://commons.wikimedia.org/wiki/File:Tour_F_en_construction,_Le_Plateau,_Abidjan,_C%C3%B4te_d%27Ivoire.jpg — tours de la cité administrative et grand ouvrage public en chantier |
+| Licence | CC BY-SA 4.0. Le crédit est affiché en pied de page avec les liens vers la source et la licence. Le fichier n'est pas modifié ; les voiles sont des calques CSS. |
 | Limites | Résolution juste au-delà de 1600 px de large (léger flou). Poids à réduire (WebP) pour l'objectif de 1 Mbps. À remplacer par une photo officielle DGF si elle est fournie. |
 
 ## Contraste
