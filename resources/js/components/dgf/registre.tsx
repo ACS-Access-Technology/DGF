@@ -8,13 +8,13 @@ import { type ReactNode } from 'react';
 
 export function PageHead({ eyebrow, title, meta, actions, icon: Icon }: { eyebrow?: string; title: string; meta?: ReactNode; actions?: ReactNode; icon?: LucideIcon }) {
     return (
-        <div className="dgf-hero relative overflow-hidden rounded-3xl px-6 pt-6 pb-10 text-dgf-ink shadow-[0_22px_44px_-30px_rgba(160,80,0,0.75)] md:px-8 md:pt-7">
-            <span aria-hidden className="absolute -top-24 -right-10 size-72 rounded-full bg-white/25" />
-            <span aria-hidden className="absolute top-10 right-56 size-28 rounded-full bg-white/20" />
+        <div className="dgf-hero relative overflow-hidden rounded-3xl px-6 pt-6 pb-10 text-white shadow-[0_24px_48px_-28px_rgba(110,50,10,0.9)] md:px-8 md:pt-7">
+            <span aria-hidden className="absolute -top-24 -right-10 size-72 rounded-full bg-white/10" />
+            <span aria-hidden className="absolute top-10 right-56 size-28 rounded-full bg-white/[0.07]" />
             <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div className="flex min-w-0 items-start gap-4">
                     {Icon && (
-                        <span aria-hidden className="mt-1 hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-[#C25B00] shadow-[0_8px_20px_-10px_rgba(150,70,0,0.7)] sm:flex">
+                        <span aria-hidden className="mt-1 hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-white ring-1 ring-white/30 sm:flex">
                             <Icon className="size-7" />
                         </span>
                     )}
@@ -25,8 +25,8 @@ export function PageHead({ eyebrow, title, meta, actions, icon: Icon }: { eyebro
                             {eyebrow}
                         </p>
                     )}
-                    <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-bold tracking-tight text-dgf-ink">{title}</h1>
-                    {meta && <div className="mt-1.5 text-sm font-medium text-[#5A3A1A]">{meta}</div>}
+                    <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-bold tracking-tight [text-shadow:0_2px_14px_rgba(70,30,0,0.35)]">{title}</h1>
+                    {meta && <div className="mt-1.5 text-sm font-medium text-white/95">{meta}</div>}
                     </div>
                 </div>
                 {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

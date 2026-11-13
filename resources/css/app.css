@@ -105,19 +105,19 @@
     --chart-4: #202733;
     --chart-5: #687386;
     --radius: 0.375rem;
-    /* Sidebar: light peach field from the entry-screen palette, softened; ink text */
-    --sidebar-background: #fff1e2;
-    --sidebar-foreground: #202733;
-    --sidebar-primary: #f47f00;
-    --sidebar-primary-foreground: #202733;
-    --sidebar-accent: rgba(255, 255, 255, 0.7);
-    --sidebar-accent-foreground: #202733;
-    --sidebar-border: #f3dfc8;
-    --sidebar-ring: #f47f00;
+    /* Sidebar: entry-screen deep orange, slightly desaturated; white text ≥ 4.5:1; ends in green */
+    --sidebar-background: #a2501a;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #9a4c14;
+    --sidebar-accent: rgba(255, 255, 255, 0.14);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.18);
+    --sidebar-ring: #ffffff;
 }
 
 [data-sidebar='sidebar'] {
-    background: linear-gradient(180deg, #fff7ee 0%, #ffecd8 45%, #ffe2c4 88%, #e6f4ea 100%);
+    background: linear-gradient(180deg, #974a14 0%, #a9551c 38%, #b05a20 82%, #0e7a40 100%);
 }
 
 /* Dark: warm charcoal, orange stays the accent. Selected for contrast, not auto-inverted. */
@@ -194,7 +194,7 @@
 
     /* Hero band: same orange field as the entry screen. White text sits on the deep-orange left side. */
     .dgf-hero {
-        background: linear-gradient(118deg, #f39a45 0%, #f7ae63 42%, #fbc98f 78%, #fde3c3 100%);
+        background: linear-gradient(118deg, #974a14 0%, #bb5f1e 38%, #e8822e 76%, #f6a452 100%);
     }
 
     /* Figures always tabular so columns of amounts align. */
