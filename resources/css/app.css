@@ -234,3 +234,13 @@
         display: none !important;
     }
 }
+
+/* Buttons: one 15 px radius everywhere (user requirement). Unlayered so it wins over per-component utilities.
+   Checkboxes, switches and radios keep their own shape. */
+button:not([role='checkbox']):not([role='switch']):not([role='radio']),
+[role='button'],
+input[type='submit'],
+input[type='button'],
+.dgf-btn {
+    border-radius: 15px;
+}

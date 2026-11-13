@@ -70,7 +70,7 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                 )}
 
                 {hasDemo && (
-                    <div role="tablist" aria-label="Mode de connexion" className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-[#F3EDE4] p-1 text-sm font-semibold">
+                    <div role="tablist" aria-label="Mode de connexion" className="mb-5 grid grid-cols-2 gap-1 rounded-[18px] bg-[#F3EDE4] p-1 text-sm font-semibold">
                         {(
                             [
                                 ['credentials', 'Identifiants'],

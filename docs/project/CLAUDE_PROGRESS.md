@@ -1,5 +1,16 @@
 # Point de reprise — Claude Code
 
+## Session 1 (suite), 13/11/2026 — demandes de l'utilisateur encore ouvertes
+
+Faites et commitées : connexion (photo aérienne CC0 du Plateau, logo blanc transparent, couleurs CI, profils de démo en cartes, accès vérifiés pour les 14 profils, 419 et 2FA fiabilisés) ; plateforme dans les couleurs de la connexion (orange profond légèrement désaturé, à ne pas éclaircir davantage), icônes de modules (`resources/js/lib/modules.ts`), trajectoire en chevrons, portefeuille limité à 10 lignes avec « Voir plus ».
+
+**À faire, dans cet ordre (demandé explicitement) :**
+1. Pages hors tableau de bord encore plates : appliquer `PageHead` (icône de module) et panneaux arrondis à Projets (liste, fiche), Courriers, Indicateurs, Alertes, Notifications, Recherche.
+2. **Administration** : refonte complète (cohérence, onglets, cartes, pas de formulaires empilés).
+3. **GED** : visuel innovant (arborescence, vignettes par type, aperçu, versions, partage).
+4. **Modules P2 (6–10) et P3 (11–15) vides** : les implémenter réellement à partir du CDC (§ 5.6 à 5.15). Modèles, migrations, seeders de démonstration, pages avec règles métier (ANO 21 jours, exonérations, contrepartie, missions et ordres de mission, réunions et décisions, cartographie, rapports, présences QR, RH congés, logistique stocks, tickets). Données par défaut générées et étiquetées démonstration.
+5. Photo de connexion : l'utilisateur voulait la Tour F visible dans une vue globale ; aucune photo libre trouvée ne combine les deux (la vue retenue est prise depuis la Tour F). Demander une photo officielle si besoin.
+
 ## État au 13/11/2026 (fin de session 1)
 
 Branche `feature/design-system-dgf` (depuis `dev`), dépôt local propre au projet, sans remote.

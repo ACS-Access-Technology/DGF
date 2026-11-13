@@ -71,7 +71,7 @@ export default function Dashboard(props: Props) {
                             <button type="button" onClick={() => window.print()} className="no-print inline-flex h-10 items-center gap-2 rounded-full bg-white/85 px-4 text-sm font-semibold text-dgf-ink shadow-sm hover:bg-white">
                                 <Printer className="size-4" /> Imprimer / PDF
                             </button>
-                            <Link href="/projets" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#00783A] px-4 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(0,80,40,0.9)] hover:bg-[#006B32]">
+                            <Link href="/projets" className="dgf-btn inline-flex h-10 items-center gap-2 bg-[#00783A] px-4 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(0,80,40,0.9)] hover:bg-[#006B32]">
                                 Portefeuille <ArrowRight className="size-4" />
                             </Link>
                         </>
