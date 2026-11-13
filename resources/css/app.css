@@ -197,6 +197,25 @@
     }
 }
 
+/* Entry screen: funds travelling along the financing ribbons. */
+.dgf-tracer {
+    animation: dgf-tracer 14s linear infinite;
+}
+@keyframes dgf-tracer {
+    to {
+        stroke-dashoffset: -400;
+    }
+}
+@keyframes dgf-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+.dgf-rise {
+    animation: dgf-rise 0.5s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
