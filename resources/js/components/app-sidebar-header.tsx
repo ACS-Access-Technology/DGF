@@ -2,12 +2,15 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem as BreadcrumbItemType, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Bell, Search, TriangleAlert } from 'lucide-react';
+import { useAppearance } from '@/hooks/use-appearance';
+import { Bell, Moon, Search, Sun, TriangleAlert } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
     const { unreadNotifications, unreadAlerts, announcement, environment } = usePage<SharedData>().props;
     const [q, setQ] = useState('');
+    const { appearance, updateAppearance } = useAppearance();
+    const dark = appearance === 'dark' || (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     const search = (event: FormEvent) => {
         event.preventDefault();
@@ -53,6 +56,16 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                 </Link>
                 <HeaderCounter href="/alertes" label="Alertes ouvertes" count={unreadAlerts ?? 0} icon={<TriangleAlert className="size-4" />} />
                 <HeaderCounter href="/notifications" label="Notifications non lues" count={unreadNotifications} icon={<Bell className="size-4" />} />
+                <button
+                    type="button"
+                    onClick={() => updateAppearance(dark ? 'light' : 'dark')}
+                    aria-pressed={dark}
+                    aria-label={dark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+                    title={dark ? 'Mode clair' : 'Mode sombre'}
+                    className="p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink"
+                >
+                    {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                </button>
             </div>
             {/* orange → white → green hairline, the platform signature */}
             <span aria-hidden className="h-[3px] w-full bg-gradient-to-r from-[#F47F00] via-[#FFE2C2] to-[#009A44]" />

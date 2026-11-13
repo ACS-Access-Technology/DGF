@@ -124,12 +124,12 @@ export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<
             >
                 {counts ? (
                     <>
-                        <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-dgf-ink">{count}</span>
-                        <span className="mt-1 truncate text-[0.72rem] font-semibold text-[#3A2A18]">{s.short}</span>
-                        <span className="text-[0.65rem] text-[#5A3A1A]">{total ? pct((count / total) * 100) : '—'}</span>
+                        <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-[#1f1409]">{count}</span>
+                        <span className="mt-1 truncate text-[0.72rem] font-semibold text-[#2b1d10]">{s.short}</span>
+                        <span className="text-[0.65rem] text-[#4a3018]">{total ? pct((count / total) * 100) : '—'}</span>
                     </>
                 ) : (
-                    <span className={cn('text-[0.78rem] font-semibold', isCurrent ? 'text-dgf-ink' : 'text-[#5A3A1A]')}>{s.short}</span>
+                    <span className={cn('text-[0.78rem] font-semibold', isCurrent ? 'text-[#1f1409]' : 'text-[#4a3018]')}>{s.short}</span>
                 )}
             </div>
         );

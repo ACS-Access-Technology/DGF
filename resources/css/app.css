@@ -244,3 +244,87 @@ input[type='button'],
 .dgf-btn {
     border-radius: 15px;
 }
+
+/* ---------------------------------------------------------------- Dark mode (toggle on the entry screen and in
+   the header). Warm charcoal surfaces; the DGF palette variables are redefined so every utility follows. White text
+   on the orange bands stays white. Hard-coded light surfaces are mapped explicitly below. */
+.dark {
+    --color-dgf-ink: #f3eee7;
+    --color-dgf-muted: #b3aa9e;
+    --color-dgf-line: #3a332b;
+    --color-dgf-rule: #2e2822;
+    --color-dgf-stone: #5b5248;
+    --color-dgf-paper: #15120f;
+    --color-dgf-ivory: #15120f;
+    --color-dgf-orange-soft: #3b2614;
+    --color-dgf-orange-wash: #2a1d12;
+    --color-dgf-orange-ink: #ffb36b;
+    --color-dgf-green-soft: #11301f;
+    --color-dgf-green-ink: #6fdc9f;
+    --color-dgf-warn-soft: #3a3012;
+    --color-dgf-warn: #f2cf66;
+    --color-dgf-danger-soft: #3d1714;
+    --color-dgf-danger: #ff8a80;
+    color-scheme: dark;
+}
+.dark .bg-white,
+.dark .dgf-panel {
+    background-color: #1d1915;
+}
+.dark .dgf-panel {
+    border-color: #3a332b;
+    box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.8);
+}
+.dark .bg-white\/80,
+.dark .bg-white\/85,
+.dark .bg-white\/90,
+.dark .bg-white\/95,
+.dark .bg-white\/96 {
+    background-color: rgba(29, 25, 21, 0.92);
+}
+.dark .bg-\[\#FFFBF6\],
+.dark .bg-\[\#FBF5EC\],
+.dark .bg-\[\#fffbf6\] {
+    background-color: #241f1a;
+}
+.dark .bg-\[\#F4ECE1\],
+.dark .bg-\[\#F3EDE4\],
+.dark .bg-\[\#F3F1EC\],
+.dark .bg-\[\#f3f1ec\],
+.dark .bg-\[\#F5F0E9\] {
+    background-color: #2e2822;
+}
+.dark .border-\[\#F0E5D6\],
+.dark .border-\[\#F4ECE1\],
+.dark .border-\[\#EADFD1\],
+.dark .border-\[\#E6DED3\],
+.dark .border-\[\#EDE5DA\],
+.dark .border-\[\#F3DFC8\],
+.dark .border-\[\#f0e5d6\],
+.dark .ring-\[\#F0E5D6\],
+.dark .divide-\[\#F4ECE1\] > * {
+    border-color: #3a332b;
+    --tw-ring-color: #3a332b;
+}
+.dark .text-\[\#5A3A1A\],
+.dark .text-\[\#3A2A18\],
+.dark .text-\[\#3A4150\] {
+    color: #e4d9cb;
+}
+.dark .text-\[\#9A4C14\],
+.dark .text-\[\#9A4600\],
+.dark .text-\[\#A85300\],
+.dark .text-\[\#8A5A2B\] {
+    color: #ffb36b;
+}
+.dark header.bg-white\/95 {
+    background-color: rgba(21, 18, 15, 0.92);
+}
+/* Chevrons of the lifecycle keep light fills in both themes: their text stays dark (set in the component). */
+.dark .text-\[\#00783A\],
+.dark .text-\[\#00783a\] {
+    color: #6fdc9f;
+}
+.dark .ring-\[\#BFE3CD\] {
+    --tw-ring-color: #2f6b49;
+}
