@@ -1,14 +1,33 @@
-import { FinancingBackdrop } from '@/components/dgf/financing-backdrop';
 import { Head } from '@inertiajs/react';
 import { type ReactNode } from 'react';
 
-// Same orange field as the SVG scene, for the areas the scene does not cover on small screens.
+// Orange field for the areas the photo does not cover on small screens.
 const FIELD = 'linear-gradient(118deg, #A84D00 0%, #CF6200 34%, #F47F00 66%, #FF9F33 100%)';
+// Photo: « Plateau 2010, Abidjan », RyansWorld (Rjruiziii), Wikimedia Commons, CC BY-SA 3.0 — credited in the footer.
+const PHOTO = '/brand/abidjan-plateau.jpg';
+
+/** Green wave with a white thread along the bottom edge (Côte d'Ivoire colours, not flag stripes). */
+function Wave() {
+    return (
+        <svg viewBox="0 0 1600 140" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[16vh] min-h-24 w-full" aria-hidden focusable="false">
+            <defs>
+                <linearGradient id="dgf-wave-green" x1="0" x2="1">
+                    <stop offset="0" stopColor="#006B32" />
+                    <stop offset="0.5" stopColor="#009A44" />
+                    <stop offset="1" stopColor="#1DB866" />
+                </linearGradient>
+            </defs>
+            <path d="M0 32 C 260 -28, 470 102, 760 60 S 1250 -28, 1600 38 V140 H0 Z" fill="url(#dgf-wave-green)" />
+            <path d="M0 14 C 260 -46, 470 84, 760 42 S 1250 -46, 1600 20" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeOpacity="0.9" vectorEffect="non-scaling-stroke" />
+        </svg>
+    );
+}
 
 /**
  * One continuous entry scene shared by sign-in and two-factor screens, in Côte d'Ivoire colours.
- * ≥ 1024 px: orange field + white sheet carrying the project scene + green wave; the surface floats on the orange.
- * < 1024 px: the scene as a band (whole scene on tablets, the white sheet on phones) fading into the orange field.
+ * ≥ 1024 px: full-screen photo of Abidjan's Plateau under an orange veil that carries the form on the left and
+ * clears toward the city on the right; green wave at the bottom.
+ * < 1024 px: the photo as a top band fading into the orange field, the form below.
  */
 export function EntryCanvas({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -17,13 +36,18 @@ export function EntryCanvas({ title, children }: { title: string; children: Reac
 
             <div className="absolute inset-0 -z-10">
                 <div className="fixed inset-0 hidden lg:block">
-                    <FinancingBackdrop />
+                    <img src={PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover object-[62%_58%]" />
+                    {/* warm grade so the photo sits in the orange/white/green palette */}
+                    <div className="absolute inset-0 bg-[#F47F00]/12 mix-blend-multiply" />
+                    <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(150,66,0,0.96)_0%,rgba(196,92,0,0.93)_26%,rgba(236,118,0,0.72)_42%,rgba(244,127,0,0.28)_58%,rgba(244,127,0,0.04)_74%,rgba(244,127,0,0)_100%)]" />
+                    <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[rgba(120,50,0,0.35)] to-transparent" />
+                    <Wave />
                 </div>
-                <div className="absolute inset-x-0 top-0 hidden aspect-[16/9] [mask-image:linear-gradient(to_bottom,black_62%,transparent_80%)] sm:block lg:hidden">
-                    <FinancingBackdrop />
+                <div className="absolute inset-x-0 top-0 hidden aspect-[16/9] [mask-image:linear-gradient(to_bottom,black_60%,transparent)] sm:block lg:hidden">
+                    <img src={PHOTO} alt="" className="h-full w-full object-cover object-[60%_55%]" />
                 </div>
-                <div className="absolute inset-x-0 top-0 aspect-square [mask-image:linear-gradient(to_bottom,black_58%,transparent_78%)] sm:hidden">
-                    <FinancingBackdrop view="700 70 860 860" />
+                <div className="absolute inset-x-0 top-0 aspect-square [mask-image:linear-gradient(to_bottom,black_55%,transparent)] sm:hidden">
+                    <img src={PHOTO} alt="" className="h-full w-full object-cover object-[64%_55%]" />
                 </div>
             </div>
 
@@ -56,7 +80,16 @@ export function EntryCanvas({ title, children }: { title: string; children: Reac
 
             <footer className="flex flex-col gap-1 rounded-t-[36px] bg-gradient-to-r from-[#006B32] via-[#00843D] to-[#009A44] px-6 pt-5 pb-5 text-[0.74rem] font-medium text-white md:flex-row md:justify-between md:px-10 lg:absolute lg:inset-x-0 lg:bottom-0 lg:rounded-none lg:bg-none lg:pb-6">
                 <span>Direction Générale des Financements · Direction du Suivi et de l’Évaluation des Projets et Programmes</span>
-                <span>Illustration schématique : aucun projet, partenaire ni montant réel.</span>
+                <span>
+                    Photo : Le Plateau, Abidjan — RyansWorld,{' '}
+                    <a href="https://commons.wikimedia.org/wiki/File:Plateau_2010,_Abidjan.jpg" className="underline underline-offset-2" target="_blank" rel="noreferrer">
+                        Wikimedia Commons
+                    </a>
+                    ,{' '}
+                    <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" className="underline underline-offset-2" target="_blank" rel="noreferrer">
+                        CC BY-SA 3.0
+                    </a>
+                </span>
             </footer>
         </div>
     );
