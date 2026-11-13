@@ -3,9 +3,9 @@ import { type ReactNode } from 'react';
 
 // Orange field for the areas the photo does not cover on small screens.
 const FIELD = 'linear-gradient(118deg, #A84D00 0%, #CF6200 34%, #F47F00 66%, #FF9F33 100%)';
-// Photo: « Tour F en construction, Le Plateau, Abidjan », Zaizone, Wikimedia Commons, CC BY-SA 4.0 — credited in the footer.
-// The administrative city towers (ministries) and a public building under construction: public investment at work.
-const PHOTO = '/brand/abidjan-tour-f.jpg';
+// Photo: « Abidjan Plateau » (January 2025), aerial view of the Plateau business district taken from Tour F,
+// with Treichville, the port and the ocean behind. Wikimedia Commons, CC0 (public domain) — credited anyway.
+const PHOTO = '/brand/abidjan-plateau-aerien.jpg';
 
 /** Green wave with a white thread along the bottom edge (Côte d'Ivoire colours, not flag stripes). */
 function Wave() {
@@ -26,8 +26,8 @@ function Wave() {
 
 /**
  * One continuous entry scene shared by sign-in and two-factor screens, in Côte d'Ivoire colours.
- * ≥ 1024 px: orange field carrying the form; full-height photo on the right whose left edge melts into the orange;
- * green wave at the bottom.
+ * ≥ 1024 px: full-screen aerial photo of the Plateau under an orange veil that carries the form on the left and
+ * clears toward the business district; green wave at the bottom.
  * < 1024 px: the photo as a top band fading into the orange field, the form below.
  */
 export function EntryCanvas({ title, children }: { title: string; children: ReactNode }) {
@@ -37,20 +37,19 @@ export function EntryCanvas({ title, children }: { title: string; children: Reac
 
             <div className="absolute inset-0 -z-10">
                 <div className="fixed inset-0 hidden lg:block">
-                    <div className="absolute inset-y-0 right-0 w-[58%] [mask-image:linear-gradient(to_right,transparent_0%,black_30%)]">
-                        <img src={PHOTO} alt="" className="h-full w-full object-cover object-[78%_30%]" />
-                        {/* warm grade so the photo sits in the orange/white/green palette */}
-                        <div className="absolute inset-0 bg-[#F47F00]/18 mix-blend-multiply" />
-                    </div>
+                    <img src={PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover object-[60%_40%]" />
+                    {/* warm grade so the photo sits in the orange/white/green palette */}
+                    <div className="absolute inset-0 bg-[#F47F00]/14 mix-blend-multiply" />
+                    <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(150,66,0,0.95)_0%,rgba(196,92,0,0.9)_27%,rgba(236,118,0,0.62)_44%,rgba(244,127,0,0.2)_60%,rgba(244,127,0,0)_76%)]" />
                     <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[rgba(120,50,0,0.3)] to-transparent" />
                     <Wave />
                 </div>
                 <div className="absolute inset-x-0 top-0 hidden aspect-[16/9] [mask-image:linear-gradient(to_bottom,black_60%,transparent)] sm:block lg:hidden">
-                    <img src={PHOTO} alt="" className="h-full w-full object-cover object-[70%_22%]" />
+                    <img src={PHOTO} alt="" className="h-full w-full object-cover object-[40%_50%]" />
                     <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[rgba(120,50,0,0.45)] to-transparent" />
                 </div>
                 <div className="absolute inset-x-0 top-0 aspect-square [mask-image:linear-gradient(to_bottom,black_55%,transparent)] sm:hidden">
-                    <img src={PHOTO} alt="" className="h-full w-full object-cover object-[72%_20%]" />
+                    <img src={PHOTO} alt="" className="h-full w-full object-cover object-[38%_55%]" />
                     <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[rgba(120,50,0,0.45)] to-transparent" />
                 </div>
             </div>
@@ -87,14 +86,11 @@ export function EntryCanvas({ title, children }: { title: string; children: Reac
             <footer className="flex flex-col gap-1 rounded-t-[36px] bg-gradient-to-r from-[#006B32] via-[#00843D] to-[#009A44] px-6 pt-5 pb-5 text-[0.74rem] font-medium text-white md:flex-row md:justify-between md:px-10 lg:absolute lg:inset-x-0 lg:bottom-0 lg:rounded-none lg:bg-none lg:pb-6">
                 <span>Direction Générale des Financements · Direction du Suivi et de l’Évaluation des Projets et Programmes</span>
                 <span>
-                    Photo : Tour F en construction, Le Plateau, Abidjan — Zaizone,{' '}
-                    <a href="https://commons.wikimedia.org/wiki/File:Tour_F_en_construction,_Le_Plateau,_Abidjan,_C%C3%B4te_d%27Ivoire.jpg" className="underline underline-offset-2" target="_blank" rel="noreferrer">
+                    Photo : le Plateau vu depuis la Tour F, janvier 2025 —{' '}
+                    <a href="https://commons.wikimedia.org/wiki/File:Abidjan_Plateau.png" className="underline underline-offset-2" target="_blank" rel="noreferrer">
                         Wikimedia Commons
                     </a>
-                    ,{' '}
-                    <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" className="underline underline-offset-2" target="_blank" rel="noreferrer">
-                        CC BY-SA 4.0
-                    </a>
+                    , domaine public (CC0)
                 </span>
             </footer>
         </div>
