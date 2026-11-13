@@ -29,8 +29,8 @@ export function AppSidebar() {
     const top = navigation.filter((item) => !item.lot);
 
     return (
-        <Sidebar collapsible="icon" variant="sidebar" className="border-r border-dgf-rule">
-            <SidebarHeader className="border-b border-dgf-rule px-3 py-3">
+        <Sidebar collapsible="icon" variant="sidebar" className="border-r-0">
+            <SidebarHeader className="border-b border-white/15 px-3 py-4">
                 <Link href="/dashboard" prefetch className="flex items-center gap-2.5 rounded outline-offset-2" aria-label="Accueil de la plateforme DGF">
                     <AppLogo />
                 </Link>
@@ -50,8 +50,8 @@ export function AppSidebar() {
                     if (!items.length) return null;
                     return (
                         <SidebarGroup key={group.lot} className="py-1.5">
-                            <SidebarGroupLabel className="h-6 gap-2 text-[0.65rem] font-semibold tracking-[0.12em] text-dgf-muted uppercase">
-                                <span className="text-dgf-orange-ink">{group.lot}</span>
+                            <SidebarGroupLabel className="h-6 gap-2 text-[0.65rem] font-semibold tracking-[0.12em] text-white/80 uppercase">
+                                <span className="rounded-full bg-white/20 px-1.5 py-px text-white">{group.lot}</span>
                                 {group.title}
                             </SidebarGroupLabel>
                             <SidebarMenu>
@@ -71,7 +71,7 @@ export function AppSidebar() {
                     );
                 })}
             </SidebarContent>
-            <SidebarFooter className="border-t border-dgf-rule">
+            <SidebarFooter className="border-t border-white/20">
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
@@ -85,10 +85,9 @@ function NavLink({ href, title, active, mark, planned = false }: { href: string;
             isActive={active}
             tooltip={planned ? `${title} — planifié` : title}
             className={cn(
-                'relative h-8 rounded-sm text-[0.84rem] text-dgf-ink',
-                'data-[active=true]:bg-dgf-orange-soft data-[active=true]:font-semibold data-[active=true]:text-dgf-ink',
-                'data-[active=true]:before:absolute data-[active=true]:before:inset-y-1 data-[active=true]:before:-left-2 data-[active=true]:before:w-[3px] data-[active=true]:before:bg-dgf-orange',
-                planned && 'text-dgf-muted',
+                'relative h-9 rounded-full text-[0.86rem] text-white hover:bg-white/14 hover:text-white',
+                'data-[active=true]:bg-white data-[active=true]:font-bold data-[active=true]:text-[#9a4600] data-[active=true]:shadow-[0_6px_16px_-8px_rgba(60,20,0,0.7)]',
+                planned && 'text-white/70',
             )}
         >
             <Link href={href} prefetch={!planned}>
@@ -96,13 +95,13 @@ function NavLink({ href, title, active, mark, planned = false }: { href: string;
                     aria-hidden
                     className={cn(
                         'dgf-num flex w-5 shrink-0 justify-center font-mono text-[0.68rem] font-semibold',
-                        active ? 'text-dgf-orange-ink' : planned ? 'text-dgf-stone' : 'text-dgf-muted',
+                        active ? 'text-[#00783a]' : planned ? 'text-white/55' : 'text-white/80',
                     )}
                 >
                     {mark}
                 </span>
                 <span className="truncate">{title}</span>
-                {planned && <span className="ml-auto text-[0.6rem] font-semibold tracking-wide text-dgf-muted uppercase group-data-[collapsible=icon]:hidden">Planifié</span>}
+                {planned && <span className="ml-auto rounded-full bg-white/15 px-1.5 text-[0.58rem] font-semibold tracking-wide text-white/85 uppercase group-data-[collapsible=icon]:hidden">Planifié</span>}
             </Link>
         </SidebarMenuButton>
     );

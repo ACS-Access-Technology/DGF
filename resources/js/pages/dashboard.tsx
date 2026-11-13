@@ -51,10 +51,10 @@ export default function Dashboard(props: Props) {
 
     const ledger: LedgerItem[] = [
         { label: 'Enveloppe des financements', value: moneyShort(totals.envelope), unit: 'FCFA', note: `${totals.active} projets actifs sur ${totals.projects}`, href: '/projets' },
-        { label: 'Décaissé cumulé', value: moneyShort(totals.disbursed), unit: 'FCFA', note: <>Taux cumulé <strong className="text-dgf-ink">{pct(totals.rate, 1)}</strong></> },
+        { label: 'Décaissé cumulé', tone: 'green', value: moneyShort(totals.disbursed), unit: 'FCFA', note: <>Taux cumulé <strong className="text-dgf-ink">{pct(totals.rate, 1)}</strong></> },
         { label: 'Reste à décaisser', value: moneyShort(totals.remaining), unit: 'FCFA', note: 'Hors contrepartie de l’État' },
-        { label: 'Exécution physique', value: totals.physical === null ? '—' : String(totals.physical).replace('.', ','), unit: '%', note: 'Moyenne simple, indicative' },
-        { label: 'Alertes ouvertes', value: alertCount, note: alertCount ? 'À prendre en compte' : 'Aucune en attente', href: '/alertes' },
+        { label: 'Exécution physique', tone: 'green', value: totals.physical === null ? '—' : String(totals.physical).replace('.', ','), unit: '%', note: 'Moyenne simple, indicative' },
+        { label: 'Alertes ouvertes', tone: alertCount ? 'alert' : 'green', value: alertCount, note: alertCount ? 'À prendre en compte' : 'Aucune en attente', href: '/alertes' },
     ];
 
     return (
@@ -66,10 +66,10 @@ export default function Dashboard(props: Props) {
                     meta={<>Situation au {props.asOf} · contre-valeur FCFA, taux de change datés</>}
                     actions={
                         <>
-                            <button type="button" onClick={() => window.print()} className="no-print inline-flex h-9 items-center gap-2 rounded-sm border border-dgf-line bg-white px-3 text-sm font-medium text-dgf-ink hover:border-dgf-orange">
+                            <button type="button" onClick={() => window.print()} className="no-print inline-flex h-10 items-center gap-2 rounded-full bg-white/90 px-4 text-sm font-semibold text-dgf-ink shadow-sm hover:bg-white">
                                 <Printer className="size-4" /> Imprimer / PDF
                             </button>
-                            <Link href="/projets" className="inline-flex h-9 items-center gap-2 rounded-sm bg-dgf-orange px-3 text-sm font-semibold text-dgf-ink hover:bg-dgf-orange-deep">
+                            <Link href="/projets" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#00783A] px-4 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(0,80,40,0.9)] hover:bg-[#006B32]">
                                 Portefeuille <ArrowRight className="size-4" />
                             </Link>
                         </>

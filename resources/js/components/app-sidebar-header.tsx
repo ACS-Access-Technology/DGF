@@ -15,7 +15,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
     };
 
     return (
-        <header className="sticky top-0 z-20 flex shrink-0 flex-col border-b border-dgf-rule bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+        <header className="sticky top-0 z-20 flex shrink-0 flex-col bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
             {announcement && (
                 <div role="status" className="border-b border-dgf-orange-soft bg-dgf-orange-wash px-4 py-2 text-sm text-dgf-ink md:px-6">
                     <strong className="font-semibold">{announcement.title}.</strong> {announcement.body}
@@ -45,7 +45,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                         value={q}
                         onChange={(event) => setQ(event.target.value)}
                         placeholder="Projet, convention, document…"
-                        className="h-9 w-64 rounded-sm border border-dgf-line bg-dgf-paper pr-3 pl-8 text-sm text-dgf-ink outline-none placeholder:text-dgf-muted focus:border-dgf-orange focus:bg-white lg:w-80"
+                        className="h-9 w-64 rounded-full border border-[#EADFD1] bg-[#FBF5EC] pr-3 pl-8 text-sm text-dgf-ink outline-none placeholder:text-dgf-muted focus:border-dgf-orange focus:bg-white lg:w-80"
                     />
                 </form>
                 <Link href="/recherche" className="rounded-sm p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink md:hidden" aria-label="Rechercher">
@@ -54,16 +54,18 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                 <HeaderCounter href="/alertes" label="Alertes ouvertes" count={unreadAlerts ?? 0} icon={<TriangleAlert className="size-4" />} />
                 <HeaderCounter href="/notifications" label="Notifications non lues" count={unreadNotifications} icon={<Bell className="size-4" />} />
             </div>
+            {/* orange → white → green hairline, the platform signature */}
+            <span aria-hidden className="h-[3px] w-full bg-gradient-to-r from-[#F47F00] via-[#FFE2C2] to-[#009A44]" />
         </header>
     );
 }
 
 function HeaderCounter({ href, label, count, icon }: { href: string; label: string; count: number; icon: React.ReactNode }) {
     return (
-        <Link href={href} className="relative rounded-sm p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink" aria-label={`${label} : ${count}`} title={label}>
+        <Link href={href} className="relative rounded-full p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink" aria-label={`${label} : ${count}`} title={label}>
             {icon}
             {count > 0 && (
-                <span className="dgf-num absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-dgf-orange px-1 text-[0.62rem] font-bold text-dgf-ink">
+                <span className="dgf-num absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-br from-[#C25B00] to-[#9A4600] px-1 text-[0.62rem] font-bold text-white">
                     {count > 99 ? '99+' : count}
                 </span>
             )}

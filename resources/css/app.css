@@ -79,7 +79,7 @@
 }
 
 :root {
-    --background: #fffcf8;
+    --background: #fbf5ec;
     --foreground: #202733;
     --card: #ffffff;
     --card-foreground: #202733;
@@ -105,14 +105,19 @@
     --chart-4: #202733;
     --chart-5: #687386;
     --radius: 0.375rem;
-    --sidebar-background: #ffffff;
-    --sidebar-foreground: #202733;
-    --sidebar-primary: #f47f00;
-    --sidebar-primary-foreground: #202733;
-    --sidebar-accent: #fff1e3;
-    --sidebar-accent-foreground: #a85300;
-    --sidebar-border: #f1ece4;
-    --sidebar-ring: #f47f00;
+    /* Sidebar: deep orange field (white text ≥ 4.6:1), ending in green — same colours as the entry screen */
+    --sidebar-background: #a84d00;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #a84d00;
+    --sidebar-accent: rgba(255, 255, 255, 0.14);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.18);
+    --sidebar-ring: #ffffff;
+}
+
+[data-sidebar='sidebar'] {
+    background: linear-gradient(180deg, #9a4600 0%, #b05000 38%, #b85500 82%, #00783a 100%);
 }
 
 /* Dark: warm charcoal, orange stays the accent. Selected for contrast, not auto-inverted. */
@@ -178,12 +183,18 @@
     }
     .dgf-eyebrow::before {
         content: '';
-        @apply inline-block size-2 shrink-0 bg-dgf-orange;
+        @apply inline-block size-2.5 shrink-0 rounded-full;
+        background: linear-gradient(135deg, #f47f00 0%, #f47f00 50%, #009a44 50%, #009a44 100%);
     }
 
     /* A ledger panel: white sheet, hairline border, no shadow stack. */
     .dgf-panel {
-        @apply rounded-md border border-dgf-line bg-white;
+        @apply rounded-2xl border border-[#f0e5d6] bg-white shadow-[0_1px_2px_rgba(120,60,0,0.05),0_14px_34px_-20px_rgba(120,60,0,0.35)];
+    }
+
+    /* Hero band: same orange field as the entry screen. White text sits on the deep-orange left side. */
+    .dgf-hero {
+        background: linear-gradient(118deg, #9a4600 0%, #c25b00 38%, #f47f00 76%, #ff9f33 100%);
     }
 
     /* Figures always tabular so columns of amounts align. */

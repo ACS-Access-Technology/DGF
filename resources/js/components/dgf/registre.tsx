@@ -7,13 +7,27 @@ import { type ReactNode } from 'react';
 
 export function PageHead({ eyebrow, title, meta, actions }: { eyebrow?: string; title: string; meta?: ReactNode; actions?: ReactNode }) {
     return (
-        <div className="flex flex-col gap-3 border-b border-dgf-rule pb-5 md:flex-row md:items-end md:justify-between">
-            <div className="min-w-0">
-                {eyebrow && <p className="dgf-eyebrow mb-2">{eyebrow}</p>}
-                <h1 className="dgf-title">{title}</h1>
-                {meta && <div className="mt-1.5 text-sm text-dgf-muted">{meta}</div>}
+        <div className="dgf-hero relative overflow-hidden rounded-3xl px-6 pt-6 pb-10 text-white shadow-[0_24px_48px_-28px_rgba(120,50,0,0.9)] md:px-8 md:pt-7">
+            <span aria-hidden className="absolute -top-24 -right-10 size-72 rounded-full bg-white/10" />
+            <span aria-hidden className="absolute top-10 right-56 size-28 rounded-full bg-white/[0.07]" />
+            <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div className="min-w-0">
+                    {eyebrow && (
+                        <p className="inline-flex items-center gap-2 rounded-full bg-[#00783A] px-3 py-1 text-[0.7rem] font-semibold tracking-[0.1em] text-white uppercase shadow-sm">
+                            <span aria-hidden className="size-1.5 rounded-full bg-white" />
+                            {eyebrow}
+                        </p>
+                    )}
+                    <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-bold tracking-tight [text-shadow:0_2px_14px_rgba(80,30,0,0.35)]">{title}</h1>
+                    {meta && <div className="mt-1.5 text-sm font-medium text-white/95">{meta}</div>}
+                </div>
+                {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
             </div>
-            {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+            {/* green wave with a white thread, as on the entry screen */}
+            <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-7 w-full" aria-hidden focusable="false">
+                <path d="M0 18 C 200 0, 420 36, 640 20 S 1000 2, 1200 16 V40 H0 Z" fill="#00843D" />
+                <path d="M0 12 C 200 -6, 420 30, 640 14 S 1000 -4, 1200 10" fill="none" stroke="#FFFFFF" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            </svg>
         </div>
     );
 }
@@ -21,11 +35,11 @@ export function PageHead({ eyebrow, title, meta, actions }: { eyebrow?: string; 
 export function Section({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
     return (
         <section className={cn('dgf-panel flex min-w-0 flex-col', className)}>
-            <header className="flex items-baseline justify-between gap-3 border-b border-dgf-rule px-4 py-3">
+            <header className="flex items-baseline justify-between gap-3 border-b border-[#F4ECE1] px-5 py-3.5">
                 <h2 className="dgf-eyebrow text-dgf-ink">{title}</h2>
                 {aside && <div className="text-xs text-dgf-muted">{aside}</div>}
             </header>
-            <div className="min-w-0 flex-1 p-4">{children}</div>
+            <div className="min-w-0 flex-1 p-5">{children}</div>
         </section>
     );
 }
@@ -134,7 +148,7 @@ export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<
 
 /* ------------------------------------------------------------------ Ledger strip (replaces KPI cards) */
 
-export type LedgerItem = { label: string; value: ReactNode; unit?: string; note?: ReactNode; href?: string };
+export type LedgerItem = { label: string; value: ReactNode; unit?: string; note?: ReactNode; href?: string; tone?: 'orange' | 'green' | 'alert' };
 
 export function LedgerStrip({ items }: { items: LedgerItem[] }) {
     return (
@@ -142,9 +156,18 @@ export function LedgerStrip({ items }: { items: LedgerItem[] }) {
             {items.map((item, i) => {
                 const inner = (
                     <>
-                        <dt className="text-[0.7rem] font-medium tracking-wide text-dgf-muted uppercase">{item.label}</dt>
+                        <dt className="flex items-center gap-2 text-[0.7rem] font-semibold tracking-wide text-dgf-muted uppercase">
+                            <span
+                                aria-hidden
+                                className={cn(
+                                    'h-4 w-1.5 rounded-full bg-gradient-to-b',
+                                    item.tone === 'green' ? 'from-[#1DB866] to-[#00783A]' : item.tone === 'alert' ? 'from-[#F97066] to-[#B42318]' : 'from-[#FF9F33] to-[#C25B00]',
+                                )}
+                            />
+                            {item.label}
+                        </dt>
                         <dd className="mt-1.5 flex items-baseline gap-1">
-                            <span className="dgf-num font-serif text-[1.7rem] leading-none font-semibold text-dgf-ink">{item.value}</span>
+                            <span className={cn('dgf-num font-serif text-[1.8rem] leading-none font-bold', item.tone === 'green' ? 'text-[#00783A]' : item.tone === 'alert' ? 'text-dgf-danger' : 'text-[#9A4600]')}>{item.value}</span>
                             {item.unit && <span className="text-xs font-medium text-dgf-muted">{item.unit}</span>}
                         </dd>
                         {item.note && <dd className="mt-1.5 text-xs text-dgf-muted">{item.note}</dd>}
@@ -177,7 +200,7 @@ export function ExecutionBar({ ceiling, disbursed, committed, compact = false }:
     const c = Math.max(Math.min(committed / safe, 1) - d, 0);
     const r = Math.max(1 - d - c, 0);
     const segments = [
-        { key: 'd', w: d, cls: 'bg-dgf-orange-deep', label: 'Décaissé', value: disbursed },
+        { key: 'd', w: d, cls: 'bg-gradient-to-r from-[#C25B00] to-[#F47F00]', label: 'Décaissé', value: disbursed },
         { key: 'c', w: c, cls: 'bg-dgf-orange-light', label: 'Engagé non décaissé', value: Math.max(committed - disbursed, 0) },
         { key: 'r', w: r, cls: 'bg-dgf-stone/60', label: 'Reste à décaisser', value: Math.max(ceiling - disbursed, 0) },
     ];
@@ -222,8 +245,8 @@ export function RankedBars({ rows, empty = 'Aucune donnée.' }: { rows: RankedRo
                             </span>
                             <span className="dgf-num shrink-0 text-xs font-semibold text-dgf-ink">{row.display}</span>
                         </div>
-                        <div className="mt-1 h-1.5 rounded-sm bg-dgf-rule">
-                            <div className="h-full rounded-sm bg-dgf-orange-deep transition-[width] duration-500" style={{ width: `${Math.max(width, 0.5)}%` }} />
+                        <div className="mt-1 h-2 rounded-full bg-[#F4ECE1]">
+                            <div className="h-full rounded-full bg-gradient-to-r from-[#C25B00] via-[#F47F00] to-[#FF9F33] transition-[width] duration-500" style={{ width: `${Math.max(width, 0.5)}%` }} />
                         </div>
                     </>
                 );
@@ -255,7 +278,7 @@ export function MonthlyColumns({ points }: { points: { period: string; label: st
                 {points.map((p, i) => (
                     <div key={p.period} className="group relative flex h-full flex-1 flex-col justify-end">
                         <div
-                            className={cn('rounded-t-[3px] transition-colors', i === last ? 'bg-dgf-orange' : 'bg-dgf-orange-deep/75 group-hover:bg-dgf-orange-deep')}
+                            className={cn('rounded-t-md bg-gradient-to-t transition-[filter]', i === last ? 'from-[#C25B00] to-[#FF9F33]' : 'from-[#C25B00]/80 to-[#F47F00]/80 group-hover:brightness-110')}
                             style={{ height: `${Math.max((p.value / max) * 100, 1)}%` }}
                         />
                         <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded bg-dgf-ink px-2 py-1 text-[0.7rem] whitespace-nowrap text-white group-hover:block">
