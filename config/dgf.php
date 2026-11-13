@@ -4,6 +4,7 @@ return [
     'institution' => 'Direction Générale des Financements',
     'structure' => 'Direction du Suivi et de l’Évaluation des Performances et des Projets et Programmes',
     'demo_password' => env('DEMO_PASSWORD', 'Demo-DGF-2026!'),
+    'demo_login' => (bool) env('DGF_DEMO_LOGIN', false),
 
     'statuses' => [
         'en_maturation' => 'En maturation',

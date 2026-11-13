@@ -8,6 +8,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(DgfSeeder::class);
+        $this->call([DgfSeeder::class, DemoPortfolioSeeder::class]);
     }
 }
