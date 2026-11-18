@@ -22,8 +22,8 @@ export default function Mails({ mails, filters, canCreate, stats }: any) {
                     <Stat label="En circuit" value={stats.circuit} />
                     <Stat label="Clos ou validés" value={stats.clos} />
                 </div>
-                <form onSubmit={(event) => { event.preventDefault(); router.get('/courriers', { q: new FormData(event.currentTarget).get('q'), direction: new FormData(event.currentTarget).get('direction') }); }} className="flex gap-2">
-                    <input name="q" defaultValue={filters.q ?? ''} className="rounded-md border px-3 py-2 text-sm" placeholder="Numéro ou objet" />
+                <form onSubmit={(event) => { event.preventDefault(); router.get('/courriers', { q: new FormData(event.currentTarget).get('q'), direction: new FormData(event.currentTarget).get('direction') }); }} className="flex flex-wrap gap-2">
+                    <input name="q" defaultValue={filters.q ?? ''} className="min-w-0 flex-1 rounded-md border px-3 py-2 text-sm" placeholder="Numéro ou objet" />
                     <select name="direction" defaultValue={filters.direction ?? ''} className="rounded-md border px-3 py-2 text-sm">
                         <option value="">Tous</option>
                         <option value="entrant">Entrant</option>
@@ -46,9 +46,9 @@ export default function Mails({ mails, filters, canCreate, stats }: any) {
                 )}
                 <div className="rounded-lg border bg-white">
                     {mails.data.map((mail: any) => (
-                        <Link key={mail.id} href={`/courriers/${mail.id}`} className="flex justify-between border-t px-3 py-2 text-sm first:border-t-0">
-                            <span>{mail.number} — {mail.subject}</span>
-                            <span className="text-dgf-muted">{mailStatuses[mail.status] ?? mail.status}</span>
+                        <Link key={mail.id} href={`/courriers/${mail.id}`} className="flex flex-wrap justify-between gap-x-3 border-t px-3 py-2 text-sm first:border-t-0">
+                            <span className="min-w-0 flex-1 break-words">{mail.number} — {mail.subject}</span>
+                            <span className="shrink-0 text-dgf-muted">{mailStatuses[mail.status] ?? mail.status}</span>
                         </Link>
                     ))}
                 </div>

@@ -114,7 +114,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                                 </span>
                                             </div>
                                         )}
-                                        <div className="mt-auto flex gap-2 border-t border-[#F1EFEA] pt-3">
+                                        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#F1EFEA] pt-3">
                                             {e.status === 'constitution' && can.update && (
                                                 <Btn icon={Send} className="flex-1" disabled={!e.complete} title={e.complete ? undefined : 'Pièces manquantes'} onClick={() => router.post(`/exonerations/${e.id}/transmettre`, {}, { preserveScroll: true })}>
                                                     Transmettre

@@ -170,7 +170,7 @@ function Deadlines({ items }: { items: Props['deadlines'] }) {
                                     <span className="dgf-num pt-0.5 text-sm font-semibold text-dgf-ink">{date(item.date)}</span>
                                     <span className="min-w-0">
                                         <span className="block truncate text-sm text-dgf-ink">{item.kind}</span>
-                                        <span className="block truncate text-xs text-dgf-muted">
+                                        <span className="block text-xs break-words text-dgf-muted">
                                             {item.code} · {item.reference} ·{' '}
                                             <span className={cn('font-semibold', overdue ? 'text-dgf-danger' : soon ? 'text-dgf-orange-ink' : '')}>{dueIn(item.date)}</span>
                                         </span>

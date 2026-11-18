@@ -163,7 +163,7 @@ function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<
                 )}
                 {can.update && (
                     <form
-                        className="mt-4 grid gap-2 border-t border-[#F1EFEA] pt-4 md:grid-cols-[minmax(0,1fr)_10rem_9.5rem_auto] md:items-end"
+                        className="mt-4 grid gap-2 border-t border-[#F1EFEA] pt-4 sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_10rem_9.5rem_auto] 2xl:items-end"
                         onSubmit={(e) => {
                             e.preventDefault();
                             decision.post(`/reunions/${m.id}/decisions`, { preserveScroll: true, onSuccess: () => decision.reset() });

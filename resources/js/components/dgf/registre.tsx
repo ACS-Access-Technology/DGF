@@ -286,9 +286,11 @@ export function RankedBars({ rows, empty = 'Aucune donnée.' }: { rows: RankedRo
                 const content = (
                     <>
                         <div className="flex items-baseline justify-between gap-3 text-sm">
-                            <span className="min-w-0 truncate text-dgf-ink">
-                                {row.label}
-                                {row.sub && <span className="ml-1.5 text-xs text-dgf-muted">{row.sub}</span>}
+                            <span className="flex min-w-0 items-baseline gap-1.5">
+                                <span className="min-w-0 truncate text-dgf-ink" title={row.label}>
+                                    {row.label}
+                                </span>
+                                {row.sub && <span className="shrink-0 text-xs text-dgf-muted">{row.sub}</span>}
                             </span>
                             <span className="dgf-num shrink-0 text-xs font-semibold text-dgf-ink">{row.display}</span>
                         </div>
@@ -300,7 +302,7 @@ export function RankedBars({ rows, empty = 'Aucune donnée.' }: { rows: RankedRo
                 return (
                     <li key={row.key}>
                         {row.href ? (
-                            <Link href={row.href} className="block rounded px-1 py-0.5 -mx-1 hover:bg-dgf-orange-wash" title={`${row.label} : ${row.display}`}>
+                            <Link href={row.href} className="block rounded py-0.5 hover:bg-dgf-orange-wash" title={`${row.label} : ${row.display}`}>
                                 {content}
                             </Link>
                         ) : (

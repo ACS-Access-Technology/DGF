@@ -105,7 +105,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                             {keys.slice(0, -1).map((k) => {
                                 const v = delays[k];
                                 return (
-                                    <li key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
+                                    <li key={k} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
                                         <span className="truncate text-dgf-ink">{stages[k]}</span>
                                         <span className="h-2.5 rounded-full bg-[#F1EFEA]">
                                             {v !== null && <span className={cn('block h-full rounded-full', v > 10 ? 'bg-gradient-to-r from-[#F97066] to-[#B42318]' : v > 0 ? 'bg-gradient-to-r from-[#E98735] to-[#D9772A]' : 'bg-dgf-green')} style={{ width: `${(Math.abs(v) / maxDelay) * 100}%` }} />}
@@ -132,8 +132,8 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                             <ul className="-my-1 divide-y divide-[#F1EFEA]">
                                 {[...anos].sort((a, b) => Number(!!a.answered_on) - Number(!!b.answered_on) || b.elapsed - a.elapsed).map((a) => (
                                     <li key={a.id} className="grid gap-1.5 py-2.5">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <p className="min-w-0 truncate text-sm font-medium">
+                                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                                            <p className="min-w-0 flex-1 text-sm font-medium break-words">
                                                 <span className={cn('mr-2 rounded-md px-1.5 py-0.5 text-[0.62rem] font-bold', a.authority === 'PTF' ? 'bg-[#273142] text-white' : 'bg-dgf-green-soft text-dgf-green-ink')}>{a.authority}</span>
                                                 {a.subject} · <span className="font-mono text-xs text-dgf-muted">{a.market.reference}</span>
                                             </p>
@@ -152,7 +152,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                                                 <Tag tone={a.late ? 'danger' : 'warn'}>{a.late ? 'En retard' : 'En attente'}</Tag>
                                             )}
                                         </div>
-                                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                                        <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3">
                                             <span className="relative h-2 rounded-full bg-[#F1EFEA]">
                                                 <span className={cn('absolute inset-y-0 left-0 rounded-full', a.late ? 'bg-dgf-danger' : a.answered_on ? 'bg-dgf-green' : 'bg-dgf-orange')} style={{ width: `${Math.min(a.elapsed / (a.target * 1.6), 1) * 100}%` }} />
                                                 <span aria-hidden className="absolute -top-1 bottom-[-4px] w-0.5 bg-[#273142]/60" style={{ left: `${(1 / 1.6) * 100}%` }} title="Délai cible" />
@@ -191,7 +191,7 @@ function MarketDetail({ market: m, stages, can, onClose }: { market: Market; sta
                             const actual = m.actual[k];
                             const gap = planned && actual ? Math.round((new Date(actual).getTime() - new Date(planned).getTime()) / 86400000) : null;
                             return (
-                                <li key={k} className="grid grid-cols-[1.5rem_9rem_minmax(0,1fr)] items-center gap-3 text-sm">
+                                <li key={k} className="grid grid-cols-[1.5rem_minmax(0,9rem)_minmax(0,1fr)] items-center gap-3 text-sm">
                                     <span className={cn('flex size-6 items-center justify-center rounded-full text-[0.65rem] font-bold', i < reach ? 'bg-dgf-green text-white' : i === reach ? 'bg-dgf-orange text-dgf-ink' : 'bg-[#F1EFEA] text-dgf-muted')}>{i + 1}</span>
                                     <span className={cn('truncate', i === reach && 'font-bold')}>{stages[k]}</span>
                                     <span className="flex flex-wrap gap-x-3 text-xs text-dgf-muted">

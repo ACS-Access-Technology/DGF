@@ -5,16 +5,16 @@ import { Link, router } from '@inertiajs/react';
 export default function Alerts({ alerts, rules, canConfigure }: any) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Alertes', href: '/alertes' }]}>
-            <div className="grid gap-4 p-4 lg:grid-cols-[1fr_280px]">
+            <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_280px]">
                 <section className="rounded-lg border bg-white">
                     {alerts.map((alert: any) => (
-                        <article key={alert.id} className="flex items-start justify-between gap-3 border-b px-4 py-3 text-sm">
-                            <div>
+                        <article key={alert.id} className="flex flex-wrap items-start justify-between gap-3 border-b px-4 py-3 text-sm">
+                            <div className="min-w-0 flex-1">
                                 <p className="font-medium">{alert.subject}</p>
                                 <p>{alert.message}</p>
                                 <p className="text-dgf-muted">{alert.project?.code} · {alert.status}</p>
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 {alert.project && <Link className="text-dgf-orange" href={`/projets/${alert.project.id}`}>Fiche</Link>}
                                 <Button size="sm" variant="outline" onClick={() => router.post(`/alertes/${alert.id}`, { status: 'prise_en_compte' })}>Prendre en compte</Button>
                                 <Button size="sm" variant="outline" onClick={() => router.post(`/alertes/${alert.id}`, { status: 'traitee' })}>Traiter</Button>
