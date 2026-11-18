@@ -2,7 +2,10 @@
 
 ## 18/11/2026 — état
 
-Fait et commité (branche `feature/design-system-dgf`, 52 tests au vert) :
+Fait et commité (branche `feature/design-system-dgf`, 58 tests au vert) :
+- Barre latérale blanche à icônes (repli, badges, carte d'aide, survol orange/vert alterné, variante sombre lumineuse) ; plus d'icône IA ; grades du cycle de vie foncés.
+- Indicateurs refaits (`IndicatorController` + `pages/indicateurs/index.tsx`, `IndicatorsTest`) : 8 filtres, vues financière/opérationnelle, jauges, prévu/réalisé, courbe cumulée, carte de chaleur, comparaisons, forage, référentiel avec historique, CSV filtré, PDF par impression.
+- Courriers refaits (`App\Services\Mailroom`, migration `2026_11_18_200000`, `DemoMailroomSeeder`, `CorrespondenceTest`) : registres, tableau de bord, imputation multiple, réaffectation motivée, traitement par agent, visa, modèles, envoi, accusé imprimable, rappels `dgf:courriers`. Hypothèses Q17 à Q21.
 - Palette adoucie (orange `#E98735`/`#F19A50`, vert `#27865B`, fond `#F8F7F4`, texte encre sur orange pour l'AA). **Ne pas revenir au brun foncé, ne pas tout passer en blanc** (demande explicite).
 - Débordements : détecteur automatique `overflow.cjs` (scratchpad) ; aucune page du menu ne déborde à 1920/1600/1366/1024/768/390.
 - Modules 10 (cartographie), 11 à 15 (rapports, présences, RH, logistique, informatique) réels : migration `2026_11_18_100000`, contrôleurs, `DemoP3Seeder`, `P3RulesTest`.
@@ -11,8 +14,8 @@ Fait et commité (branche `feature/design-system-dgf`, 52 tests au vert) :
 
 **Reste de la demande « quatre modules » (à faire dans cet ordre) :**
 1. Projets : fiche projet en onglets (aperçu, conventions + composition du financement, PTBA, exécution financière, conditions, risques, documents/parties prenantes/courriers liés, clôture, frise du cycle de vie). Le serveur (`ProjectController@show` et actions) existe ; seule `pages/projets/show.tsx` (244 lignes, ancien style) est à refaire.
-2. Indicateurs : filtres (période, projet, programme, bailleur, ministère, secteur, statut, zone), vues financière/opérationnelle, courbes, cartes de chaleur, forage bailleur → convention → projet → décaissements, référentiel avec historique, exports PDF/Excel/CSV. Indicateurs 6 et 10 restent « méthode à arbitrer ».
-3. Courriers : registres entrant/sortant/interne, accusé de réception, références multiples (COU-04), imputation multiple et réaffectation historisée, notes internes avec circuit, modèles, suivi d'envoi, tableau de bord et délais par service, notifications (imputation, échéance, retard, validation, clôture). Pas de signature qualifiée (COU-10 : prestataire agréé requis).
+2. ~~Indicateurs~~ (fait) : filtres (période, projet, programme, bailleur, ministère, secteur, statut, zone), vues financière/opérationnelle, courbes, cartes de chaleur, forage bailleur → convention → projet → décaissements, référentiel avec historique, exports PDF/Excel/CSV. Indicateurs 6 et 10 restent « méthode à arbitrer ».
+3. ~~Courriers~~ (fait) : registres entrant/sortant/interne, accusé de réception, références multiples (COU-04), imputation multiple et réaffectation historisée, notes internes avec circuit, modèles, suivi d'envoi, tableau de bord et délais par service, notifications (imputation, échéance, retard, validation, clôture). Pas de signature qualifiée (COU-10 : prestataire agréé requis).
 4. Alertes : sévérité, catégories (projet, financement, marchés/ANO, courriers, indicateurs, recommandations), détail avec historique, affectation, action corrective, statuts nouvelle/prise en compte/traitée, unicité, synthèse hebdomadaire **filtrée par périmètre** (corrige le défaut D-01) avec journal des envois.
 5. Intégrations croisées et traversée finale par profil.
 
