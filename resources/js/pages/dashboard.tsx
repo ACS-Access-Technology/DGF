@@ -1,9 +1,10 @@
-import { DemoNotice, Empty, ExecutionBar, LedgerStrip, LifecycleThread, MonthlyColumns, PageHead, RankedBars, Section, StatusPill, Tag, type LedgerItem } from '@/components/dgf/registre';
+import { DemoNotice, Empty, ExecutionBar, LifecycleThread, MonthlyColumns, PageHead, RankedBars, Section, StatusPill, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, ChevronDown, LayoutDashboard, Printer } from 'lucide-react';
+import { Kpi, Ring, Spark } from '@/components/dgf/kpi';
+import { Activity, ArrowRight, BellRing, ChevronDown, HandCoins, Hourglass, Landmark, LayoutDashboard, Printer } from 'lucide-react';
 import { useState } from 'react';
 
 type Profile = 'dg' | 'directeur' | 'sous_directeur' | 'chef_projet' | 'suivi' | 'superviseur' | 'externe' | 'standard';
@@ -50,14 +51,6 @@ export default function Dashboard(props: Props) {
     const strategic = profile === 'dg' || profile === 'superviseur';
     const manager = profile === 'directeur' || profile === 'sous_directeur';
 
-    const ledger: LedgerItem[] = [
-        { label: 'Enveloppe des financements', value: moneyShort(totals.envelope), unit: 'FCFA', note: `${totals.active} projets actifs sur ${totals.projects}`, href: '/projets' },
-        { label: 'Décaissé cumulé', tone: 'green', value: moneyShort(totals.disbursed), unit: 'FCFA', note: <>Taux cumulé <strong className="text-dgf-ink">{pct(totals.rate, 1)}</strong></> },
-        { label: 'Reste à décaisser', value: moneyShort(totals.remaining), unit: 'FCFA', note: 'Hors contrepartie de l’État' },
-        { label: 'Exécution physique', tone: 'green', value: totals.physical === null ? '—' : String(totals.physical).replace('.', ','), unit: '%', note: 'Moyenne simple, indicative' },
-        { label: 'Alertes ouvertes', tone: alertCount ? 'alert' : 'green', value: alertCount, note: alertCount ? 'À prendre en compte' : 'Aucune en attente', href: '/alertes' },
-    ];
-
     return (
         <AppLayout breadcrumbs={[{ title: 'Tableau de bord', href: '/dashboard' }]}>
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
@@ -79,7 +72,7 @@ export default function Dashboard(props: Props) {
                 />
                 {props.demo && <DemoNotice />}
 
-                <LedgerStrip items={ledger} />
+                <Kpis {...props} />
 
                 {profile !== 'externe' && (
                     <Section title="Trajectoire du portefeuille" aside="Cliquer un statut pour ouvrir la liste filtrée">
@@ -151,6 +144,48 @@ export default function Dashboard(props: Props) {
                 {(strategic || manager) && <Portfolio rows={props.portfolio} />}
             </div>
         </AppLayout>
+    );
+}
+
+/** The five headline figures as cards: icon chip, big number, and a small visual that explains it. */
+function Kpis({ totals, alertCount, monthly, byStatus }: Props) {
+    const env = Number(totals.envelope) || 0;
+    const share = (v: string) => (env > 0 ? (Number(v) / env) * 100 : 0);
+    const last = monthly.slice(-6);
+    const running = (byStatus.en_vigueur ?? 0) + (byStatus.en_execution ?? 0);
+    return (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <Kpi icon={Landmark} tone="orange" label="Enveloppe des financements" href="/projets" value={moneyShort(totals.envelope)} unit="FCFA" note={`${totals.active} projets actifs sur ${totals.projects}`}>
+                <div className="flex h-2 overflow-hidden rounded-full bg-white ring-1 ring-[#F2D3B4]" aria-hidden>
+                    <span className="bg-[#27865B]" style={{ width: `${share(totals.disbursed)}%` }} />
+                    <span className="bg-[#F19A50]" style={{ width: `${Math.max(share(totals.committed) - share(totals.disbursed), 0)}%` }} />
+                </div>
+                <p className="mt-1.5 flex flex-wrap justify-between gap-x-2 text-[0.68rem] text-dgf-muted">
+                    <span><i className="mr-1 inline-block size-2 rounded-full bg-[#27865B]" />décaissé</span>
+                    <span><i className="mr-1 inline-block size-2 rounded-full bg-[#F19A50]" />engagé</span>
+                    <span><i className="mr-1 inline-block size-2 rounded-full bg-white ring-1 ring-[#E3C9A8]" />reste</span>
+                </p>
+            </Kpi>
+            <Kpi icon={HandCoins} tone="green" label="Décaissé cumulé" value={moneyShort(totals.disbursed)} unit="FCFA" note={<>taux cumulé <b className="text-[#1F6E4A]">{pct(totals.rate, 1)}</b></>} aside={<Ring value={totals.rate === null ? null : Number(totals.rate)} color="#27865B" />}>
+                <Spark points={last.map((m) => m.value)} from={last[0]?.label} to={last.at(-1)?.label} />
+            </Kpi>
+            <Kpi icon={Hourglass} tone="orange" label="Reste à décaisser" value={moneyShort(totals.remaining)} unit="FCFA" note="hors contrepartie de l’État" aside={<Ring value={share(totals.remaining)} color="#E98735" />}>
+                <p className="rounded-xl bg-[#FFF1E5] px-2.5 py-1.5 text-[0.7rem] text-[#9C5118]">
+                    <b>{pct(share(totals.remaining))}</b> de l’enveloppe reste à mobiliser
+                </p>
+            </Kpi>
+            <Kpi icon={Activity} tone="green" label="Exécution physique" value={totals.physical === null ? '—' : String(totals.physical).replace('.', ',')} unit="%" note="moyenne simple, indicative" aside={<Ring value={totals.physical} color="#1F6E4A" />}>
+                <p className="rounded-xl bg-[#EAF5EE] px-2.5 py-1.5 text-[0.7rem] text-[#1F6E4A]">
+                    <b>{running}</b> projet(s) en vigueur ou en exécution
+                </p>
+            </Kpi>
+            <Kpi icon={BellRing} tone={alertCount ? 'alert' : 'green'} label="Alertes ouvertes" href="/alertes" value={alertCount} note={alertCount ? 'à prendre en compte' : 'aucune en attente'}>
+                <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] font-semibold', alertCount ? 'bg-[#FDECEA] text-[#B42318]' : 'bg-[#EAF5EE] text-[#1F6E4A]')}>
+                    <span className={cn('size-1.5 rounded-full', alertCount ? 'animate-pulse bg-[#B42318]' : 'bg-[#27865B]')} />
+                    {alertCount ? 'Ouvrir le centre d’alertes' : 'Situation maîtrisée'}
+                </span>
+            </Kpi>
+        </div>
     );
 }
 
