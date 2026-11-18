@@ -53,8 +53,8 @@ export default function Meetings({ bodies, meetings, projects, can }: Props) {
                     <StatTile icon={Users} label="Émargements" value={meetings.reduce((a, m) => a + m.attendees.length, 0)} note="feuilles de présence numériques" tone="ink" />
                 </div>
 
-                <div className="grid gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
-                    <div className="flex flex-col gap-4">
+                <div className="grid gap-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+                    <div className="flex min-w-0 flex-col gap-4">
                         <Agenda title="À venir" items={upcoming} bodies={bodies} selected={selected} onSelect={setSelected} />
                         <Agenda title="Passées" items={past} bodies={bodies} selected={selected} onSelect={setSelected} />
                         {can.create && <NewMeeting bodies={bodies} projects={projects} />}
@@ -77,14 +77,14 @@ function Agenda({ title, items, bodies, selected, onSelect }: { title: string; i
                         const d = dt(m.starts_at);
                         return (
                             <li key={m.id}>
-                                <button type="button" onClick={() => onSelect(m.id)} className={cn('flex w-full min-w-0 items-center gap-3 rounded-2xl border p-2.5 text-left transition', selected === m.id ? 'border-dgf-orange bg-dgf-orange-wash' : 'border-transparent hover:bg-[#FFFBF6]')}>
-                                    <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-gradient-to-b from-[#BB5F1E] to-[#974A14] py-1 text-white">
+                                <button type="button" onClick={() => onSelect(m.id)} className={cn('flex w-full min-w-0 items-center gap-3 rounded-2xl border p-2.5 text-left transition', selected === m.id ? 'border-dgf-orange bg-dgf-orange-wash' : 'border-transparent hover:bg-[#FAF9F6]')}>
+                                    <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-[#FFF1E5] py-1 text-[#9C5118]">
                                         <span className="text-[0.6rem] font-semibold uppercase">{d.toLocaleDateString('fr-FR', { month: 'short' })}</span>
                                         <span className="font-serif text-lg leading-none font-bold">{d.getDate()}</span>
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-sm font-semibold">{m.title.replace(/ — édition de démonstration$/u, '')}</span>
-                                        <span className="block truncate text-xs text-dgf-muted">
+                                        <span className="line-clamp-2 text-sm leading-snug font-semibold break-words" title={m.title}>{m.title.replace(/ — édition de démonstration$/u, '')}</span>
+                                        <span className="block text-xs break-words text-dgf-muted">
                                             {bodies[m.body]} · {d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                     </span>
@@ -116,13 +116,13 @@ function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<
                     {m.project && <span className="font-mono">{m.project.code}</span>}
                 </p>
                 {m.agenda && (
-                    <div className="mt-4 rounded-2xl bg-[#FFFBF6] p-4">
-                        <p className="mb-1 text-xs font-bold tracking-wide text-[#9A4C14] uppercase">Ordre du jour</p>
-                        <p className="text-sm whitespace-pre-line text-[#5A3A1A]">{m.agenda}</p>
+                    <div className="mt-4 rounded-2xl bg-[#FAF9F6] p-4">
+                        <p className="mb-1 text-xs font-bold tracking-wide text-[#9C5118] uppercase">Ordre du jour</p>
+                        <p className="text-sm whitespace-pre-line text-[#4A5363]">{m.agenda}</p>
                     </div>
                 )}
                 {m.minutes && (
-                    <div className="mt-3 rounded-2xl border border-[#BFE3CD] bg-dgf-green-soft p-4 text-sm text-dgf-green-ink">
+                    <div className="mt-3 rounded-2xl border border-[#CFE6D9] bg-dgf-green-soft p-4 text-sm text-dgf-green-ink">
                         <p className="mb-1 text-xs font-bold tracking-wide uppercase">Compte rendu</p>
                         {m.minutes}
                     </div>
@@ -140,7 +140,7 @@ function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<
                 {m.decisions.length === 0 ? (
                     <Empty>Aucune décision enregistrée.</Empty>
                 ) : (
-                    <ul className="-my-1 divide-y divide-[#F4ECE1]">
+                    <ul className="-my-1 divide-y divide-[#F1EFEA]">
                         {m.decisions.map((d) => (
                             <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                                 <div className="min-w-0">
@@ -163,7 +163,7 @@ function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<
                 )}
                 {can.update && (
                     <form
-                        className="mt-4 grid gap-2 border-t border-[#F4ECE1] pt-4 md:grid-cols-[minmax(0,1fr)_10rem_9.5rem_auto] md:items-end"
+                        className="mt-4 grid gap-2 border-t border-[#F1EFEA] pt-4 md:grid-cols-[minmax(0,1fr)_10rem_9.5rem_auto] md:items-end"
                         onSubmit={(e) => {
                             e.preventDefault();
                             decision.post(`/reunions/${m.id}/decisions`, { preserveScroll: true, onSuccess: () => decision.reset() });
@@ -184,19 +184,19 @@ function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<
                     ) : (
                         <ul className="grid gap-1.5 sm:grid-cols-2">
                             {m.attendees.map((a) => (
-                                <li key={a.name} className="flex items-center justify-between gap-2 rounded-xl border border-[#F4ECE1] px-3 py-2 text-sm">
+                                <li key={a.name} className="flex items-center justify-between gap-2 rounded-xl border border-[#F1EFEA] px-3 py-2 text-sm">
                                     <span className="min-w-0">
                                         <span className="block truncate font-medium">{a.name}</span>
                                         <span className="block text-xs text-dgf-muted">{a.organization}</span>
                                     </span>
-                                    <span className={cn('rounded-full px-2 py-0.5 text-[0.65rem] font-bold', a.method === 'qr' ? 'bg-[#202733] text-white' : 'bg-dgf-green-soft text-dgf-green-ink')}>{a.method === 'qr' ? 'QR' : 'compte'}</span>
+                                    <span className={cn('rounded-full px-2 py-0.5 text-[0.65rem] font-bold', a.method === 'qr' ? 'bg-[#273142] text-white' : 'bg-dgf-green-soft text-dgf-green-ink')}>{a.method === 'qr' ? 'QR' : 'compte'}</span>
                                 </li>
                             ))}
                         </ul>
                     )}
-                    <div className="rounded-2xl bg-gradient-to-br from-[#FFF4E8] to-[#FFE6CC] p-4 text-center">
-                        <QrCode className="mx-auto size-10 text-[#9A4C14]" />
-                        <p className="mt-2 text-xs font-semibold text-[#5A3A1A]">Émargement par lien ou QR code (PRE-02)</p>
+                    <div className="rounded-2xl bg-gradient-to-br from-[#FFF6EE] to-[#FFEBDA] p-4 text-center">
+                        <QrCode className="mx-auto size-10 text-[#9C5118]" />
+                        <p className="mt-2 text-xs font-semibold text-[#4A5363]">Émargement par lien ou QR code (PRE-02)</p>
                         <a href={checkin} className="dgf-link mt-1 block truncate text-[0.68rem]" title={checkin}>
                             Ouvrir le lien d’émargement
                         </a>

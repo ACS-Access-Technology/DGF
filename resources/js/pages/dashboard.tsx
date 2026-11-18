@@ -71,7 +71,7 @@ export default function Dashboard(props: Props) {
                             <button type="button" onClick={() => window.print()} className="no-print inline-flex h-10 items-center gap-2 rounded-full bg-white/85 px-4 text-sm font-semibold text-dgf-ink shadow-sm hover:bg-white">
                                 <Printer className="size-4" /> Imprimer / PDF
                             </button>
-                            <Link href="/projets" className="dgf-btn inline-flex h-10 items-center gap-2 bg-[#00783A] px-4 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(0,80,40,0.9)] hover:bg-[#006B32]">
+                            <Link href="/projets" className="dgf-btn inline-flex h-10 items-center gap-2 bg-[#27865B] px-4 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(0,80,40,0.9)] hover:bg-[#27865B]">
                                 Portefeuille <ArrowRight className="size-4" />
                             </Link>
                         </>
@@ -375,12 +375,12 @@ export function Portfolio({ rows }: { rows: Row[] }) {
                         </tbody>
                     </table>
                     {rows.length > PAGE && (
-                        <div className="flex items-center justify-between gap-3 border-t border-[#F4ECE1] bg-[#FFFBF6] px-4 py-2.5">
+                        <div className="flex items-center justify-between gap-3 border-t border-[#F1EFEA] bg-[#FAF9F6] px-4 py-2.5">
                             <button
                                 type="button"
                                 onClick={() => setExpanded((v) => !v)}
                                 aria-expanded={expanded}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-[#F3DFC8] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#9A4600] hover:border-dgf-orange"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#EFEEEA] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#9C5118] hover:border-dgf-orange"
                             >
                                 <ChevronDown className={cn('size-4 transition-transform', expanded && 'rotate-180')} />
                                 {expanded ? 'Voir moins' : `Voir plus (${rows.length - PAGE})`}

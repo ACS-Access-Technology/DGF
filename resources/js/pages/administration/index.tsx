@@ -49,7 +49,7 @@ type TabKey = 'overview' | 'users' | 'requests' | 'referentials' | 'rates' | 'ci
 const STATUS: Record<Account['status'], { label: string; cls: string }> = {
     active: { label: 'Actif', cls: 'bg-dgf-green-soft text-dgf-green-ink' },
     suspended: { label: 'Suspendu', cls: 'bg-dgf-warn-soft text-dgf-warn' },
-    disabled: { label: 'Désactivé', cls: 'bg-[#F3F1EC] text-dgf-muted' },
+    disabled: { label: 'Désactivé', cls: 'bg-[#F1EFEA] text-dgf-muted' },
 };
 const SCOPES: Record<string, string> = { global: 'Global', project: 'Projet', donor: 'Bailleur', sector: 'Secteur', ministry: 'Ministère' };
 const EXTERNAL = ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf'];
@@ -128,7 +128,7 @@ function Overview({ users, roles, referentials, types, interfaces, jobs, pending
                         {byType.map((t) => (
                             <li key={t.key} className="flex items-center justify-between gap-3 text-sm">
                                 <span className="text-dgf-ink">{t.label}</span>
-                                <span className="dgf-num rounded-full bg-[#F4ECE1] px-2 text-xs font-semibold text-[#9A4C14]">{t.count}</span>
+                                <span className="dgf-num rounded-full bg-[#F1EFEA] px-2 text-xs font-semibold text-[#9C5118]">{t.count}</span>
                             </li>
                         ))}
                     </ul>
@@ -136,7 +136,7 @@ function Overview({ users, roles, referentials, types, interfaces, jobs, pending
                 <Section title="Interfaces externes" aside="ADM-14 · état des échanges">
                     <ul className="grid gap-2">
                         {interfaces.map((i) => (
-                            <li key={i.name} className="flex items-center justify-between gap-3 rounded-xl border border-[#F4ECE1] px-3 py-2 text-sm">
+                            <li key={i.name} className="flex items-center justify-between gap-3 rounded-xl border border-[#F1EFEA] px-3 py-2 text-sm">
                                 <span className="flex items-center gap-2 font-medium text-dgf-ink">
                                     <PlugZap className="size-4 text-dgf-muted" /> {i.name}
                                 </span>
@@ -150,7 +150,7 @@ function Overview({ users, roles, referentials, types, interfaces, jobs, pending
                     {jobs.length === 0 ? (
                         <Empty>Aucune exécution enregistrée.</Empty>
                     ) : (
-                        <ol className="relative grid gap-3 border-l-2 border-[#F4ECE1] pl-4">
+                        <ol className="relative grid gap-3 border-l-2 border-[#F1EFEA] pl-4">
                             {jobs.slice(0, 6).map((j) => (
                                 <li key={j.id} className="relative text-sm">
                                     <span aria-hidden className={cn('absolute top-1.5 -left-[1.4rem] size-2.5 rounded-full ring-4 ring-white', j.status === 'ok' ? 'bg-dgf-green' : 'bg-dgf-danger')} />
@@ -193,7 +193,7 @@ function UsersTab({ users, roles, canManage }: Props) {
             <div className="-mx-5 -my-5 overflow-x-auto">
                 <table className="w-full min-w-[820px] text-sm">
                     <thead>
-                        <tr className="border-b border-[#F0E5D6] bg-[#FFFBF6] text-left text-[0.68rem] tracking-wide text-dgf-muted uppercase">
+                        <tr className="border-b border-[#E8E7E3] bg-[#FAF9F6] text-left text-[0.68rem] tracking-wide text-dgf-muted uppercase">
                             <th className="px-5 py-2.5 font-semibold">Compte</th>
                             <th className="px-3 py-2.5 font-semibold">Rôles et périmètres</th>
                             <th className="px-3 py-2.5 font-semibold">Sécurité</th>
@@ -201,7 +201,7 @@ function UsersTab({ users, roles, canManage }: Props) {
                             {canManage && <th className="px-5 py-2.5 text-right font-semibold">Action</th>}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F4ECE1]">
+                    <tbody className="divide-y divide-[#F1EFEA]">
                         {shown.map((u) => {
                             const external = u.assignments.some((a) => EXTERNAL.includes(a.role_code));
                             const needs2fa = u.assignments.some((a) => roles[a.role_code]?.two_factor);
@@ -221,7 +221,7 @@ function UsersTab({ users, roles, canManage }: Props) {
                                             {[...new Map(u.assignments.map((a) => [`${a.role_code}-${a.scope_type}`, a])).values()].map((a) => {
                                                 const n = u.assignments.filter((x) => x.role_code === a.role_code && x.scope_type === a.scope_type).length;
                                                 return (
-                                                    <span key={a.id} className={cn('rounded-full px-2 py-0.5 text-[0.7rem] font-semibold', EXTERNAL.includes(a.role_code) ? 'bg-dgf-green-soft text-dgf-green-ink' : 'bg-dgf-orange-soft text-[#9A4C14]')}>
+                                                    <span key={a.id} className={cn('rounded-full px-2 py-0.5 text-[0.7rem] font-semibold', EXTERNAL.includes(a.role_code) ? 'bg-dgf-green-soft text-dgf-green-ink' : 'bg-dgf-orange-soft text-[#9C5118]')}>
                                                         {roles[a.role_code]?.name.split(' (')[0] ?? a.role_code} · {SCOPES[a.scope_type] ?? a.scope_type}
                                                         {n > 1 ? ` ×${n}` : ''}
                                                         {a.ends_on ? ` · jusqu’au ${date(a.ends_on)}` : ''}
@@ -271,7 +271,7 @@ function UsersTab({ users, roles, canManage }: Props) {
 function NewUserDrawer({ roles, onClose }: { roles: Props['roles']; onClose: () => void }) {
     const form = useForm({ name: '', email: '', password: '', role_code: 'chef_projet', scope_type: 'global', scope_id: '', status: 'active' });
     return (
-        <div className="fixed inset-0 z-50 flex justify-end bg-[#202733]/35 backdrop-blur-[2px]" role="dialog" aria-modal aria-labelledby="new-user-title" onClick={onClose}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#273142]/35 backdrop-blur-[2px]" role="dialog" aria-modal aria-labelledby="new-user-title" onClick={onClose}>
             <form
                 onClick={(e) => e.stopPropagation()}
                 onSubmit={(e) => {
@@ -321,7 +321,7 @@ function NewUserDrawer({ roles, onClose }: { roles: Props['roles']; onClose: () 
                         {(id) => <TextInput id={id} inputMode="numeric" value={form.data.scope_id} onChange={(e) => form.setData('scope_id', e.target.value)} />}
                     </Field>
                 </div>
-                <div className="mt-auto flex justify-end gap-2 border-t border-[#F4ECE1] pt-4">
+                <div className="mt-auto flex justify-end gap-2 border-t border-[#F1EFEA] pt-4">
                     <Btn type="button" variant="secondary" onClick={onClose}>
                         Annuler
                     </Btn>
@@ -355,10 +355,10 @@ function RequestsTab({ requests, roles, canManage }: { requests: AccessReq[]; ro
                     <p className="text-sm">
                         <span className="font-semibold">{roles[r.role_code]?.name ?? r.role_code}</span> · périmètre {SCOPES[r.scope_type] ?? r.scope_type}
                     </p>
-                    {r.motivation && <p className="rounded-xl bg-[#FFFBF6] p-3 text-sm text-[#5A3A1A]">« {r.motivation} »</p>}
+                    {r.motivation && <p className="rounded-xl bg-[#FAF9F6] p-3 text-sm text-[#4A5363]">« {r.motivation} »</p>}
                     {r.decision_reason && <p className="text-xs text-dgf-muted">Motif : {r.decision_reason}</p>}
                     {canManage && r.status === 'pending' && (
-                        <div className="mt-auto grid gap-2 border-t border-[#F4ECE1] pt-3">
+                        <div className="mt-auto grid gap-2 border-t border-[#F1EFEA] pt-3">
                             <TextInput placeholder="Motif (obligatoire en cas de rejet)" value={reason[r.id] ?? ''} onChange={(e) => setReason({ ...reason, [r.id]: e.target.value })} aria-label="Motif de la décision" />
                             <div className="flex gap-2">
                                 <Btn variant="green" className="flex-1" onClick={() => decide(r, 'approved')}>
@@ -395,7 +395,7 @@ function ReferentialsTab({ referentials, types, canManage }: Props) {
                                 setType(k);
                                 form.setData('type', k);
                             }}
-                            className={cn('px-3 py-1.5 text-xs font-semibold', k === type ? 'bg-[#00783A] text-white' : 'bg-[#F4ECE1] text-[#5A3A1A] hover:bg-dgf-orange-soft')}
+                            className={cn('px-3 py-1.5 text-xs font-semibold', k === type ? 'bg-[#27865B] text-white' : 'bg-[#F1EFEA] text-[#4A5363] hover:bg-dgf-orange-soft')}
                         >
                             {types[k]} · {referentials.filter((r) => r.type === k).length}
                         </button>
@@ -406,8 +406,8 @@ function ReferentialsTab({ referentials, types, canManage }: Props) {
                 ) : (
                     <ul className="grid gap-2 sm:grid-cols-2">
                         {rows.map((r) => (
-                            <li key={r.id} className="flex items-start gap-3 rounded-xl border border-[#F4ECE1] p-3">
-                                <span className="rounded-lg bg-dgf-orange-soft px-2 py-1 font-mono text-[0.68rem] font-bold text-[#9A4C14]">{r.code}</span>
+                            <li key={r.id} className="flex items-start gap-3 rounded-xl border border-[#F1EFEA] p-3">
+                                <span className="rounded-lg bg-dgf-orange-soft px-2 py-1 font-mono text-[0.68rem] font-bold text-[#9C5118]">{r.code}</span>
                                 <div className="min-w-0">
                                     <p className="text-sm font-medium text-dgf-ink">{r.label}</p>
                                     <p className="text-xs text-dgf-muted">
@@ -468,7 +468,7 @@ function RatesTab({ rates, canManage }: { rates: Rate[]; canManage: boolean }) {
                 {latest.map((r) => (
                     <div key={r.currency_code} className="dgf-panel relative overflow-hidden p-4">
                         <span aria-hidden className="absolute -top-6 -right-6 size-20 rounded-full bg-dgf-orange-soft" />
-                        <p className="relative font-mono text-xs font-bold text-[#9A4C14]">1 {r.currency_code} =</p>
+                        <p className="relative font-mono text-xs font-bold text-[#9C5118]">1 {r.currency_code} =</p>
                         <p className="dgf-num relative font-serif text-2xl font-bold">{Number(r.rate).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} <span className="text-sm font-medium text-dgf-muted">FCFA</span></p>
                         <p className="relative text-xs text-dgf-muted">au {date(r.effective_on)} · {rates.filter((x) => x.currency_code === r.currency_code).length} taux daté(s)</p>
                     </div>
@@ -478,14 +478,14 @@ function RatesTab({ rates, canManage }: { rates: Rate[]; canManage: boolean }) {
                 <Section title="Historique des taux" aside="appliqués à la date de chaque opération (PRJ-09)">
                     <div className="-mx-5 -my-5 max-h-96 overflow-auto">
                         <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-[#FFFBF6] text-left text-[0.68rem] tracking-wide text-dgf-muted uppercase">
+                            <thead className="sticky top-0 bg-[#FAF9F6] text-left text-[0.68rem] tracking-wide text-dgf-muted uppercase">
                                 <tr>
                                     <th className="px-5 py-2.5">Devise</th>
                                     <th className="px-3 py-2.5 text-right">Taux</th>
                                     <th className="px-5 py-2.5 text-right">En vigueur au</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#F4ECE1]">
+                            <tbody className="divide-y divide-[#F1EFEA]">
                                 {rates.map((r) => (
                                     <tr key={r.id}>
                                         <td className="px-5 py-2 font-mono font-semibold">{r.currency_code}</td>
@@ -531,19 +531,19 @@ function CircuitsTab({ workflows, roles }: Props) {
                 workflows.map((w) => (
                     <Section key={w.id} title={w.name} aside={`module ${w.module} · ${w.steps.length} étape(s) · actions : valider, rejeter avec motif, retourner pour complément`}>
                         <ol className="flex flex-wrap items-center gap-2">
-                            <li className="rounded-full bg-[#F4ECE1] px-3 py-1.5 text-xs font-semibold text-[#5A3A1A]">Dépôt</li>
+                            <li className="rounded-full bg-[#F1EFEA] px-3 py-1.5 text-xs font-semibold text-[#4A5363]">Dépôt</li>
                             {[...w.steps].sort((a, b) => a.position - b.position).map((s) => (
                                 <li key={s.id} className="flex items-center gap-2">
-                                    <ArrowRight className="size-4 text-[#D9C3A5]" />
-                                    <span className="rounded-2xl border border-[#F3DFC8] bg-white px-3 py-2 text-sm shadow-[0_6px_14px_-12px_rgba(120,60,0,0.8)]">
-                                        <span className="block text-[0.65rem] font-bold tracking-wide text-[#9A4C14] uppercase">Étape {s.position}</span>
+                                    <ArrowRight className="size-4 text-[#D6D3CC]" />
+                                    <span className="rounded-2xl border border-[#EFEEEA] bg-white px-3 py-2 text-sm shadow-[0_6px_14px_-12px_rgba(120,60,0,0.8)]">
+                                        <span className="block text-[0.65rem] font-bold tracking-wide text-[#9C5118] uppercase">Étape {s.position}</span>
                                         <span className="font-semibold">{roles[s.role_code]?.name ?? s.role_code}</span>
                                         <span className="block text-xs text-dgf-muted">délai cible {s.target_days} j</span>
                                     </span>
                                 </li>
                             ))}
                             <li className="flex items-center gap-2">
-                                <ArrowRight className="size-4 text-[#D9C3A5]" />
+                                <ArrowRight className="size-4 text-[#D6D3CC]" />
                                 <span className="rounded-full bg-dgf-green-soft px-3 py-1.5 text-xs font-semibold text-dgf-green-ink">Validé</span>
                             </li>
                         </ol>
@@ -564,7 +564,7 @@ function AnnouncementTab({ announcement, canManage }: { announcement: Props['ann
                 {announcement ? (
                     <div className="rounded-2xl border border-dgf-orange-soft bg-dgf-orange-wash p-4 text-sm">
                         <p className="font-semibold">{announcement.title}</p>
-                        <p className="mt-1 text-[#5A3A1A]">{announcement.body}</p>
+                        <p className="mt-1 text-[#4A5363]">{announcement.body}</p>
                     </div>
                 ) : (
                     <Empty>Aucun message actif.</Empty>

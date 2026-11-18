@@ -28,7 +28,7 @@ const SHORT: Record<string, string> = {
 const EXTERNAL = ['Coordonnateur de projet (UGP)', 'Acteur de la dépense', 'Acteur des marchés publics (DGMP)', 'Ministère technique / MPD', 'Partenaire technique et financier'];
 
 const field =
-    'h-12 w-full rounded-2xl border border-[#E6DED3] bg-[#FFFBF6] px-4 text-[0.95rem] text-dgf-ink outline-none transition-[border-color,box-shadow] placeholder:text-dgf-muted/70 focus:border-dgf-orange focus:bg-white focus:ring-4 focus:ring-dgf-orange/20 aria-[invalid=true]:border-dgf-danger';
+    'h-12 w-full rounded-2xl border border-[#E3E1DC] bg-[#FAF9F6] px-4 text-[0.95rem] text-dgf-ink outline-none transition-[border-color,box-shadow] placeholder:text-dgf-muted/70 focus:border-dgf-orange focus:bg-white focus:ring-4 focus:ring-dgf-orange/20 aria-[invalid=true]:border-dgf-danger';
 
 export default function Login({ status, canResetPassword, accounts = [] }: { status?: string; canResetPassword?: boolean; accounts?: Account[] }) {
     const { data, setData, post, processing, errors, reset } = useForm({ email: '', password: '' });
@@ -58,7 +58,7 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                         </h1>
                         <p className="mt-1 text-sm text-dgf-muted">Accès réservé aux agents habilités et aux contributeurs autorisés.</p>
                     </div>
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FF9F33] to-[#CF6200] text-white shadow-[0_8px_18px_-8px_rgba(207,98,0,0.9)]">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#E98735] text-[#273142] shadow-[0_8px_18px_-8px_rgba(207,98,0,0.9)]">
                         <LockKeyhole className="size-[1.1rem]" />
                     </span>
                 </div>
@@ -70,7 +70,7 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                 )}
 
                 {hasDemo && (
-                    <div role="tablist" aria-label="Mode de connexion" className="mb-5 grid grid-cols-2 gap-1 rounded-[18px] bg-[#F3EDE4] p-1 text-sm font-semibold">
+                    <div role="tablist" aria-label="Mode de connexion" className="mb-5 grid grid-cols-2 gap-1 rounded-[18px] bg-[#F1EFEA] p-1 text-sm font-semibold">
                         {(
                             [
                                 ['credentials', 'Identifiants'],
@@ -85,10 +85,10 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                                 aria-selected={tab === key}
                                 aria-controls={`panel-${key}`}
                                 onClick={() => setTab(key)}
-                                className={cn('rounded-full px-3 py-2 transition-colors', tab === key ? 'bg-white text-[#00783A] shadow-[0_4px_12px_-6px_rgba(0,120,58,0.6)] ring-1 ring-[#BFE3CD]' : 'text-dgf-muted hover:text-dgf-ink')}
+                                className={cn('rounded-full px-3 py-2 transition-colors', tab === key ? 'bg-white text-[#1F6E4A] shadow-[0_4px_12px_-6px_rgba(0,120,58,0.6)] ring-1 ring-[#CFE6D9]' : 'text-dgf-muted hover:text-dgf-ink')}
                             >
                                 {label}
-                                {key === 'demo' && <span className="ml-1.5 rounded-full bg-[#00783A] px-1.5 text-[0.7rem] text-white">{accounts.length}</span>}
+                                {key === 'demo' && <span className="ml-1.5 rounded-full bg-[#27865B] px-1.5 text-[0.7rem] text-white">{accounts.length}</span>}
                             </button>
                         ))}
                     </div>
@@ -149,7 +149,7 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                         <button
                             type="submit"
                             disabled={processing}
-                            className="mt-1 inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#CF6200] via-[#BA5800] to-[#A84D00] text-[1.2rem] font-bold text-white shadow-[0_14px_28px_-12px_rgba(168,77,0,0.85)] transition-[filter,transform] hover:brightness-110 active:translate-y-px disabled:opacity-70"
+                            className="mt-1 inline-flex h-13 items-center justify-center gap-2 bg-[#E98735] text-[1.1rem] font-bold text-[#273142] shadow-[0_10px_22px_-12px_rgba(201,104,30,0.8)] transition-[filter,transform] hover:brightness-110 active:translate-y-px disabled:opacity-70"
                         >
                             {processing && <LoaderCircle className="size-4 animate-spin" />}
                             {processing ? 'Connexion…' : 'Se connecter'}
@@ -197,16 +197,16 @@ function ProfileGroup({ title, accounts, entering, onEnter, tone = 'orange' }: {
                                 onClick={() => onEnter(account.email)}
                                 title={`${account.role} — ${account.name}`}
                                 aria-label={`Entrer en tant que ${account.role}, ${account.name}`}
-                                className={cn('group flex w-full items-center gap-2 rounded-2xl border border-[#EDE5DA] bg-white px-2 py-1.5 text-left transition-colors disabled:opacity-60', tone === 'green' ? 'hover:border-[#009A44] hover:bg-[#EAF6EF]' : 'hover:border-dgf-orange hover:bg-dgf-orange-wash')}
+                                className={cn('group flex w-full items-center gap-2 rounded-2xl border border-[#E8E7E3] bg-white px-2 py-1.5 text-left transition-colors disabled:opacity-60', tone === 'green' ? 'hover:border-[#27865B] hover:bg-[#EAF5EE]' : 'hover:border-dgf-orange hover:bg-dgf-orange-wash')}
                             >
-                                <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[0.68rem] font-bold', tone === 'green' ? 'from-[#1DB866] to-[#006B32] text-white' : 'from-[#FFB561] to-[#F47F00] text-dgf-ink')}>
+                                <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[0.68rem] font-bold', tone === 'green' ? 'from-[#27865B] to-[#27865B] text-white' : 'from-[#E98735] to-[#E98735] text-dgf-ink')}>
                                     {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : initials}
                                 </span>
                                 <span className="min-w-0 flex-1">
                                     <span className="block truncate text-[0.8rem] leading-tight font-semibold text-dgf-ink">{SHORT[account.role] ?? account.role}</span>
                                     <span className="block truncate text-[0.7rem] leading-tight text-dgf-muted">{account.name}</span>
                                 </span>
-                                <ArrowRight className={cn('size-3.5 shrink-0 text-dgf-stone', tone === 'green' ? 'group-hover:text-[#00783A]' : 'group-hover:text-dgf-orange-ink')} />
+                                <ArrowRight className={cn('size-3.5 shrink-0 text-dgf-stone', tone === 'green' ? 'group-hover:text-[#1F6E4A]' : 'group-hover:text-dgf-orange-ink')} />
                             </button>
                         </li>
                     );

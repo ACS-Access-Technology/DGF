@@ -16,20 +16,20 @@
     --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
 
-    --color-dgf-orange: #f47f00;
-    --color-dgf-orange-deep: #dc7000;
-    --color-dgf-orange-ink: #a85300;
-    --color-dgf-orange-soft: #fff1e3;
-    --color-dgf-orange-wash: #fff8f0;
-    --color-dgf-orange-light: #f9b66b;
-    --color-dgf-paper: #fffcf8;
-    --color-dgf-green: #009a44;
-    --color-dgf-green-ink: #00783a;
-    --color-dgf-green-soft: #eaf6ef;
-    --color-dgf-ink: #202733;
-    --color-dgf-muted: #687386;
-    --color-dgf-line: #e8eaf0;
-    --color-dgf-rule: #f1ece4;
+    --color-dgf-orange: #e98735;
+    --color-dgf-orange-deep: #d9772a;
+    --color-dgf-orange-ink: #9c5118;
+    --color-dgf-orange-soft: #fff1e5;
+    --color-dgf-orange-wash: #fffaf5;
+    --color-dgf-orange-light: #f19a50;
+    --color-dgf-paper: #f8f7f4;
+    --color-dgf-green: #27865b;
+    --color-dgf-green-ink: #1f6e4a;
+    --color-dgf-green-soft: #eaf5ee;
+    --color-dgf-ink: #273142;
+    --color-dgf-muted: #5f6b7c;
+    --color-dgf-line: #e8e7e3;
+    --color-dgf-rule: #efeeea;
     --color-dgf-stone: #d9d4cc;
     --color-dgf-danger: #b42318;
     --color-dgf-danger-soft: #fdecea;
@@ -37,7 +37,7 @@
     --color-dgf-warn-soft: #fdf6dc;
 
     /* Legacy alias kept for pages not yet migrated. */
-    --color-dgf-ivory: #fffcf8;
+    --color-dgf-ivory: #f8f7f4;
     --color-dgf-orange-2: #dc7000;
 
     --radius-lg: var(--radius);
@@ -79,45 +79,45 @@
 }
 
 :root {
-    --background: #fbf5ec;
-    --foreground: #202733;
+    --background: #f8f7f4;
+    --foreground: #273142;
     --card: #ffffff;
     --card-foreground: #202733;
     --popover: #ffffff;
     --popover-foreground: #202733;
-    /* Primary action: orange fill with ink text (5.6:1). White on #F47F00 fails AA. */
-    --primary: #f47f00;
-    --primary-foreground: #202733;
-    --secondary: #fff1e3;
+    /* Primary action: orange fill with ink text (5.0:1). White on #E98735 fails AA (2.6:1). */
+    --primary: #e98735;
+    --primary-foreground: #273142;
+    --secondary: #fff1e5;
     --secondary-foreground: #202733;
     --muted: #f7f4ef;
     --muted-foreground: #687386;
-    --accent: #fff1e3;
-    --accent-foreground: #a85300;
+    --accent: #fff1e5;
+    --accent-foreground: #9c5118;
     --destructive: #b42318;
     --destructive-foreground: #ffffff;
-    --border: #e8eaf0;
-    --input: #dcdfe7;
-    --ring: #f47f00;
-    --chart-1: #dc7000;
-    --chart-2: #f9b66b;
+    --border: #e8e7e3;
+    --input: #dedcd6;
+    --ring: #e98735;
+    --chart-1: #d9772a;
+    --chart-2: #f19a50;
     --chart-3: #d9d4cc;
     --chart-4: #202733;
     --chart-5: #687386;
     --radius: 0.375rem;
-    /* Sidebar: entry-screen deep orange, slightly desaturated; white text ≥ 4.5:1; ends in green */
-    --sidebar-background: #a2501a;
-    --sidebar-foreground: #ffffff;
+    /* Sidebar: softened orange (not the former burnt orange); ink labels >= 5:1 */
+    --sidebar-background: #ec8c3c;
+    --sidebar-foreground: #273142;
     --sidebar-primary: #ffffff;
-    --sidebar-primary-foreground: #9a4c14;
-    --sidebar-accent: rgba(255, 255, 255, 0.14);
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: rgba(255, 255, 255, 0.18);
-    --sidebar-ring: #ffffff;
+    --sidebar-primary-foreground: #273142;
+    --sidebar-accent: rgba(255, 255, 255, 0.35);
+    --sidebar-accent-foreground: #273142;
+    --sidebar-border: rgba(39, 49, 66, 0.12);
+    --sidebar-ring: #273142;
 }
 
 [data-sidebar='sidebar'] {
-    background: linear-gradient(180deg, #974a14 0%, #a9551c 38%, #b05a20 82%, #0e7a40 100%);
+    background: linear-gradient(180deg, #e98735 0%, #ec8f40 45%, #f19a50 100%);
 }
 
 /* Dark: warm charcoal, orange stays the accent. Selected for contrast, not auto-inverted. */
@@ -165,6 +165,18 @@
         font-feature-settings: 'tnum' 0;
     }
 
+    /* Long words, references and codes wrap inside their container instead of escaping it. */
+    h1,
+    h2,
+    h3,
+    p,
+    li,
+    dd,
+    td,
+    th {
+        overflow-wrap: break-word;
+    }
+
     :focus-visible {
         outline: 2px solid var(--ring);
         outline-offset: 2px;
@@ -184,17 +196,17 @@
     .dgf-eyebrow::before {
         content: '';
         @apply inline-block size-2.5 shrink-0 rounded-full;
-        background: linear-gradient(135deg, #f47f00 0%, #f47f00 50%, #009a44 50%, #009a44 100%);
+        background: #e98735;
     }
 
     /* A ledger panel: white sheet, hairline border, no shadow stack. */
     .dgf-panel {
-        @apply rounded-2xl border border-[#f0e5d6] bg-white shadow-[0_1px_2px_rgba(120,60,0,0.05),0_14px_34px_-20px_rgba(120,60,0,0.35)];
+        @apply rounded-2xl border border-[#e8e7e3] bg-white shadow-[0_1px_2px_rgba(39,49,66,0.04),0_8px_24px_-18px_rgba(39,49,66,0.25)];
     }
 
-    /* Hero band: same orange field as the entry screen. White text sits on the deep-orange left side. */
+    /* Module header band: softened orange field, ink text. */
     .dgf-hero {
-        background: linear-gradient(118deg, #974a14 0%, #bb5f1e 38%, #e8822e 76%, #f6a452 100%);
+        background: linear-gradient(110deg, #e98735 0%, #f19a50 55%, #f6b47a 100%);
     }
 
     /* Figures always tabular so columns of amounts align. */

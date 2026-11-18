@@ -74,14 +74,14 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                             <div>
                                                 <p className="font-mono text-xs text-dgf-muted">{e.reference} · {e.project.code}</p>
                                                 <p className="font-semibold">Exonération {e.nature} · {e.administration}</p>
-                                                <p className="dgf-num font-serif text-xl font-bold text-[#9A4C14]">{money(e.amount)}</p>
+                                                <p className="dgf-num font-serif text-xl font-bold text-[#9C5118]">{money(e.amount)}</p>
                                             </div>
                                             <Tag tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Tag>
                                         </div>
                                         <div>
                                             <div className="mb-1.5 flex items-center justify-between text-xs">
-                                                <span className="font-semibold text-[#5A3A1A]">Pièces requises (EXO-03)</span>
-                                                <span className={cn('font-bold', e.complete ? 'text-dgf-green-ink' : 'text-[#9A4C14]')}>
+                                                <span className="font-semibold text-[#4A5363]">Pièces requises (EXO-03)</span>
+                                                <span className={cn('font-bold', e.complete ? 'text-dgf-green-ink' : 'text-[#9C5118]')}>
                                                     {done}/{e.checklist.length}
                                                 </span>
                                             </div>
@@ -94,7 +94,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                                             onClick={() => router.post(`/exonerations/${e.id}/piece`, { index: i }, { preserveScroll: true })}
                                                             className="flex w-full items-center gap-2 px-1 py-0.5 text-left text-sm enabled:hover:bg-dgf-orange-wash disabled:cursor-default"
                                                         >
-                                                            {c.done ? <CheckSquare className="size-4 shrink-0 text-dgf-green" /> : <Square className="size-4 shrink-0 text-[#D9C3A5]" />}
+                                                            {c.done ? <CheckSquare className="size-4 shrink-0 text-dgf-green" /> : <Square className="size-4 shrink-0 text-[#D6D3CC]" />}
                                                             <span className={cn(c.done ? 'text-dgf-ink' : 'text-dgf-muted')}>{c.label}</span>
                                                         </button>
                                                     </li>
@@ -109,12 +109,12 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                                         {e.elapsed} j / {e.max_days} j max
                                                     </span>
                                                 </div>
-                                                <span className="block h-2 rounded-full bg-[#F4ECE1]">
+                                                <span className="block h-2 rounded-full bg-[#F1EFEA]">
                                                     <span className={cn('block h-full rounded-full', e.late ? 'bg-dgf-danger' : e.decided_on ? 'bg-dgf-green' : 'bg-dgf-orange')} style={{ width: `${Math.min((e.elapsed ?? 0) / e.max_days, 1) * 100}%` }} />
                                                 </span>
                                             </div>
                                         )}
-                                        <div className="mt-auto flex gap-2 border-t border-[#F4ECE1] pt-3">
+                                        <div className="mt-auto flex gap-2 border-t border-[#F1EFEA] pt-3">
                                             {e.status === 'constitution' && can.update && (
                                                 <Btn icon={Send} className="flex-1" disabled={!e.complete} title={e.complete ? undefined : 'Pièces manquantes'} onClick={() => router.post(`/exonerations/${e.id}/transmettre`, {}, { preserveScroll: true })}>
                                                     Transmettre
@@ -146,7 +146,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                             ) : (
                                 <div className="flex flex-wrap gap-3">
                                     {Object.entries(delays).map(([a, v]) => (
-                                        <div key={a} className="rounded-2xl border border-[#F0E5D6] px-4 py-3">
+                                        <div key={a} className="rounded-2xl border border-[#E8E7E3] px-4 py-3">
                                             <p className="text-xs font-semibold text-dgf-muted">{a}</p>
                                             <p className="dgf-num font-serif text-2xl font-bold">{String(v).replace('.', ',')} j</p>
                                         </div>
@@ -168,10 +168,10 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                     <div className="mb-4 grid grid-cols-3 gap-3 text-center">
                                         {[
                                             ['Besoin (PTBA)', c.need, 'text-dgf-ink'],
-                                            ['Inscrit au budget', c.budgeted, 'text-[#9A4C14]'],
+                                            ['Inscrit au budget', c.budgeted, 'text-[#9C5118]'],
                                             ['Mobilisé', c.mobilized, 'text-dgf-green-ink'],
                                         ].map(([label, v, cls]) => (
-                                            <div key={label as string} className="rounded-xl bg-[#FFFBF6] p-2">
+                                            <div key={label as string} className="rounded-xl bg-[#FAF9F6] p-2">
                                                 <p className="text-[0.68rem] font-semibold text-dgf-muted uppercase">{label}</p>
                                                 <p className={cn('dgf-num font-serif text-lg font-bold', cls as string)}>{moneyShort(v as number)}</p>
                                             </div>
@@ -181,8 +181,8 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                         {c.months.map((m) => (
                                             <div key={m.month} className="flex h-full flex-1 flex-col items-center justify-end gap-0.5" title={`${MONTHS[m.month - 1]} : besoin ${money(m.need)}, inscrit ${money(m.budgeted)}, mobilisé ${money(m.mobilized)}`}>
                                                 <div className="flex h-full w-full items-end gap-0.5">
-                                                    <span className="flex-1 rounded-t-sm bg-[#E6DED3]" style={{ height: `${(m.need / max) * 100}%` }} />
-                                                    <span className="flex-1 rounded-t-sm bg-gradient-to-t from-[#C25B00] to-[#F47F00]" style={{ height: `${(m.budgeted / max) * 100}%` }} />
+                                                    <span className="flex-1 rounded-t-sm bg-[#E3E1DC]" style={{ height: `${(m.need / max) * 100}%` }} />
+                                                    <span className="flex-1 rounded-t-sm bg-gradient-to-t from-[#D9772A] to-[#E98735]" style={{ height: `${(m.budgeted / max) * 100}%` }} />
                                                     <span className="flex-1 rounded-t-sm bg-dgf-green" style={{ height: `${(m.mobilized / max) * 100}%` }} />
                                                 </div>
                                                 <span className="text-[0.6rem] text-dgf-muted">{MONTHS[m.month - 1]}</span>
@@ -190,7 +190,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                         ))}
                                     </div>
                                     <p className="mt-2 flex flex-wrap gap-3 text-xs text-dgf-muted">
-                                        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-[#E6DED3]" /> Besoin</span>
+                                        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-[#E3E1DC]" /> Besoin</span>
                                         <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-dgf-orange" /> Inscrit</span>
                                         <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-dgf-green" /> Mobilisé</span>
                                     </p>

@@ -8,32 +8,32 @@ import { type ReactNode } from 'react';
 
 export function PageHead({ eyebrow, title, meta, actions, icon: Icon }: { eyebrow?: string; title: string; meta?: ReactNode; actions?: ReactNode; icon?: LucideIcon }) {
     return (
-        <div className="dgf-hero relative overflow-hidden rounded-3xl px-6 pt-6 pb-10 text-white shadow-[0_24px_48px_-28px_rgba(110,50,10,0.9)] md:px-8 md:pt-7">
-            <span aria-hidden className="absolute -top-24 -right-10 size-72 rounded-full bg-white/10" />
-            <span aria-hidden className="absolute top-10 right-56 size-28 rounded-full bg-white/[0.07]" />
-            <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="dgf-hero relative overflow-hidden rounded-3xl px-6 pt-5 pb-9 text-[#273142] shadow-[0_18px_36px_-26px_rgba(201,104,30,0.8)] md:px-7">
+            <span aria-hidden className="absolute -top-24 -right-10 size-72 rounded-full bg-white/15" />
+            <span aria-hidden className="absolute top-8 right-56 size-24 rounded-full bg-white/10" />
+            <div className="relative flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div className="flex min-w-0 items-start gap-4">
                     {Icon && (
-                        <span aria-hidden className="mt-1 hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-white ring-1 ring-white/30 sm:flex">
-                            <Icon className="size-7" />
+                        <span aria-hidden className="mt-1 hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-white/45 text-[#273142] ring-1 ring-white/50 sm:flex">
+                            <Icon className="size-6" />
                         </span>
                     )}
                     <div className="min-w-0">
-                    {eyebrow && (
-                        <p className="inline-flex items-center gap-2 rounded-full bg-[#00783A] px-3 py-1 text-[0.7rem] font-semibold tracking-[0.1em] text-white uppercase shadow-sm">
-                            <span aria-hidden className="size-1.5 rounded-full bg-white" />
-                            {eyebrow}
-                        </p>
-                    )}
-                    <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-bold tracking-tight [text-shadow:0_2px_14px_rgba(70,30,0,0.35)]">{title}</h1>
-                    {meta && <div className="mt-1.5 text-sm font-medium text-white/95">{meta}</div>}
+                        {eyebrow && (
+                            <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#27865B] px-3 py-1 text-[0.68rem] font-semibold tracking-[0.08em] break-words text-white uppercase">
+                                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-white" />
+                                {eyebrow}
+                            </p>
+                        )}
+                        <h1 className="mt-2 font-serif text-[1.75rem] leading-tight font-bold tracking-tight break-words">{title}</h1>
+                        {meta && <div className="mt-1 text-sm font-medium break-words text-[#273142]/85">{meta}</div>}
                     </div>
                 </div>
                 {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
             </div>
-            {/* green wave with a white thread, as on the entry screen */}
-            <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-7 w-full" aria-hidden focusable="false">
-                <path d="M0 18 C 200 0, 420 36, 640 20 S 1000 2, 1200 16 V40 H0 Z" fill="#00843D" />
+            {/* light green wave with a white thread */}
+            <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-6 w-full" aria-hidden focusable="false">
+                <path d="M0 18 C 200 0, 420 36, 640 20 S 1000 2, 1200 16 V40 H0 Z" fill="#3E9A6E" />
                 <path d="M0 12 C 200 -6, 420 30, 640 14 S 1000 -4, 1200 10" fill="none" stroke="#FFFFFF" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
             </svg>
         </div>
@@ -43,7 +43,7 @@ export function PageHead({ eyebrow, title, meta, actions, icon: Icon }: { eyebro
 export function Section({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
     return (
         <section className={cn('dgf-panel flex min-w-0 flex-col', className)}>
-            <header className="flex items-baseline justify-between gap-3 border-b border-[#F4ECE1] px-5 py-3.5">
+            <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-[#F1EFEA] px-5 py-3.5">
                 <h2 className="dgf-eyebrow text-dgf-ink">{title}</h2>
                 {aside && <div className="text-xs text-dgf-muted">{aside}</div>}
             </header>
@@ -68,7 +68,7 @@ export function DemoNotice() {
 /* ------------------------------------------------------------------ Status */
 
 const toneClass = {
-    neutral: 'bg-[#f3f1ec] text-dgf-muted',
+    neutral: 'bg-[#F1EFEA] text-dgf-muted',
     progress: 'bg-dgf-orange-wash text-dgf-orange-ink ring-1 ring-dgf-orange-soft',
     active: 'bg-dgf-orange-soft text-dgf-orange-ink',
     warn: 'bg-dgf-warn-soft text-dgf-warn',
@@ -94,12 +94,12 @@ export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?
 
 // Main path and branch states follow config/dgf.php `transitions` (proposal noted as Q7: the CDC lists statuses only).
 const STAGE_STYLE: Record<string, string> = {
-    en_maturation: 'from-[#FFF4E8] to-[#FFE6CC]',
-    signe: 'from-[#FFE6CC] to-[#FFD6AA]',
-    en_vigueur: 'from-[#FFD2A0] to-[#FDBB74]',
-    en_execution: 'from-[#FBAE5C] to-[#F39A45]',
-    en_cloture: 'from-[#DDF1E4] to-[#C2E6CF]',
-    cloture: 'from-[#A9DCBD] to-[#86CDA3]',
+    en_maturation: 'from-[#FFF6EE] to-[#FFEBDA]',
+    signe: 'from-[#FFEBDA] to-[#FFD6AA]',
+    en_vigueur: 'from-[#FFE0C2] to-[#F8C99B]',
+    en_execution: 'from-[#F5B67C] to-[#F19A50]',
+    en_cloture: 'from-[#E3F2EA] to-[#CFE9DA]',
+    cloture: 'from-[#BEE0CC] to-[#A6D6BA]',
 };
 
 /**
@@ -124,12 +124,12 @@ export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<
             >
                 {counts ? (
                     <>
-                        <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-[#1f1409]">{count}</span>
-                        <span className="mt-1 truncate text-[0.72rem] font-semibold text-[#2b1d10]">{s.short}</span>
-                        <span className="text-[0.65rem] text-[#4a3018]">{total ? pct((count / total) * 100) : '—'}</span>
+                        <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-[#273142]">{count}</span>
+                        <span className="mt-1 truncate text-[0.72rem] font-semibold text-[#273142]">{s.short}</span>
+                        <span className="text-[0.65rem] text-[#4A5363]">{total ? pct((count / total) * 100) : '—'}</span>
                     </>
                 ) : (
-                    <span className={cn('text-[0.78rem] font-semibold', isCurrent ? 'text-[#1f1409]' : 'text-[#4a3018]')}>{s.short}</span>
+                    <span className={cn('text-[0.78rem] font-semibold', isCurrent ? 'text-[#273142]' : 'text-[#4A5363]')}>{s.short}</span>
                 )}
             </div>
         );
@@ -161,7 +161,7 @@ export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<
                 <div className="grid grid-cols-6 gap-1">
                     <div className="col-span-3" />
                     <div className="col-span-3 flex items-start gap-3 pt-0">
-                        <svg aria-hidden viewBox="0 0 40 46" className="ml-[7%] h-11 w-9 shrink-0 text-[#D9C3A5]">
+                        <svg aria-hidden viewBox="0 0 40 46" className="ml-[7%] h-11 w-9 shrink-0 text-[#D6D3CC]">
                             <path d="M6 0 V30 Q6 40 16 40 H38" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
                             <path d="M32 35 L38 40 L32 45" fill="none" stroke="currentColor" strokeWidth="2" />
                         </svg>
@@ -208,13 +208,13 @@ export function LedgerStrip({ items }: { items: LedgerItem[] }) {
                                 aria-hidden
                                 className={cn(
                                     'h-4 w-1.5 rounded-full bg-gradient-to-b',
-                                    item.tone === 'green' ? 'from-[#1DB866] to-[#00783A]' : item.tone === 'alert' ? 'from-[#F97066] to-[#B42318]' : 'from-[#FF9F33] to-[#C25B00]',
+                                    item.tone === 'green' ? 'from-[#27865B] to-[#27865B]' : item.tone === 'alert' ? 'from-[#F97066] to-[#B42318]' : 'from-[#E98735] to-[#D9772A]',
                                 )}
                             />
                             {item.label}
                         </dt>
                         <dd className="mt-1.5 flex items-baseline gap-1">
-                            <span className={cn('dgf-num font-serif text-[1.8rem] leading-none font-bold', item.tone === 'green' ? 'text-[#00783A]' : item.tone === 'alert' ? 'text-dgf-danger' : 'text-[#9A4600]')}>{item.value}</span>
+                            <span className={cn('dgf-num font-serif text-[1.8rem] leading-none font-bold', item.tone === 'green' ? 'text-[#1F6E4A]' : item.tone === 'alert' ? 'text-dgf-danger' : 'text-[#9C5118]')}>{item.value}</span>
                             {item.unit && <span className="text-xs font-medium text-dgf-muted">{item.unit}</span>}
                         </dd>
                         {item.note && <dd className="mt-1.5 text-xs text-dgf-muted">{item.note}</dd>}
@@ -247,7 +247,7 @@ export function ExecutionBar({ ceiling, disbursed, committed, compact = false }:
     const c = Math.max(Math.min(committed / safe, 1) - d, 0);
     const r = Math.max(1 - d - c, 0);
     const segments = [
-        { key: 'd', w: d, cls: 'bg-gradient-to-r from-[#C25B00] to-[#F47F00]', label: 'Décaissé', value: disbursed },
+        { key: 'd', w: d, cls: 'bg-gradient-to-r from-[#D9772A] to-[#E98735]', label: 'Décaissé', value: disbursed },
         { key: 'c', w: c, cls: 'bg-dgf-orange-light', label: 'Engagé non décaissé', value: Math.max(committed - disbursed, 0) },
         { key: 'r', w: r, cls: 'bg-dgf-stone/60', label: 'Reste à décaisser', value: Math.max(ceiling - disbursed, 0) },
     ];
@@ -292,8 +292,8 @@ export function RankedBars({ rows, empty = 'Aucune donnée.' }: { rows: RankedRo
                             </span>
                             <span className="dgf-num shrink-0 text-xs font-semibold text-dgf-ink">{row.display}</span>
                         </div>
-                        <div className="mt-1 h-2 rounded-full bg-[#F4ECE1]">
-                            <div className="h-full rounded-full bg-gradient-to-r from-[#C25B00] via-[#F47F00] to-[#FF9F33] transition-[width] duration-500" style={{ width: `${Math.max(width, 0.5)}%` }} />
+                        <div className="mt-1 h-2 rounded-full bg-[#F1EFEA]">
+                            <div className="h-full rounded-full bg-gradient-to-r from-[#D9772A] via-[#E98735] to-[#E98735] transition-[width] duration-500" style={{ width: `${Math.max(width, 0.5)}%` }} />
                         </div>
                     </>
                 );
@@ -325,7 +325,7 @@ export function MonthlyColumns({ points }: { points: { period: string; label: st
                 {points.map((p, i) => (
                     <div key={p.period} className="group relative flex h-full flex-1 flex-col justify-end">
                         <div
-                            className={cn('rounded-t-md bg-gradient-to-t transition-[filter]', i === last ? 'from-[#C25B00] to-[#FF9F33]' : 'from-[#C25B00]/80 to-[#F47F00]/80 group-hover:brightness-110')}
+                            className={cn('rounded-t-md bg-gradient-to-t transition-[filter]', i === last ? 'from-[#D9772A] to-[#E98735]' : 'from-[#D9772A]/80 to-[#E98735]/80 group-hover:brightness-110')}
                             style={{ height: `${Math.max((p.value / max) * 100, 1)}%` }}
                         />
                         <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded bg-dgf-ink px-2 py-1 text-[0.7rem] whitespace-nowrap text-white group-hover:block">

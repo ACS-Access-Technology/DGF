@@ -5,13 +5,13 @@ import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, ty
 /* Shared form vocabulary for every module: labelled fields, buttons (15 px radius), tabs, avatars, stat tiles. */
 
 const control =
-    'h-10 w-full rounded-xl border border-[#E6DED3] bg-[#FFFBF6] px-3 text-sm text-dgf-ink outline-none transition-[border-color,box-shadow] placeholder:text-dgf-muted/70 focus:border-dgf-orange focus:bg-white focus:ring-4 focus:ring-dgf-orange/15 aria-[invalid=true]:border-dgf-danger';
+    'h-10 w-full rounded-xl border border-[#E3E1DC] bg-[#FAF9F6] px-3 text-sm text-dgf-ink outline-none transition-[border-color,box-shadow] placeholder:text-dgf-muted/70 focus:border-dgf-orange focus:bg-white focus:ring-4 focus:ring-dgf-orange/15 aria-[invalid=true]:border-dgf-danger';
 
 export function Field({ label, error, hint, children, className }: { label: string; error?: string; hint?: string; children: (id: string) => ReactNode; className?: string }) {
     const id = useId();
     return (
         <div className={cn('grid gap-1.5', className)}>
-            <label htmlFor={id} className="text-[0.78rem] font-semibold text-[#5A3A1A]">
+            <label htmlFor={id} className="text-[0.78rem] font-semibold text-[#4A5363]">
                 {label}
             </label>
             {children(id)}
@@ -35,11 +35,11 @@ export function SelectInput({ className, children, ...props }: SelectHTMLAttribu
 
 type Variant = 'primary' | 'secondary' | 'green' | 'danger' | 'ghost';
 const variants: Record<Variant, string> = {
-    primary: 'bg-gradient-to-r from-[#BB5F1E] to-[#974A14] text-white shadow-[0_10px_22px_-12px_rgba(151,74,20,0.9)] hover:brightness-110',
-    secondary: 'border border-[#EADFD1] bg-white text-dgf-ink hover:border-dgf-orange',
-    green: 'bg-[#00783A] text-white shadow-[0_10px_22px_-12px_rgba(0,90,40,0.9)] hover:bg-[#006B32]',
+    primary: 'bg-[#E98735] text-[#273142] shadow-[0_6px_16px_-10px_rgba(201,104,30,0.8)] hover:bg-[#F19A50]',
+    secondary: 'border border-[#E8E7E3] bg-white text-dgf-ink hover:border-dgf-orange',
+    green: 'bg-[#27865B] text-white hover:bg-[#1F6E4A]',
     danger: 'border border-[#F5B4AE] bg-[#FDECEA] text-dgf-danger hover:bg-[#FBDAD6]',
-    ghost: 'text-[#9A4C14] hover:bg-dgf-orange-wash',
+    ghost: 'text-[#9C5118] hover:bg-dgf-orange-wash',
 };
 
 export function Btn({ variant = 'primary', busy, icon: Icon, className, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean; icon?: LucideIcon }) {
@@ -56,7 +56,7 @@ export const btnLink = (variant: Variant = 'primary') => cn('dgf-btn inline-flex
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { key: T; label: string; icon?: LucideIcon; count?: number }[]; value: T; onChange: (key: T) => void; label: string }) {
     return (
-        <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-[18px] bg-white p-1 shadow-[0_1px_2px_rgba(120,60,0,0.06)] ring-1 ring-[#F0E5D6]">
+        <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-[18px] bg-white p-1 shadow-[0_1px_2px_rgba(120,60,0,0.06)] ring-1 ring-[#E8E7E3]">
             {tabs.map(({ key, label: text, icon: Icon, count }) => (
                 <button
                     key={key}
@@ -66,13 +66,13 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
                     onClick={() => onChange(key)}
                     className={cn(
                         'inline-flex shrink-0 items-center gap-2 px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
-                        value === key ? 'bg-gradient-to-r from-[#BB5F1E] to-[#974A14] text-white shadow-[0_6px_14px_-8px_rgba(151,74,20,0.9)]' : 'text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink',
+                        value === key ? 'bg-[#E98735] text-[#273142] shadow-[0_6px_14px_-8px_rgba(201,104,30,0.8)]' : 'text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink',
                     )}
                 >
                     {Icon && <Icon className="size-4" />}
                     {text}
                     {count !== undefined && (
-                        <span className={cn('rounded-full px-1.5 text-[0.7rem]', value === key ? 'bg-white/25 text-white' : 'bg-[#F4ECE1] text-[#9A4C14]')}>{count}</span>
+                        <span className={cn('rounded-full px-1.5 text-[0.7rem]', value === key ? 'bg-white/60 text-[#273142]' : 'bg-[#F1EFEA] text-dgf-muted')}>{count}</span>
                     )}
                 </button>
             ))}
@@ -93,8 +93,8 @@ export function Initials({ name, tone = 'orange', className }: { name: string; t
         <span
             aria-hidden
             className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold',
-                tone === 'green' ? 'from-[#1DB866] to-[#00783A] text-white' : tone === 'ink' ? 'from-[#4A5262] to-[#202733] text-white' : 'from-[#FFB561] to-[#E8822E] text-dgf-ink',
+                'flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                tone === 'green' ? 'bg-[#27865B] text-white' : tone === 'ink' ? 'bg-[#E9EBEF] text-[#273142]' : 'bg-[#F19A50] text-[#273142]',
                 className,
             )}
         >
@@ -106,20 +106,20 @@ export function Initials({ name, tone = 'orange', className }: { name: string; t
 /** Compact stat tile with an icon chip; used on module overviews. */
 export function StatTile({ icon: Icon, label, value, note, tone = 'orange' }: { icon: LucideIcon; label: string; value: ReactNode; note?: ReactNode; tone?: 'orange' | 'green' | 'ink' | 'alert' }) {
     const chip = {
-        orange: 'from-[#E8822E] to-[#974A14]',
-        green: 'from-[#1DB866] to-[#00783A]',
-        ink: 'from-[#4A5262] to-[#202733]',
-        alert: 'from-[#F97066] to-[#B42318]',
+        orange: 'bg-gradient-to-br from-[#F19A50] to-[#E98735] text-[#273142]',
+        green: 'bg-[#27865B] text-white',
+        ink: 'bg-[#EEF0F3] text-[#4A5363]',
+        alert: 'bg-[#FDECEA] text-[#B42318]',
     }[tone];
     return (
-        <div className="dgf-panel flex items-center gap-4 p-4">
-            <span aria-hidden className={cn('flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-[0_8px_18px_-10px_rgba(80,40,0,0.8)]', chip)}>
+        <div className="dgf-panel flex min-w-0 items-center gap-3.5 p-4">
+            <span aria-hidden className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', chip)}>
                 <Icon className="size-5" />
             </span>
             <div className="min-w-0">
-                <p className="text-[0.7rem] font-semibold tracking-wide text-dgf-muted uppercase">{label}</p>
-                <p className="dgf-num font-serif text-2xl leading-tight font-bold text-dgf-ink">{value}</p>
-                {note && <p className="truncate text-xs text-dgf-muted">{note}</p>}
+                <p className="text-[0.68rem] font-semibold tracking-wide break-words text-dgf-muted uppercase">{label}</p>
+                <p className="dgf-num font-serif text-[1.45rem] leading-tight font-bold break-words text-dgf-ink">{value}</p>
+                {note && <p className="text-xs break-words text-dgf-muted">{note}</p>}
             </div>
         </div>
     );

@@ -18,9 +18,9 @@ import AppLogo from './app-logo';
 
 // Lots follow CDC § 3.2. A module appears only if the server granted it (Access::navigation).
 const GROUPS = [
-    { lot: 'P1', title: 'Socle et cœur métier', tone: 'bg-white/25 text-white' },
-    { lot: 'P2', title: 'Processus critiques', tone: 'bg-[#0E7A40] text-white' },
-    { lot: 'P3', title: 'Fonctions support', tone: 'bg-white text-[#9A4C14]' },
+    { lot: 'P1', title: 'Socle et cœur métier' },
+    { lot: 'P2', title: 'Processus critiques' },
+    { lot: 'P3', title: 'Fonctions support' },
 ];
 
 export function AppSidebar() {
@@ -31,7 +31,7 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="sidebar" className="border-r-0">
-            <SidebarHeader className="border-b border-white/15 px-3 py-4">
+            <SidebarHeader className="border-b border-[#273142]/10 px-3 py-4">
                 <Link href="/dashboard" prefetch className="flex items-center gap-2.5 rounded outline-offset-2" aria-label="Accueil de la plateforme DGF">
                     <AppLogo />
                 </Link>
@@ -50,22 +50,15 @@ export function AppSidebar() {
                     const items = navigation.filter((item) => item.lot === group.lot);
                     if (!items.length) return null;
                     return (
-                        <SidebarGroup key={group.lot} className="py-1.5">
-                            <SidebarGroupLabel className="h-6 gap-2 text-[0.65rem] font-semibold tracking-[0.12em] text-white/85 uppercase">
-                                <span className={cn('rounded-full px-1.5 py-px text-[0.6rem]', group.tone)}>{group.lot}</span>
+                        <SidebarGroup key={group.lot} className="border-t border-[#273142]/10 py-2">
+                            <SidebarGroupLabel className="h-6 gap-2 text-[0.63rem] font-semibold tracking-[0.12em] text-[#273142]/80 uppercase">
+                                <span className="rounded-md bg-white/70 px-1 text-[0.58rem] text-[#273142]">{group.lot}</span>
                                 {group.title}
                             </SidebarGroupLabel>
                             <SidebarMenu>
                                 {items.map((item) => (
                                     <SidebarMenuItem key={item.key}>
-                                        <NavLink
-                                            href={item.url}
-                                            title={item.title}
-                                            active={isActive(item.url)}
-                                            moduleKey={item.key}
-                                            number={item.number}
-                                            planned={item.planned}
-                                        />
+                                        <NavLink href={item.url} title={item.title} active={isActive(item.url)} moduleKey={item.key} number={item.number} planned={item.planned} />
                                     </SidebarMenuItem>
                                 ))}
                             </SidebarMenu>
@@ -73,7 +66,7 @@ export function AppSidebar() {
                     );
                 })}
             </SidebarContent>
-            <SidebarFooter className="border-t border-white/20">
+            <SidebarFooter className="border-t border-[#273142]/10 bg-white/25">
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
@@ -88,24 +81,16 @@ function NavLink({ href, title, active, moduleKey, number, planned = false }: { 
             isActive={active}
             tooltip={planned ? `${title} — planifié` : title}
             className={cn(
-                'relative h-9 rounded-xl text-[0.86rem] text-white hover:bg-white/14 hover:text-white',
-                'data-[active=true]:bg-white data-[active=true]:font-bold data-[active=true]:text-[#9A4C14] data-[active=true]:shadow-[0_6px_16px_-8px_rgba(60,20,0,0.7)]',
-                'data-[active=true]:after:absolute data-[active=true]:after:inset-y-2 data-[active=true]:after:left-0 data-[active=true]:after:w-[3px] data-[active=true]:after:rounded-full data-[active=true]:after:bg-gradient-to-b data-[active=true]:after:from-[#F47F00] data-[active=true]:after:to-[#009A44]',
-                planned && 'text-white/70',
+                'relative h-9 rounded-xl text-[0.86rem] text-[#273142] hover:bg-white/30 hover:text-[#273142]',
+                'data-[active=true]:bg-white data-[active=true]:font-semibold data-[active=true]:text-[#273142] data-[active=true]:shadow-[0_6px_14px_-10px_rgba(39,49,66,0.6)]',
+                'data-[active=true]:after:absolute data-[active=true]:after:inset-y-2 data-[active=true]:after:left-0 data-[active=true]:after:w-[3px] data-[active=true]:after:rounded-full data-[active=true]:after:bg-[#27865B]',
+                planned && 'text-[#273142]/70',
             )}
         >
             <Link href={href} prefetch={!planned}>
-                <span
-                    aria-hidden
-                    className={cn(
-                        'flex size-6 shrink-0 items-center justify-center rounded-lg',
-                        active ? 'bg-gradient-to-br from-[#E8822E] to-[#9A4C14] text-white' : planned ? 'bg-white/10 text-white/60' : 'bg-white/18 text-white',
-                    )}
-                >
-                    <Icon className="size-3.5" />
-                </span>
+                <Icon aria-hidden className={cn('size-4 shrink-0', active ? 'text-[#C9681E]' : planned ? 'text-[#273142]/50' : 'text-[#273142]/80')} />
                 <span className="truncate">{title}</span>
-                {number && <span className="ml-auto font-mono text-[0.62rem] text-white/60 group-data-[collapsible=icon]:hidden">{String(number).padStart(2, '0')}</span>}
+                {number && <span className="ml-auto font-mono text-[0.6rem] text-[#273142]/55 group-data-[collapsible=icon]:hidden">{String(number).padStart(2, '0')}</span>}
             </Link>
         </SidebarMenuButton>
     );

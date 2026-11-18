@@ -66,7 +66,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                                 const items = markets.filter((m) => m.stage === k);
                                 return (
                                     <div key={k} className="flex flex-col gap-2">
-                                        <div className={cn('rounded-xl px-3 py-2 text-xs font-bold', i === keys.length - 1 ? 'bg-dgf-green-soft text-dgf-green-ink' : 'bg-dgf-orange-soft text-[#9A4C14]')}>
+                                        <div className={cn('rounded-xl px-3 py-2 text-xs font-bold', i === keys.length - 1 ? 'bg-dgf-green-soft text-dgf-green-ink' : 'bg-dgf-orange-soft text-[#9C5118]')}>
                                             <span className="mr-1 font-mono opacity-70">{i + 1}</span> {stages[k]}
                                             <span className="float-right rounded-full bg-white/80 px-1.5 text-dgf-ink">{items.length}</span>
                                         </div>
@@ -75,13 +75,13 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                                                 key={m.id}
                                                 type="button"
                                                 onClick={() => setSelected(m.id)}
-                                                className={cn('rounded-xl border bg-white p-2.5 text-left text-xs transition hover:-translate-y-0.5 hover:border-dgf-orange', selected === m.id ? 'border-dgf-orange ring-2 ring-dgf-orange/25' : 'border-[#F0E5D6]')}
+                                                className={cn('rounded-xl border bg-white p-2.5 text-left text-xs transition hover:-translate-y-0.5 hover:border-dgf-orange', selected === m.id ? 'border-dgf-orange ring-2 ring-dgf-orange/25' : 'border-[#E8E7E3]')}
                                             >
                                                 <span className="block font-mono text-[0.65rem] text-dgf-muted">{m.reference}</span>
                                                 <span className="line-clamp-2 font-semibold text-dgf-ink">{m.title.replace(/ — démonstration$/u, '')}</span>
                                                 <span className="mt-1 flex items-center justify-between text-[0.68rem] text-dgf-muted">
                                                     {m.project.code}
-                                                    <span className="font-semibold text-[#9A4C14]">{moneyShort(m.estimated)}</span>
+                                                    <span className="font-semibold text-[#9C5118]">{moneyShort(m.estimated)}</span>
                                                 </span>
                                                 {m.anos.some((a) => a.late) && (
                                                     <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-dgf-danger-soft px-1.5 py-0.5 text-[0.62rem] font-bold text-dgf-danger">
@@ -107,15 +107,15 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                                 return (
                                     <li key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
                                         <span className="truncate text-dgf-ink">{stages[k]}</span>
-                                        <span className="h-2.5 rounded-full bg-[#F4ECE1]">
-                                            {v !== null && <span className={cn('block h-full rounded-full', v > 10 ? 'bg-gradient-to-r from-[#F97066] to-[#B42318]' : v > 0 ? 'bg-gradient-to-r from-[#F47F00] to-[#C25B00]' : 'bg-dgf-green')} style={{ width: `${(Math.abs(v) / maxDelay) * 100}%` }} />}
+                                        <span className="h-2.5 rounded-full bg-[#F1EFEA]">
+                                            {v !== null && <span className={cn('block h-full rounded-full', v > 10 ? 'bg-gradient-to-r from-[#F97066] to-[#B42318]' : v > 0 ? 'bg-gradient-to-r from-[#E98735] to-[#D9772A]' : 'bg-dgf-green')} style={{ width: `${(Math.abs(v) / maxDelay) * 100}%` }} />}
                                         </span>
                                         <span className={cn('dgf-num text-right text-xs font-bold', v !== null && v > 10 ? 'text-dgf-danger' : 'text-dgf-ink')}>{v === null ? '—' : `${v > 0 ? '+' : ''}${String(v).replace('.', ',')} j`}</span>
                                     </li>
                                 );
                             })}
                         </ul>
-                        <div className="mt-4 flex flex-wrap gap-2 border-t border-[#F4ECE1] pt-3 text-xs text-dgf-muted">
+                        <div className="mt-4 flex flex-wrap gap-2 border-t border-[#F1EFEA] pt-3 text-xs text-dgf-muted">
                             Délai moyen de réponse aux ANO :
                             {Object.entries(anoStats.byAuthority).map(([a, v]) => (
                                 <Tag key={a} tone="neutral">
@@ -129,12 +129,12 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                         {anos.length === 0 ? (
                             <Empty>Aucun ANO demandé.</Empty>
                         ) : (
-                            <ul className="-my-1 divide-y divide-[#F4ECE1]">
+                            <ul className="-my-1 divide-y divide-[#F1EFEA]">
                                 {[...anos].sort((a, b) => Number(!!a.answered_on) - Number(!!b.answered_on) || b.elapsed - a.elapsed).map((a) => (
                                     <li key={a.id} className="grid gap-1.5 py-2.5">
                                         <div className="flex items-center justify-between gap-3">
                                             <p className="min-w-0 truncate text-sm font-medium">
-                                                <span className={cn('mr-2 rounded-md px-1.5 py-0.5 text-[0.62rem] font-bold', a.authority === 'PTF' ? 'bg-[#202733] text-white' : 'bg-dgf-green-soft text-dgf-green-ink')}>{a.authority}</span>
+                                                <span className={cn('mr-2 rounded-md px-1.5 py-0.5 text-[0.62rem] font-bold', a.authority === 'PTF' ? 'bg-[#273142] text-white' : 'bg-dgf-green-soft text-dgf-green-ink')}>{a.authority}</span>
                                                 {a.subject} · <span className="font-mono text-xs text-dgf-muted">{a.market.reference}</span>
                                             </p>
                                             {a.answered_on ? (
@@ -153,9 +153,9 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                                             )}
                                         </div>
                                         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                                            <span className="relative h-2 rounded-full bg-[#F4ECE1]">
+                                            <span className="relative h-2 rounded-full bg-[#F1EFEA]">
                                                 <span className={cn('absolute inset-y-0 left-0 rounded-full', a.late ? 'bg-dgf-danger' : a.answered_on ? 'bg-dgf-green' : 'bg-dgf-orange')} style={{ width: `${Math.min(a.elapsed / (a.target * 1.6), 1) * 100}%` }} />
-                                                <span aria-hidden className="absolute -top-1 bottom-[-4px] w-0.5 bg-[#202733]/60" style={{ left: `${(1 / 1.6) * 100}%` }} title="Délai cible" />
+                                                <span aria-hidden className="absolute -top-1 bottom-[-4px] w-0.5 bg-[#273142]/60" style={{ left: `${(1 / 1.6) * 100}%` }} title="Délai cible" />
                                             </span>
                                             <span className="dgf-num text-xs text-dgf-muted">
                                                 {a.elapsed} j / {a.target} j · demandé le {date(a.requested_on)}
@@ -192,12 +192,12 @@ function MarketDetail({ market: m, stages, can, onClose }: { market: Market; sta
                             const gap = planned && actual ? Math.round((new Date(actual).getTime() - new Date(planned).getTime()) / 86400000) : null;
                             return (
                                 <li key={k} className="grid grid-cols-[1.5rem_9rem_minmax(0,1fr)] items-center gap-3 text-sm">
-                                    <span className={cn('flex size-6 items-center justify-center rounded-full text-[0.65rem] font-bold', i < reach ? 'bg-dgf-green text-white' : i === reach ? 'bg-dgf-orange text-dgf-ink' : 'bg-[#F4ECE1] text-dgf-muted')}>{i + 1}</span>
+                                    <span className={cn('flex size-6 items-center justify-center rounded-full text-[0.65rem] font-bold', i < reach ? 'bg-dgf-green text-white' : i === reach ? 'bg-dgf-orange text-dgf-ink' : 'bg-[#F1EFEA] text-dgf-muted')}>{i + 1}</span>
                                     <span className={cn('truncate', i === reach && 'font-bold')}>{stages[k]}</span>
                                     <span className="flex flex-wrap gap-x-3 text-xs text-dgf-muted">
                                         prévu {date(planned)}
                                         {actual && <span className="text-dgf-ink">· réel {date(actual)}</span>}
-                                        {gap !== null && <span className={cn('font-bold', gap > 10 ? 'text-dgf-danger' : gap > 0 ? 'text-[#9A4C14]' : 'text-dgf-green-ink')}>{gap > 0 ? `+${gap}` : gap} j</span>}
+                                        {gap !== null && <span className={cn('font-bold', gap > 10 ? 'text-dgf-danger' : gap > 0 ? 'text-[#9C5118]' : 'text-dgf-green-ink')}>{gap > 0 ? `+${gap}` : gap} j</span>}
                                     </span>
                                 </li>
                             );
@@ -213,7 +213,7 @@ function MarketDetail({ market: m, stages, can, onClose }: { market: Market; sta
                     <div className="grid content-start gap-4">
                         {reach < keys.length - 1 && (
                             <form
-                                className="grid gap-2 rounded-2xl border border-[#F0E5D6] p-4"
+                                className="grid gap-2 rounded-2xl border border-[#E8E7E3] p-4"
                                 onSubmit={(e) => {
                                     e.preventDefault();
                                     advance.post(`/marches/${m.id}/avancer`, { preserveScroll: true });
@@ -225,7 +225,7 @@ function MarketDetail({ market: m, stages, can, onClose }: { market: Market; sta
                             </form>
                         )}
                         <form
-                            className="grid gap-2 rounded-2xl border border-[#F0E5D6] p-4"
+                            className="grid gap-2 rounded-2xl border border-[#E8E7E3] p-4"
                             onSubmit={(e) => {
                                 e.preventDefault();
                                 ano.post(`/marches/${m.id}/ano`, { preserveScroll: true, onSuccess: () => ano.reset('subject') });

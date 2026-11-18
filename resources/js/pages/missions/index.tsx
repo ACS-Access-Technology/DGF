@@ -80,15 +80,15 @@ function Timeline({ missions, statuses, can }: Props) {
     const [closing, setClosing] = useState<number | null>(null);
     const close = useForm({ report: '', actual_cost_xof: '' });
     return (
-        <ol className="relative grid gap-4 border-l-2 border-[#F0E5D6] pl-6">
+        <ol className="relative grid gap-4 border-l-2 border-[#E8E7E3] pl-6">
             {missions.map((m) => (
                 <li key={m.id} className="relative">
-                    <span aria-hidden className={cn('absolute top-5 -left-[2.05rem] size-4 rounded-full ring-4 ring-[#FBF5EC]', m.status === 'realisee' ? 'bg-dgf-green' : m.status === 'soumise' ? 'bg-[#C9A227]' : 'bg-dgf-orange')} />
+                    <span aria-hidden className={cn('absolute top-5 -left-[2.05rem] size-4 rounded-full ring-4 ring-[#F8F7F4]', m.status === 'realisee' ? 'bg-dgf-green' : m.status === 'soumise' ? 'bg-[#C9A227]' : 'bg-dgf-orange')} />
                     <article className="dgf-panel grid gap-3 p-5 md:grid-cols-[minmax(0,1fr)_auto]">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                                 <Tag tone={TONE[m.status] ?? 'neutral'}>{statuses[m.status] ?? m.status}</Tag>
-                                <span className="rounded-full bg-[#F4ECE1] px-2 py-0.5 text-[0.7rem] font-semibold text-[#5A3A1A]">{KIND[m.kind] ?? m.kind}</span>
+                                <span className="rounded-full bg-[#F1EFEA] px-2 py-0.5 text-[0.7rem] font-semibold text-[#4A5363]">{KIND[m.kind] ?? m.kind}</span>
                                 {m.order_number && <span className="font-mono text-xs text-dgf-muted">{m.order_number}</span>}
                             </div>
                             <p className="mt-1.5 font-semibold text-dgf-ink">{m.object}</p>
@@ -101,16 +101,16 @@ function Timeline({ missions, statuses, can }: Props) {
                                 Projets : {m.projects.map((p) => p.code).join(', ') || '—'} · budget {money(m.budget)}
                                 {m.actual !== null && ` · réalisé ${money(m.actual)}`}
                             </p>
-                            {m.report && <p className="mt-2 rounded-xl bg-[#FFFBF6] p-3 text-sm text-[#5A3A1A]">{m.report}</p>}
+                            {m.report && <p className="mt-2 rounded-xl bg-[#FAF9F6] p-3 text-sm text-[#4A5363]">{m.report}</p>}
                             {closing === m.id && (
                                 <form
-                                    className="mt-3 grid gap-2 rounded-2xl border border-[#F0E5D6] p-3"
+                                    className="mt-3 grid gap-2 rounded-2xl border border-[#E8E7E3] p-3"
                                     onSubmit={(e) => {
                                         e.preventDefault();
                                         close.post(`/missions/${m.id}/cloture`, { preserveScroll: true, onSuccess: () => setClosing(null) });
                                     }}
                                 >
-                                    <Field label="Rapport de mission (MIS-04)" error={close.errors.report}>{(id) => <textarea id={id} rows={3} value={close.data.report} onChange={(e) => close.setData('report', e.target.value)} className="w-full rounded-xl border border-[#E6DED3] bg-[#FFFBF6] p-3 text-sm outline-none focus:border-dgf-orange" />}</Field>
+                                    <Field label="Rapport de mission (MIS-04)" error={close.errors.report}>{(id) => <textarea id={id} rows={3} value={close.data.report} onChange={(e) => close.setData('report', e.target.value)} className="w-full rounded-xl border border-[#E3E1DC] bg-[#FAF9F6] p-3 text-sm outline-none focus:border-dgf-orange" />}</Field>
                                     <Field label="Coût réel (FCFA)" error={close.errors.actual_cost_xof}>{(id) => <TextInput id={id} inputMode="numeric" value={close.data.actual_cost_xof} onChange={(e) => close.setData('actual_cost_xof', e.target.value)} />}</Field>
                                     <Btn type="submit" variant="green" busy={close.processing}>Clôturer la mission</Btn>
                                 </form>
@@ -157,14 +157,14 @@ function Recommendations({ recommendations, can }: { recommendations: Reco[]; ca
             <div className="-mx-5 -my-5 overflow-x-auto">
                 <table className="w-full min-w-[860px] text-sm">
                     <thead>
-                        <tr className="border-b border-[#F0E5D6] bg-[#FFFBF6] text-left text-[0.68rem] tracking-wide text-dgf-muted uppercase">
+                        <tr className="border-b border-[#E8E7E3] bg-[#FAF9F6] text-left text-[0.68rem] tracking-wide text-dgf-muted uppercase">
                             <th className="px-5 py-2.5">Recommandation</th>
                             <th className="px-3 py-2.5">Source</th>
                             <th className="px-3 py-2.5">Échéance</th>
                             <th className="px-5 py-2.5">Mise en œuvre</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F4ECE1]">
+                    <tbody className="divide-y divide-[#F1EFEA]">
                         {recommendations.map((r) => (
                             <tr key={r.id} className={cn(r.late && 'bg-dgf-danger-soft/40')}>
                                 <td className="max-w-md px-5 py-2.5">
@@ -232,18 +232,18 @@ function NewMission({ projects, users, onDone }: Props & { onDone: () => void })
                     <Field label="Budget prévisionnel (FCFA)" error={form.errors.budget_xof}>{(id) => <TextInput id={id} inputMode="numeric" value={form.data.budget_xof} onChange={(e) => form.setData('budget_xof', e.target.value)} />}</Field>
                 </div>
                 <div className="grid content-start gap-3">
-                    <p className="text-[0.78rem] font-semibold text-[#5A3A1A]">Projets concernés</p>
+                    <p className="text-[0.78rem] font-semibold text-[#4A5363]">Projets concernés</p>
                     <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
                         {projects.map((p) => (
-                            <button type="button" key={p.id} onClick={() => toggle('project_ids', p.id)} className={cn('px-2.5 py-1 font-mono text-xs', form.data.project_ids.includes(p.id) ? 'bg-dgf-orange text-dgf-ink' : 'bg-[#F4ECE1] text-[#5A3A1A]')} aria-pressed={form.data.project_ids.includes(p.id)}>
+                            <button type="button" key={p.id} onClick={() => toggle('project_ids', p.id)} className={cn('px-2.5 py-1 font-mono text-xs', form.data.project_ids.includes(p.id) ? 'bg-dgf-orange text-dgf-ink' : 'bg-[#F1EFEA] text-[#4A5363]')} aria-pressed={form.data.project_ids.includes(p.id)}>
                                 {p.code}
                             </button>
                         ))}
                     </div>
-                    <p className="text-[0.78rem] font-semibold text-[#5A3A1A]">Participants</p>
+                    <p className="text-[0.78rem] font-semibold text-[#4A5363]">Participants</p>
                     <div className="flex flex-wrap gap-1.5">
                         {users.map((u) => (
-                            <button type="button" key={u.id} onClick={() => toggle('participant_ids', u.id)} className={cn('px-2.5 py-1 text-xs', form.data.participant_ids.includes(u.id) ? 'bg-[#00783A] text-white' : 'bg-[#F4ECE1] text-[#5A3A1A]')} aria-pressed={form.data.participant_ids.includes(u.id)}>
+                            <button type="button" key={u.id} onClick={() => toggle('participant_ids', u.id)} className={cn('px-2.5 py-1 text-xs', form.data.participant_ids.includes(u.id) ? 'bg-[#27865B] text-white' : 'bg-[#F1EFEA] text-[#4A5363]')} aria-pressed={form.data.participant_ids.includes(u.id)}>
                                 {u.name.replace(/\s*\(démonstration\)/u, '')}
                             </button>
                         ))}

@@ -35,9 +35,9 @@ const CAT_LABEL = (c: string) => c.replace(/_/g, ' ');
 // File-type tiles: colour by family (never colour alone: the extension is printed on the tile).
 const TYPE = (name = '') => {
     const ext = name.split('.').pop()?.toLowerCase() ?? '';
-    if (ext === 'pdf') return { ext: 'PDF', cls: 'from-[#E8822E] to-[#974A14]' };
-    if (['xls', 'xlsx', 'csv'].includes(ext)) return { ext: ext.toUpperCase(), cls: 'from-[#1DB866] to-[#00783A]' };
-    if (['doc', 'docx', 'md', 'txt'].includes(ext)) return { ext: ext.toUpperCase(), cls: 'from-[#5A6474] to-[#202733]' };
+    if (ext === 'pdf') return { ext: 'PDF', cls: 'from-[#E98735] to-[#D9772A]' };
+    if (['xls', 'xlsx', 'csv'].includes(ext)) return { ext: ext.toUpperCase(), cls: 'from-[#27865B] to-[#27865B]' };
+    if (['doc', 'docx', 'md', 'txt'].includes(ext)) return { ext: ext.toUpperCase(), cls: 'from-[#5A6474] to-[#273142]' };
     if (['ppt', 'pptx'].includes(ext)) return { ext: 'PPTX', cls: 'from-[#F2B33D] to-[#C27C0E]' };
     if (['png', 'jpg', 'jpeg'].includes(ext)) return { ext: ext.toUpperCase(), cls: 'from-[#2BB3A0] to-[#0E7A6C]' };
     return { ext: ext.toUpperCase() || 'FICHIER', cls: 'from-[#B9A890] to-[#7D6B55]' };
@@ -81,15 +81,15 @@ export default function Documents({ documents, filters, categories, projects, ca
                     {/* Classification plan (annexe B) */}
                     <aside className="dgf-panel h-fit p-4 lg:sticky lg:top-20">
                         <p className="dgf-eyebrow mb-3 text-dgf-ink">Plan de classement</p>
-                        <button type="button" onClick={() => go({ category: undefined, project_id: undefined })} className={cn('mb-1 flex w-full items-center gap-2 px-2.5 py-2 text-left text-sm font-semibold', !filters.category && !filters.project_id ? 'bg-dgf-orange-soft text-[#9A4C14]' : 'hover:bg-dgf-orange-wash')}>
+                        <button type="button" onClick={() => go({ category: undefined, project_id: undefined })} className={cn('mb-1 flex w-full items-center gap-2 px-2.5 py-2 text-left text-sm font-semibold', !filters.category && !filters.project_id ? 'bg-dgf-orange-soft text-[#9C5118]' : 'hover:bg-dgf-orange-wash')}>
                             <FolderTree className="size-4" /> Tous les documents
                             <span className="ml-auto text-xs">{stats.total}</span>
                         </button>
                         <ul className="mb-4 grid gap-0.5">
                             {categories.map((c) => (
                                 <li key={c}>
-                                    <button type="button" onClick={() => go({ category: c, project_id: undefined })} className={cn('flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[0.84rem]', active('category', c) ? 'bg-dgf-orange-soft font-semibold text-[#9A4C14]' : 'text-dgf-ink hover:bg-dgf-orange-wash')}>
-                                        <Folder className={cn('size-4 shrink-0', stats.byCategory[c] ? 'fill-[#FBD9B0] text-[#C25B00]' : 'text-[#D9C3A5]')} />
+                                    <button type="button" onClick={() => go({ category: c, project_id: undefined })} className={cn('flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[0.84rem]', active('category', c) ? 'bg-dgf-orange-soft font-semibold text-[#9C5118]' : 'text-dgf-ink hover:bg-dgf-orange-wash')}>
+                                        <Folder className={cn('size-4 shrink-0', stats.byCategory[c] ? 'fill-[#FBE2C9] text-[#9C5118]' : 'text-[#D6D3CC]')} />
                                         <span className="truncate">{CAT_LABEL(c)}</span>
                                         <span className="ml-auto text-xs text-dgf-muted">{stats.byCategory[c] ?? 0}</span>
                                     </button>
@@ -101,7 +101,7 @@ export default function Documents({ documents, filters, categories, projects, ca
                             {projects.map((p) => (
                                 <li key={p.id}>
                                     <button type="button" onClick={() => go({ project_id: String(p.id), category: undefined })} title={p.title} className={cn('flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[0.8rem]', active('project_id', String(p.id)) ? 'bg-dgf-green-soft font-semibold text-dgf-green-ink' : 'text-dgf-ink hover:bg-dgf-orange-wash')}>
-                                        <Folder className="size-4 shrink-0 fill-[#CDEBD8] text-[#00783A]" />
+                                        <Folder className="size-4 shrink-0 fill-[#D9EDE2] text-[#1F6E4A]" />
                                         <span className="truncate font-mono text-[0.72rem]">{p.code}</span>
                                         <span className="ml-auto text-xs text-dgf-muted">{stats.byProject[p.id] ?? 0}</span>
                                     </button>
@@ -122,14 +122,14 @@ export default function Documents({ documents, filters, categories, projects, ca
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-dgf-muted" />
                                 <TextInput aria-label="Rechercher un document" placeholder="Titre, mot-clé, catégorie… (GED-12)" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
                             </form>
-                            <div className="flex rounded-[15px] bg-[#F4ECE1] p-1" role="group" aria-label="Affichage">
+                            <div className="flex rounded-[15px] bg-[#F1EFEA] p-1" role="group" aria-label="Affichage">
                                 {(
                                     [
                                         ['grid', LayoutGrid, 'Vignettes'],
                                         ['list', List, 'Liste'],
                                     ] as const
                                 ).map(([key, Icon, label]) => (
-                                    <button key={key} type="button" aria-pressed={view === key} aria-label={label} onClick={() => setView(key)} className={cn('p-2', view === key ? 'bg-white text-[#9A4C14] shadow-sm' : 'text-dgf-muted')}>
+                                    <button key={key} type="button" aria-pressed={view === key} aria-label={label} onClick={() => setView(key)} className={cn('p-2', view === key ? 'bg-white text-[#9C5118] shadow-sm' : 'text-dgf-muted')}>
                                         <Icon className="size-4" />
                                     </button>
                                 ))}
@@ -146,7 +146,7 @@ export default function Documents({ documents, filters, categories, projects, ca
                                 ))}
                             </ul>
                         ) : (
-                            <ul className="dgf-panel divide-y divide-[#F4ECE1]">
+                            <ul className="dgf-panel divide-y divide-[#F1EFEA]">
                                 {documents.data.map((d) => (
                                     <DocRow key={d.id} d={d} />
                                 ))}
@@ -157,7 +157,7 @@ export default function Documents({ documents, filters, categories, projects, ca
                             <nav className="flex flex-wrap gap-1" aria-label="Pagination">
                                 {documents.links.map((l, i) =>
                                     l.url ? (
-                                        <Link key={i} href={l.url} preserveScroll className={cn('dgf-btn px-3 py-1.5 text-sm', l.active ? 'bg-[#974A14] text-white' : 'bg-white text-dgf-ink ring-1 ring-[#F0E5D6]')} dangerouslySetInnerHTML={{ __html: l.label }} />
+                                        <Link key={i} href={l.url} preserveScroll className={cn('dgf-btn px-3 py-1.5 text-sm', l.active ? 'bg-[#E98735] text-[#273142]' : 'bg-white text-dgf-ink ring-1 ring-[#E8E7E3]')} dangerouslySetInnerHTML={{ __html: l.label }} />
                                     ) : null,
                                 )}
                             </nav>
@@ -174,18 +174,18 @@ function Badges({ d }: { d: Doc }) {
     return (
         <div className="flex flex-wrap gap-1">
             {last && (
-                <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.68rem] font-bold', last.version_label === 'VF' ? 'bg-dgf-green-soft text-dgf-green-ink' : 'bg-dgf-orange-soft text-[#9A4C14]')}>
+                <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.68rem] font-bold', last.version_label === 'VF' ? 'bg-dgf-green-soft text-dgf-green-ink' : 'bg-dgf-orange-soft text-[#9C5118]')}>
                     {last.version_label === 'VF' && <BadgeCheck className="size-3" />}
                     {last.version_label}
                     {d.versions.length > 1 && ` · ${d.versions.length} versions`}
                 </span>
             )}
             {d.confidentiality !== 'interne' && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#202733] px-2 py-0.5 text-[0.68rem] font-semibold text-white">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#273142] px-2 py-0.5 text-[0.68rem] font-semibold text-white">
                     <Lock className="size-3" /> {d.confidentiality}
                 </span>
             )}
-            {d.archive_state !== 'courant' && <span className="rounded-full bg-[#F3F1EC] px-2 py-0.5 text-[0.68rem] font-semibold text-dgf-muted">archive {d.archive_state}</span>}
+            {d.archive_state !== 'courant' && <span className="rounded-full bg-[#F1EFEA] px-2 py-0.5 text-[0.68rem] font-semibold text-dgf-muted">archive {d.archive_state}</span>}
         </div>
     );
 }
@@ -196,7 +196,7 @@ function DocCard({ d }: { d: Doc }) {
     return (
         <li>
             <Link href={`/documents/${d.id}`} className="group dgf-panel flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_rgba(120,60,0,0.55)]">
-                <div className="relative flex h-28 items-end justify-between bg-gradient-to-br from-[#FFF4E8] to-[#FFE6CC] p-4">
+                <div className="relative flex h-28 items-end justify-between bg-gradient-to-br from-[#FFF6EE] to-[#FFEBDA] p-4">
                     <span aria-hidden className="absolute top-0 right-6 h-10 w-16 rounded-b-xl bg-white/60" />
                     <span className={cn('relative flex h-16 w-13 flex-col items-center justify-end rounded-lg bg-gradient-to-br pb-2 text-[0.62rem] font-black tracking-wide text-white shadow-[0_10px_18px_-10px_rgba(60,30,0,0.9)]', t.cls)} style={{ clipPath: 'polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%)' }}>
                         {t.ext}
@@ -206,12 +206,12 @@ function DocCard({ d }: { d: Doc }) {
                     </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-4">
-                    <p className="line-clamp-2 font-semibold text-dgf-ink group-hover:text-[#9A4C14]">{d.title}</p>
+                    <p className="line-clamp-2 font-semibold text-dgf-ink group-hover:text-[#9C5118]">{d.title}</p>
                     <p className="truncate font-mono text-[0.68rem] text-dgf-muted" title={d.folder}>
                         {d.folder}
                     </p>
                     <Badges d={d} />
-                    <div className="mt-auto flex items-center justify-between border-t border-[#F4ECE1] pt-2 text-xs text-dgf-muted">
+                    <div className="mt-auto flex items-center justify-between border-t border-[#F1EFEA] pt-2 text-xs text-dgf-muted">
                         <span className="truncate">{d.project?.code ?? 'Institutionnel'}</span>
                         <span>
                             {last ? kb(last.size) : ''} · {date(d.created_at)}
@@ -265,9 +265,9 @@ function UploadPanel({ categories, projects, onClose }: { categories: string[]; 
                 }}
                 onDragLeave={() => setOver(false)}
                 onDrop={drop}
-                className={cn('flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-6 text-center transition-colors', over ? 'border-[#00783A] bg-dgf-green-soft' : 'border-[#E9C9A3] bg-gradient-to-br from-[#FFF8F0] to-[#FFEEDD] hover:border-dgf-orange')}
+                className={cn('flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-6 text-center transition-colors', over ? 'border-[#27865B] bg-dgf-green-soft' : 'border-[#F2D3B4] bg-gradient-to-br from-[#FFFAF5] to-[#FFF1E5] hover:border-dgf-orange')}
             >
-                <span className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E8822E] to-[#974A14] text-white shadow-[0_12px_24px_-12px_rgba(151,74,20,0.9)]">
+                <span className="flex size-16 items-center justify-center rounded-2xl bg-[#E98735] text-[#273142] shadow-[0_12px_24px_-12px_rgba(151,74,20,0.9)]">
                     <CloudUpload className="size-8" />
                 </span>
                 <span className="font-semibold text-dgf-ink">Glissez-déposez vos fichiers ici, ou cliquez pour parcourir</span>

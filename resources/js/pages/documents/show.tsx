@@ -59,10 +59,10 @@ export default function DocumentShow({ document: d, canUpdate, previewable }: Pr
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
                     <Section title="Prévisualisation" aside="GED-08 · sans téléchargement">
                         {previewable && latest ? (
-                            <iframe title={`Prévisualisation de ${d.title}`} className="h-[68vh] w-full rounded-2xl border border-[#F0E5D6] bg-white" src={`/versions/${latest.id}/fichier`} />
+                            <iframe title={`Prévisualisation de ${d.title}`} className="h-[68vh] w-full rounded-2xl border border-[#E8E7E3] bg-white" src={`/versions/${latest.id}/fichier`} />
                         ) : (
-                            <div className="flex h-72 flex-col items-center justify-center gap-2 rounded-2xl bg-[#FFFBF6] text-center text-sm text-dgf-muted">
-                                <FileText className="size-10 text-[#D9C3A5]" />
+                            <div className="flex h-72 flex-col items-center justify-center gap-2 rounded-2xl bg-[#FAF9F6] text-center text-sm text-dgf-muted">
+                                <FileText className="size-10 text-[#D6D3CC]" />
                                 Format non prévisualisable dans le navigateur. Utilisez le téléchargement.
                             </div>
                         )}
@@ -96,14 +96,14 @@ export default function DocumentShow({ document: d, canUpdate, previewable }: Pr
                         </Section>
 
                         <Section title="Versions" aside={<span className="inline-flex items-center gap-1"><History className="size-3.5" /> GED-04 · toutes conservées</span>}>
-                            <ol className="relative grid gap-3 border-l-2 border-[#F4ECE1] pl-5">
+                            <ol className="relative grid gap-3 border-l-2 border-[#F1EFEA] pl-5">
                                 {[...d.versions].reverse().map((v, i) => (
                                     <li key={v.id} className="relative">
-                                        <span aria-hidden className={cn('absolute top-1 -left-[1.72rem] flex size-5 items-center justify-center rounded-full text-[0.55rem] font-black text-white ring-4 ring-white', v.version_label === 'VF' ? 'bg-dgf-green' : i === 0 ? 'bg-[#E8822E]' : 'bg-[#D9C3A5]')}>
+                                        <span aria-hidden className={cn('absolute top-1 -left-[1.72rem] flex size-5 items-center justify-center rounded-full text-[0.55rem] font-black text-white ring-4 ring-white', v.version_label === 'VF' ? 'bg-dgf-green' : i === 0 ? 'bg-[#E98735]' : 'bg-[#D6D3CC]')}>
                                             {v.version_label === 'VF' ? '✓' : ''}
                                         </span>
                                         <div className="flex items-baseline justify-between gap-2">
-                                            <a href={`/versions/${v.id}/fichier`} className="font-semibold text-[#9A4C14] hover:underline">
+                                            <a href={`/versions/${v.id}/fichier`} className="font-semibold text-[#9C5118] hover:underline">
                                                 {v.version_label}
                                             </a>
                                             <span className="text-xs text-dgf-muted">{date(v.created_at)} · {kb(v.size)}</span>
@@ -117,7 +117,7 @@ export default function DocumentShow({ document: d, canUpdate, previewable }: Pr
                             </ol>
                             {canUpdate && (
                                 <form
-                                    className="mt-4 grid gap-2 border-t border-[#F4ECE1] pt-4"
+                                    className="mt-4 grid gap-2 border-t border-[#F1EFEA] pt-4"
                                     onSubmit={(e) => {
                                         e.preventDefault();
                                         version.post(`/documents/${d.id}/versions`, { forceFormData: true, preserveScroll: true, onSuccess: () => version.reset('file') });
@@ -125,7 +125,7 @@ export default function DocumentShow({ document: d, canUpdate, previewable }: Pr
                                 >
                                     <div className="grid grid-cols-[90px_1fr] gap-2">
                                         <TextInput aria-label="Libellé de version" value={version.data.version_label} onChange={(e) => version.setData('version_label', e.target.value)} />
-                                        <input aria-label="Fichier de la nouvelle version" type="file" onChange={(e) => version.setData('file', e.target.files?.[0] ?? null)} className="text-xs file:mr-2 file:rounded-[15px] file:border-0 file:bg-dgf-orange-soft file:px-3 file:py-2 file:font-semibold file:text-[#9A4C14]" />
+                                        <input aria-label="Fichier de la nouvelle version" type="file" onChange={(e) => version.setData('file', e.target.files?.[0] ?? null)} className="text-xs file:mr-2 file:rounded-[15px] file:border-0 file:bg-dgf-orange-soft file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]" />
                                     </div>
                                     {version.errors.file && <p className="text-xs text-dgf-danger">{version.errors.file}</p>}
                                     <Btn type="submit" variant="secondary" icon={Upload} busy={version.processing} disabled={!version.data.file}>
@@ -151,7 +151,7 @@ export default function DocumentShow({ document: d, canUpdate, previewable }: Pr
                                 </Btn>
                             </form>
                             {flash?.share_url && (
-                                <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#BFE3CD] bg-dgf-green-soft p-2">
+                                <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#CFE6D9] bg-dgf-green-soft p-2">
                                     <code className="min-w-0 flex-1 truncate text-xs text-dgf-green-ink">{flash.share_url}</code>
                                     <button
                                         type="button"
