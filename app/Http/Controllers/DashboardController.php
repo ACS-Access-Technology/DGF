@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\ReferentialItem;
 use App\Models\WorkflowInstance;
 use App\Services\Alerts;
+use App\Services\Portfolio;
 use App\Services\Rates;
 use App\Support\Access;
 use App\Support\Money;
@@ -30,11 +31,11 @@ class DashboardController extends Controller
         $user = $request->user();
         $access = Access::for($user);
         $projects = $access->projects()
-            ->with(['sector:id,label', 'ministry:id,label', 'agreements.donor:id,label', 'agreements.amendments', 'agreements.disbursements', 'risks', 'recommendations', 'ptbas.activities', 'logicalIndicators'])
+            ->with(Portfolio::WITH)
             ->get();
         $today = now()->toDateString();
 
-        $rows = $projects->map(fn (Project $project) => $this->projectRow($project, $today));
+        $rows = $projects->map(fn (Project $project) => Portfolio::row($project, $today));
         $roles = $access->roleCodes();
         $profile = match (true) {
             in_array('dg', $roles, true) => 'dg',
@@ -85,58 +86,6 @@ class DashboardController extends Controller
             'quality' => $profile === 'suivi' || $profile === 'superviseur' ? $this->quality($projects) : [],
             'demo' => $projects->contains('is_demo', true),
         ]);
-    }
-
-    private function projectRow(Project $project, string $today): array
-    {
-        $envelope = $disbursed = $committed = $cpEnvelope = $cpDisbursed = '0';
-        $donors = [];
-        foreach ($project->agreements as $agreement) {
-            $ceiling = Money::convert($this->ceiling($agreement), Rates::at($agreement->currency_code, $today)['rate']);
-            $out = (string) $agreement->disbursements->where('kind', 'disbursement')->sum('amount_xof');
-            if ($agreement->is_counterpart) {
-                $cpEnvelope = Money::add($cpEnvelope, $ceiling);
-                $cpDisbursed = Money::add($cpDisbursed, $out);
-
-                continue;
-            }
-            $envelope = Money::add($envelope, $ceiling);
-            $disbursed = Money::add($disbursed, $out);
-            $committed = Money::add($committed, (string) $agreement->disbursements->where('kind', 'commitment')->sum('amount_xof'));
-            $donors[] = ['id' => $agreement->donor_id, 'label' => $agreement->donor?->label, 'envelope' => $ceiling, 'disbursed' => $out];
-        }
-        $rates = $project->ptbas->sortByDesc('year')->first()?->activities->pluck('physical_rate')->filter(fn ($v) => $v !== null);
-        $deadline = $project->agreements->where('is_counterpart', false)->pluck('disbursement_deadline')->filter()->sort()->first();
-
-        return [
-            'id' => $project->id,
-            'code' => $project->code,
-            'title' => $project->title,
-            'status' => $project->status,
-            'sector' => $project->sector?->label,
-            'sectorId' => $project->sector_id,
-            'ministry' => $project->ministry?->label,
-            'zones' => $project->zone_ids ?? [],
-            'envelope' => $envelope,
-            'disbursed' => $disbursed,
-            'committed' => $committed,
-            'counterpartEnvelope' => $cpEnvelope,
-            'counterpartDisbursed' => $cpDisbursed,
-            'rate' => Money::percent($disbursed, $envelope),
-            // Unweighted mean of activity rates, shown as indicative: the CDC weighting for indicator 6 is not specified.
-            'physical' => $rates && $rates->count() ? round($rates->avg(), 1) : null,
-            'deadline' => $deadline?->toDateString(),
-            'suspensionRisk' => $project->risks->contains('suspension_risk', true),
-            'openRecommendations' => $project->recommendations->whereIn('status', ['non_demarree', 'en_cours'])->count(),
-            'donors' => $donors,
-            'locked' => $project->validated_at !== null,
-        ];
-    }
-
-    private function ceiling(FinancingAgreement $agreement): string
-    {
-        // Uses the eager-loaded amendments (FinancingAgreement::ceiling() queries again).
-        return Money::add((string) $agreement->amount_original, (string) $agreement->amendments->where('kind', 'avenant')->sum('amount_delta'));
     }
 
     private function sum(Collection $rows, string $key): string
