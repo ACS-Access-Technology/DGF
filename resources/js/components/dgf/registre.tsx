@@ -94,12 +94,12 @@ export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?
 
 // Main path and branch states follow config/dgf.php `transitions` (proposal noted as Q7: the CDC lists statuses only).
 const STAGE_STYLE: Record<string, string> = {
-    en_maturation: 'from-[#FFF6EE] to-[#FFEBDA]',
-    signe: 'from-[#FFEBDA] to-[#FFD6AA]',
-    en_vigueur: 'from-[#FFE0C2] to-[#F8C99B]',
-    en_execution: 'from-[#F5B67C] to-[#F19A50]',
-    en_cloture: 'from-[#E3F2EA] to-[#CFE9DA]',
-    cloture: 'from-[#BEE0CC] to-[#A6D6BA]',
+    en_maturation: 'from-[#FDE3C8] to-[#F9D0A6]',
+    signe: 'from-[#F9D0A6] to-[#F5B67C]',
+    en_vigueur: 'from-[#F5B67C] to-[#F0A05C]',
+    en_execution: 'from-[#EE9545] to-[#E3802E]',
+    en_cloture: 'from-[#BFE0CC] to-[#9DD0B2]',
+    cloture: 'from-[#8CC6A4] to-[#6CB38A]',
 };
 
 /**

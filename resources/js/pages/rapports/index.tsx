@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { date, moneyShort, pct, statusLabel } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { router, useForm } from '@inertiajs/react';
-import { CheckCircle2, FileBarChart2, FileDown, FileSpreadsheet, FileText, Printer, Send, Sparkles } from 'lucide-react';
+import { CheckCircle2, FileBarChart2, FileDown, FileSpreadsheet, FilePlus2, FileText, Printer, Send } from 'lucide-react';
 import { useState } from 'react';
 
 type Payload = {
@@ -105,7 +105,7 @@ export default function Reports({ templates, reports, projects, can }: Props) {
                                             </button>
                                         ))}
                                     </div>
-                                    <Btn type="submit" icon={Sparkles} busy={form.processing}>
+                                    <Btn type="submit" icon={FilePlus2} busy={form.processing}>
                                         Générer
                                     </Btn>
                                 </form>

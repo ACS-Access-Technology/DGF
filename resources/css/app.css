@@ -105,19 +105,23 @@
     --chart-4: #202733;
     --chart-5: #687386;
     --radius: 0.375rem;
-    /* Sidebar: softened orange (not the former burnt orange); ink labels >= 5:1 */
-    --sidebar-background: #ec8c3c;
+    /* Sidebar: white, icon-led; orange/green only on hover and selection */
+    --sidebar-background: #ffffff;
     --sidebar-foreground: #273142;
-    --sidebar-primary: #ffffff;
+    --sidebar-primary: #e98735;
     --sidebar-primary-foreground: #273142;
-    --sidebar-accent: rgba(255, 255, 255, 0.35);
+    --sidebar-accent: #fff1e5;
     --sidebar-accent-foreground: #273142;
-    --sidebar-border: rgba(39, 49, 66, 0.12);
-    --sidebar-ring: #273142;
+    --sidebar-border: #efeeea;
+    --sidebar-ring: #e98735;
 }
 
-[data-sidebar='sidebar'] {
-    background: linear-gradient(180deg, #e98735 0%, #ec8f40 45%, #f19a50 100%);
+/* Dark sidebar: warm charcoal with soft orange and green glows, as in the reference design */
+.dark [data-sidebar='sidebar'] {
+    background:
+        radial-gradient(circle at 110% 18%, rgba(233, 135, 53, 0.28), transparent 42%),
+        radial-gradient(circle at -10% 72%, rgba(39, 134, 91, 0.22), transparent 40%),
+        #17130f;
 }
 
 /* Dark: warm charcoal, orange stays the accent. Selected for contrast, not auto-inverted. */

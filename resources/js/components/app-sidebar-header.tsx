@@ -48,7 +48,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                         value={q}
                         onChange={(event) => setQ(event.target.value)}
                         placeholder="Projet, convention, document…"
-                        className="h-9 w-64 rounded-full border border-[#E8E7E3] bg-[#F8F7F4] pr-3 pl-8 text-sm text-dgf-ink outline-none placeholder:text-dgf-muted focus:border-dgf-orange focus:bg-white lg:w-80"
+                        className="h-9 w-64 rounded-full border border-[#E8E7E3] bg-[#F8F7F4] pr-3 pl-8 text-sm text-dgf-ink outline-none placeholder:text-dgf-muted focus:border-dgf-orange focus:bg-white lg:w-80 dark:border-white/10 dark:bg-white/5 dark:focus:bg-white/10"
                     />
                 </form>
                 <Link href="/recherche" className="rounded-sm p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink md:hidden" aria-label="Rechercher">
