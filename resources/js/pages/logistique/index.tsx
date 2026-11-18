@@ -1,4 +1,5 @@
 import { Btn, Field, SelectInput, StatTile, Tabs, TextInput } from '@/components/dgf/form';
+import { CountUp } from '@/components/dgf/count-up';
 import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, money } from '@/lib/dgf';
@@ -144,7 +145,7 @@ function Stock({ items, can }: { items: Item[]; can: Props['can'] }) {
                             {low && <Tag tone="danger">Seuil atteint</Tag>}
                         </div>
                         <p className="dgf-num font-serif text-2xl font-bold">
-                            {i.quantity} <span className="text-sm font-medium text-dgf-muted">{i.unit}</span>
+                            <CountUp value={i.quantity} /> <span className="text-sm font-medium text-dgf-muted">{i.unit}</span>
                         </p>
                         <span className="h-2 rounded-full bg-[#F1EFEA]">
                             <span className={cn('block h-full rounded-full', low ? 'bg-dgf-danger' : 'bg-[#E98735]')} style={{ width: `${ratio * 100}%` }} />

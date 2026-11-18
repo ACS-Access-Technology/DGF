@@ -1,4 +1,5 @@
 import { Btn, btnLink, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
+import { CountUp } from '@/components/dgf/count-up';
 import { DemoNotice, Empty, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, money, moneyShort, pct } from '@/lib/dgf';
@@ -186,7 +187,7 @@ function GaugeCard({ code, label, value, note, threshold }: { code: string; labe
                 {v !== null && v > 0 && <path d={`M10 50 A40 40 0 0 1 ${arc(v)}`} fill="none" stroke={below ? '#B42318' : '#E98735'} strokeWidth="10" strokeLinecap="round" />}
                 {threshold !== undefined && <circle cx={arc(threshold).split(' ')[0]} cy={arc(threshold).split(' ')[1]} r="2.6" fill="#273142" />}
                 <text x="50" y="48" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">
-                    {value === null ? '—' : `${String(Math.round(Number(value) * 10) / 10).replace('.', ',')} %`}
+                    {value === null ? '—' : <CountUp svg value={`${String(Math.round(Number(value) * 10) / 10).replace('.', ',')} %`} />}
                 </text>
             </svg>
             <p className="mt-1 text-xs break-words text-dgf-muted">{note}</p>
@@ -203,7 +204,7 @@ function AmountCard({ code, label, value, tone }: { code: string; label: string;
                 <p className="text-sm leading-snug font-semibold break-words text-[#273142]">{label}</p>
             </div>
             <p className="dgf-num mt-3 font-serif text-[1.7rem] leading-none font-bold break-words text-[#273142]">
-                {moneyShort(value)} <span className="text-xs font-medium">FCFA</span>
+                <CountUp value={moneyShort(value)} /> <span className="text-xs font-medium">FCFA</span>
             </p>
             <p className="mt-1 text-xs text-[#273142]/70" title={money(value)}>
                 {money(value)}
@@ -304,7 +305,7 @@ function Operational({ portfolio: P, heatmap }: Props) {
                     <p className="font-mono text-[0.65rem] font-bold text-[#1F6E4A]">IND-09</p>
                     <p className="text-sm leading-snug font-semibold">Délai de mise en vigueur</p>
                     <p className="dgf-num mt-4 font-serif text-4xl font-bold text-[#273142]">
-                        {P['IND-09'] ?? '—'} <span className="text-sm font-medium text-dgf-muted">jours</span>
+                        <CountUp value={P['IND-09'] ?? '—'} /> <span className="text-sm font-medium text-dgf-muted">jours</span>
                     </p>
                     <p className="mt-auto text-xs text-dgf-muted">moyenne des conventions : mise en vigueur − signature</p>
                 </div>

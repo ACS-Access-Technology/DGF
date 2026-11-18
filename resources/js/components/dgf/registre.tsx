@@ -1,4 +1,5 @@
 import { LIFECYCLE, money, moneyShort, pct, statusLabel, statusTone } from '@/lib/dgf';
+import { CountUp } from '@/components/dgf/count-up';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { type LucideIcon } from 'lucide-react';
@@ -124,7 +125,7 @@ export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<
             >
                 {counts ? (
                     <>
-                        <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-[#273142]">{count}</span>
+                        <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-[#273142]"><CountUp value={count} /></span>
                         <span className="mt-1 truncate text-[0.72rem] font-semibold text-[#273142]">{s.short}</span>
                         <span className="text-[0.65rem] text-[#4A5363]">{total ? pct((count / total) * 100) : '—'}</span>
                     </>
@@ -214,7 +215,7 @@ export function LedgerStrip({ items }: { items: LedgerItem[] }) {
                             {item.label}
                         </dt>
                         <dd className="mt-1.5 flex items-baseline gap-1">
-                            <span className={cn('dgf-num font-serif text-[1.8rem] leading-none font-bold', item.tone === 'green' ? 'text-[#1F6E4A]' : item.tone === 'alert' ? 'text-dgf-danger' : 'text-[#9C5118]')}>{item.value}</span>
+                            <span className={cn('dgf-num font-serif text-[1.8rem] leading-none font-bold', item.tone === 'green' ? 'text-[#1F6E4A]' : item.tone === 'alert' ? 'text-dgf-danger' : 'text-[#9C5118]')}><CountUp value={item.value} /></span>
                             {item.unit && <span className="text-xs font-medium text-dgf-muted">{item.unit}</span>}
                         </dd>
                         {item.note && <dd className="mt-1.5 text-xs text-dgf-muted">{item.note}</dd>}

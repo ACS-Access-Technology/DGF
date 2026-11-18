@@ -1,4 +1,5 @@
 import { pct } from '@/lib/dgf';
+import { CountUp } from '@/components/dgf/count-up';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, type LucideIcon } from 'lucide-react';
@@ -25,7 +26,7 @@ export function Kpi({ icon: Icon, tone, label, value, unit, note, aside, href, c
             <div className="mt-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-1">
-                        <span className={cn('dgf-num font-serif text-[1.85rem] leading-none font-bold whitespace-nowrap xl:text-[1.55rem] 2xl:text-[1.85rem] dark:text-white', t.value)}>{value}</span>
+                        <span className={cn('dgf-num font-serif text-[1.85rem] leading-none font-bold whitespace-nowrap xl:text-[1.55rem] 2xl:text-[1.85rem] dark:text-white', t.value)}><CountUp value={value} /></span>
                         {unit && <span className="text-xs font-semibold text-dgf-muted">{unit}</span>}
                     </p>
                     {note && <p className="mt-1 text-xs break-words text-dgf-muted">{note}</p>}
@@ -57,7 +58,7 @@ export function Ring({ value, color }: { value: number | null; color: string }) 
             <circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="6" />
             {value !== null && <circle cx="28" cy="28" r="22" fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 28 28)" />}
             <text x="28" y="29" textAnchor="middle" dominantBaseline="middle" fontSize="12" fontWeight="700" fill="currentColor">
-                {value === null ? '—' : `${Math.round(v)}%`}
+                {value === null ? '—' : <CountUp svg value={`${Math.round(v)}%`} />}
             </text>
         </svg>
     );

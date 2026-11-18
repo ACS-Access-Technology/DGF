@@ -1,4 +1,5 @@
 import { Btn, Field, SelectInput, StatTile, TextInput } from '@/components/dgf/form';
+import { CountUp } from '@/components/dgf/count-up';
 import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, moneyShort, pct, statusLabel } from '@/lib/dgf';
@@ -173,7 +174,7 @@ function Preview({ report: r, can }: { report: Report; can: Props['can'] }) {
                     ].map(([l, v]) => (
                         <div key={l} className="rounded-xl bg-[#FAF9F6] p-3">
                             <p className="text-[0.68rem] font-semibold text-dgf-muted uppercase">{l}</p>
-                            <p className="dgf-num font-serif text-lg font-bold break-words">{v}</p>
+                            <p className="dgf-num font-serif text-lg font-bold break-words"><CountUp value={v} /></p>
                         </div>
                     ))}
                 </div>

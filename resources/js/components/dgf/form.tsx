@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { CountUp } from '@/components/dgf/count-up';
 import { LoaderCircle, type LucideIcon } from 'lucide-react';
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from 'react';
 
@@ -118,7 +119,7 @@ export function StatTile({ icon: Icon, label, value, note, tone = 'orange' }: { 
             </span>
             <div className="min-w-0">
                 <p className="text-[0.68rem] font-semibold tracking-wide break-words text-dgf-muted uppercase">{label}</p>
-                <p className="dgf-num font-serif text-[1.45rem] leading-tight font-bold break-words text-dgf-ink">{value}</p>
+                <p className="dgf-num font-serif text-[1.45rem] leading-tight font-bold break-words text-dgf-ink"><CountUp value={value} /></p>
                 {note && <p className="text-xs break-words text-dgf-muted">{note}</p>}
             </div>
         </div>

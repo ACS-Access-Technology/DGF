@@ -1,4 +1,5 @@
 import { Btn, btnLink, SelectInput, TextInput } from '@/components/dgf/form';
+import { CountUp } from '@/components/dgf/count-up';
 import { DemoNotice, Empty, ExecutionBar, PageHead, StatusPill } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, LIFECYCLE, money, moneyShort, pct, statusLabel } from '@/lib/dgf';
@@ -246,7 +247,7 @@ function Ring({ value, color, label, sub }: { value: number | null; color: strin
                 <circle cx="42" cy="42" r={r} fill="none" stroke="#FFFFFF" strokeWidth="9" />
                 <circle cx="42" cy="42" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${v * c} ${c}`} transform="rotate(-90 42 42)" />
                 <text x="42" y="47" textAnchor="middle" fontSize="16" fontWeight="700" fill="#273142">
-                    {value === null ? '—' : `${Math.round(value)}%`}
+                    {value === null ? '—' : <CountUp svg value={`${Math.round(value)}%`} />}
                 </text>
             </svg>
             <figcaption className="text-xs leading-tight font-semibold text-dgf-ink">
@@ -262,7 +263,7 @@ function Figure({ label, value, unit, tone }: { label: string; value: string; un
         <div className="min-w-0 rounded-2xl bg-white/80 px-3 py-2.5">
             <p className="text-[0.68rem] font-semibold tracking-wide text-dgf-muted uppercase">{label}</p>
             <p className={cn('dgf-num font-serif text-xl font-bold break-words', tone === 'green' ? 'text-[#1F6E4A]' : 'text-dgf-ink')}>
-                {value} <span className="text-xs font-medium text-dgf-muted">{unit}</span>
+                <CountUp value={value} /> <span className="text-xs font-medium text-dgf-muted">{unit}</span>
             </p>
         </div>
     );

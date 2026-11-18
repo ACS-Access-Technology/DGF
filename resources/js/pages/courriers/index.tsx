@@ -1,4 +1,5 @@
 import { Btn, Field, Initials, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
+import { CountUp } from '@/components/dgf/count-up';
 import { DemoNotice, Empty, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, MAIL_TONE as STATUS_TONE } from '@/lib/dgf';
@@ -313,7 +314,7 @@ function Counter({ icon: Icon, label, value, tone, onClick }: { icon: typeof Mai
         <button type="button" onClick={onClick} className={cn('flex min-w-0 items-center gap-4 rounded-3xl bg-gradient-to-br p-4 text-left ring-1 transition hover:-translate-y-0.5', s)}>
             <span className="chip flex size-12 shrink-0 items-center justify-center rounded-2xl"><Icon className="size-6" /></span>
             <span className="min-w-0">
-                <span className="dgf-num block font-serif text-3xl leading-none font-bold text-[#273142]">{value}</span>
+                <span className="dgf-num block font-serif text-3xl leading-none font-bold text-[#273142]"><CountUp value={value} /></span>
                 <span className="mt-1 block text-sm font-semibold break-words text-[#3A4354]">{label}</span>
             </span>
         </button>

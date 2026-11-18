@@ -1,4 +1,5 @@
 import { Btn, StatTile, Tabs } from '@/components/dgf/form';
+import { CountUp } from '@/components/dgf/count-up';
 import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, money, moneyShort, pct } from '@/lib/dgf';
@@ -148,7 +149,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                     {Object.entries(delays).map(([a, v]) => (
                                         <div key={a} className="rounded-2xl border border-[#E8E7E3] px-4 py-3">
                                             <p className="text-xs font-semibold text-dgf-muted">{a}</p>
-                                            <p className="dgf-num font-serif text-2xl font-bold">{String(v).replace('.', ',')} j</p>
+                                            <p className="dgf-num font-serif text-2xl font-bold"><CountUp value={`${String(v).replace('.', ',')} j`} /></p>
                                         </div>
                                     ))}
                                 </div>
@@ -173,7 +174,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                         ].map(([label, v, cls]) => (
                                             <div key={label as string} className="rounded-xl bg-[#FAF9F6] p-2">
                                                 <p className="text-[0.68rem] font-semibold text-dgf-muted uppercase">{label}</p>
-                                                <p className={cn('dgf-num font-serif text-lg font-bold', cls as string)}>{moneyShort(v as number)}</p>
+                                                <p className={cn('dgf-num font-serif text-lg font-bold', cls as string)}><CountUp value={moneyShort(v as number)} /></p>
                                             </div>
                                         ))}
                                     </div>
