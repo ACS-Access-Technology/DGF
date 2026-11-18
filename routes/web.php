@@ -2,6 +2,12 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlertController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\CartographyController;
+use App\Http\Controllers\HrController;
+use App\Http\Controllers\ItSupportController;
+use App\Http\Controllers\LogisticsController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Api\V1\PlatformApiController;
 use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\DashboardController;
@@ -134,6 +140,46 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
     });
     // QR check-in: any authenticated user may sign the attendance sheet of the meeting the code belongs to.
     Route::get('presences/emargement/{token}', [MeetingController::class, 'checkin'])->name('attendance.checkin');
+
+    // Module 10 (P2) and lot P3 (CDC § 5.10 to 5.15). Controllers re-check C/M/V rights and the data scope.
+    Route::get('cartographie', CartographyController::class)->middleware('module:cartographie,L')->name('map.index');
+    Route::middleware('module:rapports,L')->group(function () {
+        Route::get('rapports', [ReportController::class, 'index'])->name('reports.index');
+        Route::post('rapports', [ReportController::class, 'store'])->name('reports.store');
+        Route::post('rapports/{report}/soumettre', [ReportController::class, 'submit'])->name('reports.submit');
+        Route::post('rapports/{report}/decision', [ReportController::class, 'decide'])->name('reports.decide');
+        Route::get('rapports/{report}/export/{format}', [ReportController::class, 'export'])->name('reports.export');
+    });
+    Route::middleware('module:presences,L')->group(function () {
+        Route::get('presences', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::post('presences/{meeting}', [AttendanceController::class, 'store'])->name('attendance.store');
+        Route::post('presences/{meeting}/valider', [AttendanceController::class, 'validateSheet'])->name('attendance.validate');
+        Route::get('presences/{meeting}/export', [AttendanceController::class, 'export'])->name('attendance.export');
+    });
+    Route::middleware('module:rh,L')->group(function () {
+        Route::get('rh', [HrController::class, 'index'])->name('hr.index');
+        Route::post('rh/agents', [HrController::class, 'storeStaff'])->name('hr.staff.store');
+        Route::post('rh/agents/{staff}/affectation', [HrController::class, 'reassign'])->name('hr.staff.reassign');
+        Route::post('rh/agents/{staff}/formations', [HrController::class, 'storeTraining'])->name('hr.training.store');
+        Route::post('rh/conges', [HrController::class, 'storeLeave'])->name('hr.leave.store');
+        Route::post('rh/conges/{leave}', [HrController::class, 'decideLeave'])->name('hr.leave.decide');
+    });
+    Route::middleware('module:logistique,L|C')->group(function () {
+        Route::get('logistique', [LogisticsController::class, 'index'])->name('logistics.index');
+        Route::post('logistique/demandes', [LogisticsController::class, 'storeRequest'])->name('logistics.request');
+        Route::post('logistique/demandes/{materialRequest}/decision', [LogisticsController::class, 'decide'])->name('logistics.decide');
+        Route::post('logistique/demandes/{materialRequest}/livrer', [LogisticsController::class, 'deliver'])->name('logistics.deliver');
+        Route::post('logistique/articles/{item}/mouvement', [LogisticsController::class, 'movement'])->name('logistics.movement');
+        Route::post('logistique/vehicules/{vehicle}/affectation', [LogisticsController::class, 'assignVehicle'])->name('logistics.vehicle.assign');
+        Route::post('logistique/vehicules/{vehicle}/carburant', [LogisticsController::class, 'fuel'])->name('logistics.vehicle.fuel');
+    });
+    Route::middleware('module:informatique,L|C')->group(function () {
+        Route::get('informatique', [ItSupportController::class, 'index'])->name('it.index');
+        Route::post('informatique/tickets', [ItSupportController::class, 'store'])->name('it.store');
+        Route::post('informatique/tickets/{ticket}', [ItSupportController::class, 'process'])->name('it.process');
+        Route::post('informatique/tickets/{ticket}/evaluation', [ItSupportController::class, 'rate'])->name('it.rate');
+        Route::post('informatique/equipements/{equipment}', [ItSupportController::class, 'assignEquipment'])->name('it.equipment');
+    });
 
     Route::get('modules/{module}', [PlatformController::class, 'planned'])->name('modules.planned');
 

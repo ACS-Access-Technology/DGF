@@ -39,12 +39,12 @@ return [
         'exonerations' => ['label' => 'Exonérations', 'lot' => 'P2', 'url' => '/exonerations'],
         'missions' => ['label' => 'Missions', 'lot' => 'P2', 'url' => '/missions'],
         'reunions' => ['label' => 'Réunions', 'lot' => 'P2', 'url' => '/reunions'],
-        'cartographie' => ['label' => 'Cartographie', 'lot' => 'P2', 'url' => '/modules/cartographie', 'planned' => true],
-        'rapports' => ['label' => 'Rapports', 'lot' => 'P3', 'url' => '/modules/rapports', 'planned' => true],
-        'presences' => ['label' => 'Présences', 'lot' => 'P3', 'url' => '/modules/presences', 'planned' => true],
-        'rh' => ['label' => 'Ressources humaines', 'lot' => 'P3', 'url' => '/modules/rh', 'planned' => true],
-        'logistique' => ['label' => 'Logistique', 'lot' => 'P3', 'url' => '/modules/logistique', 'planned' => true],
-        'informatique' => ['label' => 'Support informatique', 'lot' => 'P3', 'url' => '/modules/informatique', 'planned' => true],
+        'cartographie' => ['label' => 'Cartographie', 'lot' => 'P2', 'url' => '/cartographie'],
+        'rapports' => ['label' => 'Rapports', 'lot' => 'P3', 'url' => '/rapports'],
+        'presences' => ['label' => 'Présences', 'lot' => 'P3', 'url' => '/presences'],
+        'rh' => ['label' => 'Ressources humaines', 'lot' => 'P3', 'url' => '/rh'],
+        'logistique' => ['label' => 'Logistique', 'lot' => 'P3', 'url' => '/logistique'],
+        'informatique' => ['label' => 'Support informatique', 'lot' => 'P3', 'url' => '/informatique'],
     ],
 
     'roles' => [
