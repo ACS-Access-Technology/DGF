@@ -67,7 +67,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                                 return (
                                     <div key={k} className="flex flex-col gap-2">
                                         <div className={cn('rounded-xl px-3 py-2 text-xs font-bold', i === keys.length - 1 ? 'bg-dgf-green-soft text-dgf-green-ink' : 'bg-dgf-orange-soft text-[#9C5118]')}>
-                                            <span className="mr-1 font-mono opacity-70">{i + 1}</span> {stages[k]}
+                                            <span className="mr-1 font-mono">{i + 1}</span> {stages[k]}
                                             <span className="float-right rounded-full bg-white/80 px-1.5 text-dgf-ink">{items.length}</span>
                                         </div>
                                         {items.map((m) => (

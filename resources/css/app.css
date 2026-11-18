@@ -91,7 +91,7 @@
     --secondary: #fff1e5;
     --secondary-foreground: #202733;
     --muted: #f7f4ef;
-    --muted-foreground: #687386;
+    --muted-foreground: #5f6b7c;
     --accent: #fff1e5;
     --accent-foreground: #9c5118;
     --destructive: #b42318;
@@ -367,4 +367,359 @@ input[type='button'],
 }
 .dark .ring-\[\#BFE3CD\] {
     --tw-ring-color: #2f6b49;
+}
+
+/* ---------------------------------------------------------------- Dark mode: role mapping of light utilities
+   Each light tint used in the pages maps to one dark surface of the same role (panel, fill, orange, green, red,
+   warning). Data fills that carry their own dark text (heat-map cells, lifecycle chevrons) keep their light value. */
+.dark .bg-\[\#FAF6F0\],
+.dark .bg-\[\#FAF9F6\],
+.dark .bg-\[\#FDFDFC\],
+.dark .bg-\[\#FFFCF8\],
+.dark .bg-\[\#F8F7F4\],
+.dark .bg-\[\#F7F6F3\] {
+    background-color: #1d1915;
+}
+.dark .hover\:bg-\[\#FAF6F0\]:hover,
+.dark .hover\:bg-\[\#FAF9F6\]:hover,
+.dark .hover\:bg-\[\#FDFDFC\]:hover,
+.dark .hover\:bg-\[\#FFFCF8\]:hover,
+.dark .hover\:bg-\[\#F8F7F4\]:hover,
+.dark .hover\:bg-\[\#F7F6F3\]:hover {
+    background-color: #1d1915;
+}
+.dark .bg-\[\#F1EFEA\],
+.dark .bg-\[\#F4F3F0\],
+.dark .bg-\[\#EFEEEA\],
+.dark .bg-\[\#E8E7E3\],
+.dark .bg-\[\#E3E1DC\],
+.dark .bg-\[\#E3DED6\],
+.dark .bg-\[\#EEF0F3\],
+.dark .bg-\[\#E9EBEF\],
+.dark .bg-\[\#eeeeec\],
+.dark .bg-\[\#F4F5F7\] {
+    background-color: #2e2822;
+}
+.dark .hover\:bg-\[\#F1EFEA\]:hover,
+.dark .hover\:bg-\[\#F4F3F0\]:hover,
+.dark .hover\:bg-\[\#EFEEEA\]:hover,
+.dark .hover\:bg-\[\#E8E7E3\]:hover,
+.dark .hover\:bg-\[\#E3E1DC\]:hover,
+.dark .hover\:bg-\[\#E3DED6\]:hover,
+.dark .hover\:bg-\[\#EEF0F3\]:hover,
+.dark .hover\:bg-\[\#E9EBEF\]:hover,
+.dark .hover\:bg-\[\#eeeeec\]:hover,
+.dark .hover\:bg-\[\#F4F5F7\]:hover {
+    background-color: #2e2822;
+}
+.dark .bg-\[\#FFF1E5\],
+.dark .bg-\[\#FFF8F1\],
+.dark .bg-\[\#FFF6EE\],
+.dark .bg-\[\#FFFAF5\],
+.dark .bg-\[\#FFF1E3\],
+.dark .bg-\[\#FFE7D1\] {
+    background-color: #3b2614;
+}
+.dark .hover\:bg-\[\#FFF1E5\]:hover,
+.dark .hover\:bg-\[\#FFF8F1\]:hover,
+.dark .hover\:bg-\[\#FFF6EE\]:hover,
+.dark .hover\:bg-\[\#FFFAF5\]:hover,
+.dark .hover\:bg-\[\#FFF1E3\]:hover,
+.dark .hover\:bg-\[\#FFE7D1\]:hover {
+    background-color: #3b2614;
+}
+.dark .bg-\[\#EAF5EE\],
+.dark .bg-\[\#EEF6F1\],
+.dark .bg-\[\#E3F1E9\],
+.dark .bg-\[\#E9F5EE\],
+.dark .bg-\[\#DDF0E5\],
+.dark .bg-\[\#D9EDE2\],
+.dark .bg-\[\#F5FAF7\],
+.dark .bg-\[\#F3FAF6\] {
+    background-color: #12301f;
+}
+.dark .hover\:bg-\[\#EAF5EE\]:hover,
+.dark .hover\:bg-\[\#EEF6F1\]:hover,
+.dark .hover\:bg-\[\#E3F1E9\]:hover,
+.dark .hover\:bg-\[\#E9F5EE\]:hover,
+.dark .hover\:bg-\[\#DDF0E5\]:hover,
+.dark .hover\:bg-\[\#D9EDE2\]:hover,
+.dark .hover\:bg-\[\#F5FAF7\]:hover,
+.dark .hover\:bg-\[\#F3FAF6\]:hover {
+    background-color: #12301f;
+}
+.dark .bg-\[\#FDECEA\],
+.dark .bg-\[\#FDE3E0\],
+.dark .bg-\[\#FFEDEA\],
+.dark .bg-\[\#FFF6F5\],
+.dark .bg-\[\#FBDAD6\],
+.dark .bg-\[\#FDF1EE\],
+.dark .bg-\[\#fff2f2\] {
+    background-color: #3d1714;
+}
+.dark .hover\:bg-\[\#FDECEA\]:hover,
+.dark .hover\:bg-\[\#FDE3E0\]:hover,
+.dark .hover\:bg-\[\#FFEDEA\]:hover,
+.dark .hover\:bg-\[\#FFF6F5\]:hover,
+.dark .hover\:bg-\[\#FBDAD6\]:hover,
+.dark .hover\:bg-\[\#FDF1EE\]:hover,
+.dark .hover\:bg-\[\#fff2f2\]:hover {
+    background-color: #3d1714;
+}
+.dark .bg-\[\#FDF3D8\] {
+    background-color: #3a3012;
+}
+.dark .hover\:bg-\[\#FDF3D8\]:hover {
+    background-color: #3a3012;
+}
+.dark .from-\[\#FAF6F0\],
+.dark .from-\[\#FAF9F6\],
+.dark .from-\[\#FDFDFC\],
+.dark .from-\[\#FFFCF8\],
+.dark .from-\[\#F8F7F4\],
+.dark .from-\[\#F7F6F3\],
+.dark .from-\[\#F1EFEA\],
+.dark .from-\[\#F4F3F0\],
+.dark .from-\[\#EFEEEA\],
+.dark .from-\[\#E8E7E3\],
+.dark .from-\[\#E3E1DC\],
+.dark .from-\[\#E3DED6\],
+.dark .from-\[\#EEF0F3\],
+.dark .from-\[\#E9EBEF\],
+.dark .from-\[\#eeeeec\],
+.dark .from-\[\#F4F5F7\] {
+    --tw-gradient-from: #1d1915;
+}
+.dark .via-\[\#FAF6F0\],
+.dark .via-\[\#FAF9F6\],
+.dark .via-\[\#FDFDFC\],
+.dark .via-\[\#FFFCF8\],
+.dark .via-\[\#F8F7F4\],
+.dark .via-\[\#F7F6F3\],
+.dark .via-\[\#F1EFEA\],
+.dark .via-\[\#F4F3F0\],
+.dark .via-\[\#EFEEEA\],
+.dark .via-\[\#E8E7E3\],
+.dark .via-\[\#E3E1DC\],
+.dark .via-\[\#E3DED6\],
+.dark .via-\[\#EEF0F3\],
+.dark .via-\[\#E9EBEF\],
+.dark .via-\[\#eeeeec\],
+.dark .via-\[\#F4F5F7\] {
+    --tw-gradient-via: #1d1915;
+}
+.dark .to-\[\#FAF6F0\],
+.dark .to-\[\#FAF9F6\],
+.dark .to-\[\#FDFDFC\],
+.dark .to-\[\#FFFCF8\],
+.dark .to-\[\#F8F7F4\],
+.dark .to-\[\#F7F6F3\],
+.dark .to-\[\#F1EFEA\],
+.dark .to-\[\#F4F3F0\],
+.dark .to-\[\#EFEEEA\],
+.dark .to-\[\#E8E7E3\],
+.dark .to-\[\#E3E1DC\],
+.dark .to-\[\#E3DED6\],
+.dark .to-\[\#EEF0F3\],
+.dark .to-\[\#E9EBEF\],
+.dark .to-\[\#eeeeec\],
+.dark .to-\[\#F4F5F7\] {
+    --tw-gradient-to: #1d1915;
+}
+.dark .from-\[\#FFF1E5\],
+.dark .from-\[\#FFF8F1\],
+.dark .from-\[\#FFF6EE\],
+.dark .from-\[\#FFFAF5\],
+.dark .from-\[\#FFF1E3\],
+.dark .from-\[\#FFE7D1\],
+.dark .from-\[\#FFEBDA\] {
+    --tw-gradient-from: #2c1d12;
+}
+.dark .via-\[\#FFF1E5\],
+.dark .via-\[\#FFF8F1\],
+.dark .via-\[\#FFF6EE\],
+.dark .via-\[\#FFFAF5\],
+.dark .via-\[\#FFF1E3\],
+.dark .via-\[\#FFE7D1\],
+.dark .via-\[\#FFEBDA\] {
+    --tw-gradient-via: #2c1d12;
+}
+.dark .to-\[\#FFF1E5\],
+.dark .to-\[\#FFF8F1\],
+.dark .to-\[\#FFF6EE\],
+.dark .to-\[\#FFFAF5\],
+.dark .to-\[\#FFF1E3\],
+.dark .to-\[\#FFE7D1\],
+.dark .to-\[\#FFEBDA\] {
+    --tw-gradient-to: #2c1d12;
+}
+.dark .from-\[\#EAF5EE\],
+.dark .from-\[\#EEF6F1\],
+.dark .from-\[\#E3F1E9\],
+.dark .from-\[\#E9F5EE\],
+.dark .from-\[\#DDF0E5\],
+.dark .from-\[\#D9EDE2\],
+.dark .from-\[\#F5FAF7\],
+.dark .from-\[\#F3FAF6\] {
+    --tw-gradient-from: #13271c;
+}
+.dark .via-\[\#EAF5EE\],
+.dark .via-\[\#EEF6F1\],
+.dark .via-\[\#E3F1E9\],
+.dark .via-\[\#E9F5EE\],
+.dark .via-\[\#DDF0E5\],
+.dark .via-\[\#D9EDE2\],
+.dark .via-\[\#F5FAF7\],
+.dark .via-\[\#F3FAF6\] {
+    --tw-gradient-via: #13271c;
+}
+.dark .to-\[\#EAF5EE\],
+.dark .to-\[\#EEF6F1\],
+.dark .to-\[\#E3F1E9\],
+.dark .to-\[\#E9F5EE\],
+.dark .to-\[\#DDF0E5\],
+.dark .to-\[\#D9EDE2\],
+.dark .to-\[\#F5FAF7\],
+.dark .to-\[\#F3FAF6\] {
+    --tw-gradient-to: #13271c;
+}
+.dark .from-\[\#FDECEA\],
+.dark .from-\[\#FDE3E0\],
+.dark .from-\[\#FFEDEA\],
+.dark .from-\[\#FFF6F5\],
+.dark .from-\[\#FBDAD6\],
+.dark .from-\[\#FDF1EE\],
+.dark .from-\[\#fff2f2\] {
+    --tw-gradient-from: #2e1513;
+}
+.dark .via-\[\#FDECEA\],
+.dark .via-\[\#FDE3E0\],
+.dark .via-\[\#FFEDEA\],
+.dark .via-\[\#FFF6F5\],
+.dark .via-\[\#FBDAD6\],
+.dark .via-\[\#FDF1EE\],
+.dark .via-\[\#fff2f2\] {
+    --tw-gradient-via: #2e1513;
+}
+.dark .to-\[\#FDECEA\],
+.dark .to-\[\#FDE3E0\],
+.dark .to-\[\#FFEDEA\],
+.dark .to-\[\#FFF6F5\],
+.dark .to-\[\#FBDAD6\],
+.dark .to-\[\#FDF1EE\],
+.dark .to-\[\#fff2f2\] {
+    --tw-gradient-to: #2e1513;
+}
+.dark .via-white {
+    --tw-gradient-via: #1d1915;
+}
+.dark .to-white {
+    --tw-gradient-to: #1d1915;
+}
+.dark .hover\:bg-white:hover,
+.dark .hover\:bg-white\/80:hover,
+.dark .hover\:bg-white\/70:hover {
+    background-color: #2a241e;
+}
+.dark .border-\[\#E8E7E3\],
+.dark .border-\[\#F1EFEA\],
+.dark .border-\[\#EFEEEA\],
+.dark .border-\[\#EFE6DA\],
+.dark .border-\[\#E3E1DC\],
+.dark .border-\[\#e3e3e0\],
+.dark .border-\[\#eeeeec\],
+.dark .border-\[\#E3E6EB\],
+.dark .border-\[\#F8F7F4\],
+.dark .divide-\[\#E8E7E3\] > *,
+.dark .divide-\[\#F1EFEA\] > *,
+.dark .divide-\[\#EFEEEA\] > *,
+.dark .divide-\[\#EFE6DA\] > *,
+.dark .divide-\[\#E3E1DC\] > *,
+.dark .divide-\[\#e3e3e0\] > *,
+.dark .divide-\[\#eeeeec\] > *,
+.dark .divide-\[\#E3E6EB\] > *,
+.dark .divide-\[\#F8F7F4\] > * {
+    border-color: #3a332b;
+}
+.dark .ring-\[\#E8E7E3\],
+.dark .ring-\[\#F1EFEA\],
+.dark .ring-\[\#EFEEEA\],
+.dark .ring-\[\#EFE6DA\],
+.dark .ring-\[\#E3E1DC\],
+.dark .ring-\[\#e3e3e0\],
+.dark .ring-\[\#eeeeec\],
+.dark .ring-\[\#E3E6EB\],
+.dark .ring-\[\#F8F7F4\] {
+    --tw-ring-color: #3a332b;
+}
+.dark .border-\[\#F2D3B4\],
+.dark .border-\[\#E3C9A8\],
+.dark .divide-\[\#F2D3B4\] > *,
+.dark .divide-\[\#E3C9A8\] > * {
+    border-color: #5a3a1c;
+}
+.dark .ring-\[\#F2D3B4\],
+.dark .ring-\[\#E3C9A8\] {
+    --tw-ring-color: #5a3a1c;
+}
+.dark .border-\[\#CFE6D9\],
+.dark .border-\[\#CFE3E6\],
+.dark .divide-\[\#CFE6D9\] > *,
+.dark .divide-\[\#CFE3E6\] > * {
+    border-color: #24503a;
+}
+.dark .ring-\[\#CFE6D9\],
+.dark .ring-\[\#CFE3E6\] {
+    --tw-ring-color: #24503a;
+}
+.dark .border-\[\#F5C2BC\],
+.dark .border-\[\#F5B4AE\],
+.dark .border-\[\#F5C9C2\],
+.dark .divide-\[\#F5C2BC\] > *,
+.dark .divide-\[\#F5B4AE\] > *,
+.dark .divide-\[\#F5C9C2\] > * {
+    border-color: #5a2420;
+}
+.dark .ring-\[\#F5C2BC\],
+.dark .ring-\[\#F5B4AE\],
+.dark .ring-\[\#F5C9C2\] {
+    --tw-ring-color: #5a2420;
+}
+.dark .text-\[\#9C5118\],
+.dark .text-\[\#C9681E\],
+.dark .text-\[\#E98735\] {
+    color: #ffb36b;
+}
+.dark .text-\[\#1F6E4A\],
+.dark .text-\[\#27865B\] {
+    color: #6fdc9f;
+}
+.dark .text-\[\#B42318\],
+.dark .text-\[\#C2410C\] {
+    color: #ff8a80;
+}
+.dark .text-\[\#7A5B00\] {
+    color: #f2cf66;
+}
+.dark .text-\[\#3A4354\],
+.dark .text-\[\#4A5363\] {
+    color: #e4d9cb;
+}
+.dark .text-\[\#5F6B7C\],
+.dark .text-\[\#7B8494\],
+.dark .text-\[\#8A93A3\],
+.dark .text-\[\#A3A099\] {
+    color: #b3aa9e;
+}
+/* Ink text: light on dark surfaces, but dark again wherever it sits on an orange or light data fill
+   (white on orange fails AA, 2.63:1; ink on orange is 4.98:1). */
+.dark .text-\[\#273142\],
+.dark .text-\[\#273142\]\/70,
+.dark .text-\[\#273142\]\/85 {
+    color: #f3eee7;
+}
+.dark :is(.dgf-hero, .bg-\[\#E98735\], .bg-\[\#F19A50\], .bg-\[\#F7C9C3\], .bg-\[\#FBD9B0\], .bg-\[\#CFE9DA\], .bg-\[\#FFEBDA\], .from-\[\#E98735\], .from-\[\#F19A50\], .from-\[\#FFC089\], .from-\[\#FDE3C8\], .from-\[\#F9D0A6\], .from-\[\#F5B67C\], .from-\[\#EE9545\], .from-\[\#BFE0CC\], .from-\[\#8CC6A4\], .from-\[\#F2B33D\])
+    :is(.text-\[\#273142\], .text-\[\#273142\]\/70, .text-\[\#273142\]\/85, .text-\[\#4A5363\], .text-\[\#3A4354\]),
+.dark :is(.dgf-hero, .bg-\[\#E98735\], .bg-\[\#F19A50\]):is(.text-\[\#273142\]) {
+    color: #273142;
 }

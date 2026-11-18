@@ -74,7 +74,7 @@ export default function MailShow(props: Props) {
                                 {Object.entries(labels.refs).map(([k, label]) => (
                                     <div key={k} className={cn('min-w-0 rounded-xl px-3 py-2', mail.refs?.[k] ? 'bg-[#FFF1E5]' : 'bg-[#F7F6F3]')}>
                                         <p className="text-[0.66rem] font-semibold text-dgf-muted">{label}</p>
-                                        <p className={cn('font-mono text-xs break-words', mail.refs?.[k] ? 'font-bold text-[#9C5118]' : 'text-[#A3A099]')}>{mail.refs?.[k] ?? 'non renseignée'}</p>
+                                        <p className={cn('font-mono text-xs break-words', mail.refs?.[k] ? 'font-bold text-[#9C5118]' : 'text-dgf-muted')}>{mail.refs?.[k] ?? 'non renseignée'}</p>
                                     </div>
                                 ))}
                             </div>

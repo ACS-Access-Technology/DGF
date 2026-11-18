@@ -27,7 +27,7 @@ export function PageHead({ eyebrow, title, meta, actions, icon: Icon }: { eyebro
                             </p>
                         )}
                         <h1 className="mt-2 font-serif text-[1.75rem] leading-tight font-bold tracking-tight break-words">{title}</h1>
-                        {meta && <div className="mt-1 text-sm font-medium break-words text-[#273142]/85">{meta}</div>}
+                        {meta && <div className="mt-1 text-sm font-medium break-words text-[#273142]">{meta}</div>}
                     </div>
                 </div>
                 {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -120,14 +120,14 @@ export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<
         const clip = i === 0 ? 'polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%)' : 'polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%)';
         const body = (
             <div
-                className={cn('relative flex h-[76px] flex-col justify-center bg-gradient-to-br pr-5 transition-[filter,opacity]', i === 0 ? 'pl-4' : 'pl-7', STAGE_STYLE[s.key], muted && 'opacity-55 saturate-50', isCurrent && 'ring-0 brightness-[1.02]')}
+                className={cn('relative flex h-[76px] flex-col justify-center bg-gradient-to-br pr-5 transition-[filter,opacity]', i === 0 ? 'pl-4' : 'pl-7', STAGE_STYLE[s.key], muted && 'saturate-[.2]', isCurrent && 'ring-0 brightness-[1.02]')}
                 style={{ clipPath: clip }}
             >
                 {counts ? (
                     <>
                         <span className="dgf-num font-serif text-[1.65rem] leading-none font-bold text-[#273142]"><CountUp value={count} /></span>
                         <span className="mt-1 truncate text-[0.72rem] font-semibold text-[#273142]">{s.short}</span>
-                        <span className="text-[0.65rem] text-[#4A5363]">{total ? pct((count / total) * 100) : '—'}</span>
+                        <span className="text-[0.7rem] font-medium text-[#273142]">{total ? pct((count / total) * 100) : '—'}</span>
                     </>
                 ) : (
                     <span className={cn('text-[0.78rem] font-semibold', isCurrent ? 'text-[#273142]' : 'text-[#4A5363]')}>{s.short}</span>
@@ -171,11 +171,11 @@ export function LifecycleThread({ counts, current, hrefFor }: { counts?: Record<
                                 const count = counts?.[b.key] ?? 0;
                                 const active = current === b.key;
                                 const inner = (
-                                    <span className={cn('inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold', b.cls, counts && !count && 'opacity-55', current && !active && 'opacity-45')}>
+                                    <span className={cn('inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold', b.cls, counts && !count && 'border-dashed saturate-0', current && !active && 'saturate-0')}>
                                         <span aria-hidden className={cn('size-2 rounded-full', b.dot)} />
                                         {b.label}
                                         {counts && <span className="dgf-num rounded-full bg-white/80 px-1.5 text-dgf-ink">{count}</span>}
-                                        <span className="font-normal opacity-80">↺ {b.hint}</span>
+                                        <span className="font-normal">↺ {b.hint}</span>
                                     </span>
                                 );
                                 return hrefFor && counts ? (

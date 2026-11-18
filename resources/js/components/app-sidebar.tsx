@@ -66,7 +66,7 @@ export function AppSidebar() {
                     if (!items.length) return null;
                     return (
                         <SidebarGroup key={group.lot} className="py-1.5">
-                            <SidebarGroupLabel className="h-6 gap-2 text-[0.62rem] font-semibold tracking-[0.12em] text-[#8A93A3] uppercase dark:text-white/45">
+                            <SidebarGroupLabel className="h-6 gap-2 text-[0.62rem] font-semibold tracking-[0.12em] text-dgf-muted uppercase dark:text-white/45">
                                 <span className="rounded-md bg-[#F4F3F0] px-1 text-[0.58rem] text-[#4A5363] dark:bg-white/10 dark:text-white/80">{group.lot}</span>
                                 {group.title}
                             </SidebarGroupLabel>
@@ -128,7 +128,7 @@ function NavLink({ href, title, active, moduleKey, number, planned = false, badg
                         {badge}
                     </span>
                 )}
-                {!badge && number && <span className="ml-auto font-mono text-[0.6rem] text-[#A3A099] group-data-[collapsible=icon]:hidden dark:text-white/35">{String(number).padStart(2, '0')}</span>}
+                {!badge && number && <span className="ml-auto font-mono text-[0.6rem] text-dgf-muted group-data-[collapsible=icon]:hidden dark:text-white/35">{String(number).padStart(2, '0')}</span>}
             </Link>
         </SidebarMenuButton>
     );

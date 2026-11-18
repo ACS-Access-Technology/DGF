@@ -182,7 +182,7 @@ export default function Cartography({ zones, projects }: Props) {
                         <svg
                             ref={svg}
                             viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
-                            className={cn('block aspect-[790/820] max-h-[78vh] w-full touch-none select-none', drag.current?.moved ? 'cursor-grabbing' : 'cursor-grab')}
+                            className={cn('block aspect-[790/820] max-h-[78vh] w-full touch-none select-none dark:brightness-[.8] dark:saturate-[.9]', drag.current?.moved ? 'cursor-grabbing' : 'cursor-grab')}
                             role="img"
                             aria-label="Carte de la Côte d’Ivoire : projets et enveloppes par région"
                             onPointerDown={onDown}
@@ -331,7 +331,7 @@ export default function Cartography({ zones, projects }: Props) {
                                 <span className="flex items-center gap-1.5"><i className="size-3 rounded-full border-[3px] border-[#27865B]" /> part décaissée</span>
                                 <span className="flex items-center gap-1.5"><i className="size-3 rounded-full border border-dashed border-[#C9C4BB] bg-white" /> sans projet</span>
                             </p>
-                            <p className="mt-1 text-[0.6rem] text-[#8A93A3]">Contours : Natural Earth (domaine public) · positions : chefs-lieux de région</p>
+                            <p className="mt-1 text-[0.6rem] text-dgf-muted">Contours : Natural Earth (domaine public) · positions : chefs-lieux de région</p>
                         </div>
                     </div>
 

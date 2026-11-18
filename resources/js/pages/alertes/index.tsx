@@ -15,7 +15,7 @@ export default function Alerts({ alerts, rules, canConfigure }: any) {
                                 <p className="text-dgf-muted">{alert.project?.code} · {alert.status}</p>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                {alert.project && <Link className="text-dgf-orange" href={`/projets/${alert.project.id}`}>Fiche</Link>}
+                                {alert.project && <Link className="text-dgf-orange-ink hover:underline" href={`/projets/${alert.project.id}`}>Fiche</Link>}
                                 <Button size="sm" variant="outline" onClick={() => router.post(`/alertes/${alert.id}`, { status: 'prise_en_compte' })}>Prendre en compte</Button>
                                 <Button size="sm" variant="outline" onClick={() => router.post(`/alertes/${alert.id}`, { status: 'traitee' })}>Traiter</Button>
                             </div>

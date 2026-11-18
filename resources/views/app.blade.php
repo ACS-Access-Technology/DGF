@@ -6,7 +6,7 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-        <meta name="theme-color" content="#F47F00">
+        <meta name="theme-color" content="#E98735">
         <link rel="icon" href="/brand/dgf.png" type="image/png">
 
         @routes

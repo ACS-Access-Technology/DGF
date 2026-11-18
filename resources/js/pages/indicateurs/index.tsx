@@ -200,13 +200,13 @@ function AmountCard({ code, label, value, tone }: { code: string; label: string;
     return (
         <div className={cn('flex min-w-0 flex-col justify-between rounded-3xl p-4 ring-1', tone === 'orange' ? 'bg-gradient-to-br from-[#F19A50] to-[#E98735] ring-[#E98735]' : 'bg-gradient-to-br from-[#EAF5EE] to-[#D9EDE2] ring-[#CFE6D9]')}>
             <div>
-                <p className={cn('font-mono text-[0.65rem] font-bold', tone === 'orange' ? 'text-[#273142]/70' : 'text-[#1F6E4A]')}>{code}</p>
+                <p className={cn('font-mono text-[0.65rem] font-bold', tone === 'orange' ? 'text-[#273142]' : 'text-[#1F6E4A]')}>{code}</p>
                 <p className="text-sm leading-snug font-semibold break-words text-[#273142]">{label}</p>
             </div>
             <p className="dgf-num mt-3 font-serif text-[1.7rem] leading-none font-bold break-words text-[#273142]">
                 <CountUp value={moneyShort(value)} /> <span className="text-xs font-medium">FCFA</span>
             </p>
-            <p className="mt-1 text-xs text-[#273142]/70" title={money(value)}>
+            <p className="mt-1 text-xs text-[#273142]" title={money(value)}>
                 {money(value)}
             </p>
         </div>
@@ -288,7 +288,7 @@ const HEAT = [
     { code: 'IND-09', label: 'Mise en vigueur', unit: 'j' },
 ];
 const heat = (code: string, v: string | null) => {
-    if (v === null) return 'bg-[#F4F3F0] text-[#A3A099]';
+    if (v === null) return 'bg-[#F4F3F0] text-dgf-muted';
     const n = Number(v);
     if (code === 'IND-09') return n > 180 ? 'bg-[#F7C9C3] text-[#7A1A12]' : n > 90 ? 'bg-[#FBD9B0] text-[#6B3A0E]' : 'bg-[#CFE9DA] text-[#1F4E35]';
     return n < 25 ? 'bg-[#F7C9C3] text-[#7A1A12]' : n < 50 ? 'bg-[#FBD9B0] text-[#6B3A0E]' : n < 75 ? 'bg-[#FFEBDA] text-[#6B3A0E]' : 'bg-[#CFE9DA] text-[#1F4E35]';
