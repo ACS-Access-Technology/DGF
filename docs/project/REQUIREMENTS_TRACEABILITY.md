@@ -77,20 +77,20 @@ Profil responsable : Assistant (enregistrement) ; V : DG, Dir., S-Dir.. Dépenda
 
 | Réf. | Exigence (texte du CDC) | Prio. | Statut | Test d’acceptation |
 |---|---|---|---|---|
-| COU-01 | Enregistrer les courriers entrants avec attribution automatique d'un numéro unique chronologique et génération d'un accusé de réception. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
+| COU-01 | Enregistrer les courriers entrants avec attribution automatique d'un numéro unique chronologique et génération d'un accusé de réception. | O · P1 | Livré | tests/Feature/Dgf/CorrespondenceTest.php — numéro unique chronologique, accusé imprimable |
 | COU-02 | Numériser les courriers physiques (import depuis scanner ou fichier) avec OCR. | O · P1 | Non livré — OCR absent | Scénario de recette à écrire |
-| COU-03 | Catégoriser le courrier (type, expéditeur, objet, projet concerné) et qualifier son niveau de priorité et de confidentialité. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-04 | Gérer les références associées : référence de l'émetteur, référence du cabinet du Ministère, référence DGF, référence DSEPPP, référence de la direction concernée. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-05 | Imputer un courrier à une ou plusieurs directions, sous-directions, services ou agents, avec instructions et délai de traitement. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-06 | Réaffecter un courrier en cas d'erreur, avec conservation de l'historique. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-07 | Lier un courrier à un projet, à un autre courrier (réponse, relance) et à un dossier. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-08 | Faire circuler électroniquement les notes internes et suivre leurs validations. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-09 | Préparer un courrier sortant à partir de modèles, le soumettre à un circuit de visa et de signature paramétrable. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
+| COU-03 | Catégoriser le courrier (type, expéditeur, objet, projet concerné) et qualifier son niveau de priorité et de confidentialité. | O · P1 | Livré | tests/Feature/Dgf/CorrespondenceTest.php — type, priorité, confidentialité (masquage testé) |
+| COU-04 | Gérer les références associées : référence de l'émetteur, référence du cabinet du Ministère, référence DGF, référence DSEPPP, référence de la direction concernée. | O · P1 | Livré | tests/Feature/Dgf/CorrespondenceTest.php — 5 références, clés contrôlées |
+| COU-05 | Imputer un courrier à une ou plusieurs directions, sous-directions, services ou agents, avec instructions et délai de traitement. | O · P1 | Livré | tests/Feature/Dgf/CorrespondenceTest.php — imputation multiple, instruction, délai |
+| COU-06 | Réaffecter un courrier en cas d'erreur, avec conservation de l'historique. | O · P1 | Livré | tests/Feature/Dgf/CorrespondenceTest.php — motif obligatoire, ligne conservée et chaînée |
+| COU-07 | Lier un courrier à un projet, à un autre courrier (réponse, relance) et à un dossier. | O · P1 | Livré partiel — lien projet et courrier ; « dossier » en texte libre | Démo : COU-S lié à COU-E (DemoMailroomSeeder) |
+| COU-08 | Faire circuler électroniquement les notes internes et suivre leurs validations. | O · P1 | Livré — notes internes dans le circuit de visa (hypothèse Q19) | tests/Feature/Dgf/CorrespondenceTest.php (circuit commun) |
+| COU-09 | Préparer un courrier sortant à partir de modèles, le soumettre à un circuit de visa et de signature paramétrable. | O · P1 | Livré — modèles de démonstration, circuit paramétrable | tests/Feature/Dgf/CorrespondenceTest.php — visa avant envoi |
 | COU-10 | Signer électroniquement les courriers par les signataires habilités (certificat délivré par un prestataire agréé). | S · P1 | Non livré (S) — certificat agréé requis | Scénario de recette à écrire |
-| COU-11 | Enregistrer les courriers sortants avec numérotation unique et suivi de l'envoi. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-12 | Tableau de bord des courriers : en attente, en cours, en retard, traités ; par direction, service, UGP. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-13 | Notifications d'imputation, rappels d'échéance, alertes de retard, notifications de validation et de clôture. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
-| COU-14 | Statistiques de délais de traitement par structure et par type de courrier. | O · P1 | Déclaré livré — à vérifier | Scénario de recette à écrire |
+| COU-11 | Enregistrer les courriers sortants avec numérotation unique et suivi de l'envoi. | O · P1 | Livré | tests/Feature/Dgf/CorrespondenceTest.php — numéro COU-S, mode et référence d’envoi |
+| COU-12 | Tableau de bord des courriers : en attente, en cours, en retard, traités ; par direction, service, UGP. | O · P1 | Livré — par structure saisie à l’imputation (Q20) | tests/Feature/Dgf/CorrespondenceTest.php — compteur de retard |
+| COU-13 | Notifications d'imputation, rappels d'échéance, alertes de retard, notifications de validation et de clôture. | O · P1 | Livré — notifications in-app ; rappel J-2 paramétrable (Q17) | tests/Feature/Dgf/CorrespondenceTest.php — rappel une fois par jour |
+| COU-14 | Statistiques de délais de traitement par structure et par type de courrier. | O · P1 | Livré — délais par structure et par type | Tableau de bord /courriers |
 
 ### Module 4 — Projets et programmes (P1, §5.4)
 

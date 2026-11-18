@@ -68,3 +68,14 @@ export const dueIn = (value: string | null | undefined) => {
     if (days < 60) return `dans ${days} j`;
     return `dans ${Math.round(days / 30)} mois`;
 };
+
+/** Status chips of the correspondence registers. */
+export const MAIL_TONE: Record<string, string> = {
+    enregistre: 'bg-[#EEF0F3] text-[#3A4354]',
+    impute: 'bg-[#FFF1E5] text-[#9C5118]',
+    traite: 'bg-[#EAF5EE] text-[#1F6E4A]',
+    en_circuit: 'bg-[#FDF3D8] text-[#7A5B00]',
+    valide: 'bg-[#E3F1E9] text-[#1F6E4A]',
+    rejete: 'bg-[#FDECEA] text-[#B42318]',
+    clos: 'bg-[#27865B] text-white',
+};

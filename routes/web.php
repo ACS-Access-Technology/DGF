@@ -80,6 +80,9 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::get('courriers/{correspondence}', [CorrespondenceController::class, 'show'])->name('correspondences.show');
         Route::post('courriers/{correspondence}/imputer', [CorrespondenceController::class, 'assign'])->name('correspondences.assign');
         Route::post('courriers/{correspondence}/envoyer', [CorrespondenceController::class, 'send'])->name('correspondences.send');
+        Route::get('courriers/{correspondence}/accuse', [CorrespondenceController::class, 'receipt'])->name('correspondences.receipt');
+        Route::post('imputations/{assignment}/reaffecter', [CorrespondenceController::class, 'reassign'])->name('correspondences.reassign');
+        Route::post('imputations/{assignment}/traiter', [CorrespondenceController::class, 'complete'])->name('correspondences.complete');
         Route::post('circuits/{workflow}', [CorrespondenceController::class, 'act'])->name('workflows.act');
     });
 

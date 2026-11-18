@@ -115,4 +115,20 @@ return [
         'alerte' => 'Une alerte concerne votre périmètre.',
         'digest' => 'Synthèse des alertes ouvertes.',
     ],
+
+    // Courriers (COU-01 à COU-14). Statuses, priorities and dispatch modes are descriptive; reminder lead is a parameter to confirm (Q-COU-01).
+    'correspondence' => [
+        'statuses' => ['enregistre' => 'Enregistré', 'impute' => 'Imputé', 'traite' => 'Traité', 'en_circuit' => 'En circuit de visa', 'valide' => 'Visé', 'rejete' => 'Rejeté', 'clos' => 'Envoyé / clos'],
+        'priorities' => ['normale' => 'Normale', 'haute' => 'Haute', 'urgente' => 'Urgente'],
+        'confidentiality' => ['standard' => 'Standard', 'confidentiel' => 'Confidentiel'],
+        'refs' => ['emetteur' => 'Référence de l’émetteur', 'cabinet' => 'Référence du cabinet du Ministère', 'dgf' => 'Référence DGF', 'dseppp' => 'Référence DSEPPP', 'direction' => 'Référence de la direction concernée'],
+        'dispatch_modes' => ['physique' => 'Dépôt physique', 'coursier' => 'Coursier', 'poste' => 'Voie postale', 'email' => 'Courrier électronique'],
+        'reminder_days' => 2,
+        // Demonstration templates for outgoing mail (COU-09); the DGF's official templates are to be supplied.
+        'templates' => [
+            'reponse' => ['label' => 'Réponse à un courrier', 'body' => "Objet : réponse à votre courrier [référence]\n\nMadame, Monsieur,\n\nNous accusons réception de votre courrier cité en référence et vous informons que [réponse].\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
+            'transmission' => ['label' => 'Transmission de document', 'body' => "Objet : transmission de [document]\n\nMadame, Monsieur,\n\nNous avons l’honneur de vous transmettre, pour [suite à donner], le document cité en objet.\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
+            'relance' => ['label' => 'Relance', 'body' => "Objet : relance — [objet initial]\n\nMadame, Monsieur,\n\nSauf erreur de notre part, notre courrier [référence] du [date] est resté sans suite. Nous vous saurions gré de bien vouloir [action attendue].\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
+        ],
+    ],
 ];

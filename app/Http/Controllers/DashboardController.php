@@ -193,9 +193,10 @@ class DashboardController extends Controller
     /** Correspondence imputed to the user and not closed (COU-12). */
     private function mail($user): array
     {
-        return Correspondence::query()->whereHas('assignments', fn ($q) => $q->where('user_id', $user->id)->where('active', true))
-            ->whereNotIn('status', ['clos', 'valide'])
-            ->with(['assignments' => fn ($q) => $q->where('user_id', $user->id)->where('active', true)])
+        $open = fn ($q) => $q->where('user_id', $user->id)->where('active', true)->whereNull('done_at');
+
+        return \App\Services\Mailroom::visible($user)->whereHas('assignments', $open)
+            ->with(['assignments' => $open])
             ->latest()->limit(6)->get()
             ->map(fn ($mail) => ['id' => $mail->id, 'number' => $mail->number, 'subject' => $mail->subject, 'priority' => $mail->priority, 'due' => $mail->assignments->first()?->due_on?->toDateString()])
             ->all();

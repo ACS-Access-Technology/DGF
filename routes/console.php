@@ -21,6 +21,11 @@ Artisan::command('dgf:indicators {period?}', function (?string $period = null) {
     $this->info($projects->count()." projet(s) historisé(s) pour $period.");
 })->purpose('Calcule et historise les indicateurs du référentiel commun (TDB-02, TDB-03)');
 
+Artisan::command('dgf:courriers', function () {
+    $this->info(\App\Services\Mailroom::remind().' rappel(s) de courrier.');
+})->purpose('Rappels d’échéance et alertes de retard des imputations de courrier (COU-13)');
+
 Schedule::command('dgf:alerts')->daily();
+Schedule::command('dgf:courriers')->dailyAt('07:00');
 Schedule::command('dgf:indicators')->dailyAt('02:00');
 Schedule::command('dgf:digest')->weekly();

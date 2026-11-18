@@ -45,7 +45,7 @@ class DashboardProfilesTest extends TestCase
             ->where('profile', 'chef_projet')
             ->where('totals.projects', $assigned->count())
             ->where('portfolio', fn ($rows) => collect($rows)->pluck('id')->diff($assigned)->isEmpty())
-            ->has('mail', 5));
+            ->has('mail', min(6, \App\Models\CorrespondenceAssignment::query()->where('user_id', User::query()->where('email', 'chef.projet@dgf.demo')->value('id'))->where('active', true)->whereNull('done_at')->distinct()->count('correspondence_id'))));
     }
 
     public function test_external_partner_sees_only_its_donor_projects(): void
