@@ -9,7 +9,7 @@ export default function Notifications({ items }: any) {
                     <button key={item.id} className="rounded-lg border bg-white px-4 py-3 text-left text-sm" onClick={() => router.post(`/notifications/${item.id}/lu`)}>
                         <strong>{item.data.title}</strong>
                         <p>{item.data.body}</p>
-                        {!item.read_at && <span className="text-dgf-orange text-xs">Non lue</span>}
+                        {!item.read_at && <span className="text-dgf-orange-ink text-xs font-semibold">Non lue</span>}
                     </button>
                 ))}
                 {items.length === 0 && <p className="text-dgf-muted text-sm">Aucune notification.</p>}

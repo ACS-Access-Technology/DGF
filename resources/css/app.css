@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/source-serif-4';
 
 @plugin 'tailwindcss-animate';
 
@@ -6,19 +8,37 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  DGF « Registre » — see docs/project/DESIGN_SYSTEM.md.
+  Brand fills (orange, green) are for marks and surfaces; text uses the *-ink variants (WCAG AA).
+*/
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
 
-    --color-dgf-orange: #f77f00;
-    --color-dgf-orange-2: #f39200;
-    --color-dgf-orange-soft: #fff3e6;
-    --color-dgf-ivory: #fffdfc;
-    --color-dgf-green: #009a44;
-    --color-dgf-green-soft: #eaf7ef;
-    --color-dgf-ink: #1f2937;
-    --color-dgf-muted: #64748b;
-    --color-dgf-line: #e5e7eb;
+    --color-dgf-orange: #e98735;
+    --color-dgf-orange-deep: #d9772a;
+    --color-dgf-orange-ink: #9c5118;
+    --color-dgf-orange-soft: #fff1e5;
+    --color-dgf-orange-wash: #fffaf5;
+    --color-dgf-orange-light: #f19a50;
+    --color-dgf-paper: #f8f7f4;
+    --color-dgf-green: #27865b;
+    --color-dgf-green-ink: #1f6e4a;
+    --color-dgf-green-soft: #eaf5ee;
+    --color-dgf-ink: #273142;
+    --color-dgf-muted: #5f6b7c;
+    --color-dgf-line: #e8e7e3;
+    --color-dgf-rule: #efeeea;
+    --color-dgf-stone: #d9d4cc;
+    --color-dgf-danger: #b42318;
+    --color-dgf-danger-soft: #fdecea;
+    --color-dgf-warn: #8a6a00;
+    --color-dgf-warn-soft: #fdf6dc;
+
+    /* Legacy alias kept for pages not yet migrated. */
+    --color-dgf-ivory: #f8f7f4;
+    --color-dgf-orange-2: #dc7000;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -26,38 +46,28 @@
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
-
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
-
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
-
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
-
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
-
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
-
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
-
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
-
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
-
     --color-sidebar: var(--sidebar-background);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -68,101 +78,648 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+:root {
+    --background: #f8f7f4;
+    --foreground: #273142;
+    --card: #ffffff;
+    --card-foreground: #202733;
+    --popover: #ffffff;
+    --popover-foreground: #202733;
+    /* Primary action: orange fill with ink text (5.0:1). White on #E98735 fails AA (2.6:1). */
+    --primary: #e98735;
+    --primary-foreground: #273142;
+    --secondary: #fff1e5;
+    --secondary-foreground: #202733;
+    --muted: #f7f4ef;
+    --muted-foreground: #5f6b7c;
+    --accent: #fff1e5;
+    --accent-foreground: #9c5118;
+    --destructive: #b42318;
+    --destructive-foreground: #ffffff;
+    --border: #e8e7e3;
+    --input: #dedcd6;
+    --ring: #e98735;
+    --chart-1: #d9772a;
+    --chart-2: #f19a50;
+    --chart-3: #d9d4cc;
+    --chart-4: #202733;
+    --chart-5: #687386;
+    --radius: 0.375rem;
+    /* Sidebar: white, icon-led; orange/green only on hover and selection */
+    --sidebar-background: #ffffff;
+    --sidebar-foreground: #273142;
+    --sidebar-primary: #e98735;
+    --sidebar-primary-foreground: #273142;
+    --sidebar-accent: #fff1e5;
+    --sidebar-accent-foreground: #273142;
+    --sidebar-border: #efeeea;
+    --sidebar-ring: #e98735;
+}
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+/* Dark sidebar: warm charcoal with soft orange and green glows, as in the reference design */
+.dark [data-sidebar='sidebar'] {
+    background:
+        radial-gradient(circle at 110% 18%, rgba(233, 135, 53, 0.28), transparent 42%),
+        radial-gradient(circle at -10% 72%, rgba(39, 134, 91, 0.22), transparent 40%),
+        #17130f;
+}
+
+/* Dark: warm charcoal, orange stays the accent. Selected for contrast, not auto-inverted. */
+.dark {
+    --background: #15120f;
+    --foreground: #f3eee7;
+    --card: #1d1915;
+    --card-foreground: #f3eee7;
+    --popover: #1d1915;
+    --popover-foreground: #f3eee7;
+    --primary: #ff9a2e;
+    --primary-foreground: #15120f;
+    --secondary: #2a221a;
+    --secondary-foreground: #f3eee7;
+    --muted: #241f1a;
+    --muted-foreground: #a9a196;
+    --accent: #2a221a;
+    --accent-foreground: #ffb36b;
+    --destructive: #f97066;
+    --destructive-foreground: #15120f;
+    --border: #3a332b;
+    --input: #3a332b;
+    --ring: #ff9a2e;
+    --sidebar-background: #1a1612;
+    --sidebar-foreground: #f3eee7;
+    --sidebar-primary: #ff9a2e;
+    --sidebar-primary-foreground: #15120f;
+    --sidebar-accent: #2a221a;
+    --sidebar-accent-foreground: #ffb36b;
+    --sidebar-border: #3a332b;
+    --sidebar-ring: #ff9a2e;
+}
+
 @layer base {
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
-    }
-}
-
-:root {
-    --background: #fffdfc;
-    --foreground: #1f2937;
-    --card: #ffffff;
-    --card-foreground: #1f2937;
-    --popover: #ffffff;
-    --popover-foreground: #1f2937;
-    --primary: #f77f00;
-    --primary-foreground: #ffffff;
-    --secondary: #fff3e6;
-    --secondary-foreground: #1f2937;
-    --muted: #fff3e6;
-    --muted-foreground: #64748b;
-    --accent: #fff3e6;
-    --accent-foreground: #c45e00;
-    --destructive: hsl(0, 84.2%, 60.2%);
-    --destructive-foreground: hsl(0, 0%, 98%);
-    --border: #e5e7eb;
-    --input: #e5e7eb;
-    --ring: #f77f00;
-    --chart-1: #f77f00;
-    --chart-2: #009a44;
-    --chart-3: #f39200;
-    --chart-4: #1f2937;
-    --chart-5: #64748b;
-    --radius: 0.5rem;
-    --sidebar-background: #ffffff;
-    --sidebar-foreground: #1f2937;
-    --sidebar-primary: #f77f00;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #fff3e6;
-    --sidebar-accent-foreground: #c45e00;
-    --sidebar-border: #e5e7eb;
-    --sidebar-ring: #f77f00;
-}
-
-.dark {
-    --background: hsl(0, 0%, 3.9%);
-    --foreground: hsl(0, 0%, 98%);
-    --card: hsl(0, 0%, 3.9%);
-    --card-foreground: hsl(0, 0%, 98%);
-    --popover: hsl(0, 0%, 3.9%);
-    --popover-foreground: hsl(0, 0%, 98%);
-    --primary: hsl(0, 0%, 98%);
-    --primary-foreground: hsl(0, 0%, 9%);
-    --secondary: hsl(0, 0%, 14.9%);
-    --secondary-foreground: hsl(0, 0%, 98%);
-    --muted: hsl(0, 0%, 6.9%);
-    --muted-foreground: hsl(0, 0%, 63.9%);
-    --accent: hsl(0, 0%, 14.9%);
-    --accent-foreground: hsl(0, 0%, 98%);
-    --destructive: hsl(0, 84%, 60%);
-    --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 14.9%);
-    --input: hsl(0, 0%, 14.9%);
-    --ring: hsl(0, 0%, 83.1%);
-    --chart-1: hsl(220, 70%, 50%);
-    --chart-2: hsl(160, 60%, 45%);
-    --chart-3: hsl(30, 80%, 55%);
-    --chart-4: hsl(280, 65%, 60%);
-    --chart-5: hsl(340, 75%, 55%);
-    --sidebar-background: hsl(0, 0%, 7%);
-    --sidebar-foreground: hsl(0, 0%, 80%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0, 0%, 100%);
-    --sidebar-accent: hsl(0, 0%, 15.9%);
-    --sidebar-accent-foreground: hsl(240, 4.8%, 95.9%);
-    --sidebar-border: hsl(0, 0%, 15.9%);
-    --sidebar-ring: hsl(217.2, 91.2%, 59.8%);
-}
-
-@layer base {
-    * {
-        @apply border-border;
+        border-color: var(--border);
     }
 
     body {
         @apply bg-background text-foreground;
+        font-feature-settings: 'tnum' 0;
     }
+
+    /* Long words, references and codes wrap inside their container instead of escaping it. */
+    h1,
+    h2,
+    h3,
+    p,
+    li,
+    dd,
+    td,
+    th {
+        overflow-wrap: break-word;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /* Serif display title used once per page. */
+    .dgf-title {
+        @apply font-serif text-[1.65rem] leading-tight font-semibold tracking-[-0.01em] text-dgf-ink;
+    }
+
+    /* Small-caps section label preceded by the orange seal. */
+    .dgf-eyebrow {
+        @apply flex items-center gap-2 text-[0.68rem] font-semibold tracking-[0.14em] text-dgf-muted uppercase;
+    }
+    .dgf-eyebrow::before {
+        content: '';
+        @apply inline-block size-2.5 shrink-0 rounded-full;
+        background: #e98735;
+    }
+
+    /* A ledger panel: white sheet, hairline border, no shadow stack. */
+    .dgf-panel {
+        @apply rounded-2xl border border-[#e8e7e3] bg-white shadow-[0_1px_2px_rgba(39,49,66,0.04),0_8px_24px_-18px_rgba(39,49,66,0.25)];
+    }
+
+    /* Module header band: softened orange field, ink text. */
+    .dgf-hero {
+        background: linear-gradient(110deg, #e98735 0%, #f19a50 55%, #f6b47a 100%);
+    }
+
+    /* Figures always tabular so columns of amounts align. */
+    .dgf-num {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum' 1;
+    }
+
+    .dgf-link {
+        @apply font-medium text-dgf-orange-ink underline-offset-4 hover:underline;
+    }
+}
+
+@keyframes dgf-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+.dgf-rise {
+    animation: dgf-rise 0.5s ease-out both;
+}
+
+/* map: halo around the selected region, project dots popping in */
+@keyframes dgf-pulse {
+    0% {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.45);
+    }
+}
+.dgf-pulse {
+    animation: dgf-pulse 1.6s ease-out infinite;
+}
+@keyframes dgf-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+}
+.dgf-pop {
+    animation: dgf-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    [data-sidebar='sidebar'],
+    header,
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* Buttons: one 15 px radius everywhere (user requirement). Unlayered so it wins over per-component utilities.
+   Checkboxes, switches and radios keep their own shape. */
+button:not([role='checkbox']):not([role='switch']):not([role='radio']),
+[role='button'],
+input[type='submit'],
+input[type='button'],
+.dgf-btn {
+    border-radius: 15px;
+}
+
+/* ---------------------------------------------------------------- Dark mode (toggle on the entry screen and in
+   the header). Warm charcoal surfaces; the DGF palette variables are redefined so every utility follows. White text
+   on the orange bands stays white. Hard-coded light surfaces are mapped explicitly below. */
+.dark {
+    --color-dgf-ink: #f3eee7;
+    --color-dgf-muted: #b3aa9e;
+    --color-dgf-line: #3a332b;
+    --color-dgf-rule: #2e2822;
+    --color-dgf-stone: #5b5248;
+    --color-dgf-paper: #15120f;
+    --color-dgf-ivory: #15120f;
+    --color-dgf-orange-soft: #3b2614;
+    --color-dgf-orange-wash: #2a1d12;
+    --color-dgf-orange-ink: #ffb36b;
+    --color-dgf-green-soft: #11301f;
+    --color-dgf-green-ink: #6fdc9f;
+    --color-dgf-warn-soft: #3a3012;
+    --color-dgf-warn: #f2cf66;
+    --color-dgf-danger-soft: #3d1714;
+    --color-dgf-danger: #ff8a80;
+    color-scheme: dark;
+}
+.dark .bg-white,
+.dark .dgf-panel {
+    background-color: #1d1915;
+}
+.dark .dgf-panel {
+    border-color: #3a332b;
+    box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.8);
+}
+.dark .bg-white\/80,
+.dark .bg-white\/85,
+.dark .bg-white\/90,
+.dark .bg-white\/95,
+.dark .bg-white\/96 {
+    background-color: rgba(29, 25, 21, 0.92);
+}
+.dark .bg-\[\#FFFBF6\],
+.dark .bg-\[\#FBF5EC\],
+.dark .bg-\[\#fffbf6\] {
+    background-color: #241f1a;
+}
+.dark .bg-\[\#F4ECE1\],
+.dark .bg-\[\#F3EDE4\],
+.dark .bg-\[\#F3F1EC\],
+.dark .bg-\[\#f3f1ec\],
+.dark .bg-\[\#F5F0E9\] {
+    background-color: #2e2822;
+}
+.dark .border-\[\#F0E5D6\],
+.dark .border-\[\#F4ECE1\],
+.dark .border-\[\#EADFD1\],
+.dark .border-\[\#E6DED3\],
+.dark .border-\[\#EDE5DA\],
+.dark .border-\[\#F3DFC8\],
+.dark .border-\[\#f0e5d6\],
+.dark .ring-\[\#F0E5D6\],
+.dark .divide-\[\#F4ECE1\] > * {
+    border-color: #3a332b;
+    --tw-ring-color: #3a332b;
+}
+.dark .text-\[\#5A3A1A\],
+.dark .text-\[\#3A2A18\],
+.dark .text-\[\#3A4150\] {
+    color: #e4d9cb;
+}
+.dark .text-\[\#9A4C14\],
+.dark .text-\[\#9A4600\],
+.dark .text-\[\#A85300\],
+.dark .text-\[\#8A5A2B\] {
+    color: #ffb36b;
+}
+.dark header.bg-white\/95 {
+    background-color: rgba(21, 18, 15, 0.92);
+}
+/* Chevrons of the lifecycle keep light fills in both themes: their text stays dark (set in the component). */
+.dark .text-\[\#00783A\],
+.dark .text-\[\#00783a\] {
+    color: #6fdc9f;
+}
+.dark .ring-\[\#BFE3CD\] {
+    --tw-ring-color: #2f6b49;
+}
+
+/* ---------------------------------------------------------------- Dark mode: role mapping of light utilities
+   Each light tint used in the pages maps to one dark surface of the same role (panel, fill, orange, green, red,
+   warning). Data fills that carry their own dark text (heat-map cells, lifecycle chevrons) keep their light value. */
+.dark .bg-\[\#FAF6F0\],
+.dark .bg-\[\#FAF9F6\],
+.dark .bg-\[\#FDFDFC\],
+.dark .bg-\[\#FFFCF8\],
+.dark .bg-\[\#F8F7F4\],
+.dark .bg-\[\#F7F6F3\] {
+    background-color: #1d1915;
+}
+.dark .hover\:bg-\[\#FAF6F0\]:hover,
+.dark .hover\:bg-\[\#FAF9F6\]:hover,
+.dark .hover\:bg-\[\#FDFDFC\]:hover,
+.dark .hover\:bg-\[\#FFFCF8\]:hover,
+.dark .hover\:bg-\[\#F8F7F4\]:hover,
+.dark .hover\:bg-\[\#F7F6F3\]:hover {
+    background-color: #1d1915;
+}
+.dark .bg-\[\#F1EFEA\],
+.dark .bg-\[\#F4F3F0\],
+.dark .bg-\[\#EFEEEA\],
+.dark .bg-\[\#E8E7E3\],
+.dark .bg-\[\#E3E1DC\],
+.dark .bg-\[\#E3DED6\],
+.dark .bg-\[\#EEF0F3\],
+.dark .bg-\[\#E9EBEF\],
+.dark .bg-\[\#eeeeec\],
+.dark .bg-\[\#F4F5F7\] {
+    background-color: #2e2822;
+}
+.dark .hover\:bg-\[\#F1EFEA\]:hover,
+.dark .hover\:bg-\[\#F4F3F0\]:hover,
+.dark .hover\:bg-\[\#EFEEEA\]:hover,
+.dark .hover\:bg-\[\#E8E7E3\]:hover,
+.dark .hover\:bg-\[\#E3E1DC\]:hover,
+.dark .hover\:bg-\[\#E3DED6\]:hover,
+.dark .hover\:bg-\[\#EEF0F3\]:hover,
+.dark .hover\:bg-\[\#E9EBEF\]:hover,
+.dark .hover\:bg-\[\#eeeeec\]:hover,
+.dark .hover\:bg-\[\#F4F5F7\]:hover {
+    background-color: #2e2822;
+}
+.dark .bg-\[\#FFF1E5\],
+.dark .bg-\[\#FFF8F1\],
+.dark .bg-\[\#FFF6EE\],
+.dark .bg-\[\#FFFAF5\],
+.dark .bg-\[\#FFF1E3\],
+.dark .bg-\[\#FFE7D1\] {
+    background-color: #3b2614;
+}
+.dark .hover\:bg-\[\#FFF1E5\]:hover,
+.dark .hover\:bg-\[\#FFF8F1\]:hover,
+.dark .hover\:bg-\[\#FFF6EE\]:hover,
+.dark .hover\:bg-\[\#FFFAF5\]:hover,
+.dark .hover\:bg-\[\#FFF1E3\]:hover,
+.dark .hover\:bg-\[\#FFE7D1\]:hover {
+    background-color: #3b2614;
+}
+.dark .bg-\[\#EAF5EE\],
+.dark .bg-\[\#EEF6F1\],
+.dark .bg-\[\#E3F1E9\],
+.dark .bg-\[\#E9F5EE\],
+.dark .bg-\[\#DDF0E5\],
+.dark .bg-\[\#D9EDE2\],
+.dark .bg-\[\#F5FAF7\],
+.dark .bg-\[\#F3FAF6\] {
+    background-color: #12301f;
+}
+.dark .hover\:bg-\[\#EAF5EE\]:hover,
+.dark .hover\:bg-\[\#EEF6F1\]:hover,
+.dark .hover\:bg-\[\#E3F1E9\]:hover,
+.dark .hover\:bg-\[\#E9F5EE\]:hover,
+.dark .hover\:bg-\[\#DDF0E5\]:hover,
+.dark .hover\:bg-\[\#D9EDE2\]:hover,
+.dark .hover\:bg-\[\#F5FAF7\]:hover,
+.dark .hover\:bg-\[\#F3FAF6\]:hover {
+    background-color: #12301f;
+}
+.dark .bg-\[\#FDECEA\],
+.dark .bg-\[\#FDE3E0\],
+.dark .bg-\[\#FFEDEA\],
+.dark .bg-\[\#FFF6F5\],
+.dark .bg-\[\#FBDAD6\],
+.dark .bg-\[\#FDF1EE\],
+.dark .bg-\[\#fff2f2\] {
+    background-color: #3d1714;
+}
+.dark .hover\:bg-\[\#FDECEA\]:hover,
+.dark .hover\:bg-\[\#FDE3E0\]:hover,
+.dark .hover\:bg-\[\#FFEDEA\]:hover,
+.dark .hover\:bg-\[\#FFF6F5\]:hover,
+.dark .hover\:bg-\[\#FBDAD6\]:hover,
+.dark .hover\:bg-\[\#FDF1EE\]:hover,
+.dark .hover\:bg-\[\#fff2f2\]:hover {
+    background-color: #3d1714;
+}
+.dark .bg-\[\#FDF3D8\] {
+    background-color: #3a3012;
+}
+.dark .hover\:bg-\[\#FDF3D8\]:hover {
+    background-color: #3a3012;
+}
+.dark .from-\[\#FAF6F0\],
+.dark .from-\[\#FAF9F6\],
+.dark .from-\[\#FDFDFC\],
+.dark .from-\[\#FFFCF8\],
+.dark .from-\[\#F8F7F4\],
+.dark .from-\[\#F7F6F3\],
+.dark .from-\[\#F1EFEA\],
+.dark .from-\[\#F4F3F0\],
+.dark .from-\[\#EFEEEA\],
+.dark .from-\[\#E8E7E3\],
+.dark .from-\[\#E3E1DC\],
+.dark .from-\[\#E3DED6\],
+.dark .from-\[\#EEF0F3\],
+.dark .from-\[\#E9EBEF\],
+.dark .from-\[\#eeeeec\],
+.dark .from-\[\#F4F5F7\] {
+    --tw-gradient-from: #1d1915;
+}
+.dark .via-\[\#FAF6F0\],
+.dark .via-\[\#FAF9F6\],
+.dark .via-\[\#FDFDFC\],
+.dark .via-\[\#FFFCF8\],
+.dark .via-\[\#F8F7F4\],
+.dark .via-\[\#F7F6F3\],
+.dark .via-\[\#F1EFEA\],
+.dark .via-\[\#F4F3F0\],
+.dark .via-\[\#EFEEEA\],
+.dark .via-\[\#E8E7E3\],
+.dark .via-\[\#E3E1DC\],
+.dark .via-\[\#E3DED6\],
+.dark .via-\[\#EEF0F3\],
+.dark .via-\[\#E9EBEF\],
+.dark .via-\[\#eeeeec\],
+.dark .via-\[\#F4F5F7\] {
+    --tw-gradient-via: #1d1915;
+}
+.dark .to-\[\#FAF6F0\],
+.dark .to-\[\#FAF9F6\],
+.dark .to-\[\#FDFDFC\],
+.dark .to-\[\#FFFCF8\],
+.dark .to-\[\#F8F7F4\],
+.dark .to-\[\#F7F6F3\],
+.dark .to-\[\#F1EFEA\],
+.dark .to-\[\#F4F3F0\],
+.dark .to-\[\#EFEEEA\],
+.dark .to-\[\#E8E7E3\],
+.dark .to-\[\#E3E1DC\],
+.dark .to-\[\#E3DED6\],
+.dark .to-\[\#EEF0F3\],
+.dark .to-\[\#E9EBEF\],
+.dark .to-\[\#eeeeec\],
+.dark .to-\[\#F4F5F7\] {
+    --tw-gradient-to: #1d1915;
+}
+.dark .from-\[\#FFF1E5\],
+.dark .from-\[\#FFF8F1\],
+.dark .from-\[\#FFF6EE\],
+.dark .from-\[\#FFFAF5\],
+.dark .from-\[\#FFF1E3\],
+.dark .from-\[\#FFE7D1\],
+.dark .from-\[\#FFEBDA\] {
+    --tw-gradient-from: #2c1d12;
+}
+.dark .via-\[\#FFF1E5\],
+.dark .via-\[\#FFF8F1\],
+.dark .via-\[\#FFF6EE\],
+.dark .via-\[\#FFFAF5\],
+.dark .via-\[\#FFF1E3\],
+.dark .via-\[\#FFE7D1\],
+.dark .via-\[\#FFEBDA\] {
+    --tw-gradient-via: #2c1d12;
+}
+.dark .to-\[\#FFF1E5\],
+.dark .to-\[\#FFF8F1\],
+.dark .to-\[\#FFF6EE\],
+.dark .to-\[\#FFFAF5\],
+.dark .to-\[\#FFF1E3\],
+.dark .to-\[\#FFE7D1\],
+.dark .to-\[\#FFEBDA\] {
+    --tw-gradient-to: #2c1d12;
+}
+.dark .from-\[\#EAF5EE\],
+.dark .from-\[\#EEF6F1\],
+.dark .from-\[\#E3F1E9\],
+.dark .from-\[\#E9F5EE\],
+.dark .from-\[\#DDF0E5\],
+.dark .from-\[\#D9EDE2\],
+.dark .from-\[\#F5FAF7\],
+.dark .from-\[\#F3FAF6\] {
+    --tw-gradient-from: #13271c;
+}
+.dark .via-\[\#EAF5EE\],
+.dark .via-\[\#EEF6F1\],
+.dark .via-\[\#E3F1E9\],
+.dark .via-\[\#E9F5EE\],
+.dark .via-\[\#DDF0E5\],
+.dark .via-\[\#D9EDE2\],
+.dark .via-\[\#F5FAF7\],
+.dark .via-\[\#F3FAF6\] {
+    --tw-gradient-via: #13271c;
+}
+.dark .to-\[\#EAF5EE\],
+.dark .to-\[\#EEF6F1\],
+.dark .to-\[\#E3F1E9\],
+.dark .to-\[\#E9F5EE\],
+.dark .to-\[\#DDF0E5\],
+.dark .to-\[\#D9EDE2\],
+.dark .to-\[\#F5FAF7\],
+.dark .to-\[\#F3FAF6\] {
+    --tw-gradient-to: #13271c;
+}
+.dark .from-\[\#FDECEA\],
+.dark .from-\[\#FDE3E0\],
+.dark .from-\[\#FFEDEA\],
+.dark .from-\[\#FFF6F5\],
+.dark .from-\[\#FBDAD6\],
+.dark .from-\[\#FDF1EE\],
+.dark .from-\[\#fff2f2\] {
+    --tw-gradient-from: #2e1513;
+}
+.dark .via-\[\#FDECEA\],
+.dark .via-\[\#FDE3E0\],
+.dark .via-\[\#FFEDEA\],
+.dark .via-\[\#FFF6F5\],
+.dark .via-\[\#FBDAD6\],
+.dark .via-\[\#FDF1EE\],
+.dark .via-\[\#fff2f2\] {
+    --tw-gradient-via: #2e1513;
+}
+.dark .to-\[\#FDECEA\],
+.dark .to-\[\#FDE3E0\],
+.dark .to-\[\#FFEDEA\],
+.dark .to-\[\#FFF6F5\],
+.dark .to-\[\#FBDAD6\],
+.dark .to-\[\#FDF1EE\],
+.dark .to-\[\#fff2f2\] {
+    --tw-gradient-to: #2e1513;
+}
+.dark .via-white {
+    --tw-gradient-via: #1d1915;
+}
+.dark .to-white {
+    --tw-gradient-to: #1d1915;
+}
+.dark .hover\:bg-white:hover,
+.dark .hover\:bg-white\/80:hover,
+.dark .hover\:bg-white\/70:hover {
+    background-color: #2a241e;
+}
+.dark .border-\[\#E8E7E3\],
+.dark .border-\[\#F1EFEA\],
+.dark .border-\[\#EFEEEA\],
+.dark .border-\[\#EFE6DA\],
+.dark .border-\[\#E3E1DC\],
+.dark .border-\[\#e3e3e0\],
+.dark .border-\[\#eeeeec\],
+.dark .border-\[\#E3E6EB\],
+.dark .border-\[\#F8F7F4\],
+.dark .divide-\[\#E8E7E3\] > *,
+.dark .divide-\[\#F1EFEA\] > *,
+.dark .divide-\[\#EFEEEA\] > *,
+.dark .divide-\[\#EFE6DA\] > *,
+.dark .divide-\[\#E3E1DC\] > *,
+.dark .divide-\[\#e3e3e0\] > *,
+.dark .divide-\[\#eeeeec\] > *,
+.dark .divide-\[\#E3E6EB\] > *,
+.dark .divide-\[\#F8F7F4\] > * {
+    border-color: #3a332b;
+}
+.dark .ring-\[\#E8E7E3\],
+.dark .ring-\[\#F1EFEA\],
+.dark .ring-\[\#EFEEEA\],
+.dark .ring-\[\#EFE6DA\],
+.dark .ring-\[\#E3E1DC\],
+.dark .ring-\[\#e3e3e0\],
+.dark .ring-\[\#eeeeec\],
+.dark .ring-\[\#E3E6EB\],
+.dark .ring-\[\#F8F7F4\] {
+    --tw-ring-color: #3a332b;
+}
+.dark .border-\[\#F2D3B4\],
+.dark .border-\[\#E3C9A8\],
+.dark .divide-\[\#F2D3B4\] > *,
+.dark .divide-\[\#E3C9A8\] > * {
+    border-color: #5a3a1c;
+}
+.dark .ring-\[\#F2D3B4\],
+.dark .ring-\[\#E3C9A8\] {
+    --tw-ring-color: #5a3a1c;
+}
+.dark .border-\[\#CFE6D9\],
+.dark .border-\[\#CFE3E6\],
+.dark .divide-\[\#CFE6D9\] > *,
+.dark .divide-\[\#CFE3E6\] > * {
+    border-color: #24503a;
+}
+.dark .ring-\[\#CFE6D9\],
+.dark .ring-\[\#CFE3E6\] {
+    --tw-ring-color: #24503a;
+}
+.dark .border-\[\#F5C2BC\],
+.dark .border-\[\#F5B4AE\],
+.dark .border-\[\#F5C9C2\],
+.dark .divide-\[\#F5C2BC\] > *,
+.dark .divide-\[\#F5B4AE\] > *,
+.dark .divide-\[\#F5C9C2\] > * {
+    border-color: #5a2420;
+}
+.dark .ring-\[\#F5C2BC\],
+.dark .ring-\[\#F5B4AE\],
+.dark .ring-\[\#F5C9C2\] {
+    --tw-ring-color: #5a2420;
+}
+.dark .text-\[\#9C5118\],
+.dark .text-\[\#C9681E\],
+.dark .text-\[\#E98735\] {
+    color: #ffb36b;
+}
+.dark .text-\[\#1F6E4A\],
+.dark .text-\[\#27865B\] {
+    color: #6fdc9f;
+}
+.dark .text-\[\#B42318\],
+.dark .text-\[\#C2410C\] {
+    color: #ff8a80;
+}
+.dark .text-\[\#7A5B00\] {
+    color: #f2cf66;
+}
+.dark .text-\[\#3A4354\],
+.dark .text-\[\#4A5363\] {
+    color: #e4d9cb;
+}
+.dark .text-\[\#5F6B7C\],
+.dark .text-\[\#7B8494\],
+.dark .text-\[\#8A93A3\],
+.dark .text-\[\#A3A099\] {
+    color: #b3aa9e;
+}
+/* Ink text: light on dark surfaces, but dark again wherever it sits on an orange or light data fill
+   (white on orange fails AA, 2.63:1; ink on orange is 4.98:1). */
+.dark .text-\[\#273142\],
+.dark .text-\[\#273142\]\/70,
+.dark .text-\[\#273142\]\/85 {
+    color: #f3eee7;
+}
+.dark :is(.dgf-hero, .bg-\[\#E98735\], .bg-\[\#F19A50\], .bg-\[\#F7C9C3\], .bg-\[\#FBD9B0\], .bg-\[\#CFE9DA\], .bg-\[\#FFEBDA\], .from-\[\#E98735\], .from-\[\#F19A50\], .from-\[\#FFC089\], .from-\[\#FDE3C8\], .from-\[\#F9D0A6\], .from-\[\#F5B67C\], .from-\[\#EE9545\], .from-\[\#BFE0CC\], .from-\[\#8CC6A4\], .from-\[\#F2B33D\])
+    :is(.text-\[\#273142\], .text-\[\#273142\]\/70, .text-\[\#273142\]\/85, .text-\[\#4A5363\], .text-\[\#3A4354\]),
+.dark :is(.dgf-hero, .bg-\[\#E98735\], .bg-\[\#F19A50\]):is(.text-\[\#273142\]) {
+    color: #273142;
 }

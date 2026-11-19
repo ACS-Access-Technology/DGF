@@ -12,4 +12,14 @@ class Recommendation extends Model
     {
         return ["due_on" => "date"];
     }
+
+    public function mission(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Mission::class);
+    }
+
+    public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
 }

@@ -7,7 +7,7 @@
     <style>
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fffdfc; color: #1f2937; font-family: sans-serif; }
         main { max-width: 28rem; padding: 2rem; }
-        a { color: #f77f00; }
+        a { color: #9c5118; }
     </style>
 </head>
 <body>

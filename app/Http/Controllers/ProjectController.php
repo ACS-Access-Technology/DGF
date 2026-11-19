@@ -17,6 +17,7 @@ use App\Models\Recommendation;
 use App\Models\ReferentialItem;
 use App\Models\Stakeholder;
 use App\Services\Ged;
+use App\Services\Portfolio;
 use App\Services\ProjectRules;
 use App\Services\Rates;
 use App\Support\Access;
@@ -33,18 +34,54 @@ class ProjectController extends Controller
 {
     public function index(Request $request): Response|StreamedResponse
     {
-        $query = $this->filtered($request)->with(['ministry', 'sector', 'ugp'])->latest();
+        $today = now()->toDateString();
+        // shortcut: figures computed in PHP for every filtered project (CDC § 3.4 sizes the portfolio at ~300 projects); pre-aggregate if it grows beyond.
+        $rows = $this->filtered($request)->with(Portfolio::WITH)->get()->map(fn (Project $p) => Portfolio::row($p, $today));
+        $sort = in_array($request->query('sort'), ['code', 'title', 'envelope', 'rate', 'physical', 'deadline', 'remaining'], true) ? $request->query('sort') : 'code';
+        $desc = $request->query('dir') === 'desc';
+        $sorted = $rows->sortBy(fn ($r) => in_array($sort, ['code', 'title', 'deadline'], true) ? ($r[$sort] ?? '9999') : (float) ($r[$sort] ?? -1), SORT_REGULAR, $desc)->values();
         if ($request->query('export') === 'csv') {
-            return $this->csv($query->get());
+            return $this->csv($sorted);
         }
+        $page = max(1, (int) $request->query('page', 1));
+        $per = 12;
+        $active = $rows->where('status', '!=', 'cloture');
+        $sum = fn ($set, $key) => $set->reduce(fn ($c, $r) => Money::add($c, (string) $r[$key]), '0');
+        $envelope = $sum($active, 'envelope');
+        $disbursed = $sum($active, 'disbursed');
+        $physical = $active->pluck('physical')->filter(fn ($v) => $v !== null);
+        $access = Access::for($request->user());
 
         return Inertia::render('projets/index', [
-            'projects' => $query->paginate(15)->withQueryString(),
-            'filters' => $request->only(['q', 'status', 'sector_id', 'ministry_id']),
-            'statuses' => config('dgf.statuses'),
-            'sectors' => ReferentialItem::query()->where('type', 'secteur')->orderBy('label')->get(['id', 'label']),
-            'ministries' => ReferentialItem::query()->where('type', 'ministere')->orderBy('label')->get(['id', 'label']),
-            'canCreate' => Access::for($request->user())->allows('projets', 'C'),
+            'rows' => $sorted->forPage($page, $per)->values(),
+            'pagination' => ['page' => $page, 'pages' => max(1, (int) ceil($sorted->count() / $per)), 'total' => $sorted->count()],
+            'summary' => [
+                'projects' => $rows->count(),
+                'preparation' => $rows->whereIn('status', ['en_maturation', 'signe'])->count(),
+                'execution' => $rows->whereIn('status', ['en_vigueur', 'en_execution', 'proroge'])->count(),
+                'risk' => $rows->filter(fn ($r) => $r['status'] === 'suspendu' || $r['suspensionRisk'])->count(),
+                'envelope' => $envelope, 'disbursed' => $disbursed, 'remaining' => Money::sub($envelope, $disbursed),
+                'committed' => $sum($active, 'committed'),
+                'financial' => Money::percent($disbursed, $envelope),
+                'physical' => $physical->count() ? round($physical->avg(), 1) : null,
+                'byStatus' => $rows->countBy('status'),
+                'bySector' => $rows->groupBy(fn ($r) => $r['sector'] ?? 'Non renseigné')->map(fn ($g, $k) => ['label' => $k, 'count' => $g->count(), 'envelope' => (float) $sum($g, 'envelope'), 'disbursed' => (float) $sum($g, 'disbursed')])->sortByDesc('envelope')->values(),
+                'byDonor' => $rows->flatMap(fn ($r) => $r['donors'])->groupBy('label')->map(fn ($g, $k) => ['label' => $k, 'envelope' => (float) $g->reduce(fn ($c, $d) => Money::add($c, (string) $d['envelope']), '0'), 'disbursed' => (float) $g->reduce(fn ($c, $d) => Money::add($c, (string) $d['disbursed']), '0')])->sortByDesc('envelope')->values(),
+                'counterpart' => (float) $sum($active, 'counterpartEnvelope'),
+                'attention' => $rows->filter(fn ($r) => $r['status'] === 'suspendu' || $r['suspensionRisk'] || $r['highRisks'] > 0)->sortBy(fn ($r) => (float) ($r['rate'] ?? 0))->values()->take(5),
+                'deadlines' => $rows->filter(fn ($r) => $r['deadline'] && $r['deadline'] <= now()->addYear()->toDateString() && $r['status'] !== 'cloture')->sortBy('deadline')->values()->take(5),
+            ],
+            'filters' => $request->only(['q', 'status', 'sector_id', 'ministry_id', 'donor_id', 'programme_id', 'responsible_user_id', 'zone_id', 'year', 'sort', 'dir', 'view']),
+            'options' => [
+                'statuses' => config('dgf.statuses'),
+                'sectors' => ReferentialItem::query()->where('type', 'secteur')->orderBy('label')->get(['id', 'label']),
+                'ministries' => ReferentialItem::query()->where('type', 'ministere')->orderBy('label')->get(['id', 'label']),
+                'donors' => ReferentialItem::query()->where('type', 'bailleur')->orderBy('label')->get(['id', 'label']),
+                'zones' => ReferentialItem::query()->where('type', 'zone')->orderBy('label')->get(['id', 'label']),
+                'programmes' => \App\Models\Programme::query()->orderBy('name')->get(['id', 'name']),
+                'managers' => \App\Models\User::query()->whereIn('id', $access->projects()->select('responsible_user_id'))->orderBy('name')->get(['id', 'name']),
+            ],
+            'canCreate' => $access->allows('projets', 'C'),
         ]);
     }
 
@@ -360,7 +397,12 @@ class ProjectController extends Controller
             ->when($request->query('q'), fn ($query, $q) => $query->where(fn ($inner) => $inner->where('title', 'like', "%{$q}%")->orWhere('code', 'like', "%{$q}%")))
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
             ->when($request->query('sector_id'), fn ($query, $id) => $query->where('sector_id', $id))
-            ->when($request->query('ministry_id'), fn ($query, $id) => $query->where('ministry_id', $id));
+            ->when($request->query('ministry_id'), fn ($query, $id) => $query->where('ministry_id', $id))
+            ->when($request->query('programme_id'), fn ($query, $id) => $query->where('programme_id', $id))
+            ->when($request->query('responsible_user_id'), fn ($query, $id) => $query->where('responsible_user_id', $id))
+            ->when($request->query('donor_id'), fn ($query, $id) => $query->whereHas('agreements', fn ($a) => $a->where('donor_id', $id)))
+            ->when($request->query('zone_id'), fn ($query, $id) => $query->whereJsonContains('zone_ids', (int) $id))
+            ->when($request->query('year'), fn ($query, $year) => $query->whereYear('starts_on', (int) $year));
     }
 
     private function visible(Request $request, Project $project): void
@@ -463,15 +505,16 @@ class ProjectController extends Controller
         return ['forecast' => $forecast, 'actual' => $actual, 'gap' => Money::sub($actual, $forecast)];
     }
 
-    private function csv($projects): StreamedResponse
+    private function csv($rows): StreamedResponse
     {
-        return response()->streamDownload(function () use ($projects) {
+        return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['code', 'titre', 'statut', 'ministere', 'secteur']);
-            foreach ($projects as $project) {
-                fputcsv($out, [$project->code, $project->title, $project->status, $project->ministry?->label, $project->sector?->label]);
+            fwrite($out, "\u{FEFF}");
+            fputcsv($out, ['Code', 'Intitulé', 'Statut', 'Ministère', 'Secteur', 'Enveloppe FCFA', 'Décaissé FCFA', 'Reste FCFA', 'Taux financier %', 'Exécution physique %', 'Date limite', 'Risque de suspension'], ';');
+            foreach ($rows as $r) {
+                fputcsv($out, [$r['code'], $r['title'], config("dgf.statuses.{$r['status']}"), $r['ministry'], $r['sector'], round((float) $r['envelope']), round((float) $r['disbursed']), round((float) $r['remaining']), $r['rate'], $r['physical'], $r['deadline'], $r['suspensionRisk'] ? 'oui' : 'non'], ';');
             }
             fclose($out);
-        }, 'projets.csv', ['Content-Type' => 'text/csv']);
+        }, 'projets.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

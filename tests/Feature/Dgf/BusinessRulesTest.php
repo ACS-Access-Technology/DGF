@@ -97,7 +97,8 @@ class BusinessRulesTest extends TestCase
         $agreement->disbursements()->create($this->movement($agreement, '400.00', 'disbursement'));
         $agreement->disbursements()->create($this->movement($agreement, '100.00', 'commitment'));
         $ptba = Ptba::query()->create(['project_id' => $project->id, 'year' => now()->year, 'version' => 1]);
-        $ptba->activities()->create(['title' => 'Activité', 'forecast_amount' => '500.00']);
+        // PTBA amounts are in FCFA: 327 978,50 FCFA = 500 EUR at the fixed parity.
+        $ptba->activities()->create(['title' => 'Activité', 'forecast_amount' => '327978.50']);
         LogicalIndicator::query()->create(['project_id' => $project->id, 'name' => 'Atteint', 'target' => 10, 'actual' => 10]);
         LogicalIndicator::query()->create(['project_id' => $project->id, 'name' => 'Partiel', 'target' => 4, 'actual' => 1]);
         Recommendation::query()->create(['project_id' => $project->id, 'source' => 'PTF', 'label' => 'Faite', 'status' => 'realisee']);
@@ -124,13 +125,40 @@ class BusinessRulesTest extends TestCase
         $this->assertSame('80.00', $values['IND-01']);
         $this->assertSame('8.33', $values['IND-02']);
         $this->assertSame('33.33', $values['IND-03']);
-        $this->assertSame(0, Money::exceeds('400', $values['IND-04']) || Money::exceeds($values['IND-04'], '400') ? 1 : 0);
-        $this->assertSame('800.00', number_format((float) $values['IND-05'], 2, '.', ''));
+        $this->assertSame('262382.80', $values['IND-04']);
+        $this->assertSame('524765.60', $values['IND-05']);
         $this->assertNull($values['IND-06']);
         $this->assertSame('50.00', $values['IND-07']);
         $this->assertSame('50.00', $values['IND-08']);
         $this->assertSame((string) $days, $values['IND-09']);
         $this->assertNull($values['IND-10']);
+    }
+
+    public function test_indicators_compare_multi_currency_agreements_in_fcfa(): void
+    {
+        [$project, $euro] = $this->agreement('1000.00');
+        $franc = FinancingAgreement::query()->create([
+            'project_id' => $project->id,
+            'donor_id' => $euro->donor_id,
+            'reference' => 'C-XOF',
+            'currency_code' => 'XOF',
+            'amount_original' => '344043.00',
+        ]);
+        $euro->disbursements()->create($this->movement($euro, '500.00', 'disbursement'));
+        $franc->disbursements()->create([
+            'kind' => 'disbursement', 'amount_original' => '344043.00', 'currency_code' => 'XOF', 'rate' => '1',
+            'rate_date' => now()->toDateString(), 'amount_xof' => '344043.00', 'happened_on' => now()->startOfMonth()->toDateString(),
+        ]);
+        foreach (['IND-03', 'IND-04', 'IND-05'] as $code) {
+            Indicator::query()->create(['code' => $code, 'label' => $code, 'dimension' => 'Test', 'definition' => $code, 'formula' => $code, 'unit' => '%', 'source' => 'test']);
+        }
+
+        $values = IndicatorCalculator::forProject($project->fresh(), now()->format('Y-m'));
+
+        // 1 000 EUR = 655 957 FCFA; ceiling 1 000 000 FCFA; disbursed 327 978,50 + 344 043 = 672 021,50 FCFA.
+        $this->assertSame('672021.50', $values['IND-04']);
+        $this->assertSame('327978.50', $values['IND-05']);
+        $this->assertSame('67.20', $values['IND-03']);
     }
 
     private function agreement(string $amount, string $code = 'DEMO', string $sector = 'ROUTE', string $donor = 'BID'): array

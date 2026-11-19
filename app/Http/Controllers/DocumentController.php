@@ -20,14 +20,15 @@ class DocumentController extends Controller
     public function index(Request $request): Response
     {
         $projects = Access::for($request->user())->projects()->pluck('id');
-        $documents = Document::query()
+        // Documents in the user's scope; the classification-plan counts below use the same scope.
+        $scoped = fn () => Document::query()->where(function ($query) use ($projects, $request) {
+            $query->whereIn('project_id', $projects);
+            if (Access::for($request->user())->seesAllProjects()) {
+                $query->orWhereNull('project_id');
+            }
+        });
+        $documents = $scoped()
             ->with(['project', 'versions'])
-            ->where(function ($query) use ($projects, $request) {
-                $query->whereIn('project_id', $projects);
-                if (Access::for($request->user())->seesAllProjects()) {
-                    $query->orWhereNull('project_id');
-                }
-            })
             ->when($request->query('q'), function ($query, $q) {
                 $query->where(fn ($inner) => $inner->where('title', 'like', "%{$q}%")->orWhere('keywords', 'like', "%{$q}%")->orWhere('category', 'like', "%{$q}%"));
             })
@@ -43,6 +44,14 @@ class DocumentController extends Controller
             'categories' => config('dgf.document_categories'),
             'projects' => Access::for($request->user())->projects()->orderBy('code')->get(['id', 'code', 'title']),
             'canCreate' => Access::for($request->user())->allows('ged', 'C'),
+            'stats' => [
+                'total' => $scoped()->count(),
+                'validated' => $scoped()->whereNotNull('validated_at')->count(),
+                'archived' => $scoped()->where('archive_state', '!=', 'courant')->count(),
+                'shared' => $scoped()->whereNotNull('share_token')->where('share_until', '>=', now())->count(),
+                'byCategory' => $scoped()->selectRaw('category, count(*) as n')->groupBy('category')->pluck('n', 'category'),
+                'byProject' => $scoped()->selectRaw('project_id, count(*) as n')->groupBy('project_id')->pluck('n', 'project_id'),
+            ],
         ]);
     }
 
