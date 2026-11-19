@@ -85,9 +85,13 @@ class Access
             'title' => 'Tableau de bord',
             'url' => '/dashboard',
             'planned' => false,
+            'lot' => null,
+            'number' => null,
         ]];
 
+        $number = 0;
         foreach (config('dgf.modules') as $key => $module) {
+            $number++;
             if (! $this->allows($key, 'L') && ! $this->allows($key, 'C')) {
                 continue;
             }
@@ -96,6 +100,8 @@ class Access
                 'title' => $module['label'],
                 'url' => $module['url'],
                 'planned' => (bool) ($module['planned'] ?? false),
+                'lot' => $module['lot'],
+                'number' => $number,
             ];
         }
 
@@ -105,6 +111,8 @@ class Access
                 'title' => 'Alertes',
                 'url' => '/alertes',
                 'planned' => false,
+                'lot' => null,
+                'number' => null,
             ];
         }
 

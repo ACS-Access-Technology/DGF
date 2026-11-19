@@ -26,7 +26,9 @@ class TwoFactorController extends Controller
     public function confirm(Request $request): RedirectResponse
     {
         $data = $request->validate(['code' => ['required', 'string']]);
-        abort_unless(Totp::verify($request->user()->two_factor_secret, $data['code']), 422);
+        if (! Totp::verify($request->user()->two_factor_secret, $data['code'])) {
+            return back()->withErrors(['code' => 'Code d’authentification invalide.']);
+        }
         $request->user()->update(['two_factor_confirmed_at' => now()]);
         $request->session()->put('two_factor_passed', true);
 

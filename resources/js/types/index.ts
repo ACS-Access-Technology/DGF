@@ -25,9 +25,11 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
-    navigation?: { key: string; title: string; url: string; planned: boolean }[];
+    navigation?: { key: string; title: string; url: string; planned: boolean; lot: 'P1' | 'P2' | 'P3' | null; number: number | null }[];
     announcement?: { title: string; body: string } | null;
     unreadNotifications: number;
+    unreadAlerts?: number;
+    environment?: string | null;
     institution?: string;
     [key: string]: unknown;
 }

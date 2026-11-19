@@ -22,12 +22,14 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('auth/login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => $request->session()->get('status'),
-            'accounts' => $this->accounts(),
+            'accounts' => config('dgf.demo_login') ? $this->accounts() : [],
         ]);
     }
 
     public function enter(Request $request): RedirectResponse
     {
+        // Passwordless entry skips 2FA: never reachable unless explicitly enabled for a demo environment.
+        abort_unless(config('dgf.demo_login'), 404);
         $data = $request->validate(['email' => ['required', 'email']]);
         $user = User::query()->where('email', $data['email'])->where('is_demo', true)->where('status', 'active')->first();
         abort_unless($user, 404);

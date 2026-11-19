@@ -59,6 +59,8 @@ class PlatformController extends Controller
             : Correspondence::query()->findOrFail($data['commentable_id']);
         if ($model instanceof Project) {
             abort_unless(Access::for($request->user())->projects()->whereKey($model->id)->exists(), 404);
+        } else {
+            abort_unless(\App\Services\Mailroom::visible($request->user())->whereKey($model->id)->exists(), 404);
         }
         $model->comments()->create([
             'user_id' => $request->user()->id,

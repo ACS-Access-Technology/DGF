@@ -1,14 +1,39 @@
+import { EntryCanvas, EntrySurface } from '@/components/dgf/entry-canvas';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Head, router, useForm } from '@inertiajs/react';
+import { cn } from '@/lib/utils';
+import { Link, router, useForm } from '@inertiajs/react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 type Account = { name: string; email: string; role: string };
 
-export default function Login({ status, accounts = [] }: { status?: string; accounts?: Account[] }) {
+// Short labels for the demo cards; the full CDC profile name stays in the tooltip and accessible name.
+const SHORT: Record<string, string> = {
+    'Administrateur général (DSI / DSEPPP)': 'Administrateur',
+    'Directeur Général (DGF)': 'Directeur Général',
+    'Directeur (DSEPPP)': 'Directeur DSEPPP',
+    'Sous-directeur / Chef de service': 'Sous-directeur',
+    'Chef de projet / Chargé de portefeuille': 'Chef de projet',
+    'Chargé de suivi-évaluation': 'Suivi-évaluation',
+    'Superviseur du portefeuille': 'Superviseur',
+    'Gestionnaire documentaire / Archiviste': 'Archiviste',
+    'Assistant administratif': 'Assistant',
+    'Coordonnateur de projet (UGP)': 'UGP',
+    'Acteur de la dépense': 'Acteur de la dépense',
+    'Acteur des marchés publics (DGMP)': 'DGMP',
+    'Ministère technique / MPD': 'Ministère / MPD',
+    'Partenaire technique et financier': 'Partenaire (PTF)',
+};
+const EXTERNAL = ['Coordonnateur de projet (UGP)', 'Acteur de la dépense', 'Acteur des marchés publics (DGMP)', 'Ministère technique / MPD', 'Partenaire technique et financier'];
+
+const field =
+    'h-12 w-full rounded-2xl border border-[#E3E1DC] bg-[#FAF9F6] px-4 text-[0.95rem] text-dgf-ink outline-none transition-[border-color,box-shadow] placeholder:text-dgf-muted/70 focus:border-dgf-orange focus:bg-white focus:ring-4 focus:ring-dgf-orange/20 aria-[invalid=true]:border-dgf-danger';
+
+export default function Login({ status, canResetPassword, accounts = [] }: { status?: string; canResetPassword?: boolean; accounts?: Account[] }) {
     const { data, setData, post, processing, errors, reset } = useForm({ email: '', password: '' });
+    const [showPassword, setShowPassword] = useState(false);
+    const [tab, setTab] = useState<'credentials' | 'demo'>('credentials');
     const [entering, setEntering] = useState<string | null>(null);
 
     const submit: FormEventHandler = (event) => {
@@ -21,66 +46,172 @@ export default function Login({ status, accounts = [] }: { status?: string; acco
         router.post(route('login.enter'), { email }, { onFinish: () => setEntering(null) });
     };
 
+    const hasDemo = accounts.length > 0;
+
     return (
-        <div className="grid min-h-svh lg:grid-cols-[1.15fr_0.85fr]">
-            <Head title="Connexion" />
-            <section
-                className="relative hidden overflow-hidden bg-cover bg-center lg:block"
-                style={{ backgroundImage: 'url(/brand/login-bg.svg)' }}
-            >
-                <div className="absolute inset-0 bg-gradient-to-t from-[#063D2C]/80 via-[#1F2937]/35 to-transparent" />
-                <div className="relative flex h-full flex-col justify-between p-10 text-white">
-                    <img src="/brand/dgf.png" alt="Direction Générale des Financements" className="h-20 w-20 rounded-full bg-white object-contain p-1" />
+        <EntryCanvas title="Connexion">
+            <EntrySurface labelledBy="login-title">
+                <div className="mt-1 mb-5 flex items-start justify-between gap-4">
                     <div>
-                        <p className="text-sm tracking-[0.2em] uppercase">Côte d'Ivoire</p>
-                        <h1 className="mt-3 max-w-xl text-4xl font-semibold">Direction Générale des Financements</h1>
-                        <p className="mt-4 max-w-md text-sm text-white/90">Suivi des projets et programmes. Direction du Suivi et de l’Évaluation des Performances et des Projets et Programmes.</p>
+                        <h1 id="login-title" className="font-serif text-[1.7rem] font-bold tracking-tight">
+                            Connexion
+                        </h1>
+                        <p className="mt-1 text-sm text-dgf-muted">Accès réservé aux agents habilités et aux contributeurs autorisés.</p>
                     </div>
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#E98735] text-[#273142] shadow-[0_8px_18px_-8px_rgba(207,98,0,0.9)]">
+                        <LockKeyhole className="size-[1.1rem]" />
+                    </span>
                 </div>
-            </section>
-            <section className="bg-dgf-ivory flex flex-col overflow-y-auto px-6 py-8">
-                <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-                    <div className="mb-6 lg:hidden">
-                        <img src="/brand/dgf.png" alt="" className="mb-3 h-14 w-14" />
-                        <p className="text-dgf-ink text-lg font-semibold">Direction Générale des Financements</p>
-                    </div>
-                    <h2 className="text-dgf-ink text-2xl font-semibold">Connexion</h2>
-                    <p className="text-dgf-muted mt-1 text-sm">Choisissez un profil pour entrer directement.</p>
-                    <div className="mt-5 grid gap-2">
-                        {accounts.map((account) => (
+
+                {status && (
+                    <p role="status" className="mb-4 rounded-2xl border border-dgf-orange-soft bg-dgf-orange-wash px-4 py-2.5 text-sm text-dgf-ink">
+                        {status}
+                    </p>
+                )}
+
+                {hasDemo && (
+                    <div role="tablist" aria-label="Mode de connexion" className="mb-5 grid grid-cols-2 gap-1 rounded-[18px] bg-[#F1EFEA] p-1 text-sm font-semibold">
+                        {(
+                            [
+                                ['credentials', 'Identifiants'],
+                                ['demo', 'Démonstration'],
+                            ] as const
+                        ).map(([key, label]) => (
                             <button
-                                key={account.email}
+                                key={key}
                                 type="button"
-                                disabled={entering !== null}
-                                onClick={() => enter(account.email)}
-                                className="border-dgf-line hover:border-dgf-orange hover:bg-dgf-orange-soft flex items-center gap-3 rounded-lg border bg-white px-3 py-2 text-left"
+                                role="tab"
+                                id={`tab-${key}`}
+                                aria-selected={tab === key}
+                                aria-controls={`panel-${key}`}
+                                onClick={() => setTab(key)}
+                                className={cn('rounded-full px-3 py-2 transition-colors', tab === key ? 'bg-white text-[#1F6E4A] shadow-[0_4px_12px_-6px_rgba(0,120,58,0.6)] ring-1 ring-[#CFE6D9]' : 'text-dgf-muted hover:text-dgf-ink')}
                             >
-                                <span className="bg-dgf-orange flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
-                                    {account.name.slice(0, 1)}
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="text-dgf-ink block truncate text-sm font-medium">{account.role}</span>
-                                    <span className="text-dgf-muted block truncate text-xs">{account.name} · {account.email}</span>
-                                </span>
+                                {label}
+                                {key === 'demo' && <span className="ml-1.5 rounded-full bg-[#27865B] px-1.5 text-[0.7rem] text-white">{accounts.length}</span>}
                             </button>
                         ))}
                     </div>
-                    <form className="mt-6 flex flex-col gap-3 border-t pt-5" onSubmit={submit}>
-                        <div className="grid gap-1">
+                )}
+
+                <div role="tabpanel" id="panel-credentials" aria-labelledby={hasDemo ? 'tab-credentials' : undefined} hidden={tab !== 'credentials'}>
+                    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+                        <div className="grid gap-1.5">
                             <Label htmlFor="email">Adresse électronique</Label>
-                            <Input id="email" type="email" required value={data.email} onChange={(event) => setData('email', event.target.value)} />
-                            <InputError message={errors.email} />
+                            <input
+                                id="email"
+                                type="email"
+                                autoComplete="username"
+                                autoFocus
+                                required
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                aria-invalid={errors.email ? true : undefined}
+                                aria-describedby={errors.email ? 'email-error' : undefined}
+                                placeholder="prenom.nom@…"
+                                className={field}
+                            />
+                            <InputError id="email-error" message={errors.email} />
                         </div>
-                        <div className="grid gap-1">
-                            <Label htmlFor="password">Mot de passe</Label>
-                            <Input id="password" type="password" required value={data.password} onChange={(event) => setData('password', event.target.value)} />
-                            <InputError message={errors.password} />
+                        <div className="grid gap-1.5">
+                            <div className="flex items-baseline justify-between">
+                                <Label htmlFor="password">Mot de passe</Label>
+                                {canResetPassword && (
+                                    <Link href={route('password.request')} className="dgf-link text-xs">
+                                        Mot de passe oublié ?
+                                    </Link>
+                                )}
+                            </div>
+                            <div className="relative">
+                                <input
+                                    id="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    autoComplete="current-password"
+                                    required
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                    aria-invalid={errors.password ? true : undefined}
+                                    aria-describedby={errors.password ? 'password-error' : undefined}
+                                    className={`${field} pr-11`}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((v) => !v)}
+                                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                                    aria-pressed={showPassword}
+                                    className="absolute inset-y-0 right-1 flex w-11 items-center justify-center rounded-r-2xl text-dgf-muted hover:text-dgf-ink"
+                                >
+                                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                                </button>
+                            </div>
+                            <InputError id="password-error" message={errors.password} />
                         </div>
-                        <Button type="submit" disabled={processing}>Se connecter</Button>
-                        {status && <p className="text-dgf-green text-sm">{status}</p>}
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="mt-1 inline-flex h-13 items-center justify-center gap-2 bg-[#E98735] text-[1.1rem] font-bold text-[#273142] shadow-[0_10px_22px_-12px_rgba(201,104,30,0.8)] transition-[filter,transform] hover:brightness-110 active:translate-y-px disabled:opacity-70"
+                        >
+                            {processing && <LoaderCircle className="size-4 animate-spin" />}
+                            {processing ? 'Connexion…' : 'Se connecter'}
+                        </button>
                     </form>
+                    <p className="mt-4 text-xs leading-relaxed text-dgf-muted">
+                        Double authentification pour les profils de validation et d’administration. Session fermée après 30 minutes d’inactivité.
+                    </p>
                 </div>
-            </section>
+
+                {hasDemo && (
+                    <div role="tabpanel" id="panel-demo" aria-labelledby="tab-demo" hidden={tab !== 'demo'}>
+                        <p className="mb-3 flex items-center gap-2 text-xs text-dgf-muted">
+                            <span className="rounded-sm bg-dgf-warn-soft px-1.5 py-0.5 font-semibold text-dgf-warn">Démonstration</span>
+                            Comptes fictifs, entrée directe sans mot de passe.
+                        </p>
+                        <ProfileGroup title="DGF / DSEPPP" accounts={accounts.filter((a) => !EXTERNAL.includes(a.role))} entering={entering} onEnter={enter} />
+                        <ProfileGroup title="Contributeurs externes" tone="green" accounts={accounts.filter((a) => EXTERNAL.includes(a.role))} entering={entering} onEnter={enter} />
+                    </div>
+                )}
+            </EntrySurface>
+        </EntryCanvas>
+    );
+}
+
+function ProfileGroup({ title, accounts, entering, onEnter, tone = 'orange' }: { title: string; accounts: Account[]; entering: string | null; onEnter: (email: string) => void; tone?: 'orange' | 'green' }) {
+    if (!accounts.length) return null;
+    return (
+        <div className="mt-3 first-of-type:mt-0">
+            <p className="mb-1.5 text-[0.68rem] font-semibold tracking-[0.1em] text-dgf-muted uppercase">{title}</p>
+            <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {accounts.map((account) => {
+                    const busy = entering === account.email;
+                    const initials = account.name
+                        .split(/\s+/)
+                        .map((w) => w[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase();
+                    return (
+                        <li key={account.email}>
+                            <button
+                                type="button"
+                                disabled={entering !== null}
+                                onClick={() => onEnter(account.email)}
+                                title={`${account.role} — ${account.name}`}
+                                aria-label={`Entrer en tant que ${account.role}, ${account.name}`}
+                                className={cn('group flex w-full items-center gap-2 rounded-2xl border border-[#E8E7E3] bg-white px-2 py-1.5 text-left transition-colors disabled:opacity-60', tone === 'green' ? 'hover:border-[#27865B] hover:bg-[#EAF5EE]' : 'hover:border-dgf-orange hover:bg-dgf-orange-wash')}
+                            >
+                                <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[0.68rem] font-bold', tone === 'green' ? 'from-[#27865B] to-[#27865B] text-white' : 'from-[#E98735] to-[#E98735] text-dgf-ink')}>
+                                    {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : initials}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block truncate text-[0.8rem] leading-tight font-semibold text-dgf-ink">{SHORT[account.role] ?? account.role}</span>
+                                    <span className="block truncate text-[0.7rem] leading-tight text-dgf-muted">{account.name}</span>
+                                </span>
+                                <ArrowRight className={cn('size-3.5 shrink-0 text-dgf-stone', tone === 'green' ? 'group-hover:text-[#1F6E4A]' : 'group-hover:text-dgf-orange-ink')} />
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
         </div>
     );
 }
