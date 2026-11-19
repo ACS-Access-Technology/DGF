@@ -34,7 +34,7 @@ class IndicatorController extends Controller
         $projects = $this->filtered($request)->with(Portfolio::WITH)->get();
         $today = min($end, now())->toDateString();
 
-        $perProject = $projects->mapWithKeys(fn (Project $p) => [$p->id => IndicatorCalculator::forProject($p, $period)]);
+        $perProject = $projects->mapWithKeys(fn (Project $p) => [$p->id => IndicatorCalculator::forProject($p, $period, store: false)]);
         $rows = $projects->map(fn (Project $p) => Portfolio::row($p, $today))->keyBy('id');
 
         if ($request->query('export') === 'csv') {

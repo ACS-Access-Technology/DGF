@@ -11,11 +11,14 @@ use Carbon\Carbon;
 
 class IndicatorCalculator
 {
-    public static function forProject(Project $project, string $period): array
+    /** Computes the ten indicators for one project; `$store` historises them (TDB-03). Page reads pass false: no write on GET. */
+    public static function forProject(Project $project, string $period, bool $store = true): array
     {
         $start = Carbon::createFromFormat('Y-m', $period)->startOfMonth();
         $end = $start->copy()->endOfMonth();
-        $agreements = $project->agreements()->with(['amendments', 'disbursements'])->get();
+        // reuse relations the caller already eager-loaded (the indicators page loads them for every project)
+        $project->loadMissing(['agreements.amendments', 'agreements.disbursements', 'ptbas.activities', 'logicalIndicators', 'recommendations']);
+        $agreements = $project->agreements;
         $ceiling = '0';
         $disbursed = '0';
         $disbursedPeriod = '0';
@@ -51,7 +54,7 @@ class IndicatorCalculator
             }
         }
         $planned = '0';
-        foreach ($project->ptbas()->where('year', $start->year)->with('activities')->get() as $ptba) {
+        foreach ($project->ptbas->where('year', $start->year) as $ptba) {
             foreach ($ptba->activities as $activity) {
                 $planned = Money::add($planned, (string) $activity->forecast_amount);
             }
@@ -80,14 +83,17 @@ class IndicatorCalculator
             'IND-10' => 'Méthode à arbitrer : durée du projet non précisée.',
         ];
 
+        if (! $store) {
+            return $values;
+        }
+        $ids = Indicator::query()->pluck('id', 'code');
         foreach ($values as $code => $value) {
-            $indicator = Indicator::query()->where('code', $code)->first();
-            if (! $indicator) {
+            if (! isset($ids[$code])) {
                 continue;
             }
             IndicatorValue::query()->updateOrCreate(
                 [
-                    'indicator_id' => $indicator->id,
+                    'indicator_id' => $ids[$code],
                     'period' => $period,
                     'scope_type' => 'project',
                     'scope_id' => $project->id,

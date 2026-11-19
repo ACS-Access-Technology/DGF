@@ -22,6 +22,10 @@ class IndicatorsTest extends TestCase
         $ids = Project::query()->whereHas('agreements', fn ($a) => $a->where('donor_id', $donor->id))->pluck('id')->sort()->values()->all();
         $as = fn () => $this->actingAs($dg)->withSession(['two_factor_passed' => true]);
 
+        $stored = \App\Models\IndicatorValue::query()->count();
+        $as()->get('/indicateurs')->assertOk();
+        $this->assertSame($stored, \App\Models\IndicatorValue::query()->count(), 'reading the page must not historise');
+
         $as()->get('/indicateurs?donor_id='.$donor->id)->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('indicateurs/index')
             ->where('portfolio.IND-06', null)
