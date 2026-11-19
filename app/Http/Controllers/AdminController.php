@@ -234,7 +234,8 @@ class AdminController extends Controller
     public function storeRate(Request $request): RedirectResponse
     {
         ExchangeRate::query()->create($request->validate([
-            'currency_code' => ['required', 'string', 'size:3'],
+            // UC (BAD unit of account) has 2 letters; CDC § 3.4 lists EUR, USD, UC, DTS, JPY.
+            'currency_code' => ['required', 'string', 'regex:/^[A-Z]{2,5}$/'],
             'rate' => ['required', 'numeric', 'gt:0'],
             'effective_on' => ['required', 'date'],
         ]));

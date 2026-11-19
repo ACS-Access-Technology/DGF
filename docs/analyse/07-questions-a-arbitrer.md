@@ -18,3 +18,8 @@ Ces points ne sont pas tranchés par le CDC ou se contredisent. Ils ne sont pas 
 14. GED-09 (antivirus) et GED-13 (OCR) sont obligatoires et dépendent de ClamAV et Tesseract, absents du socle retenu. L'antivirus du POC est un contrôle de démonstration étiqueté. L'OCR n'est pas branché.
 15. La charte graphique DGF n'est pas fournie en dehors du logo. La palette orange et blanc du brief de réalisation tient lieu de charte pour le POC.
 16. La section X du CDC est vide dans le texte. Le calendrier de 13 semaines est une image de planning projet, pas un engagement de livraison logicielle codé dans l'application.
+17. Courriers — le délai des rappels d’échéance (COU-13) n’est pas fixé. Le POC notifie à J-2 puis chaque jour de retard (`dgf.correspondence.reminder_days`).
+18. Courriers — les modèles de courriers sortants (COU-09) ne sont pas fournis. Trois modèles génériques de démonstration sont proposés en attendant ceux de la DGF.
+19. Courriers — le circuit de validation des notes internes (COU-08) n’est pas décrit. Le POC applique le circuit de visa paramétré du courrier sortant (sous-directeur puis directeur).
+20. Courriers — l’organigramme des directions, sous-directions et services n’est pas fourni. La structure est saisie à l’imputation (texte avec suggestions) ; les statistiques COU-12 et COU-14 s’appuient sur cette saisie.
+21. Courriers — un agent imputé voit le courrier même hors du périmètre projet de son profil ; un courrier confidentiel n’est visible que des profils M ou V du module, de son auteur et des agents imputés. Règle de visibilité à confirmer.

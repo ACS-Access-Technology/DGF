@@ -1,0 +1,74 @@
+# Intégration continue ACS Group (modèle ACSPark) : tests (couverture ≥ 80 %), audit des dépendances,
+# Trivy et test de démarrage de l'image Docker. Chaque environnement Render (dev, preprod, main)
+# ne déploie qu'après le succès de cette CI sur sa branche.
+name: CI
+
+on:
+  push:
+    branches: [main, preprod, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0 (empreinte : une étiquette peut être déplacée)
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_sqlite, bcmath
+          coverage: pcov
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci --no-audit --no-fund
+      # Le manifeste Vite est nécessaire aux pages Inertia rendues par les tests.
+      - run: npm run build
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: PHPUnit (Unit + Feature, couverture minimale 80 %)
+        run: php artisan test --coverage --min=80
+      - run: composer audit
+      - run: npm audit --omit=dev --audit-level=high
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy (vulnérabilités, secrets, Dockerfile)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke test the image
+        run: |
+          docker build -t dgf:ci .
+          docker run -d --name dgf -p 8080:8080 -e APP_ENV=production -e DB_CONNECTION=sqlite \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" dgf:ci
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8080/login && break; sleep 2; done
+          curl -fsS -o /dev/null http://localhost:8080/login || { docker logs dgf; exit 1; }
+          test "$(docker exec dgf id -u)" != "0"

@@ -61,10 +61,12 @@ class Workflows
             } else {
                 $instance->update(['status' => 'valide']);
                 $mail->update(['status' => 'valide']);
+                $mail->creator?->notify(new DgfNotice('Courrier visé', "Le courrier {$mail->number} a terminé son circuit de visa.", '/courriers/'.$mail->id));
             }
         } elseif ($action === 'rejeter') {
             $instance->update(['status' => 'rejete']);
             $mail->update(['status' => 'rejete']);
+            $mail->creator?->notify(new DgfNotice('Courrier rejeté', "Le courrier {$mail->number} a été rejeté : {$reason}", '/courriers/'.$mail->id));
         } elseif ($action === 'retourner') {
             $instance->update(['current_position' => 1, 'status' => 'en_cours']);
             $mail->update(['status' => 'enregistre']);

@@ -2,11 +2,21 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlertController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\CartographyController;
+use App\Http\Controllers\HrController;
+use App\Http\Controllers\ItSupportController;
+use App\Http\Controllers\LogisticsController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Api\V1\PlatformApiController;
 use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ExemptionController;
 use App\Http\Controllers\IndicatorController;
+use App\Http\Controllers\MarketController;
+use App\Http\Controllers\MeetingController;
+use App\Http\Controllers\MissionController;
 use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TwoFactorController;
@@ -70,6 +80,9 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::get('courriers/{correspondence}', [CorrespondenceController::class, 'show'])->name('correspondences.show');
         Route::post('courriers/{correspondence}/imputer', [CorrespondenceController::class, 'assign'])->name('correspondences.assign');
         Route::post('courriers/{correspondence}/envoyer', [CorrespondenceController::class, 'send'])->name('correspondences.send');
+        Route::get('courriers/{correspondence}/accuse', [CorrespondenceController::class, 'receipt'])->name('correspondences.receipt');
+        Route::post('imputations/{assignment}/reaffecter', [CorrespondenceController::class, 'reassign'])->name('correspondences.reassign');
+        Route::post('imputations/{assignment}/traiter', [CorrespondenceController::class, 'complete'])->name('correspondences.complete');
         Route::post('circuits/{workflow}', [CorrespondenceController::class, 'act'])->name('workflows.act');
     });
 
@@ -98,6 +111,78 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::post('administration/referentiels/import', [AdminController::class, 'importReferentials'])->name('admin.referentials.import');
         Route::post('administration/taux', [AdminController::class, 'storeRate'])->name('admin.rates.store');
         Route::post('administration/annonce', [AdminController::class, 'announcement'])->name('admin.announcement');
+    });
+
+    // Lot P2 (CDC § 5.6 to 5.9). Each action re-checks the matrix right and the project scope in its controller.
+    Route::middleware('module:marches,L')->group(function () {
+        Route::get('marches', [MarketController::class, 'index'])->name('markets.index');
+        Route::post('marches/{market}/avancer', [MarketController::class, 'advance'])->name('markets.advance');
+        Route::post('marches/{market}/ano', [MarketController::class, 'requestAno'])->name('markets.ano');
+        Route::post('ano/{ano}/reponse', [MarketController::class, 'answerAno'])->name('ano.answer');
+    });
+    Route::middleware('module:exonerations,L')->group(function () {
+        Route::get('exonerations', [ExemptionController::class, 'index'])->name('exemptions.index');
+        Route::post('exonerations/{exemption}/piece', [ExemptionController::class, 'toggle'])->name('exemptions.toggle');
+        Route::post('exonerations/{exemption}/transmettre', [ExemptionController::class, 'transmit'])->name('exemptions.transmit');
+        Route::post('exonerations/{exemption}/decision', [ExemptionController::class, 'decide'])->name('exemptions.decide');
+    });
+    Route::middleware('module:missions,L')->group(function () {
+        Route::get('missions', [MissionController::class, 'index'])->name('missions.index');
+        Route::post('missions', [MissionController::class, 'store'])->name('missions.store');
+        Route::post('missions/{mission}/soumettre', [MissionController::class, 'submit'])->name('missions.submit');
+        Route::post('missions/{mission}/decision', [MissionController::class, 'decide'])->name('missions.decide');
+        Route::post('missions/{mission}/cloture', [MissionController::class, 'complete'])->name('missions.complete');
+        Route::post('recommandations/{recommendation}', [MissionController::class, 'recommendation'])->name('recommendations.update');
+    });
+    Route::middleware('module:reunions,L')->group(function () {
+        Route::get('reunions', [MeetingController::class, 'index'])->name('meetings.index');
+        Route::post('reunions', [MeetingController::class, 'store'])->name('meetings.store');
+        Route::post('reunions/{meeting}/statut', [MeetingController::class, 'status'])->name('meetings.status');
+        Route::post('reunions/{meeting}/decisions', [MeetingController::class, 'decision'])->name('meetings.decision');
+        Route::post('decisions/{decision}', [MeetingController::class, 'decisionStatus'])->name('decisions.status');
+    });
+    // QR check-in: any authenticated user may sign the attendance sheet of the meeting the code belongs to.
+    Route::get('presences/emargement/{token}', [MeetingController::class, 'checkin'])->name('attendance.checkin');
+    Route::post('presences/emargement/{token}', [MeetingController::class, 'sign'])->name('attendance.sign');
+
+    // Module 10 (P2) and lot P3 (CDC § 5.10 to 5.15). Controllers re-check C/M/V rights and the data scope.
+    Route::get('cartographie', CartographyController::class)->middleware('module:cartographie,L')->name('map.index');
+    Route::middleware('module:rapports,L')->group(function () {
+        Route::get('rapports', [ReportController::class, 'index'])->name('reports.index');
+        Route::post('rapports', [ReportController::class, 'store'])->name('reports.store');
+        Route::post('rapports/{report}/soumettre', [ReportController::class, 'submit'])->name('reports.submit');
+        Route::post('rapports/{report}/decision', [ReportController::class, 'decide'])->name('reports.decide');
+        Route::get('rapports/{report}/export/{format}', [ReportController::class, 'export'])->name('reports.export');
+    });
+    Route::middleware('module:presences,L')->group(function () {
+        Route::get('presences', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::post('presences/{meeting}', [AttendanceController::class, 'store'])->name('attendance.store');
+        Route::post('presences/{meeting}/valider', [AttendanceController::class, 'validateSheet'])->name('attendance.validate');
+        Route::get('presences/{meeting}/export', [AttendanceController::class, 'export'])->name('attendance.export');
+    });
+    Route::middleware('module:rh,L')->group(function () {
+        Route::get('rh', [HrController::class, 'index'])->name('hr.index');
+        Route::post('rh/agents', [HrController::class, 'storeStaff'])->name('hr.staff.store');
+        Route::post('rh/agents/{staff}/affectation', [HrController::class, 'reassign'])->name('hr.staff.reassign');
+        Route::post('rh/agents/{staff}/formations', [HrController::class, 'storeTraining'])->name('hr.training.store');
+        Route::post('rh/conges', [HrController::class, 'storeLeave'])->name('hr.leave.store');
+        Route::post('rh/conges/{leave}', [HrController::class, 'decideLeave'])->name('hr.leave.decide');
+    });
+    Route::middleware('module:logistique,L|C')->group(function () {
+        Route::get('logistique', [LogisticsController::class, 'index'])->name('logistics.index');
+        Route::post('logistique/demandes', [LogisticsController::class, 'storeRequest'])->name('logistics.request');
+        Route::post('logistique/demandes/{materialRequest}/decision', [LogisticsController::class, 'decide'])->name('logistics.decide');
+        Route::post('logistique/demandes/{materialRequest}/livrer', [LogisticsController::class, 'deliver'])->name('logistics.deliver');
+        Route::post('logistique/articles/{item}/mouvement', [LogisticsController::class, 'movement'])->name('logistics.movement');
+        Route::post('logistique/vehicules/{vehicle}/affectation', [LogisticsController::class, 'assignVehicle'])->name('logistics.vehicle.assign');
+        Route::post('logistique/vehicules/{vehicle}/carburant', [LogisticsController::class, 'fuel'])->name('logistics.vehicle.fuel');
+    });
+    Route::middleware('module:informatique,L|C')->group(function () {
+        Route::get('informatique', [ItSupportController::class, 'index'])->name('it.index');
+        Route::post('informatique/tickets', [ItSupportController::class, 'store'])->name('it.store');
+        Route::post('informatique/tickets/{ticket}', [ItSupportController::class, 'process'])->name('it.process');
+        Route::post('informatique/tickets/{ticket}/evaluation', [ItSupportController::class, 'rate'])->name('it.rate');
+        Route::post('informatique/equipements/{equipment}', [ItSupportController::class, 'assignEquipment'])->name('it.equipment');
     });
 
     Route::get('modules/{module}', [PlatformController::class, 'planned'])->name('modules.planned');

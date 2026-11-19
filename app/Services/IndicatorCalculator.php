@@ -23,30 +23,33 @@ class IndicatorCalculator
         $disbursedBefore = '0';
         $effectiveness = null;
 
+        // Every amount is compared in FCFA: agreements of one project may be in different currencies.
+        // Disbursements keep their dated-rate FCFA value; ceilings use the rate in force at the end of the period.
+        $rateDate = $end->copy()->min(now())->toDateString();
         foreach ($agreements as $agreement) {
             if ($agreement->is_counterpart) {
                 continue;
             }
-            $ceiling = Money::add($ceiling, $agreement->ceiling());
+            $ceiling = Money::add($ceiling, Money::convert($agreement->ceiling(), Rates::at($agreement->currency_code, $rateDate)['rate']));
             foreach ($agreement->disbursements as $row) {
+                $xof = (string) $row->amount_xof;
                 if ($row->kind === 'disbursement') {
-                    $disbursed = Money::add($disbursed, (string) $row->amount_original);
+                    $disbursed = Money::add($disbursed, $xof);
                     if ($row->happened_on->lt($start)) {
-                        $disbursedBefore = Money::add($disbursedBefore, (string) $row->amount_original);
+                        $disbursedBefore = Money::add($disbursedBefore, $xof);
                     }
                     if ($row->happened_on->between($start, $end)) {
-                        $disbursedPeriod = Money::add($disbursedPeriod, (string) $row->amount_original);
+                        $disbursedPeriod = Money::add($disbursedPeriod, $xof);
                     }
                 }
                 if ($row->kind === 'commitment' && $row->happened_on->between($start, $end)) {
-                    $committedPeriod = Money::add($committedPeriod, (string) $row->amount_original);
+                    $committedPeriod = Money::add($committedPeriod, $xof);
                 }
             }
             if ($effectiveness === null && $agreement->signed_on && $agreement->effective_on) {
                 $effectiveness = (int) $agreement->signed_on->diffInDays($agreement->effective_on);
             }
         }
-
         $planned = '0';
         foreach ($project->ptbas()->where('year', $start->year)->with('activities')->get() as $ptba) {
             foreach ($ptba->activities as $activity) {

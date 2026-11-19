@@ -1,0 +1,44 @@
+---
+name: dgf-domain
+description: DGF/DSEPPP business rules, profiles, lifecycle, financing and alert rules from the official CDC. Use before implementing or changing any DGF module, permission, workflow, indicator, alert or demo data.
+---
+
+# DGF business domain (from CDC v1.0)
+
+Source of truth: `Cahier Des Charges fonctionnel -DGF v1.docx`. Requirement IDs and status: `docs/project/REQUIREMENTS_TRACEABILITY.md`. Open questions: `docs/analyse/07-questions-a-arbitrer.md`. If the CDC is silent, add a question there; never invent the rule.
+
+## Institutions
+- DGF = strategic level (Directeur Général). DSEPPP = operational M&E directorate (Directeur, sous-directeurs, chargés). DSI/DSEPPP = administrator, **no business validation**.
+- External profiles (UGP, acteur de la dépense, DGMP, ministère/MPD, PTF) are designed but their activation is a cadrage decision; scope is limited to their project, assigned projects, sector or donor.
+
+## Rights
+- Matrix § 4.14 lives in `config/dgf.php` (`matrix`). Actions: C L M S V. Module 15 « C » = create a ticket only.
+- Data scope per role assignment: global, project, donor, ministry, sector (`App\Support\Access::projects()`). Every list, aggregate, export and notification must start from it.
+- 2FA mandatory for administration and any role with V.
+
+## Project lifecycle (PRJ-02)
+en_maturation → signe → en_vigueur → en_execution → (suspendu | proroge) → en_cloture → cloture. Only the statuses and the closure lock are in the CDC; the transition graph in `config/dgf.php` is a POC proposal (Q7).
+
+## Business rules § 5.4 (non-negotiable)
+1. Unique, non-editable project code; exactly one supervising ministry; at least one agreement.
+2. Every disbursement belongs to an agreement; cumulative disbursements ≤ agreement amount + registered amendments (`ProjectRules::assertDisbursement`).
+3. `cloture` requires the three closure components (opérationnel, financier, administratif) validated + completion report.
+4. Validated data changes only after a justified reopening by an authorised profile.
+
+## Money
+Original currency (EUR, USD, UC, DTS, JPY…) + dated rate + FCFA equivalent stored on each movement. Aggregate in FCFA. PTBA amounts in FCFA (AD-17, to confirm).
+
+## Alerts (ADM-11, PRJ-25, PRJ-27, PRJ-28, TDB-10)
+- Disbursement deadline: at least **6 months** ahead (rule `decaissement_6_mois`, 180 days).
+- Closure procedure: **12 months** before closing date.
+- Overdue precedent conditions; suspension risk below a configurable cumulative disbursement threshold.
+- P2 to come: ANO beyond **21 days** (PPM-04), exemption delays, counterpart gaps, recommendation deadlines.
+
+## Common indicators (Commission 2, Assinie)
+IND-01 to IND-10 in `IndicatorCalculator`. IND-06 (weighted PTBA physical rate) and IND-10 (project duration) are **not computable**: the CDC leaves the method open. Never display a made-up value for them.
+
+## Workflows (ADM-10)
+Steps with role, target delay; actions valider, rejeter (reason mandatory), retourner pour complément (reason mandatory), réaffecter; full history in `workflow_actions`. Reuse `workflow_*` tables for missions, reports, exemptions, leave requests.
+
+## Not connected (never claim otherwise)
+SIGOBE, SIGOMAP, debt system, PTF portals, LDAP/AD, qualified e-signature, OCR, antivirus (simulated, labelled), SYGEPP migration.

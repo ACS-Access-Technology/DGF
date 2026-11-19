@@ -4,6 +4,7 @@ return [
     'institution' => 'Direction Générale des Financements',
     'structure' => 'Direction du Suivi et de l’Évaluation des Performances et des Projets et Programmes',
     'demo_password' => env('DEMO_PASSWORD', 'Demo-DGF-2026!'),
+    'demo_login' => (bool) env('DGF_DEMO_LOGIN', false),
 
     'statuses' => [
         'en_maturation' => 'En maturation',
@@ -34,16 +35,16 @@ return [
         'courriers' => ['label' => 'Courriers', 'lot' => 'P1', 'url' => '/courriers'],
         'projets' => ['label' => 'Projets', 'lot' => 'P1', 'url' => '/projets'],
         'indicateurs' => ['label' => 'Indicateurs', 'lot' => 'P1', 'url' => '/indicateurs'],
-        'marches' => ['label' => 'Marchés et ANO', 'lot' => 'P2', 'url' => '/modules/marches', 'planned' => true],
-        'exonerations' => ['label' => 'Exonérations', 'lot' => 'P2', 'url' => '/modules/exonerations', 'planned' => true],
-        'missions' => ['label' => 'Missions', 'lot' => 'P2', 'url' => '/modules/missions', 'planned' => true],
-        'reunions' => ['label' => 'Réunions', 'lot' => 'P2', 'url' => '/modules/reunions', 'planned' => true],
-        'cartographie' => ['label' => 'Cartographie', 'lot' => 'P2', 'url' => '/modules/cartographie', 'planned' => true],
-        'rapports' => ['label' => 'Rapports', 'lot' => 'P3', 'url' => '/modules/rapports', 'planned' => true],
-        'presences' => ['label' => 'Présences', 'lot' => 'P3', 'url' => '/modules/presences', 'planned' => true],
-        'rh' => ['label' => 'Ressources humaines', 'lot' => 'P3', 'url' => '/modules/rh', 'planned' => true],
-        'logistique' => ['label' => 'Logistique', 'lot' => 'P3', 'url' => '/modules/logistique', 'planned' => true],
-        'informatique' => ['label' => 'Support informatique', 'lot' => 'P3', 'url' => '/modules/informatique', 'planned' => true],
+        'marches' => ['label' => 'Marchés et ANO', 'lot' => 'P2', 'url' => '/marches'],
+        'exonerations' => ['label' => 'Exonérations', 'lot' => 'P2', 'url' => '/exonerations'],
+        'missions' => ['label' => 'Missions', 'lot' => 'P2', 'url' => '/missions'],
+        'reunions' => ['label' => 'Réunions', 'lot' => 'P2', 'url' => '/reunions'],
+        'cartographie' => ['label' => 'Cartographie', 'lot' => 'P2', 'url' => '/cartographie'],
+        'rapports' => ['label' => 'Rapports', 'lot' => 'P3', 'url' => '/rapports'],
+        'presences' => ['label' => 'Présences', 'lot' => 'P3', 'url' => '/presences'],
+        'rh' => ['label' => 'Ressources humaines', 'lot' => 'P3', 'url' => '/rh'],
+        'logistique' => ['label' => 'Logistique', 'lot' => 'P3', 'url' => '/logistique'],
+        'informatique' => ['label' => 'Support informatique', 'lot' => 'P3', 'url' => '/informatique'],
     ],
 
     'roles' => [
@@ -113,5 +114,21 @@ return [
         'circuit' => 'Une étape de validation vous est soumise.',
         'alerte' => 'Une alerte concerne votre périmètre.',
         'digest' => 'Synthèse des alertes ouvertes.',
+    ],
+
+    // Courriers (COU-01 à COU-14). Statuses, priorities and dispatch modes are descriptive; reminder lead is a parameter to confirm (Q-COU-01).
+    'correspondence' => [
+        'statuses' => ['enregistre' => 'Enregistré', 'impute' => 'Imputé', 'traite' => 'Traité', 'en_circuit' => 'En circuit de visa', 'valide' => 'Visé', 'rejete' => 'Rejeté', 'clos' => 'Envoyé / clos'],
+        'priorities' => ['normale' => 'Normale', 'haute' => 'Haute', 'urgente' => 'Urgente'],
+        'confidentiality' => ['standard' => 'Standard', 'confidentiel' => 'Confidentiel'],
+        'refs' => ['emetteur' => 'Référence de l’émetteur', 'cabinet' => 'Référence du cabinet du Ministère', 'dgf' => 'Référence DGF', 'dseppp' => 'Référence DSEPPP', 'direction' => 'Référence de la direction concernée'],
+        'dispatch_modes' => ['physique' => 'Dépôt physique', 'coursier' => 'Coursier', 'poste' => 'Voie postale', 'email' => 'Courrier électronique'],
+        'reminder_days' => 2,
+        // Demonstration templates for outgoing mail (COU-09); the DGF's official templates are to be supplied.
+        'templates' => [
+            'reponse' => ['label' => 'Réponse à un courrier', 'body' => "Objet : réponse à votre courrier [référence]\n\nMadame, Monsieur,\n\nNous accusons réception de votre courrier cité en référence et vous informons que [réponse].\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
+            'transmission' => ['label' => 'Transmission de document', 'body' => "Objet : transmission de [document]\n\nMadame, Monsieur,\n\nNous avons l’honneur de vous transmettre, pour [suite à donner], le document cité en objet.\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
+            'relance' => ['label' => 'Relance', 'body' => "Objet : relance — [objet initial]\n\nMadame, Monsieur,\n\nSauf erreur de notre part, notre courrier [référence] du [date] est resté sans suite. Nous vous saurions gré de bien vouloir [action attendue].\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
+        ],
     ],
 ];

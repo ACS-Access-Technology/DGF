@@ -12,7 +12,8 @@ class EnsureModule
     public function handle(Request $request, Closure $next, string $module, string $action): Response
     {
         $user = $request->user();
-        abort_unless($user && Access::for($user)->allows($module, $action), 403);
+        // `L|C` = any of the rights: profiles with only « C » (tickets, material requests) may open the module page.
+        abort_unless($user && collect(explode('|', $action))->contains(fn ($a) => Access::for($user)->allows($module, $a)), 403);
 
         return $next($request);
     }

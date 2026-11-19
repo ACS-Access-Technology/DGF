@@ -109,7 +109,7 @@ export default function ProjectShow({ project, statuses, transitions, canUpdate,
                 </Section>
                 <Lists project={project} canUpdate={canUpdate} />
                 <Section title="Documents liés">
-                    {project.documents.map((document: any) => <p key={document.id}><Link className="text-dgf-orange" href={`/documents/${document.id}`}>{document.title}</Link></p>)}
+                    {project.documents.map((document: any) => <p key={document.id}><Link className="text-dgf-orange-ink hover:underline" href={`/documents/${document.id}`}>{document.title}</Link></p>)}
                     {canUpdate && <DocumentForm projectId={project.id} categories={categories} />}
                 </Section>
                 <Comments comments={project.comments} type="project" id={project.id} />
