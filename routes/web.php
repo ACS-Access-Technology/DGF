@@ -143,6 +143,7 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
     });
     // QR check-in: any authenticated user may sign the attendance sheet of the meeting the code belongs to.
     Route::get('presences/emargement/{token}', [MeetingController::class, 'checkin'])->name('attendance.checkin');
+    Route::post('presences/emargement/{token}', [MeetingController::class, 'sign'])->name('attendance.sign');
 
     // Module 10 (P2) and lot P3 (CDC § 5.10 to 5.15). Controllers re-check C/M/V rights and the data scope.
     Route::get('cartographie', CartographyController::class)->middleware('module:cartographie,L')->name('map.index');

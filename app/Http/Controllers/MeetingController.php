@@ -82,12 +82,29 @@ class MeetingController extends Controller
         return back();
     }
 
-    /** PRE-01 / PRE-02: sign-in through the meeting QR code (one signature per person). */
-    public function checkin(Request $request, string $token): RedirectResponse
+    /** PRE-01: the QR code opens a confirmation page; reading it never signs (a GET has no side effect). */
+    public function checkin(Request $request, string $token): Response
     {
         $meeting = Meeting::query()->where('checkin_token', $token)->firstOrFail();
+
+        return Inertia::render('presences/emargement', [
+            'meeting' => ['title' => $meeting->title, 'starts_at' => $meeting->starts_at?->toIso8601String(), 'room' => $meeting->room],
+            'token' => $token,
+            'signed' => $meeting->attendances()->where('name', $request->user()->name)->exists(),
+            'closed' => $meeting->attendance_validated_at !== null,
+        ]);
+    }
+
+    /** PRE-01 / PRE-02: QR signature, one per person, refused once the sheet is validated. */
+    public function sign(Request $request, string $token): RedirectResponse
+    {
+        $meeting = Meeting::query()->where('checkin_token', $token)->firstOrFail();
+        abort_if($meeting->attendance_validated_at !== null, 422, 'La feuille est validée : elle n’est plus modifiable.');
         $user = $request->user();
-        $meeting->attendances()->firstOrCreate(['name' => $user->name], ['user_id' => $user->id, 'organization' => 'DGF / DSEPPP', 'method' => 'qr', 'signed_at' => now()]);
+        $attendance = $meeting->attendances()->firstOrCreate(['name' => $user->name], ['user_id' => $user->id, 'organization' => 'DGF / DSEPPP', 'method' => 'qr', 'signed_at' => now()]);
+        if ($attendance->wasRecentlyCreated) {
+            Audit::write('attendance.qr_sign', $meeting, null, ['attendance_id' => $attendance->id]);
+        }
 
         return redirect()->route('meetings.index')->with('status', 'Présence enregistrée.');
     }

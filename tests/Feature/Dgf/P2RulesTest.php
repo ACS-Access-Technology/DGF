@@ -72,9 +72,20 @@ class P2RulesTest extends TestCase
         $meeting = Meeting::query()->whereNull('project_id')->where('status', 'planifiee')->firstOrFail();
         $this->as('assistant@dgf.demo')->post("/reunions/{$meeting->id}/statut", ['status' => 'cloturee'])->assertSessionHasErrors('minutes');
 
-        $this->as('suivi@dgf.demo')->get("/presences/emargement/{$meeting->checkin_token}")->assertRedirect('/reunions');
-        $this->as('suivi@dgf.demo')->get("/presences/emargement/{$meeting->checkin_token}")->assertRedirect('/reunions');
-        $this->assertSame(1, $meeting->attendances()->count());
+        $before = $meeting->attendances()->count();
+        // opening the QR link only shows the confirmation page
+        $this->as('suivi@dgf.demo')->get("/presences/emargement/{$meeting->checkin_token}")->assertOk()->assertInertia(fn (Assert $page) => $page->component('presences/emargement')->where('signed', false));
+        $this->assertSame($before, $meeting->attendances()->count());
+
+        $this->as('suivi@dgf.demo')->post("/presences/emargement/{$meeting->checkin_token}")->assertRedirect('/reunions');
+        $this->as('suivi@dgf.demo')->post("/presences/emargement/{$meeting->checkin_token}")->assertRedirect('/reunions');
+        $this->assertSame($before + 1, $meeting->attendances()->count());
+        $this->assertDatabaseHas('audit_logs', ['action' => 'attendance.qr_sign']);
+
+        // a validated sheet refuses any QR signature
+        $meeting->update(['attendance_validated_at' => now()]);
+        $this->as('directeur@dgf.demo')->post("/presences/emargement/{$meeting->checkin_token}")->assertStatus(422);
+        $this->assertSame($before + 1, $meeting->attendances()->count());
     }
 
     public function test_markets_follow_the_project_scope(): void
