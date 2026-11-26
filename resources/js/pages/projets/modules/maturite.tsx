@@ -11,13 +11,20 @@ type Row = {
     title: string;
     status: string;
     ministry: string | null;
-    maturity: Record<string, { done: boolean; date: string | null }>;
+    maturity: Record<string, { done: boolean; date: string | null; note: string | null }>;
     done: number;
     oldest: string | null;
     outdated: boolean;
 };
 
 /** Préparer: maturity checklist of the projects not yet in force (01 § 4.1, § 5.6). */
+/** A study dated more than `years` ago must be updated (same rule as alert A14). */
+const outdated = (date: string, years: number) => {
+    const limit = new Date(date);
+    limit.setFullYear(limit.getFullYear() + years);
+    return limit < new Date();
+};
+
 export default function Maturite({
     items,
     maxAge,
@@ -117,8 +124,17 @@ export default function Maturite({
                                                             }
                                                             className="border-dgf-line mt-1 block rounded-md border bg-white px-1.5 py-0.5 text-xs dark:bg-transparent"
                                                         />
+                                                    ) : item.note ? (
+                                                        <span className="block text-xs font-semibold text-[#9C5118] dark:text-[#FFB36B]">
+                                                            {item.note}
+                                                        </span>
                                                     ) : (
                                                         <span className="text-dgf-muted block text-xs">Non renseigné</span>
+                                                    )}
+                                                    {item.done && maxAge && item.date && outdated(item.date, maxAge) && (
+                                                        <span className="text-dgf-danger block text-xs font-semibold">
+                                                            Plus de {maxAge} ans : à actualiser
+                                                        </span>
                                                     )}
                                                 </span>
                                             </div>

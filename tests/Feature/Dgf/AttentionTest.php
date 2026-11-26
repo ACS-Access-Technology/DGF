@@ -72,16 +72,17 @@ class AttentionTest extends TestCase
         $this->assertTrue(Project::query()->where('is_demo', true)->exists(), 'demo records stay flagged');
     }
 
-    public function test_the_portfolio_shows_five_projects_one_per_sector_and_the_others_are_only_soft_deleted(): void
+    public function test_the_portfolio_shows_the_kept_projects_across_sectors_and_the_others_are_only_soft_deleted(): void
     {
         $projects = Project::query()->get();
 
-        $this->assertSame(DemoScopeSeeder::KEEP, $projects->pluck('code')->sort()->values()->all());
-        $this->assertSame(5, $projects->pluck('sector_id')->unique()->count());
+        // five projects one per sector (25/11/2026), plus one in maturation and one signed (26/11/2026)
+        $this->assertSame(collect(DemoScopeSeeder::KEEP)->sort()->values()->all(), $projects->pluck('code')->sort()->values()->all());
+        $this->assertSame(6, $projects->pluck('sector_id')->unique()->count());
         $this->assertTrue(Project::onlyTrashed()->exists());
         // Idempotent: a second run changes nothing.
         $this->seed(DemoScopeSeeder::class);
-        $this->assertSame(5, Project::query()->count());
+        $this->assertSame(count(DemoScopeSeeder::KEEP), Project::query()->count());
     }
 
     public function test_projects_hold_six_modules_and_administration_is_reserved_to_the_administrator(): void

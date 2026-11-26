@@ -57,13 +57,16 @@ class AlertController extends Controller
         return back();
     }
 
-    /** « Relancer »: notifies the project's portfolio officer and keeps a trace of the reminder. */
+    /** « Relancer »: notifies the portfolio officer and the named owner when they have an account, and keeps a trace. */
     public function remind(Request $request, Alert $alert): RedirectResponse
     {
         abort_unless(Access::for($request->user())->projects()->whereKey($alert->project_id)->exists(), 404);
         $alert->update(['reminded_at' => now()]);
-        $alert->project?->responsible?->notify(new DgfNotice('Relance : '.$alert->subject, $alert->message.' Responsable : '.($alert->responsible ?? 'non renseigné').'.', '/projets/'.$alert->project_id));
-        Audit::write('alert.remind', $alert, null, ['responsible' => $alert->responsible]);
+        $recipients = \App\Services\Alerts::reminderRecipients($alert);
+        foreach ($recipients as $person) {
+            $person->notify(new DgfNotice('Relance : '.$alert->subject, $alert->message.' Responsable : '.($alert->responsible ?? 'non renseigné').'.', '/projets/'.$alert->project_id));
+        }
+        Audit::write('alert.remind', $alert, null, ['responsible' => $alert->responsible, 'notified' => $recipients->pluck('name')->all()]);
 
         return back();
     }

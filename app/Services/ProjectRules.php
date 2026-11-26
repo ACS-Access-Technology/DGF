@@ -299,6 +299,18 @@ class ProjectRules
         })->all();
     }
 
+    /**
+     * IND-06 « Taux d’exécution physique du PTBA » (Assinie workshop: weighted mean of the PTBA activities): activity rates
+     * weighted by the activity weight, else its planned amount. Weighting basis to be validated by the DSEPPP (Q10).
+     */
+    public static function weightedPhysical(iterable $activities): ?float
+    {
+        $rated = collect($activities)->whereNotNull('physical_rate');
+        $weights = $rated->sum(fn ($a) => (float) ($a->weight ?? $a->forecast_amount));
+
+        return $weights > 0 ? round($rated->sum(fn ($a) => (float) $a->physical_rate * (float) ($a->weight ?? $a->forecast_amount)) / $weights, 1) : null;
+    }
+
     /** PTBA of the year: financial execution (actual ÷ planned) and physical rate weighted by planned amounts [P] (01 § 5.1, § 5.3). */
     public static function ptbaSummary(Project $project): ?array
     {
@@ -310,8 +322,7 @@ class ProjectRules
         $planned = (float) $activities->sum('forecast_amount');
         $actual = (float) $activities->sum('actual_amount');
         $rated = $activities->whereNotNull('physical_rate');
-        $weights = $rated->sum(fn ($a) => (float) ($a->weight ?? $a->forecast_amount));
-        $weighted = $weights > 0 ? round($rated->sum(fn ($a) => (float) $a->physical_rate * (float) ($a->weight ?? $a->forecast_amount)) / $weights, 1) : null;
+        $weighted = self::weightedPhysical($activities);
 
         return [
             'year' => $ptba->year, 'planned' => $planned, 'actual' => $actual, 'financialRate' => $planned > 0 ? round($actual / $planned * 100, 1) : null,

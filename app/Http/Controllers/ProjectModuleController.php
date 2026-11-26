@@ -61,7 +61,7 @@ class ProjectModuleController extends Controller
 
                 return [
                     'id' => $p->id, 'code' => $p->code, 'title' => $p->title, 'status' => $p->status, 'ministry' => $p->ministry?->label,
-                    'maturity' => collect(self::MATURITY)->mapWithKeys(fn ($l, $k) => [$k => ['done' => (bool) ($m[$k]['done'] ?? false), 'date' => $m[$k]['date'] ?? null]]),
+                    'maturity' => collect(self::MATURITY)->mapWithKeys(fn ($l, $k) => [$k => ['done' => (bool) ($m[$k]['done'] ?? false), 'date' => $m[$k]['date'] ?? null, 'note' => $m[$k]['note'] ?? null]]),
                     'done' => collect($m)->where('done', true)->count(),
                     'oldest' => $oldest,
                     'outdated' => $maxAge && $oldest && Carbon::parse($oldest)->addYears((int) $maxAge)->isPast(),
@@ -76,7 +76,8 @@ class ProjectModuleController extends Controller
         abort_unless($this->can($request, 'projets', 'M') && $this->scope($request)->whereKey($project->id)->exists(), 403);
         $data = $request->validate(['key' => ['required', 'in:'.implode(',', array_keys(self::MATURITY))], 'done' => ['required', 'boolean'], 'date' => ['nullable', 'date', 'before_or_equal:today']]);
         $m = $project->maturity ?? [];
-        $m[$data['key']] = ['done' => $data['done'], 'date' => $data['date'] ?? ($m[$data['key']]['date'] ?? null)];
+        // the pending note (« En attente de validation à l’ANDE ») is kept until the item is validated
+        $m[$data['key']] = ['done' => $data['done'], 'date' => $data['date'] ?? ($m[$data['key']]['date'] ?? null), 'note' => $data['done'] ? null : ($m[$data['key']]['note'] ?? null)];
         $project->update(['maturity' => $m]);
         Audit::write('project.maturity', $project, null, $data);
 

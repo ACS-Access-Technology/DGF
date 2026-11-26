@@ -33,7 +33,7 @@ Annexe C du v2 : points en suspens et hypothèse appliquée par le POC en attend
 
 | Annexe C | Point | Échéance CDC | Hypothèse du POC |
 |---|---|---|---|
-| 1 | Méthode de l'indicateur 10, pondération de l'indicateur 6, validation du référentiel | Fin S2 | Non calculés, affichés « méthode à arbitrer » (Q10, Q11) |
+| 1 | Méthode de l'indicateur 10, pondération de l'indicateur 6, validation du référentiel | Fin S2 | Indicateur 6 calculé avec une pondération par le montant prévu, à valider ; indicateur 10 affiché « méthode à préciser » (Q10, Q11, question 30) |
 | 2 | Activation et calendrier des profils externes | Fin S2 | Actifs pour la démonstration avec les droits du § 4.3 (AD-29) |
 | 3 | Échanges avec SIGOBE, SIGOMAP, système de la dette | Fin S3 | Non connectés ; import de fichiers pour les décaissements |
 | 4 | Hébergement de production et dimensionnement | Fin S3 | Hors POC |
@@ -50,3 +50,5 @@ Annexe C du v2 : points en suspens et hypothèse appliquée par le POC en attend
 26. Alertes — le § 2.4 mesure les alertes critiques « prises en charge dans le délai paramétré », mais aucun délai de prise en charge n'est paramétré. L'indicateur du POC compte les alertes critiques prises en compte ou traitées, sans délai.
 27. Alertes — le classement par gravité de la question 22 est étendu aux alertes du lot P2 : ANO, exonération, contrepartie et circuit de la dépense en gravité haute ; recommandation échue en gravité moyenne.
 28. Rapports des UGP — le film (décision du maître d'ouvrage du 24/11/2026) annonce que « l'UGP transmet en un seul clic ses rapports harmonisés à tous les acteurs à qui elle rend compte ». La plateforme ne le fait pas encore : l'UGP n'a pas de droit sur le module Rapports et aucune diffusion multi-destinataires n'existe. À arbitrer : liste des destinataires, format harmonisé (dix indicateurs communs ?), validation DSEPPP avant envoi.
+29. Prestataires techniques (DT-25) — rôle externe ajouté à la demande du 26/11/2026 (bureau d'études, entreprise, mission de contrôle), absent du § 4.3. Droits retenus en attendant l'arbitrage : consultation du projet et de ses marchés, dépôt de documents, courriers (GED CL, courriers CL, projets L, marchés L), sur son seul projet. À valider : périmètre (projet ou marché), saisie de l'avancement physique des marchés.
+30. Indicateur 6 — calculé depuis le 26/11/2026 comme moyenne des taux d'exécution physique des activités du PTBA de l'année, pondérée par le poids de l'activité ou, à défaut, par son montant prévu (définition de l'atelier : « moyenne pondérée des activités du PTBA »). La base de pondération reste à valider (Q10). L'indicateur 10 est affiché sans valeur, « méthode à préciser » (Q11).

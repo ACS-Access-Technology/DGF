@@ -32,7 +32,7 @@ Portefeuille · Préparation et démarrage (maturité, mise en vigueur et condit
 ## Lot 3 : moteur d'alertes (01 § 6, 02 § 2-5)
 
 - [x] Règle de gravité par dépassement du délai cible (information, moyenne ≤ 50 %, haute 50-100 %, critique > 100 %).
-- [x] Catalogue A01 à A18 (sauf A14, étude à actualiser : à brancher sur les dates de la check-list de maturité), une alerte par cause, fermeture automatique ou manuelle avec commentaire, relance tracée.
+- [x] Catalogue A01 à A18 (A14, étude à actualiser, branchée le 26/11/2026 sur les dates de la check-list de maturité), une alerte par cause, fermeture automatique ou manuelle avec commentaire, relance tracée.
 - [ ] Paramètres [P] modifiables dans Administration > Paramètres (table `parameters` et valeurs proposées en place ; écran d'administration à faire).
 
 ## Lot 4 : écrans transverses

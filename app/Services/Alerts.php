@@ -35,6 +35,23 @@ class Alerts
     private static array $active = [];
 
     /**
+     * People reminded about an alert: the project's portfolio officer, plus the named owner (« Responsable passation des
+     * marchés – UGP Santé de proximité (Awa Traoré) ») when that person has an account linked to the project.
+     */
+    public static function reminderRecipients(Alert $alert): \Illuminate\Support\Collection
+    {
+        $people = collect([$alert->project?->responsible])->filter();
+        if ($alert->responsible && $alert->project_id) {
+            $owner = \Illuminate\Support\Str::lower($alert->responsible);
+            $people = $people->merge(User::query()->where('status', 'active')
+                ->whereHas('assignments', fn ($q) => $q->where('scope_type', 'project')->where('scope_id', $alert->project_id))
+                ->get()->filter(fn (User $u) => str_contains($owner, \Illuminate\Support\Str::lower($u->name))));
+        }
+
+        return $people->unique('id')->values();
+    }
+
+    /**
      * Severity of a delay alert (01 § 6.1): reached but not exceeded = information, overrun up to 50 % = moyenne,
      * 50 to 100 % = haute, beyond 100 % (more than twice the delay) = critique. Null while the delay is not reached.
      */

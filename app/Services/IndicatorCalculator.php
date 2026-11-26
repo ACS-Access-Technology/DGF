@@ -84,7 +84,7 @@ class IndicatorCalculator
             'IND-03' => Money::percent($disbursed, $ceiling),
             'IND-04' => $disbursed,
             'IND-05' => Money::sub($ceiling, $disbursed),
-            'IND-06' => null,
+            'IND-06' => self::physical($project->ptbas->where('year', $start->year)->flatMap->activities),
             'IND-07' => $recommendations->count() ? Money::percent((string) $recommendationsDone, (string) $recommendations->count()) : null,
             'IND-08' => $logical->count() ? Money::percent((string) $logicalDone, (string) $logical->count()) : null,
             'IND-09' => $effectiveness === null ? null : (string) $effectiveness,
@@ -92,8 +92,8 @@ class IndicatorCalculator
         ];
 
         $notes = [
-            'IND-06' => 'Méthode à arbitrer : pondération du PTBA non précisée.',
-            'IND-10' => 'Méthode à arbitrer : durée du projet non précisée.',
+            'IND-06' => 'Moyenne des activités du PTBA pondérée par leur montant prévu : méthode à valider par la DSEPPP.',
+            'IND-10' => 'Méthode à préciser par la DSEPPP : durée du projet non calculée.',
         ];
 
         if (! $store) {
@@ -122,12 +122,20 @@ class IndicatorCalculator
         return $values;
     }
 
+    /** IND-06 as a string value, null when no activity is rated. */
+    public static function physical(iterable $activities): ?string
+    {
+        $value = ProjectRules::weightedPhysical($activities);
+
+        return $value === null ? null : (string) $value;
+    }
+
     public static function portfolio(iterable $projects, string $period): array
     {
         $totals = [];
         foreach ($projects as $project) {
             foreach (self::forProject($project, $period) as $code => $value) {
-                if ($value === null || in_array($code, ['IND-01', 'IND-02', 'IND-03', 'IND-07', 'IND-08', 'IND-09'], true)) {
+                if ($value === null || in_array($code, ['IND-01', 'IND-02', 'IND-03', 'IND-06', 'IND-07', 'IND-08', 'IND-09'], true)) {
                     continue;
                 }
                 $totals[$code] = Money::add($totals[$code] ?? '0', $value);

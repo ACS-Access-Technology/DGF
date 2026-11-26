@@ -14,8 +14,11 @@ use Illuminate\Database\Seeder;
  */
 class DemoScopeSeeder extends Seeder
 {
-    /** Routes (execution), Health (execution), Education (extended), Water (deadline near), Agriculture (closing). */
-    public const KEEP = ['PRJ-01', 'PRJ-02', 'PRJ-03', 'PRJ-06', 'PRJ-10'];
+    /**
+     * Routes (execution), Health (execution), Education (extended), Water (deadline near), Agriculture (closing),
+     * plus Hospitals (signed, not in force) and Solar plants (maturation), added on 26/11/2026 (DemoStartSeeder).
+     */
+    public const KEEP = ['PRJ-01', 'PRJ-02', 'PRJ-03', 'PRJ-06', 'PRJ-10', 'PRJ-09', 'PRJ-12'];
 
     public function run(): void
     {
