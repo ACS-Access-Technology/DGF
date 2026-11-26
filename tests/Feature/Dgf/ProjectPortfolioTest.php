@@ -24,7 +24,11 @@ class ProjectPortfolioTest extends TestCase
             ->component('projets/index')
             ->where('summary.projects', count($codes))
             ->where('rows', fn ($rows) => collect($rows)->pluck('code')->all() === $codes)
-            ->where('summary', fn ($s) => (float) $s['disbursed'] <= (float) $s['envelope']));
+            ->where('summary', fn ($s) => (float) $s['disbursed'] <= (float) $s['envelope']
+                // financing ribbon: remaining = envelope − disbursed, exact decimals
+                && $s['remaining'] === \App\Support\Money::sub($s['envelope'], $s['disbursed'])
+                && $s['preparation'] + $s['execution'] <= $s['projects']
+                && ($s['physical'] === null || ($s['physical'] >= 0 && $s['physical'] <= 100))));
 
         $csv = $as()->get('/projets?export=csv')->streamedContent();
         $this->assertSame(count($codes) + 1, substr_count(trim($csv), "\n") + 1); // header + one line per project

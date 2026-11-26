@@ -42,14 +42,23 @@ class ProjectController extends Controller
         }
         $active = $rows->where('status', '!=', 'cloture');
         $sum = fn ($key) => $active->reduce(fn ($c, $r) => Money::add($c, (string) $r[$key]), '0');
+        $physical = $active->pluck('physical')->filter(fn ($v) => $v !== null);
 
         return Inertia::render('projets/index', [
             'rows' => $rows->map(fn ($r) => collect($r)->except(['items', 'zones', 'donors'])->all())->values(),
+            // Portfolio key figures (financing ribbon): closed projects are left out of the amounts.
             'summary' => [
                 'projects' => $rows->count(),
+                'preparation' => $rows->whereIn('status', ['en_maturation', 'signe'])->count(),
+                'execution' => $rows->whereIn('status', ['en_vigueur', 'en_execution', 'proroge'])->count(),
+                'risk' => $rows->filter(fn ($r) => $r['status'] === 'suspendu' || $r['suspensionRisk'])->count(),
                 'envelope' => $sum('envelope'),
+                'committed' => $sum('committed'),
                 'disbursed' => $sum('disbursed'),
+                'remaining' => Money::sub($sum('envelope'), $sum('disbursed')),
                 'financial' => Money::percent($sum('disbursed'), $sum('envelope')),
+                'physical' => $physical->count() ? round($physical->avg(), 1) : null,
+                'counterpart' => $sum('counterpartEnvelope'),
             ],
             'canCreate' => $access->allows('projets', 'C'),
         ]);
