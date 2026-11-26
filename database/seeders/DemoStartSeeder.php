@@ -12,22 +12,34 @@ use Illuminate\Database\Seeder;
  * Preparation and start-up cases (request of 26/11/2026), idempotent:
  * - PRJ-12 in maturation: APD done, DAO missing, EIES pending at the ANDE, an APS study over 3 years old (alert A14);
  * - PRJ-09 signed, not yet in force: 3 of the 6 precedent conditions met, the entry-into-force one late and blocking;
- * - UGP teams and a technical provider as named people (function + name) linked to their projects: they own the
- *   recommendations and PTBA activities and receive the reminders.
+ * - one UGP profile per unit, linked to its projects (owner request of 26/11/2026: no account per person), and a
+ *   technical provider; owners stay named (function + name) in the text and the unit's profile receives the reminders.
  */
 class DemoStartSeeder extends Seeder
 {
-    /** email => [name, function, role, project codes] */
+    /** email => [name, function, role, project codes]: one profile per UGP (PRJ-02 and PRJ-09 share the health unit). */
     public const PEOPLE = [
-        'ugp@dgf.demo' => ['Koffi N’Guessan', 'Coordonnateur – UGP Pistes rurales', 'ugp', ['PRJ-01']],
-        'ugp.pistes@dgf.demo' => ['Aminata Diabaté', 'Responsable passation des marchés – UGP Pistes rurales', 'ugp', ['PRJ-01']],
-        'ugp.sante@dgf.demo' => ['Awa Traoré', 'Responsable passation des marchés – UGP Santé de proximité', 'ugp', ['PRJ-02', 'PRJ-09']],
-        'ugp.sante.coord@dgf.demo' => ['Hervé Kouamé', 'Coordonnateur – UGP Santé de proximité', 'ugp', ['PRJ-02', 'PRJ-09']],
-        'ugp.ecoles@dgf.demo' => ['Moussa Bakayoko', 'Responsable suivi-évaluation – UGP Écoles', 'ugp', ['PRJ-03']],
-        'ugp.eau@dgf.demo' => ['Clarisse Kouadio', 'Responsable administratif et financier – UGP Eau du Sud', 'ugp', ['PRJ-06']],
-        'ugp.agri@dgf.demo' => ['Yves Ouattara', 'Coordonnateur – UGP Chaînes de valeur', 'ugp', ['PRJ-10']],
-        'ugp.energie@dgf.demo' => ['Mariam Sylla', 'Responsable environnement et social – UGP Électrification', 'ugp', ['PRJ-12']],
+        'ugp@dgf.demo' => ['UGP Pistes rurales', 'Équipe de projet – PRJ-01', 'ugp', ['PRJ-01']],
+        'ugp.sante@dgf.demo' => ['UGP Santé de proximité', 'Équipe de projet – PRJ-02 · PRJ-09', 'ugp', ['PRJ-02', 'PRJ-09']],
+        'ugp.ecoles@dgf.demo' => ['UGP Écoles', 'Équipe de projet – PRJ-03', 'ugp', ['PRJ-03']],
+        'ugp.eau@dgf.demo' => ['UGP Eau du Sud', 'Équipe de projet – PRJ-06', 'ugp', ['PRJ-06']],
+        'ugp.agri@dgf.demo' => ['UGP Chaînes de valeur', 'Équipe de projet – PRJ-10', 'ugp', ['PRJ-10']],
+        'ugp.energie@dgf.demo' => ['UGP Électrification', 'Équipe de projet – PRJ-12', 'ugp', ['PRJ-12']],
         'prestataire@dgf.demo' => ['Didier Aké', 'Chef de mission de contrôle – Ingénierie Lagune Conseil', 'prestataire', ['PRJ-01']],
+    ];
+
+    /** Accounts of the former one-per-person UGP setup: deactivated and detached (kept for the audit trail). */
+    private const RETIRED = ['ugp.pistes@dgf.demo', 'ugp.sante.coord@dgf.demo'];
+
+    /** Named owners of recommendations and PTBA activities, per project, in turn: « function – unit (name) ». */
+    public const OWNERS = [
+        'PRJ-01' => ['Coordonnateur – UGP Pistes rurales (Koffi N’Guessan)', 'Responsable passation des marchés – UGP Pistes rurales (Aminata Diabaté)'],
+        'PRJ-02' => ['Responsable passation des marchés – UGP Santé de proximité (Awa Traoré)', 'Coordonnateur – UGP Santé de proximité (Hervé Kouamé)'],
+        'PRJ-09' => ['Coordonnateur – UGP Santé de proximité (Hervé Kouamé)', 'Responsable passation des marchés – UGP Santé de proximité (Awa Traoré)'],
+        'PRJ-03' => ['Responsable suivi-évaluation – UGP Écoles (Moussa Bakayoko)', 'Coordonnateur – UGP Écoles (Bintou Camara)'],
+        'PRJ-06' => ['Responsable administratif et financier – UGP Eau du Sud (Clarisse Kouadio)', 'Coordonnateur – UGP Eau du Sud (Paul Tanoh)'],
+        'PRJ-10' => ['Coordonnateur – UGP Chaînes de valeur (Yves Ouattara)'],
+        'PRJ-12' => ['Responsable environnement et social – UGP Électrification (Mariam Sylla)', 'Coordonnateur – UGP Électrification (Issa Koné)'],
     ];
 
     public function run(): void
@@ -59,6 +71,10 @@ class DemoStartSeeder extends Seeder
                 $user->assignments()->firstOrCreate(['role_code' => $role, 'scope_type' => 'project', 'scope_id' => $projects[$code]->id]);
             }
         }
+        User::query()->whereIn('email', self::RETIRED)->where('is_demo', true)->get()->each(function (User $user) {
+            $user->update(['status' => 'inactive']);
+            $user->assignments()->delete();
+        });
     }
 
     private function maturation(Project $project): void
@@ -121,7 +137,7 @@ class DemoStartSeeder extends Seeder
     private function owners($projects): void
     {
         foreach ($projects as $code => $project) {
-            $team = collect(self::PEOPLE)->filter(fn ($p) => $p[2] === 'ugp' && in_array($code, $p[3], true))->map(fn ($p) => "{$p[1]} ({$p[0]})")->values();
+            $team = collect(self::OWNERS[$code] ?? []);
             if ($team->isEmpty()) {
                 continue;
             }
