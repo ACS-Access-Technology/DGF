@@ -12,24 +12,18 @@ use Illuminate\Database\Seeder;
  * Preparation and start-up cases (request of 26/11/2026), idempotent:
  * - PRJ-12 in maturation: APD done, DAO missing, EIES pending at the ANDE, an APS study over 3 years old (alert A14);
  * - PRJ-09 signed, not yet in force: 3 of the 6 precedent conditions met, the entry-into-force one late and blocking;
- * - one UGP profile per unit, linked to its projects (owner request of 26/11/2026: no account per person), and a
- *   technical provider; owners stay named (function + name) in the text and the unit's profile receives the reminders.
+ * - a single external profile, the UGP of PRJ-01; owners stay named (function + name) in the text, and the UGP
+ *   profile receives the reminders of its project. The technical provider role stays available, without a demo account.
  */
 class DemoStartSeeder extends Seeder
 {
-    /** email => [name, function, role, project codes]: one profile per UGP (PRJ-02 and PRJ-09 share the health unit). */
+    /** email => [name, function, role, project codes]: the single external profile kept (owner request of 26/11/2026, DT-27). */
     public const PEOPLE = [
         'ugp@dgf.demo' => ['UGP Pistes rurales', 'Équipe de projet – PRJ-01', 'ugp', ['PRJ-01']],
-        'ugp.sante@dgf.demo' => ['UGP Santé de proximité', 'Équipe de projet – PRJ-02 · PRJ-09', 'ugp', ['PRJ-02', 'PRJ-09']],
-        'ugp.ecoles@dgf.demo' => ['UGP Écoles', 'Équipe de projet – PRJ-03', 'ugp', ['PRJ-03']],
-        'ugp.eau@dgf.demo' => ['UGP Eau du Sud', 'Équipe de projet – PRJ-06', 'ugp', ['PRJ-06']],
-        'ugp.agri@dgf.demo' => ['UGP Chaînes de valeur', 'Équipe de projet – PRJ-10', 'ugp', ['PRJ-10']],
-        'ugp.energie@dgf.demo' => ['UGP Électrification', 'Équipe de projet – PRJ-12', 'ugp', ['PRJ-12']],
-        'prestataire@dgf.demo' => ['Didier Aké', 'Chef de mission de contrôle – Ingénierie Lagune Conseil', 'prestataire', ['PRJ-01']],
     ];
 
-    /** Accounts of the former one-per-person UGP setup: deactivated and detached (kept for the audit trail). */
-    private const RETIRED = ['ugp.pistes@dgf.demo', 'ugp.sante.coord@dgf.demo'];
+    /** Former UGP accounts (per person, then per unit): deactivated and detached, kept for the audit trail. */
+    private const RETIRED = ['ugp.pistes@dgf.demo', 'ugp.sante.coord@dgf.demo', 'ugp.sante@dgf.demo', 'ugp.ecoles@dgf.demo', 'ugp.eau@dgf.demo', 'ugp.agri@dgf.demo', 'ugp.energie@dgf.demo', 'prestataire@dgf.demo'];
 
     /** Named owners of recommendations and PTBA activities, per project, in turn: « function – unit (name) ». */
     public const OWNERS = [
