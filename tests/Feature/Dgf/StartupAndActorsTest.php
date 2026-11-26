@@ -60,7 +60,7 @@ class StartupAndActorsTest extends TestCase
         $this->assertTrue(Alert::query()->where('project_id', $project->id)->where('code', 'like', 'A01%')->whereIn('status', ['nouvelle', 'prise_en_compte'])->exists());
     }
 
-    public function test_a_reminder_reaches_the_named_owner_when_they_have_an_account_on_the_project(): void
+    public function test_a_reminder_reaches_the_ugp_profile_of_the_named_owner(): void
     {
         $project = Project::query()->where('code', 'PRJ-02')->firstOrFail();
         $owner = User::query()->where('email', 'ugp.sante@dgf.demo')->firstOrFail();
@@ -121,7 +121,10 @@ class StartupAndActorsTest extends TestCase
     {
         $this->get('/login')->assertInertia(fn (Assert $page) => $page
             ->where('accounts', fn ($accounts) => collect($accounts)->contains(fn ($a) => $a['email'] === 'ugp.sante@dgf.demo' && $a['external']
-                && $a['role'] === 'Responsable passation des marchés' && $a['name'] === 'Awa Traoré · UGP Santé de proximité')
+                && $a['role'] === 'Équipe de projet' && $a['name'] === 'UGP Santé de proximité · PRJ-02 · PRJ-09')
+                // one profile per UGP: the former per-person accounts are gone from quick access
+                && ! collect($accounts)->contains(fn ($a) => in_array($a['email'], ['ugp.pistes@dgf.demo', 'ugp.sante.coord@dgf.demo'], true))
+                && collect($accounts)->where('external', true)->count() === 7
                 && collect($accounts)->contains(fn ($a) => $a['email'] === 'prestataire@dgf.demo' && $a['external'])
                 && collect($accounts)->contains(fn ($a) => $a['email'] === 'directeur@dgf.demo' && ! $a['external'])));
     }
