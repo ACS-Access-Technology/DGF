@@ -47,7 +47,7 @@ export const moneyShort = (value: number | string | null | undefined) => {
     return nf0.format(n);
 };
 
-export const pct = (value: number | string | null | undefined, digits = 0) =>
+export const pct = (value: number | string | null | undefined, digits = 1) =>
     value === null || value === undefined || value === ''
         ? '—'
         : `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(Number(value))} %`;
@@ -70,6 +70,7 @@ export const dueIn = (value: string | null | undefined) => {
 };
 
 /** Status chips of the correspondence registers. */
+
 export const MAIL_TONE: Record<string, string> = {
     enregistre: 'bg-[#EEF0F3] text-[#3A4354]',
     impute: 'bg-[#FFF1E5] text-[#9C5118]',

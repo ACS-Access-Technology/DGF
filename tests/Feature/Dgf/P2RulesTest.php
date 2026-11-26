@@ -90,9 +90,9 @@ class P2RulesTest extends TestCase
 
     public function test_markets_follow_the_project_scope(): void
     {
-        $this->as('ptf@dgf.demo')->get('/marches')->assertForbidden(); // PTF has no right on module 6 in the matrix
+        $this->as('ugp@dgf.demo')->get('/marches')->assertForbidden(); // the UGP has no right on procurement in the matrix
         $this->as('chef.projet@dgf.demo')->get('/marches')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('marches/index')
-            ->where('markets', fn ($markets) => collect($markets)->pluck('project.code')->every(fn ($code) => in_array($code, ['DEMO-PRJ-01', 'DEMO-PRJ-02', 'DEMO-PRJ-04', 'DEMO-PRJ-07', 'DEMO-PRJ-09', 'DEMO-PRJ-12', 'DEMO-ROUTE-NORD', 'DEMO-EAU-SUD'], true))));
+            ->where('markets', fn ($markets) => collect($markets)->pluck('project.id')->diff(\App\Support\Access::for(User::query()->where('email', 'chef.projet@dgf.demo')->firstOrFail())->projects()->pluck('id'))->isEmpty()));
     }
 }

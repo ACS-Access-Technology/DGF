@@ -16,6 +16,7 @@ use App\Models\Ptba;
 use App\Models\Recommendation;
 use App\Models\ReferentialItem;
 use App\Models\Stakeholder;
+use App\Services\Attention;
 use App\Services\Ged;
 use App\Services\Portfolio;
 use App\Services\ProjectRules;
@@ -34,52 +35,21 @@ class ProjectController extends Controller
 {
     public function index(Request $request): Response|StreamedResponse
     {
-        $today = now()->toDateString();
-        // shortcut: figures computed in PHP for every filtered project (CDC § 3.4 sizes the portfolio at ~300 projects); pre-aggregate if it grows beyond.
-        $rows = $this->filtered($request)->with(Portfolio::WITH)->get()->map(fn (Project $p) => Portfolio::row($p, $today));
-        $sort = in_array($request->query('sort'), ['code', 'title', 'envelope', 'rate', 'physical', 'deadline', 'remaining'], true) ? $request->query('sort') : 'code';
-        $desc = $request->query('dir') === 'desc';
-        $sorted = $rows->sortBy(fn ($r) => in_array($sort, ['code', 'title', 'deadline'], true) ? ($r[$sort] ?? '9999') : (float) ($r[$sort] ?? -1), SORT_REGULAR, $desc)->values();
-        if ($request->query('export') === 'csv') {
-            return $this->csv($sorted);
-        }
-        $page = max(1, (int) $request->query('page', 1));
-        $per = 12;
-        $active = $rows->where('status', '!=', 'cloture');
-        $sum = fn ($set, $key) => $set->reduce(fn ($c, $r) => Money::add($c, (string) $r[$key]), '0');
-        $envelope = $sum($active, 'envelope');
-        $disbursed = $sum($active, 'disbursed');
-        $physical = $active->pluck('physical')->filter(fn ($v) => $v !== null);
         $access = Access::for($request->user());
+        $rows = Attention::rows($access->projects()->with(Portfolio::WITH)->get(), now()->toDateString())->sortBy('code')->values();
+        if ($request->query('export') === 'csv') {
+            return $this->csv($rows);
+        }
+        $active = $rows->where('status', '!=', 'cloture');
+        $sum = fn ($key) => $active->reduce(fn ($c, $r) => Money::add($c, (string) $r[$key]), '0');
 
         return Inertia::render('projets/index', [
-            'rows' => $sorted->forPage($page, $per)->values(),
-            'pagination' => ['page' => $page, 'pages' => max(1, (int) ceil($sorted->count() / $per)), 'total' => $sorted->count()],
+            'rows' => $rows->map(fn ($r) => collect($r)->except(['items', 'zones', 'donors'])->all())->values(),
             'summary' => [
                 'projects' => $rows->count(),
-                'preparation' => $rows->whereIn('status', ['en_maturation', 'signe'])->count(),
-                'execution' => $rows->whereIn('status', ['en_vigueur', 'en_execution', 'proroge'])->count(),
-                'risk' => $rows->filter(fn ($r) => $r['status'] === 'suspendu' || $r['suspensionRisk'])->count(),
-                'envelope' => $envelope, 'disbursed' => $disbursed, 'remaining' => Money::sub($envelope, $disbursed),
-                'committed' => $sum($active, 'committed'),
-                'financial' => Money::percent($disbursed, $envelope),
-                'physical' => $physical->count() ? round($physical->avg(), 1) : null,
-                'byStatus' => $rows->countBy('status'),
-                'bySector' => $rows->groupBy(fn ($r) => $r['sector'] ?? 'Non renseigné')->map(fn ($g, $k) => ['label' => $k, 'count' => $g->count(), 'envelope' => (float) $sum($g, 'envelope'), 'disbursed' => (float) $sum($g, 'disbursed')])->sortByDesc('envelope')->values(),
-                'byDonor' => $rows->flatMap(fn ($r) => $r['donors'])->groupBy('label')->map(fn ($g, $k) => ['label' => $k, 'envelope' => (float) $g->reduce(fn ($c, $d) => Money::add($c, (string) $d['envelope']), '0'), 'disbursed' => (float) $g->reduce(fn ($c, $d) => Money::add($c, (string) $d['disbursed']), '0')])->sortByDesc('envelope')->values(),
-                'counterpart' => (float) $sum($active, 'counterpartEnvelope'),
-                'attention' => $rows->filter(fn ($r) => $r['status'] === 'suspendu' || $r['suspensionRisk'] || $r['highRisks'] > 0)->sortBy(fn ($r) => (float) ($r['rate'] ?? 0))->values()->take(5),
-                'deadlines' => $rows->filter(fn ($r) => $r['deadline'] && $r['deadline'] <= now()->addYear()->toDateString() && $r['status'] !== 'cloture')->sortBy('deadline')->values()->take(5),
-            ],
-            'filters' => $request->only(['q', 'status', 'sector_id', 'ministry_id', 'donor_id', 'programme_id', 'responsible_user_id', 'zone_id', 'year', 'sort', 'dir', 'view']),
-            'options' => [
-                'statuses' => config('dgf.statuses'),
-                'sectors' => ReferentialItem::query()->where('type', 'secteur')->orderBy('label')->get(['id', 'label']),
-                'ministries' => ReferentialItem::query()->where('type', 'ministere')->orderBy('label')->get(['id', 'label']),
-                'donors' => ReferentialItem::query()->where('type', 'bailleur')->orderBy('label')->get(['id', 'label']),
-                'zones' => ReferentialItem::query()->where('type', 'zone')->orderBy('label')->get(['id', 'label']),
-                'programmes' => \App\Models\Programme::query()->orderBy('name')->get(['id', 'name']),
-                'managers' => \App\Models\User::query()->whereIn('id', $access->projects()->select('responsible_user_id'))->orderBy('name')->get(['id', 'name']),
+                'envelope' => $sum('envelope'),
+                'disbursed' => $sum('disbursed'),
+                'financial' => Money::percent($sum('disbursed'), $sum('envelope')),
             ],
             'canCreate' => $access->allows('projets', 'C'),
         ]);
@@ -113,11 +83,31 @@ class ProjectController extends Controller
         $project->load([
             'ministry', 'ugp', 'sector', 'programme', 'responsible', 'stakeholders',
             'agreements.donor', 'agreements.amendments', 'agreements.disbursements', 'agreements.conditions',
-            'ptbas.activities', 'logicalIndicators', 'recommendations', 'risks', 'closureChecks', 'reports', 'documents.versions', 'comments.user',
+            'ptbas.activities', 'logicalIndicators', 'recommendations', 'risks', 'closureChecks', 'documents.versions', 'comments.user',
         ]);
+        $today = now()->toDateString();
+        $summary = Attention::rows(collect([$project]), $today)->first();
+
+        $access = Access::for($request->user());
+        $missing = ProjectRules::missingFields($project);
 
         return Inertia::render('projets/show', [
+            'summary' => collect($summary)->except(['zones'])->all(),
             'project' => $project,
+            'phases' => ProjectRules::phases($project),
+            'closure' => [
+                'opensOn' => ProjectRules::closureOpensOn($project)?->toDateString(),
+                'remaining' => ($o = ProjectRules::closureOpensOn($project)) && $o->isFuture() ? ProjectRules::remaining($o) : null,
+                'rates' => ProjectRules::closureRates($project),
+            ],
+            'missingFields' => $missing,
+            'ptba' => ProjectRules::ptbaSummary($project),
+            'statusRequests' => \App\Models\StatusRequest::query()->where('project_id', $project->id)->with(['requester:id,name', 'decider:id,name'])->latest()->get(),
+            'history' => \App\Models\AuditLog::query()->where('auditable_type', Project::class)->where('auditable_id', $project->id)->with('user:id,name')->latest()->limit(10)->get(['id', 'action', 'user_id', 'created_at', 'after']),
+            'markets' => $project->markets()->with('noObjections')->orderBy('reference')->get(),
+            'counterpart' => $project->counterpartLines()->where('year', now()->year)->orderBy('month')->get(['month', 'need_xof', 'budgeted_xof', 'mobilized_xof']),
+            'expenditures' => \App\Services\ExpenditureCircuit::files(collect([$project->id])),
+            'canRequestStatus' => $access->allows('projets', 'M'),
             'statuses' => config('dgf.statuses'),
             'transitions' => config("dgf.transitions.{$project->status}", []),
             'canUpdate' => Access::for($request->user())->allows('projets', 'M') && ! $project->isLocked(),
@@ -125,8 +115,36 @@ class ProjectController extends Controller
             'donors' => ReferentialItem::query()->where('type', 'bailleur')->orderBy('label')->get(['id', 'label']),
             'currencies' => ReferentialItem::query()->where('type', 'devise')->orderBy('code')->get(['id', 'code', 'label']),
             'categories' => config('dgf.document_categories'),
-            'variance' => $this->variance($project),
         ]);
+    }
+
+    /** Declares a suspension, prorogation or cancellation (01 § 4.3); it applies only after validation. */
+    public function requestStatus(Request $request, Project $project): RedirectResponse
+    {
+        $this->visible($request, $project);
+        abort_unless(Access::for($request->user())->allows('projets', 'M'), 403);
+        $data = $request->validate([
+            'kind' => ['required', 'in:suspension,prorogation,annulation'],
+            'reason' => ['required', 'string', 'max:2000'],
+            'effective_on' => ['required', 'date'],
+            'new_deadline' => ['nullable', 'required_if:kind,prorogation', 'date', 'after:effective_on'],
+            'document_id' => ['required', Rule::exists('documents', 'id')->where('project_id', $project->id)],
+        ]);
+        abort_if(\App\Models\StatusRequest::query()->where('project_id', $project->id)->whereNull('decision')->exists(), 422, 'Une demande est déjà en attente de validation.');
+        $statusRequest = \App\Models\StatusRequest::query()->create([...$data, 'project_id' => $project->id, 'requested_by' => $request->user()->id]);
+        Audit::write('status_request.create', $statusRequest, null, $data);
+
+        return back();
+    }
+
+    public function decideStatus(Request $request, \App\Models\StatusRequest $statusRequest): RedirectResponse
+    {
+        $this->visible($request, $statusRequest->project);
+        abort_unless(Access::for($request->user())->allows('projets', 'V'), 403);
+        $data = $request->validate(['decision' => ['required', 'in:validee,rejetee'], 'note' => ['nullable', 'required_if:decision,rejetee', 'string', 'max:2000']]);
+        ProjectRules::decideStatusRequest($statusRequest, $data['decision'] === 'validee', $data['note'] ?? null, $request->user());
+
+        return back();
     }
 
     public function edit(Request $request, Project $project): Response
@@ -178,6 +196,8 @@ class ProjectController extends Controller
     {
         $this->visible($request, $project);
         abort_unless(Access::for($request->user())->allows('projets', 'V'), 403);
+        $missing = ProjectRules::missingFields($project->load(['agreements', 'stakeholders']));
+        abort_if($missing !== [], 422, 'Fiche incomplète : '.implode(', ', $missing).'.');
         $project->update(['validated_at' => now(), 'validated_by' => $request->user()->id]);
         Audit::write('project.validate', $project);
 
@@ -391,20 +411,6 @@ class ProjectController extends Controller
         return back();
     }
 
-    private function filtered(Request $request)
-    {
-        return Access::for($request->user())->projects()
-            ->when($request->query('q'), fn ($query, $q) => $query->where(fn ($inner) => $inner->where('title', 'like', "%{$q}%")->orWhere('code', 'like', "%{$q}%")))
-            ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
-            ->when($request->query('sector_id'), fn ($query, $id) => $query->where('sector_id', $id))
-            ->when($request->query('ministry_id'), fn ($query, $id) => $query->where('ministry_id', $id))
-            ->when($request->query('programme_id'), fn ($query, $id) => $query->where('programme_id', $id))
-            ->when($request->query('responsible_user_id'), fn ($query, $id) => $query->where('responsible_user_id', $id))
-            ->when($request->query('donor_id'), fn ($query, $id) => $query->whereHas('agreements', fn ($a) => $a->where('donor_id', $id)))
-            ->when($request->query('zone_id'), fn ($query, $id) => $query->whereJsonContains('zone_ids', (int) $id))
-            ->when($request->query('year'), fn ($query, $year) => $query->whereYear('starts_on', (int) $year));
-    }
-
     private function visible(Request $request, Project $project): void
     {
         abort_unless(Access::for($request->user())->projects()->whereKey($project->id)->exists(), 404);
@@ -489,20 +495,6 @@ class ProjectController extends Controller
             ...$data,
             'is_counterpart' => (bool) ($data['is_counterpart'] ?? false),
         ]);
-    }
-
-    private function variance(Project $project): array
-    {
-        $forecast = '0';
-        $actual = '0';
-        foreach ($project->ptbas as $ptba) {
-            foreach ($ptba->activities as $activity) {
-                $forecast = Money::add($forecast, (string) $activity->forecast_amount);
-                $actual = Money::add($actual, (string) $activity->actual_amount);
-            }
-        }
-
-        return ['forecast' => $forecast, 'actual' => $actual, 'gap' => Money::sub($actual, $forecast)];
     }
 
     private function csv($rows): StreamedResponse

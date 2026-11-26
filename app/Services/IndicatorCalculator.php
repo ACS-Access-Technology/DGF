@@ -7,15 +7,27 @@ use App\Models\Indicator;
 use App\Models\IndicatorValue;
 use App\Models\Project;
 use App\Support\Money;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 
 class IndicatorCalculator
 {
+    /** A period is a month « YYYY-MM » or a year « YYYY ». */
+    public static function bounds(string $period): array
+    {
+        $start = strlen($period) === 4 ? Carbon::create((int) $period, 1, 1)->startOfDay() : Carbon::createFromFormat('Y-m', $period)->startOfMonth();
+
+        return [$start, strlen($period) === 4 ? $start->copy()->endOfYear() : $start->copy()->endOfMonth()];
+    }
+
+    public static function months(Carbon $start, Carbon $end): int
+    {
+        return (int) round($start->diffInMonths($end->copy()->addDay()));
+    }
+
     /** Computes the ten indicators for one project; `$store` historises them (TDB-03). Page reads pass false: no write on GET. */
     public static function forProject(Project $project, string $period, bool $store = true): array
     {
-        $start = Carbon::createFromFormat('Y-m', $period)->startOfMonth();
-        $end = $start->copy()->endOfMonth();
+        [$start, $end] = self::bounds($period);
         // reuse relations the caller already eager-loaded (the indicators page loads them for every project)
         $project->loadMissing(['agreements.amendments', 'agreements.disbursements', 'ptbas.activities', 'logicalIndicators', 'recommendations']);
         $agreements = $project->agreements;
@@ -66,7 +78,8 @@ class IndicatorCalculator
         $recommendationsDone = $recommendations->where('status', 'realisee')->count();
 
         $values = [
-            'IND-01' => Money::percent($disbursedPeriod, $planned),
+            // the annual PTBA is prorated to the period (one twelfth a month, all of it for a year)
+            'IND-01' => Money::percent($disbursedPeriod, number_format((float) $planned * self::months($start, $end) / 12, 2, '.', '')),
             'IND-02' => Money::percent($committedPeriod, $remainingAtStart),
             'IND-03' => Money::percent($disbursed, $ceiling),
             'IND-04' => $disbursed,

@@ -8,7 +8,7 @@ import { FormEventHandler, useState } from 'react';
 
 type Account = { name: string; email: string; role: string };
 
-// Short labels for the demo cards; the full CDC profile name stays in the tooltip and accessible name.
+// Short labels for the quick-access cards; the full profile name stays in the tooltip and accessible name.
 const SHORT: Record<string, string> = {
     'Administrateur général (DSI / DSEPPP)': 'Administrateur',
     'Directeur Général (DGF)': 'Directeur Général',
@@ -74,7 +74,7 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                         {(
                             [
                                 ['credentials', 'Identifiants'],
-                                ['demo', 'Démonstration'],
+                                ['demo', 'Accès rapide'],
                             ] as const
                         ).map(([key, label]) => (
                             <button
@@ -163,8 +163,7 @@ export default function Login({ status, canResetPassword, accounts = [] }: { sta
                 {hasDemo && (
                     <div role="tabpanel" id="panel-demo" aria-labelledby="tab-demo" hidden={tab !== 'demo'}>
                         <p className="mb-3 flex items-center gap-2 text-xs text-dgf-muted">
-                            <span className="rounded-sm bg-dgf-warn-soft px-1.5 py-0.5 font-semibold text-dgf-warn">Démonstration</span>
-                            Comptes fictifs, entrée directe sans mot de passe.
+                            Profils préconfigurés, entrée directe sans mot de passe.
                         </p>
                         <ProfileGroup title="DGF / DSEPPP" accounts={accounts.filter((a) => !EXTERNAL.includes(a.role))} entering={entering} onEnter={enter} />
                         <ProfileGroup title="Contributeurs externes" tone="green" accounts={accounts.filter((a) => EXTERNAL.includes(a.role))} entering={entering} onEnter={enter} />

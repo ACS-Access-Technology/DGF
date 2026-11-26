@@ -1,5 +1,58 @@
 # Point de reprise — Claude Code
 
+## 26/11/2026 — refonte sur les spécifications DSEPPP (non commité, remplace la refonte allégée du 25/11)
+
+- Référence : `docs/specifications/01-Partie-Projets.pdf` et `02-Execution-Pilotage.pdf` ; avancement coché dans `docs/specifications/PLAN.md` (reste : exonérations, passation, indicateurs, écran Paramètres, A14).
+- Perte à signaler : le 25/11, la suppression des modules hors périmètre a effacé des modifications non commitées des sessions du 19 au 25/11 (courriers des UGP, saisie du plan de passation, ouverture d'exonération, circuit de la dépense v1, présences fusionnées dans Réunions, `DemoV2Seeder`). Ces modules sont revenus dans leur version commitée (`2fc39e8`) puis ont été repris selon les spécifications. Rejeu des transcriptions abandonné (modifications faites par scripts shell non rejouables fidèlement).
+- Menu (DT-22) : Pilotage · Projets (5 modules à onglets : Portefeuille, Préparation et démarrage, Financement et dépense, Marchés, Échéances et clôture) · Suivi des acteurs · Outils. Aucun numéro de module. Administration réservée à l'administrateur (DT-21).
+- Migrations additives `2026_11_26_100000/110000/120000` ; paramètres [P] (`App\Models\Parameter`, `ParameterSeeder`) ; moteur d'alertes réécrit (`App\Services\Alerts`, A01 à A18 sauf A14) ; circuit de la dépense 12 étapes (`App\Services\ExpenditureCircuit`) ; 6 conditions créées à la signature (`FinancingAgreement::booted`) ; circuit de suspension / prorogation validé (`StatusRequest`, `ProjectRules::decideStatusRequest`) ; fiche projet refaite (phases et manques, validation avec champs manquants, 4 cartes, actions en attente, sous-onglets du financement).
+- Écrans transverses : `ProjectModuleController` + `pages/projets/modules/*`. Démo : `DemoSpecificationsSeeder` (idempotent).
+- Vérifié : 67 tests verts (dont `SpecificationRulesTest`, 9 critères de recette), build OK, tsc 3 erreurs connues ; captures directeur et chef de projet.
+- Base sauvegardée avant migrations : scratchpad de session (`database-before-specs.sqlite`).
+- Suite (26/11) : clôture exigeant 100 % d'exécution financière et physique (`ProjectRules::closureRates`), date d'ouverture et temps restant (`closureOpensOn`), boutons des actions en attente reliés au vrai statut, commentaire vidé après publication ; DT-23 (création de projet et GED pour la DSEPPP : modification des informations, remplacement par nouvelle version, suppression logique) ; codes d'exigence retirés des écrans. 71 tests verts.
+
+## 25/11/2026 (soir) — refonte allégée, DT-20 (non commité)
+
+- Demande du propriétaire : plus aucune mention POC / CDC / données fictives à l'écran, fond blanc, prise en main allégée, modules de base de la DSEPPP seulement, 5 projets (un par type), carte inchangée.
+- Menu : Tableau de bord, Projets, Indicateurs, Cartographie, Alertes, Administration (liste plate, sans lots, numéros, sous-menu ni carte « ticket »). Recherche globale retirée.
+- Retirés (routes, contrôleurs, pages, tests ; tables conservées) : GED (sauf dépôt `POST /documents` et téléchargement `versions/{id}/fichier` depuis la fiche projet), Courriers, Marchés/ANO, Exonérations, Missions, Réunions/présences, Rapports, Informatique, circuit de la dépense, indicateurs de réussite § 2.4, seeders P2/P3/V2/Mailroom. `Alerts::processAlerts` supprimé : seules les règles décaissement, condition, suspension et clôture produisent des alertes.
+- Écrans refaits : tableau de bord (4 KPI, cartes projet `components/dgf/project-card.tsx`, décaissements mensuels, échéances), Projets (cartes + export), fiche projet (5 onglets sans sous-onglets, 6 derniers mouvements par convention), Indicateurs (une vue, filtre de période, IND-06/10 masqués), Alertes (ouvertes / traitées), Administration (Comptes, Référentiels, Taux, Annonce).
+- Données : `DemoScopeSeeder` garde PRJ-01 (Routes), PRJ-02 (Santé), PRJ-03 (Éducation, prorogé), PRJ-06 (Eau), PRJ-10 (Agriculture, en clôture) ; les autres sont en suppression logique. Sauvegarde de la base avant l'opération : scratchpad de session (`database-before-refonte.sqlite`).
+- Accès rapide : 6 profils internes (admin, DG, directeur, sous-directeur, chef de projet, suivi-évaluation).
+- Vérifié : 48 tests verts, build OK, tsc 3 erreurs connues ; captures 1440 px (directeur, admin, chef de projet), 390 px et sombre.
+- Restes connus : les affectations des profils à des projets supprimés restent en base (compteur « Projet ×9 » dans Administration) ; écart entre IND-01 portefeuille et IND-01 par projet hérité du calcul existant, non revu.
+
+## 25/11/2026 — périmètre DSEPPP (non commité)
+
+- Module 12 (Présences) fusionné dans Réunions (DT-19) : `AttendanceController` et `pages/presences/index.tsx` supprimés, actions dans `MeetingController` (`attend`, `validateSheet`, `exportSheet`) sous droits `reunions`, composant `AttendanceSheet` dans `pages/reunions/index.tsx` (QR généré localement, validation confirmée). QR : `/reunions/emargement/{jeton}`. 72 tests verts.
+- Photos de connexion : essai des photos de la DGF (dgf.gouv.ci) annulé à la demande de l'utilisateur (25/11) ; retour aux photos Wikimedia du Plateau, jour en clair, nuit en sombre.
+
+## 24/11/2026 — décisions du maître d'ouvrage et film module par module (non commité)
+
+- Modules 13 (RH) et 14 (Logistique) retirés : routes, contrôleurs, pages, modèles, droits, icônes, données du `DemoP3Seeder` et tests. Tables conservées en base (aucune commande destructive). DT-17.
+- UGP : droits « CL » sur Courriers. Un courrier créé par une UGP entre au registre d'arrivée de la DGF (numéro, accusé, imputation DSEPPP), projet obligatoire et dans son périmètre ; un profil externe ne voit plus les courriers sans projet. Test `test_ugp_sends_its_mail_to_the_dgf_within_its_projects_only`. DT-18.
+- Film `docs/demo-video/DGF_Presentation_Modules.mp4` (2 min) : un chapitre par module du document DSEPPP « Compréhension métier… » (problème puis écran réel), plus les courriers des UGP. Montage dans `source/timeline.js` (liste `chapters`).
+- Film révisé (24/11 après-midi) : cartes « Le module » (ce que fait le module) au lieu de « Le problème » ; une phrase complète par plan, synthèse par phrase entière, accélération ≤ ×1,05 (aucune utilisée) ; 119,6 s. Prises humaines : `<id>-carte.wav` / `<id>-solution.wav`. Script mis à jour dans `DGF_Script_VoixOff.md` et le document partagé. `synccheck.py` est resté sur l'ancien film de 90 s (non adapté).
+- Vérifié : `php artisan test` 72 verts, `npm run build` OK, `tsc` 3 erreurs connues.
+
+## 23/11/2026 — adaptation au CDC v2.0 (non commité, branche `feature/design-system-dgf`)
+
+- CDC v2 copié à la racine. Comparaison scriptée : 156 exigences et matrice identiques au v1 ; le v2 ajoute § 2.4, § 4.3 (droits externes), § 6 (technique), annexe C.
+- Profils externes (§ 4.3) : `config/dgf.php` `external_roles` + matrice ; `Access::isExternal()`, `hasRole()`. DGMP et PTF en 2FA. ANO répondu par l'autorité (`MarketController::canAnswer`). PTF : marchés, missions de ses projets, rapports validés seulement.
+- Marchés : saisie du plan de passation (`POST /marches`), exécution et blocage (`POST /marches/{id}/execution`).
+- Exonérations : ouverture de dossier (`POST /exonerations`, UGP compris), saisie de la contrepartie (`POST /exonerations/contrepartie`). Pièces et délai provisoires `dgf.exemptions` (Q23).
+- Circuit de la dépense (PRJ-21) : migration additive `2026_11_23_100000`, `App\Services\ExpenditureCircuit`, `ExpenditureController`, page `projets/circuit-depense`, sous-menu Projets.
+- Alertes : `Alerts::processAlerts` (ANO, exonération, contrepartie, recommandation, dépense) ; synthèse par périmètre (D-01 corrigé) ; centre d'alertes refait (gravité, catégorie, statuts, lien source).
+- Indicateurs : onglet « Réussite du projet » (`App\Services\SuccessIndicators`, § 2.4).
+- Administration : interfaces du § 6.5 avec statut CDC.
+- En-tête `PageHead` : fond « graphique de décaissement » (prévu / décaissé, courbe cumulée, jauge F CFA). L'utilisateur a refusé la ligne « République de Côte d'Ivoire… » : ne pas la remettre.
+- `DemoV2Seeder` (idempotent) : 2FA DGMP / PTF, un ANO en attente pour chacun, 4 dossiers de dépense fictifs.
+- Guide utilisateur : `docs/guide/` (démarrage, 14 profils, 15 modules, problèmes DGF → réponses).
+- Tests : `CdcV2Test` (8) ; `P2RulesTest` adapté (le PTF voit désormais les marchés de ses projets). 73 tests au vert.
+- Reste : rejouer les statuts P2/P3 « Planifié » de la matrice ; demande « lien public » en attente de décision (hébergement Render/Neon selon le standard ACS, ou tunnel temporaire).
+- Vidéo de présentation 90 s : `docs/demo-video/` (`DGF_Demo_90s.mp4`, voix off Piper `fr_FR-siwis-medium` comme CI-ENERGIES via `source/voice.py`, sous-titres calés sur la voix, décalage mesuré 10 ms). Le partage LAN se fait sur http://<IP>:8000 (Wi-Fi en réseau privé).
+- Décision du propriétaire (23/11) : aucune mention « fictif », « démonstration », « POC » ni préfixe `DEMO` (codes devenus `PRJ-01`, `MP-001`, `EXO-2026-0001`…) ; `DemoLabelsSeeder` étendu, seeders et tests alignés. Logo DGF toujours en couleur (`dgf.png`), sur pastille blanche en sombre / sur orange. Sauvegarde de la base avant nettoyage dans le scratchpad de session.
+
 ## 18/11/2026 — état
 
 Fait et commité (branche `feature/design-system-dgf`, 58 tests au vert) :
@@ -88,3 +141,12 @@ npm run build
 php artisan db:seed --class=DemoPortfolioSeeder   # additif, sur une base existante
 php artisan dgf:alerts && php artisan dgf:indicators
 ```
+
+## 20/11/2026 — Tableau de bord et module Projets orientés alertes
+
+- `App\Services\Attention` : points d'attention dérivés des alertes ouvertes (règles paramétrées), risques signalés, recommandations et activités PTBA échues, statut ; niveaux critique / haute / moyenne / information (proposition d'affichage, Q22) ; filtres partagés dashboard + Projets (`Attention::filter`), statut d'échéance (`deadlineStatus`, délai d'anticipation de la règle `decaissement_6_mois`).
+- Tableau de bord : barre de filtres (période, ministère, bailleur, statut ; secteur, zone en avancé), 5 KPI, « À surveiller · actions prioritaires », « Mes actions en attente », exécution + tendance, répartition des risques, cycle de vie ; analyse détaillée repliée.
+- Projets : bandeau 5 chiffres, « Projets nécessitant une attention », filtres (dont niveau d'attention et date limite), répertoire en tableau par défaut (cartes en option), répartition repliée. Filtres mémorisés en sessionStorage pour le retour depuis la fiche.
+- Fiche projet : synthèse (physique, financier, date limite, risques, actions en attente, cycle de vie) puis 5 onglets avec sous-onglets (Financement, Exécution et suivi, Dossier, Clôture) ; affiche enfin conditions préalables et acteurs ; confirmations sur validation de fiche et de volet de clôture.
+- Composants : `components/dgf/filters.tsx` (FilterBar), `components/dgf/attention.tsx`, `Disclosure` dans `registre.tsx`. Tests : `AttentionTest` (6). Non vérifié dans un navigateur (extension déconnectée).
+- Docker local : `compose.yaml` avec `SESSION_COOKIE=dgf_docker_session` et `DGF_DEMO_LOGIN=true` (local uniquement).

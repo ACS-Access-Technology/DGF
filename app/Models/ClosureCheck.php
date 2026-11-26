@@ -10,6 +10,6 @@ class ClosureCheck extends Model
 
     protected function casts(): array
     {
-        return ["validated_at" => "datetime"];
+        return ["validated_at" => "datetime", "checklist" => "array"];
     }
 }

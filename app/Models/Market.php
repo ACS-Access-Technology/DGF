@@ -15,7 +15,7 @@ class Market extends Model
 
     protected function casts(): array
     {
-        return ['planned' => 'array', 'actual' => 'array', 'estimated_xof' => 'decimal:2', 'contract_xof' => 'decimal:2', 'is_demo' => 'boolean'];
+        return ['planned' => 'array', 'actual' => 'array', 'estimated_xof' => 'decimal:2', 'contract_xof' => 'decimal:2', 'is_demo' => 'boolean', 'service_order_on' => 'date', 'reserves_lifted_on' => 'date', 'step_started_on' => 'date', 'local_sme' => 'boolean', 'advance_received' => 'boolean', 'guarantees_received' => 'boolean', 'paid_xof' => 'decimal:2', 'amendments_xof' => 'decimal:2'];
     }
 
     public function project(): BelongsTo

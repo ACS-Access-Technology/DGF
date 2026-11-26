@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
 import { CountUp } from '@/components/dgf/count-up';
+import { cn } from '@/lib/utils';
 import { LoaderCircle, type LucideIcon } from 'lucide-react';
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from 'react';
 
@@ -105,6 +105,7 @@ export function Initials({ name, tone = 'orange', className }: { name: string; t
 }
 
 /** Compact stat tile with an icon chip; used on module overviews. */
+
 export function StatTile({ icon: Icon, label, value, note, tone = 'orange' }: { icon: LucideIcon; label: string; value: ReactNode; note?: ReactNode; tone?: 'orange' | 'green' | 'ink' | 'alert' }) {
     const chip = {
         orange: 'bg-gradient-to-br from-[#F19A50] to-[#E98735] text-[#273142]',

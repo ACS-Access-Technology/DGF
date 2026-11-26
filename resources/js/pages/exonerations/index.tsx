@@ -1,6 +1,7 @@
+import { ModuleTabs } from '@/components/dgf/module-tabs';
 import { Btn, StatTile, Tabs } from '@/components/dgf/form';
 import { CountUp } from '@/components/dgf/count-up';
-import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
+import { Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -44,8 +45,8 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
     return (
         <AppLayout breadcrumbs={[{ title: 'Exonérations et contrepartie', href: '/exonerations' }]}>
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
-                <PageHead icon={ReceiptText} eyebrow="Module 07 · Exonérations et contrepartie de l’État" title="Exonérations et contrepartie" meta="Procédures d’exonération tracées pièce par pièce ; besoins de contrepartie rapprochés des dotations." />
-                <DemoNotice />
+                <PageHead icon={ReceiptText} eyebrow="Exonérations" title="Exonérations et contrepartie" meta="Procédures d’exonération tracées pièce par pièce ; besoins de contrepartie rapprochés des dotations." />
+                <ModuleTabs module="financement" />
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatTile icon={ReceiptText} label="Dossiers d’exonération" value={exemptions.length} note={`${exemptions.filter((e) => e.status === 'instruction').length} en instruction`} />
                     <StatTile icon={Clock} label="Hors délai" value={exemptions.filter((e) => e.late).length} note="au-delà du délai maximal" tone={exemptions.some((e) => e.late) ? 'alert' : 'green'} />
@@ -81,7 +82,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                         </div>
                                         <div>
                                             <div className="mb-1.5 flex items-center justify-between text-xs">
-                                                <span className="font-semibold text-[#4A5363]">Pièces requises (EXO-03)</span>
+                                                <span className="font-semibold text-[#4A5363]">Pièces requises</span>
                                                 <span className={cn('font-bold', e.complete ? 'text-dgf-green-ink' : 'text-[#9C5118]')}>
                                                     {done}/{e.checklist.length}
                                                 </span>
@@ -141,7 +142,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                 );
                             })}
                         </div>
-                        <Section title="Délais moyens de traitement" aside="EXO-04 · dossiers décidés, par administration">
+                        <Section title="Délais moyens de traitement" aside="dossiers décidés, par administration">
                             {Object.keys(delays).length === 0 ? (
                                 <Empty>Aucun dossier décidé.</Empty>
                             ) : (
@@ -165,7 +166,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                             const gap = c.need - c.mobilized;
                             const max = Math.max(...c.months.map((m) => m.need), 1);
                             return (
-                                <Section key={c.project.id} title={`${c.project.code} · contrepartie ${year}`} aside={gap > c.need * 0.25 ? <span className="font-semibold text-dgf-danger">écart {pct((gap / c.need) * 100)}</span> : 'EXO-05 à EXO-07'}>
+                                <Section key={c.project.id} title={`${c.project.code} · contrepartie ${year}`} aside={gap > c.need * 0.25 ? <span className="font-semibold text-dgf-danger">écart {pct((gap / c.need) * 100)}</span> : undefined}>
                                     <div className="mb-4 grid grid-cols-3 gap-3 text-center">
                                         {[
                                             ['Besoin (PTBA)', c.need, 'text-dgf-ink'],

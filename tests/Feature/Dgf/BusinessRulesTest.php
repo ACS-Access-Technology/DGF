@@ -97,8 +97,8 @@ class BusinessRulesTest extends TestCase
         $agreement->disbursements()->create($this->movement($agreement, '400.00', 'disbursement'));
         $agreement->disbursements()->create($this->movement($agreement, '100.00', 'commitment'));
         $ptba = Ptba::query()->create(['project_id' => $project->id, 'year' => now()->year, 'version' => 1]);
-        // PTBA amounts are in FCFA: 327 978,50 FCFA = 500 EUR at the fixed parity.
-        $ptba->activities()->create(['title' => 'Activité', 'forecast_amount' => '327978.50']);
+        // PTBA amounts are in FCFA. The annual PTBA is prorated to the period: 3 935 742 / 12 = 327 978,50 FCFA = 500 EUR this month.
+        $ptba->activities()->create(['title' => 'Activité', 'forecast_amount' => '3935742.00']);
         LogicalIndicator::query()->create(['project_id' => $project->id, 'name' => 'Atteint', 'target' => 10, 'actual' => 10]);
         LogicalIndicator::query()->create(['project_id' => $project->id, 'name' => 'Partiel', 'target' => 4, 'actual' => 1]);
         Recommendation::query()->create(['project_id' => $project->id, 'source' => 'PTF', 'label' => 'Faite', 'status' => 'realisee']);
