@@ -135,6 +135,21 @@ class SpecificationRulesTest extends TestCase
         }
     }
 
+    public function test_the_project_form_saves_an_update_with_the_fields_it_sends(): void
+    {
+        $project = Project::query()->where('code', 'PRJ-02')->firstOrFail();
+        // what projets/form sends on an update: no code, no initial agreement, empty selects as ''
+        $payload = [
+            'title' => 'Renforcement des centres de santé de proximité (révisé)', 'description' => '', 'objectives' => '',
+            'programme_id' => '', 'ministry_id' => (string) $project->ministry_id, 'ugp_id' => '', 'sector_id' => (string) $project->sector_id,
+            'total_cost_xof' => '27000000000', 'starts_on' => '2024-01-15', 'ends_on' => '2029-06-30', 'responsible_user_id' => '', 'priority' => '',
+        ];
+        $this->as('directeur@dgf.demo')->put("/projets/{$project->id}", $payload)->assertSessionHasNoErrors()->assertRedirect("/projets/{$project->id}");
+        $this->assertSame($payload['title'], $project->fresh()->title);
+        // the initial agreement belongs to the creation: an update carrying it is refused, hence the form leaves it out
+        $this->as('directeur@dgf.demo')->put("/projets/{$project->id}", [...$payload, 'agreement' => ['currency_code' => 'XOF']])->assertSessionHasErrors('agreement');
+    }
+
     public function test_exemptions_and_counterpart_form_their_own_module(): void
     {
         $menu = collect(config('dgf.menu'))->firstWhere('group', 'Projets')['items'];

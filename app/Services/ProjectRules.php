@@ -12,6 +12,49 @@ use Illuminate\Validation\ValidationException;
 
 class ProjectRules
 {
+    /** Validation rules of a project sheet, shared by the form and the file import (code and initial agreement only at creation). */
+    public static function sheetRules(bool $creating): array
+    {
+        $rules = [
+            'code' => [$creating ? 'required' : 'prohibited', 'string', 'max:40', 'unique:projects,code'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'objectives' => ['nullable', 'string'],
+            'programme_id' => ['nullable', 'exists:programmes,id'],
+            'ministry_id' => ['required', 'exists:referential_items,id'],
+            'ugp_id' => ['nullable', 'exists:referential_items,id'],
+            'sector_id' => ['nullable', 'exists:referential_items,id'],
+            'total_cost_xof' => ['nullable', 'numeric'],
+            'starts_on' => ['nullable', 'date'],
+            'ends_on' => ['nullable', 'date'],
+            'responsible_user_id' => ['nullable', 'exists:users,id'],
+            'priority' => ['nullable', 'string'],
+            'agreement' => [$creating ? 'required' : 'prohibited', 'array'],
+        ];
+        foreach ($creating ? self::agreementRules() : [] as $key => $rule) {
+            $rules['agreement.'.$key] = $rule;
+        }
+
+        return $rules;
+    }
+
+    public static function agreementRules(): array
+    {
+        return [
+            'donor_id' => ['required', 'exists:referential_items,id'],
+            'reference' => ['required', 'string'],
+            'financing_type' => ['nullable', 'string'],
+            'currency_code' => ['required', 'string', 'size:3'],
+            'amount_original' => ['required', 'numeric', 'gt:0'],
+            'signed_on' => ['nullable', 'date'],
+            'effective_on' => ['nullable', 'date'],
+            'disbursement_deadline' => ['nullable', 'date'],
+            'closing_on' => ['nullable', 'date'],
+            'financial_conditions' => ['nullable', 'string'],
+            'is_counterpart' => ['boolean'],
+        ];
+    }
+
     public static function transition(Project $project, string $status, Access $access): void
     {
         $allowed = config("dgf.transitions.{$project->status}", []);

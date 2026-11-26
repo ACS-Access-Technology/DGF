@@ -1,12 +1,16 @@
 import { CountUp } from '@/components/dgf/count-up';
+import { btnLink } from '@/components/dgf/form';
 import { ProjectCard, type ProjectRow } from '@/components/dgf/project-card';
 import { Empty, ExecutionBar, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link } from '@inertiajs/react';
-import { Briefcase, Download, Plus } from 'lucide-react';
-import { type ReactNode } from 'react';
+import { type SharedData } from '@/types';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { Briefcase, Download, FileSpreadsheet, Plus, Upload } from 'lucide-react';
+import { type FormEvent, type ReactNode, useState } from 'react';
+
+type ImportResult = { created: string[]; errors: string[] };
 
 type Props = {
     rows: ProjectRow[];
@@ -27,6 +31,8 @@ type Props = {
 };
 
 export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
+    const result = usePage<SharedData & { flash?: { import?: ImportResult | null } }>().props.flash?.import ?? null;
+    const [importing, setImporting] = useState(false);
     return (
         <AppLayout breadcrumbs={[{ title: 'Projets', href: '/projets' }]}>
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-5 md:px-6 md:py-6">
@@ -34,24 +40,6 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
                     icon={Briefcase}
                     title="Portefeuille des projets"
                     meta={<>{s.projects} projet(s) dans votre périmètre · contre-valeur FCFA</>}
-                    actions={
-                        <>
-                            <a
-                                href="/projets?export=csv"
-                                className="text-dgf-ink inline-flex h-10 items-center gap-2 rounded-full bg-white/85 px-4 text-sm font-semibold shadow-sm hover:bg-white"
-                            >
-                                <Download className="size-4" /> Exporter
-                            </a>
-                            {canCreate && (
-                                <Link
-                                    href="/projets/creer"
-                                    className="dgf-btn inline-flex h-10 items-center gap-2 bg-[#27865B] px-4 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(0,80,40,0.9)]"
-                                >
-                                    <Plus className="size-4" /> Nouveau projet
-                                </Link>
-                            )}
-                        </>
-                    }
                 />
 
                 {/* Financing ribbon: one coloured band, not four cards (projects not yet closed) */}
@@ -76,10 +64,33 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
                             <Chip>{s.preparation} en préparation</Chip>
                             <Chip>{s.execution} en vigueur ou en exécution</Chip>
                             <Chip tone="alert">{s.risk} suspendus ou à risque</Chip>
-                            {Number(s.counterpart) > 0 && <Chip tone="green">Contrepartie de l’État : {moneyShort(s.counterpart)} FCFA</Chip>}
+                            {Number(s.counterpart) > 0 && (
+                                <Chip tone="green">Conventions de contrepartie de l’État : {moneyShort(s.counterpart)} FCFA</Chip>
+                            )}
                         </div>
                     </div>
                 </section>
+
+                {/* actions sit with the list they act on, not in the header band */}
+                <div className="flex items-center justify-between gap-3">
+                    <h2 className="dgf-eyebrow text-dgf-ink">Répertoire des projets</h2>
+                    <div className="flex gap-2">
+                        <a href="/projets?export=csv" className={btnLink('secondary')}>
+                            <Download className="size-4" /> Exporter
+                        </a>
+                        {canCreate && (
+                            <button type="button" className={btnLink('secondary')} aria-expanded={importing} onClick={() => setImporting((v) => !v)}>
+                                <Upload className="size-4" /> Importer
+                            </button>
+                        )}
+                        {canCreate && (
+                            <Link href="/projets/creer" className={btnLink('green')}>
+                                <Plus className="size-4" /> Nouveau projet
+                            </Link>
+                        )}
+                    </div>
+                </div>
+                {canCreate && (importing || result) && <ImportPanel result={result} />}
 
                 {rows.length === 0 ? (
                     <Empty>Aucun projet dans votre périmètre.</Empty>
@@ -92,6 +103,61 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
                 )}
             </div>
         </AppLayout>
+    );
+}
+
+/** CSV import: one line = one project and its initial agreement, checked like the form; refused lines are listed. */
+function ImportPanel({ result }: { result: ImportResult | null }) {
+    const form = useForm<{ file: File | null }>({ file: null });
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.post('/projets/import', { forceFormData: true, preserveScroll: true, onSuccess: () => form.reset() });
+    };
+    return (
+        <section className="dgf-panel grid gap-3 p-5" aria-label="Importer des projets">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 className="text-dgf-ink font-semibold">Importer des projets depuis un fichier</h3>
+                    <p className="text-dgf-muted text-sm">
+                        Une ligne par projet avec sa convention initiale, au format du modèle (CSV, ouvrable et enregistrable dans Excel). Chaque
+                        ligne est contrôlée comme le formulaire.
+                    </p>
+                </div>
+                <a href="/projets/import/modele" className={btnLink('ghost')}>
+                    <FileSpreadsheet className="size-4" /> Télécharger le modèle
+                </a>
+            </div>
+            <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
+                <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    aria-label="Fichier CSV des projets"
+                    onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)}
+                    className="text-sm file:mr-3 file:rounded-[15px] file:border-0 file:bg-[#FFF1E5] file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]"
+                />
+                <button type="submit" disabled={!form.data.file || form.processing} className={btnLink('primary')}>
+                    <Upload className="size-4" /> {form.processing ? 'Import en cours…' : 'Importer'}
+                </button>
+                {form.errors.file && <p className="text-dgf-danger text-sm">{form.errors.file}</p>}
+            </form>
+            {result && (
+                <div role="status" className="grid gap-2 text-sm">
+                    <p className={cn('font-semibold', result.created.length ? 'text-dgf-green-ink' : 'text-dgf-muted')}>
+                        {result.created.length} projet(s) créé(s){result.created.length ? ` : ${result.created.join(', ')}` : ''}.
+                    </p>
+                    {result.errors.length > 0 && (
+                        <div className="bg-dgf-danger-soft text-dgf-danger rounded-xl p-3">
+                            <b>{result.errors.length} ligne(s) refusée(s) :</b>
+                            <ul className="mt-1 list-disc pl-5">
+                                {result.errors.map((e) => (
+                                    <li key={e}>{e}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </div>
+            )}
+        </section>
     );
 }
 

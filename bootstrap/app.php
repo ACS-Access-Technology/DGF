@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'module' => EnsureModule::class,
             'twofactor' => EnsureTwoFactor::class,
         ]);
+        // Behind a tunnel or a host proxy (ngrok, Render), trust it only when TRUSTED_PROXIES says so (e.g. "*"),
+        // so HTTPS links are generated for HTTPS visitors; unset = no proxy trusted.
+        if (env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        }
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
