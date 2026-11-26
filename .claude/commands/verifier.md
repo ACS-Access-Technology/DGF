@@ -1,13 +1,15 @@
 ---
-description: Vérifie le dépôt DGF (tests, build, types) et met à jour la traçabilité
+description: Verify the DGF repository (tests, build, types) and update traceability
 ---
 
-Exécute dans l'ordre et rapporte les résultats réels, sans rien embellir :
+Run in this order and report the real results, without embellishing:
 
-1. `php artisan test` : nombre de tests et d'échecs. En cas d'échec, montre la sortie et ne corrige que ce que le changement en cours a cassé.
-2. `npm run build` : succès ou erreur.
-3. `npx tsc --noEmit` : seules les 3 erreurs connues du starter (`auth/register.tsx`, `auth/reset-password.tsx`, `welcome.tsx`) sont tolérées ; toute autre erreur est une régression.
-4. Si des écrans ont changé et que l'application tourne sur http://127.0.0.1:8000 : capture à 1440 px et 390 px des pages touchées, avec un compte de chaque profil concerné, puis regarde les images.
-5. Mets à jour, pour les exigences touchées, le statut et le test dans `docs/project/REQUIREMENTS_TRACEABILITY.md`, puis complète `docs/project/CLAUDE_PROGRESS.md`.
+1. `php artisan test`: number of tests and failures. On failure, show the output and fix only what the current change broke.
+2. `npm run build`: success or error.
+3. `npx tsc --noEmit`: only the 3 known starter errors (`auth/register.tsx`, `auth/reset-password.tsx`, `welcome.tsx`) are tolerated; any other error is a regression.
+4. If screens changed and the app runs on http://127.0.0.1:8000: screenshot the touched pages at 1440 px and 390 px, with an account of each profile concerned, then look at the images.
+5. For the requirements touched, update status and test in `docs/project/REQUIREMENTS_TRACEABILITY.md`, then complete `docs/project/CLAUDE_PROGRESS.md`.
+
+Report to the user in French.
 
 $ARGUMENTS

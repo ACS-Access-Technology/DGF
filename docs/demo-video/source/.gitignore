@@ -1,0 +1,6 @@
+node_modules/
+voice/*.wav
+voice/lines/
+voices/
+__pycache__/
+voice/enregistrements/

@@ -43,10 +43,10 @@ class DgfSeeder extends Seeder
 
         $refs = [];
         foreach ([
-            'ministere' => ['MEF-DEMO' => 'Ministère fictif de l’Équipement', 'MHH-DEMO' => 'Ministère fictif de l’Hydraulique'],
+            'ministere' => ['MEF' => 'Ministère fictif de l’Équipement', 'MHH' => 'Ministère fictif de l’Hydraulique'],
             'secteur' => ['ROUTE' => 'Routes (démonstration)', 'EAU' => 'Eau (démonstration)'],
             'ugp' => ['UGP-NORD' => 'UGP fictive Route du Nord', 'UGP-SUD' => 'UGP fictive Eau du Sud'],
-            'bailleur' => ['BID-DEMO' => 'Banque fictive de démonstration', 'FND-DEMO' => 'Fonds fictif de démonstration'],
+            'bailleur' => ['BID' => 'Banque fictive de démonstration', 'FND' => 'Fonds fictif de démonstration'],
             'devise' => ['XOF' => 'Franc CFA', 'EUR' => 'Euro', 'USD' => 'Dollar'],
             'type_courrier' => ['NOTE' => 'Note', 'LTR' => 'Lettre'],
             'type_financement' => ['DON' => 'Don', 'PRET' => 'Prêt'],
@@ -67,7 +67,7 @@ class DgfSeeder extends Seeder
         ExchangeRate::query()->create(['currency_code' => 'EUR', 'rate' => '655.957000', 'effective_on' => '2026-01-01', 'is_demo' => true]);
         ExchangeRate::query()->create(['currency_code' => 'USD', 'rate' => '600.000000', 'effective_on' => '2026-01-01', 'is_demo' => true]);
 
-        $programme = Programme::query()->create(['code' => 'PROG-DEMO', 'name' => 'Programme fictif de démonstration', 'is_demo' => true]);
+        $programme = Programme::query()->create(['code' => 'PROG-00', 'name' => 'Programme fictif de démonstration', 'is_demo' => true]);
 
         $users = [];
         foreach ([
@@ -100,26 +100,26 @@ class DgfSeeder extends Seeder
         }
 
         $north = $this->project($users['chef_projet'], $programme, $refs, [
-            'code' => 'DEMO-ROUTE-NORD',
+            'code' => 'PRJ-ROUTE-NORD',
             'title' => 'Route fictive du Nord',
-            'ministry' => 'MEF-DEMO',
+            'ministry' => 'MEF',
             'ugp' => 'UGP-NORD',
             'sector' => 'ROUTE',
-            'donor' => 'BID-DEMO',
-            'reference' => 'CONV-DEMO-NORD',
+            'donor' => 'BID',
+            'reference' => 'CONV-NORD',
             'amount' => '1000.00',
             'currency' => 'EUR',
             'deadline' => now()->addMonths(4)->toDateString(),
             'closing' => now()->addMonths(10)->toDateString(),
         ]);
         $south = $this->project($users['chef_projet'], $programme, $refs, [
-            'code' => 'DEMO-EAU-SUD',
+            'code' => 'PRJ-EAU-SUD',
             'title' => 'Hydraulique fictive du Sud',
-            'ministry' => 'MHH-DEMO',
+            'ministry' => 'MHH',
             'ugp' => 'UGP-SUD',
             'sector' => 'EAU',
-            'donor' => 'FND-DEMO',
-            'reference' => 'CONV-DEMO-SUD',
+            'donor' => 'FND',
+            'reference' => 'CONV-SUD',
             'amount' => '5000000.00',
             'currency' => 'XOF',
             'deadline' => now()->addYears(2)->toDateString(),
@@ -149,7 +149,7 @@ class DgfSeeder extends Seeder
         $users['ptf']->assignments()->create([
             'role_code' => 'ptf',
             'scope_type' => 'donor',
-            'scope_id' => $refs['bailleur']['BID-DEMO']->id,
+            'scope_id' => $refs['bailleur']['BID']->id,
         ]);
         foreach (['admin', 'dg', 'directeur', 'superviseur', 'archiviste', 'assistant'] as $role) {
             $users[$role]->assignments()->create(['role_code' => $role, 'scope_type' => 'global']);

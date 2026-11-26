@@ -1,21 +1,16 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem as BreadcrumbItemType, type SharedData } from '@/types';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useAppearance } from '@/hooks/use-appearance';
-import { Bell, Moon, Search, Sun, TriangleAlert } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { Bell, Moon, Sun, TriangleAlert } from 'lucide-react';
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
-    const { unreadNotifications, unreadAlerts, announcement, environment } = usePage<SharedData>().props;
-    const [q, setQ] = useState('');
+    const { unreadNotifications, alertCounts = {}, announcement, environment } = usePage<SharedData>().props;
+    const unreadAlerts = Object.values(alertCounts).reduce((n, v) => n + (v ?? 0), 0);
+    const breakdown = `Alertes ouvertes : ${alertCounts.critique ?? 0} critique(s), ${alertCounts.haute ?? 0} haute(s), ${alertCounts.moyenne ?? 0} moyenne(s), ${alertCounts.information ?? 0} information(s)`;
     const { appearance, updateAppearance } = useAppearance();
     const dark = appearance === 'dark' || (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-    const search = (event: FormEvent) => {
-        event.preventDefault();
-        if (q.trim()) router.get('/recherche', { q: q.trim() });
-    };
 
     return (
         <header className="sticky top-0 z-20 flex shrink-0 flex-col bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
@@ -33,28 +28,12 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                 {environment && (
                     <span
                         className="hidden rounded-sm border border-dashed border-dgf-orange px-1.5 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-dgf-orange-ink sm:inline"
-                        title="Environnement hors production — données fictives"
+                        title="Environnement hors production"
                     >
                         {environment}
                     </span>
                 )}
-                <form onSubmit={search} role="search" className="relative hidden md:block">
-                    <label className="sr-only" htmlFor="global-search">
-                        Rechercher dans la plateforme
-                    </label>
-                    <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-dgf-muted" />
-                    <input
-                        id="global-search"
-                        value={q}
-                        onChange={(event) => setQ(event.target.value)}
-                        placeholder="Projet, convention, document…"
-                        className="h-9 w-64 rounded-full border border-[#E8E7E3] bg-[#F8F7F4] pr-3 pl-8 text-sm text-dgf-ink outline-none placeholder:text-dgf-muted focus:border-dgf-orange focus:bg-white lg:w-80 dark:border-white/10 dark:bg-white/5 dark:focus:bg-white/10"
-                    />
-                </form>
-                <Link href="/recherche" className="rounded-sm p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink md:hidden" aria-label="Rechercher">
-                    <Search className="size-4" />
-                </Link>
-                <HeaderCounter href="/alertes" label="Alertes ouvertes" count={unreadAlerts ?? 0} icon={<TriangleAlert className="size-4" />} />
+                <HeaderCounter href="/alertes" label={breakdown} count={unreadAlerts} icon={<TriangleAlert className="size-4" />} />
                 <HeaderCounter href="/notifications" label="Notifications non lues" count={unreadNotifications} icon={<Bell className="size-4" />} />
                 <button
                     type="button"

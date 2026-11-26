@@ -22,7 +22,7 @@
     --color-dgf-orange-soft: #fff1e5;
     --color-dgf-orange-wash: #fffaf5;
     --color-dgf-orange-light: #f19a50;
-    --color-dgf-paper: #f8f7f4;
+    --color-dgf-paper: #ffffff;
     --color-dgf-green: #27865b;
     --color-dgf-green-ink: #1f6e4a;
     --color-dgf-green-soft: #eaf5ee;
@@ -79,7 +79,7 @@
 }
 
 :root {
-    --background: #f8f7f4;
+    --background: #ffffff;
     --foreground: #273142;
     --card: #ffffff;
     --card-foreground: #202733;

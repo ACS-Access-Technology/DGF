@@ -33,6 +33,19 @@ class Access
         return $this->assignments()->pluck('role_code')->unique()->values()->all();
     }
 
+    public function hasRole(string $code): bool
+    {
+        return in_array($code, $this->roleCodes(), true);
+    }
+
+    /** True when every role of the user is an external contributor profile (CDC v2 § 4.3). */
+    public function isExternal(): bool
+    {
+        $codes = $this->roleCodes();
+
+        return $codes !== [] && array_diff($codes, config('dgf.external_roles')) === [];
+    }
+
     public function requiresTwoFactor(): bool
     {
         return $this->assignments()->contains(function (RoleAssignment $assignment) {
@@ -78,45 +91,19 @@ class Access
         });
     }
 
+    /** Menu groups of config('dgf.menu'), keeping only the entries the user may open (read right on the entry's module). */
     public function navigation(): array
     {
-        $items = [[
-            'key' => 'dashboard',
-            'title' => 'Tableau de bord',
-            'url' => '/dashboard',
-            'planned' => false,
-            'lot' => null,
-            'number' => null,
-        ]];
-
-        $number = 0;
-        foreach (config('dgf.modules') as $key => $module) {
-            $number++;
-            if (! $this->allows($key, 'L') && ! $this->allows($key, 'C')) {
-                continue;
-            }
-            $items[] = [
-                'key' => $key,
-                'title' => $module['label'],
-                'url' => $module['url'],
-                'planned' => (bool) ($module['planned'] ?? false),
-                'lot' => $module['lot'],
-                'number' => $number,
-            ];
-        }
-
-        if ($this->allows('indicateurs', 'L') || $this->allows('projets', 'L')) {
-            $items[] = [
-                'key' => 'alertes',
-                'title' => 'Alertes',
-                'url' => '/alertes',
-                'planned' => false,
-                'lot' => null,
-                'number' => null,
-            ];
-        }
-
-        return $items;
+        return collect(config('dgf.menu'))
+            ->map(fn ($group) => [
+                'group' => $group['group'],
+                'items' => collect($group['items'])
+                    ->filter(fn ($item) => $item['right'] === null || $this->allows($item['right'], 'L'))
+                    ->map(fn ($item) => ['key' => $item['key'], 'title' => $item['label'], 'url' => $item['url'], 'match' => $item['match'] ?? [$item['url']]])
+                    ->values()->all(),
+            ])
+            ->filter(fn ($group) => $group['items'] !== [])
+            ->values()->all();
     }
 
     private function assignments()

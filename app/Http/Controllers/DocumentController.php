@@ -44,6 +44,8 @@ class DocumentController extends Controller
             'categories' => config('dgf.document_categories'),
             'projects' => Access::for($request->user())->projects()->orderBy('code')->get(['id', 'code', 'title']),
             'canCreate' => Access::for($request->user())->allows('ged', 'C'),
+            'canUpdate' => Access::for($request->user())->allows('ged', 'M'),
+            'canDelete' => Access::for($request->user())->allows('ged', 'S'),
             'stats' => [
                 'total' => $scoped()->count(),
                 'validated' => $scoped()->whereNotNull('validated_at')->count(),
@@ -87,8 +89,27 @@ class DocumentController extends Controller
             'document' => $document,
             'canUpdate' => Access::for($request->user())->allows('ged', 'M'),
             'canRestore' => Access::for($request->user())->allows('ged', 'S'),
+            'categories' => config('dgf.document_categories'),
             'previewable' => $this->previewable($document->versions()->latest()->first()),
         ]);
+    }
+
+    /** Edits the document's details; the file itself changes only through a new version, the old ones are kept. */
+    public function update(Request $request, Document $document): RedirectResponse
+    {
+        abort_unless(Access::for($request->user())->allows('ged', 'M'), 403);
+        $this->authorizeDocument($request, $document);
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'in:'.implode(',', config('dgf.document_categories'))],
+            'keywords' => ['nullable', 'string', 'max:500'],
+            'confidentiality' => ['nullable', 'string', 'max:40'],
+        ]);
+        $before = $document->only(array_keys($data));
+        $document->update($data);
+        Audit::write('document.update', $document, $before, $data);
+
+        return back();
     }
 
     public function version(Request $request, Document $document): RedirectResponse
@@ -146,7 +167,7 @@ class DocumentController extends Controller
         $document->delete();
         Audit::write('document.delete', $document);
 
-        return redirect()->route('documents.index');
+        return redirect()->route('documents.index')->with('status', 'Document supprimé.');
     }
 
     public function restore(Request $request, int $document): RedirectResponse

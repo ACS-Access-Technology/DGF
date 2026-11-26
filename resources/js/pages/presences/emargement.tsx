@@ -13,7 +13,7 @@ export default function Emargement({ meeting, token, signed, closed }: Props) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Émargement', href: `/presences/emargement/${token}` }]}>
             <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-5 md:py-8">
-                <PageHead icon={QrCode} eyebrow="Module 12 · Émargement" title={meeting.title} meta={[date(meeting.starts_at), meeting.room].filter(Boolean).join(' · ')} />
+                <PageHead icon={QrCode} title={meeting.title} meta={[date(meeting.starts_at), meeting.room].filter(Boolean).join(' · ')} />
                 <Section title="Confirmer ma présence">
                     {closed ? (
                         <p className="text-sm">La feuille de présence est validée : elle n’accepte plus de signature.</p>

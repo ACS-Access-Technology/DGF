@@ -25,10 +25,11 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
-    navigation?: { key: string; title: string; url: string; planned: boolean; lot: 'P1' | 'P2' | 'P3' | null; number: number | null }[];
+    moduleTabs?: Record<string, { label: string; url: string }[]>;
+    navigation?: { group: string; items: { key: string; title: string; url: string; match: string[] }[] }[];
     announcement?: { title: string; body: string } | null;
     unreadNotifications: number;
-    unreadAlerts?: number;
+    alertCounts?: Partial<Record<'critique' | 'haute' | 'moyenne' | 'information', number>>;
     environment?: string | null;
     institution?: string;
     [key: string]: unknown;

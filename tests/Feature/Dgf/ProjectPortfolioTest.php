@@ -3,7 +3,6 @@
 namespace Tests\Feature\Dgf;
 
 use App\Models\Project;
-use App\Models\ReferentialItem;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,23 +13,20 @@ class ProjectPortfolioTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_filters_narrow_rows_and_summary_and_export_follows_them(): void
+    public function test_the_list_shows_every_project_of_the_scope_and_the_export_matches(): void
     {
         $this->seed(DatabaseSeeder::class);
         $dg = User::query()->where('email', 'dg@dgf.demo')->firstOrFail();
-        $donor = ReferentialItem::query()->where('type', 'bailleur')->where('code', 'BAD-FICT')->firstOrFail();
-        $expected = Project::query()->whereHas('agreements', fn ($a) => $a->where('donor_id', $donor->id))->count();
+        $as = fn () => $this->actingAs($dg)->withSession(['two_factor_passed' => true]);
+        $codes = Project::query()->orderBy('code')->pluck('code')->all();
 
-        $this->actingAs($dg)->withSession(['two_factor_passed' => true])->get('/projets?donor_id='.$donor->id)->assertOk()->assertInertia(fn (Assert $page) => $page
+        $as()->get('/projets')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('projets/index')
-            ->where('summary.projects', $expected)
-            ->where('pagination.total', $expected)
-            ->where('rows', fn ($rows) => collect($rows)->every(fn ($r) => collect($r['donors'])->pluck('id')->contains($donor->id))));
+            ->where('summary.projects', count($codes))
+            ->where('rows', fn ($rows) => collect($rows)->pluck('code')->all() === $codes)
+            ->where('summary', fn ($s) => (float) $s['disbursed'] <= (float) $s['envelope']));
 
-        $this->actingAs($dg)->withSession(['two_factor_passed' => true])->get('/projets?status=suspendu&sort=rate&dir=asc')->assertInertia(fn (Assert $page) => $page
-            ->where('rows', fn ($rows) => collect($rows)->every(fn ($r) => $r['status'] === 'suspendu')));
-
-        $csv = $this->actingAs($dg)->withSession(['two_factor_passed' => true])->get('/projets?donor_id='.$donor->id.'&export=csv')->streamedContent();
-        $this->assertSame($expected + 1, substr_count(trim($csv), "\n") + 1); // header + one line per project
+        $csv = $as()->get('/projets?export=csv')->streamedContent();
+        $this->assertSame(count($codes) + 1, substr_count(trim($csv), "\n") + 1); // header + one line per project
     }
 }

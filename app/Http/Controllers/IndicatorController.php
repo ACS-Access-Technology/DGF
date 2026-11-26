@@ -3,10 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Indicator;
-use App\Models\IndicatorValue;
-use App\Models\Programme;
 use App\Models\Project;
-use App\Models\ReferentialItem;
 use App\Services\IndicatorCalculator;
 use App\Services\Portfolio;
 use App\Support\Access;
@@ -19,62 +16,49 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Module 5 — indicators (CDC § 5.5). Portfolio figures are recomputed from amounts (never averaged percentages),
- * in FCFA. Indicators 6 and 10 stay « méthode à arbitrer » (Q10, Q11): never computed.
+ * Module 5 — indicators (§ 5.5). Portfolio figures are recomputed from amounts (never averaged percentages), in FCFA.
  */
 class IndicatorController extends Controller
 {
-    private const FILTERS = ['period', 'project_id', 'programme_id', 'donor_id', 'ministry_id', 'sector_id', 'status', 'zone_id'];
+    /** IND-06 and IND-10 have no agreed method (Q10, Q11): they are neither computed nor shown. */
+    private const SHOWN = ['IND-01', 'IND-02', 'IND-03', 'IND-04', 'IND-05', 'IND-07', 'IND-08', 'IND-09'];
 
-    public function index(Request $request): Response|StreamedResponse
+    public function index(Request $request): Response|StreamedResponse|\Illuminate\Http\Response
     {
-        $period = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('period')) ? $request->query('period') : now()->format('Y-m');
-        $start = Carbon::createFromFormat('Y-m', $period)->startOfMonth();
-        $end = $start->copy()->endOfMonth();
-        $projects = $this->filtered($request)->with(Portfolio::WITH)->get();
+        // a month « YYYY-MM » or a whole year « YYYY »
+        $query = (string) $request->query('period');
+        $period = preg_match('/^\d{4}(-(0[1-9]|1[0-2]))?$/', $query) ? $query : now()->format('Y-m');
+        [$start, $end] = IndicatorCalculator::bounds($period);
+        $projects = Access::for($request->user())->projects()->with(Portfolio::WITH)->orderBy('code')->get();
         $today = min($end, now())->toDateString();
 
-        $perProject = $projects->mapWithKeys(fn (Project $p) => [$p->id => IndicatorCalculator::forProject($p, $period)]);
+        $perProject = $projects->mapWithKeys(fn (Project $p) => [$p->id => IndicatorCalculator::forProject($p, $period, store: false)]);
         $rows = $projects->map(fn (Project $p) => Portfolio::row($p, $today))->keyBy('id');
 
         if ($request->query('export') === 'csv') {
-            return $this->csv($projects, $perProject, $request, $period);
+            return $this->csv($projects, $perProject, $period);
+        }
+        // 02 § 5.4: harmonised report (one sheet per project + portfolio synthesis), saved as PDF from the browser.
+        if ($request->query('export') === 'rapport') {
+            return response()->view('reports.harmonised', [
+                'period' => $period,
+                'asOf' => min($end, now())->format('d/m/Y'),
+                'portfolio' => $this->portfolio($projects, $rows, $start, $end),
+                'indicators' => Indicator::query()->whereIn('code', self::SHOWN)->orderBy('code')->get(['code', 'label', 'unit'])->keyBy('code'),
+                'projects' => $projects,
+                'rows' => $rows,
+                'perProject' => $perProject,
+                'statuses' => config('dgf.statuses'),
+            ]);
         }
 
         return Inertia::render('indicateurs/index', [
             'period' => $period,
+            'asOf' => min($end, now())->format('d/m/Y'),
             'portfolio' => $this->portfolio($projects, $rows, $start, $end),
             'heatmap' => $projects->map(fn (Project $p) => ['id' => $p->id, 'code' => $p->code, 'title' => $p->title, 'status' => $p->status, 'values' => $perProject[$p->id]])->values(),
-            'monthly' => $this->monthly($projects, $end),
-            'comparisons' => [
-                'sector' => $this->compare($rows, 'sector'),
-                'ministry' => $this->compare($rows, 'ministry'),
-            ],
-            'drill' => $this->drill($projects),
-            'repository' => $this->repository($projects->pluck('id')),
-            'filters' => $request->only(self::FILTERS),
-            'options' => [
-                'projects' => Access::for($request->user())->projects()->orderBy('code')->get(['id', 'code']),
-                'programmes' => Programme::query()->orderBy('name')->get(['id', 'name']),
-                'donors' => ReferentialItem::query()->where('type', 'bailleur')->orderBy('label')->get(['id', 'label']),
-                'ministries' => ReferentialItem::query()->where('type', 'ministere')->orderBy('label')->get(['id', 'label']),
-                'sectors' => ReferentialItem::query()->where('type', 'secteur')->orderBy('label')->get(['id', 'label']),
-                'zones' => ReferentialItem::query()->where('type', 'zone')->orderBy('label')->get(['id', 'label']),
-                'statuses' => config('dgf.statuses'),
-            ],
+            'monthly' => $this->monthly($projects, $end->copy()->min(now()->endOfMonth())),
         ]);
-    }
-
-    private function filtered(Request $request)
-    {
-        return Access::for($request->user())->projects()
-            ->when($request->query('project_id'), fn ($q, $id) => $q->whereKey($id))
-            ->when($request->query('programme_id'), fn ($q, $id) => $q->where('programme_id', $id))
-            ->when($request->query('ministry_id'), fn ($q, $id) => $q->where('ministry_id', $id))
-            ->when($request->query('sector_id'), fn ($q, $id) => $q->where('sector_id', $id))
-            ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
-            ->when($request->query('donor_id'), fn ($q, $id) => $q->whereHas('agreements', fn ($a) => $a->where('donor_id', $id)))
-            ->when($request->query('zone_id'), fn ($q, $id) => $q->whereJsonContains('zone_ids', (int) $id));
     }
 
     /** Portfolio-level values of the ten common indicators, from summed amounts (TDB-02). */
@@ -112,7 +96,7 @@ class IndicatorController extends Controller
         $envelope = $rows->reduce(fn ($c, $r) => Money::add($c, $r['envelope']), '0');
         $disbursed = $rows->reduce(fn ($c, $r) => Money::add($c, $r['disbursed']), '0');
         // Monthly planned amount: annual PTBA spread evenly (the PTBA is annual; its monthly profile is not captured).
-        $plannedMonth = number_format((float) $planned / 12, 2, '.', '');
+        $plannedMonth = number_format((float) $planned * IndicatorCalculator::months($start, $end) / 12, 2, '.', '');
 
         return [
             'IND-01' => Money::percent($disbursedPeriod, $plannedMonth),
@@ -159,71 +143,17 @@ class IndicatorController extends Controller
         })->values()->all();
     }
 
-    private function compare(Collection $rows, string $key): array
+    private function csv(Collection $projects, Collection $perProject, string $period): StreamedResponse
     {
-        return $rows->groupBy(fn ($r) => $r[$key] ?? 'Non renseigné')->map(function ($g, $label) {
-            $env = $g->reduce(fn ($c, $r) => Money::add($c, $r['envelope']), '0');
-            $dis = $g->reduce(fn ($c, $r) => Money::add($c, $r['disbursed']), '0');
-            $phys = $g->pluck('physical')->filter(fn ($v) => $v !== null);
+        $labels = Indicator::query()->whereIn('code', self::SHOWN)->orderBy('code')->pluck('label', 'code');
 
-            return ['label' => $label, 'projects' => $g->count(), 'envelope' => (float) $env, 'financial' => Money::percent($dis, $env), 'physical' => $phys->count() ? round($phys->avg(), 1) : null];
-        })->sortByDesc('envelope')->values()->all();
-    }
-
-    /** Drill-down: donor → agreement → project → disbursement records (TDB-07). */
-    private function drill(Collection $projects): array
-    {
-        $today = now()->toDateString();
-        $agreements = $projects->flatMap(fn (Project $p) => $p->agreements->map(fn ($a) => [$p, $a]));
-
-        return $agreements->groupBy(fn ($pair) => $pair[1]->donor?->label ?? 'Non renseigné')->map(function ($pairs, $donor) use ($today) {
-            $items = $pairs->map(function ($pair) use ($today) {
-                [$p, $a] = $pair;
-                $ceiling = (float) Money::convert(Portfolio::ceiling($a), \App\Services\Rates::at($a->currency_code, $today)['rate']);
-                $disbursed = (float) $a->disbursements->where('kind', 'disbursement')->sum('amount_xof');
-
-                return [
-                    'id' => $a->id, 'reference' => $a->reference, 'currency' => $a->currency_code, 'amount' => (float) $a->amount_original, 'counterpart' => $a->is_counterpart,
-                    'envelope' => $ceiling, 'disbursed' => $disbursed, 'rate' => $ceiling > 0 ? round($disbursed / $ceiling * 100, 1) : null,
-                    'deadline' => $a->disbursement_deadline?->toDateString(), 'project' => ['id' => $p->id, 'code' => $p->code, 'title' => $p->title],
-                    'records' => $a->disbursements->sortByDesc('happened_on')->take(12)->map(fn ($d) => [
-                        'id' => $d->id, 'kind' => $d->kind, 'method' => $d->method, 'date' => $d->happened_on->toDateString(), 'original' => (float) $d->amount_original, 'xof' => (float) $d->amount_xof, 'rate' => (float) $d->rate, 'rate_date' => $d->rate_date ? Carbon::parse($d->rate_date)->toDateString() : null,
-                    ])->values(),
-                ];
-            })->values();
-            $env = $items->sum('envelope');
-
-            return ['donor' => $donor, 'envelope' => $env, 'disbursed' => $items->sum('disbursed'), 'rate' => $env > 0 ? round($items->sum('disbursed') / $env * 100, 1) : null, 'agreements' => $items];
-        })->sortByDesc('envelope')->values()->all();
-    }
-
-    /** Indicator repository with historised values per period (TDB-01, TDB-03). */
-    private function repository(Collection $projectIds): array
-    {
-        $values = IndicatorValue::query()->where('scope_type', 'project')->whereIn('scope_id', $projectIds->all() ?: [0])->get()->groupBy('indicator_id');
-
-        return Indicator::query()->orderBy('code')->get()->map(fn (Indicator $i) => [
-            ...$i->only(['id', 'code', 'label', 'dimension', 'definition', 'formula', 'unit', 'periodicity', 'source', 'improvement', 'alert_threshold', 'calculable']),
-            'history' => ($values[$i->id] ?? collect())->whereNotNull('value')->groupBy('period')->map(fn ($g, $period) => [
-                'period' => $period,
-                // amounts add up across projects; rates and delays are shown as the mean of projects for the trend line
-                'value' => round(in_array($i->unit, ['devise'], true) ? $g->sum('value') : $g->avg('value'), 2),
-            ])->sortKeys()->values()->take(-12),
-        ])->all();
-    }
-
-    private function csv(Collection $projects, Collection $perProject, Request $request, string $period): StreamedResponse
-    {
-        $labels = Indicator::query()->orderBy('code')->pluck('label', 'code');
-        $filters = collect($request->only(self::FILTERS))->filter()->map(fn ($v, $k) => "$k=$v")->implode(' ; ');
-
-        return response()->streamDownload(function () use ($projects, $perProject, $labels, $filters, $period) {
+        return response()->streamDownload(function () use ($projects, $perProject, $labels, $period) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\u{FEFF}");
-            fputcsv($out, ['Indicateurs DGF — période '.$period, 'Filtres : '.($filters ?: 'aucun'), 'Données de démonstration'], ';');
+            fputcsv($out, ['Indicateurs DGF — période '.$period], ';');
             fputcsv($out, ['Projet', ...$labels->map(fn ($l, $c) => "$c $l")->values()->all()], ';');
             foreach ($projects as $p) {
-                fputcsv($out, [$p->code, ...$labels->keys()->map(fn ($c) => $perProject[$p->id][$c] ?? 'méthode à arbitrer')->all()], ';');
+                fputcsv($out, [$p->code, ...$labels->keys()->map(fn ($c) => $perProject[$p->id][$c] ?? '')->all()], ';');
             }
             fclose($out);
         }, "indicateurs-$period.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);

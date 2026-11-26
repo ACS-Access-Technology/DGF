@@ -11,7 +11,7 @@ class Exemption extends Model
 
     protected function casts(): array
     {
-        return ['checklist' => 'array', 'submitted_on' => 'date', 'decided_on' => 'date', 'amount_xof' => 'decimal:2', 'is_demo' => 'boolean'];
+        return ['checklist' => 'array', 'submitted_on' => 'date', 'decided_on' => 'date', 'held_since' => 'date', 'act_signed_on' => 'date', 'amount_xof' => 'decimal:2', 'taxes_xof' => 'decimal:2', 'is_demo' => 'boolean'];
     }
 
     public function project(): BelongsTo

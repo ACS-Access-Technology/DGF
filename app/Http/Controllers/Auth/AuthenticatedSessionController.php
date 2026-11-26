@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,6 +37,8 @@ class AuthenticatedSessionController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        Audit::write('auth.login', $user, null, ['via' => 'acces_rapide']);
+        Audit::write('auth.login', $user, null, ['via' => 'acces_rapide']);
         if ($user->requiresTwoFactor()) {
             $request->session()->put('two_factor_passed', true);
         }
@@ -73,16 +76,20 @@ class AuthenticatedSessionController extends Controller
         return redirect('/');
     }
 
+    /** Quick-access cards: the DSEPPP follow-up profiles only (owner decision of 25/11/2026). */
+    private const QUICK = ['admin', 'dg', 'directeur', 'sous_directeur', 'chef_projet', 'suivi_evaluation'];
+
     private function accounts(): array
     {
-        $order = array_flip(array_keys(config('dgf.roles')));
+        $order = array_flip(self::QUICK);
 
         return User::query()
             ->where('is_demo', true)
             ->where('status', 'active')
             ->with('assignments')
             ->get()
-            ->sortBy(fn (User $user) => $order[$user->assignments->first()?->role_code] ?? 99)
+            ->filter(fn (User $user) => isset($order[$user->assignments->first()?->role_code]))
+            ->sortBy(fn (User $user) => $order[$user->assignments->first()?->role_code])
             ->map(function (User $user) {
                 $role = $user->assignments->first()?->role_code;
 

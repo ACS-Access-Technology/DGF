@@ -23,3 +23,30 @@ Ces points ne sont pas tranchés par le CDC ou se contredisent. Ils ne sont pas 
 19. Courriers — le circuit de validation des notes internes (COU-08) n’est pas décrit. Le POC applique le circuit de visa paramétré du courrier sortant (sous-directeur puis directeur).
 20. Courriers — l’organigramme des directions, sous-directions et services n’est pas fourni. La structure est saisie à l’imputation (texte avec suggestions) ; les statistiques COU-12 et COU-14 s’appuient sur cette saisie.
 21. Courriers — un agent imputé voit le courrier même hors du périmètre projet de son profil ; un courrier confidentiel n’est visible que des profils M ou V du module, de son auteur et des agents imputés. Règle de visibilité à confirmer.
+22. Tableau de bord et module Projets — le CDC définit les alertes (ADM-11, PRJ-25, PRJ-27, PRJ-28, TDB-10) mais pas de niveau de priorité. Le POC propose un classement d’affichage, sans nouveau seuil : **critique** (projet suspendu, risque de suspension signalé, décaissement sous le seuil paramétré, date limite de décaissement dépassée) ; **haute** (date limite dans le délai d’anticipation paramétré, condition préalable en retard, risque de gravité haute) ; **moyenne** (procédure de clôture à moins de 12 mois, recommandation échue non réalisée, activité PTBA échue non achevée) ; **information** (fiche non validée). La vue stratégique (DG, cellule de synthèse) n’affiche que les niveaux critique et haut. Classement à valider par la DSEPPP (`App\Services\Attention`).
+
+## CDC v2.0 (16/11/2026)
+
+Le v2 tranche les questions 1 (« Direction Générale des Financements ») et 2 (nom complet de la DSEPPP avec « des Performances », annexe A corrigée) et remplace la numérotation : profils § 4.2.1 à 4.2.9, profils externes § 4.3, matrice § 4.4 (identique à l'ancienne § 4.14). La question 5 tombe : la « matrice simplifiée » a disparu. Les 156 exigences sont inchangées.
+
+Annexe C du v2 : points en suspens et hypothèse appliquée par le POC en attendant.
+
+| Annexe C | Point | Échéance CDC | Hypothèse du POC |
+|---|---|---|---|
+| 1 | Méthode de l'indicateur 10, pondération de l'indicateur 6, validation du référentiel | Fin S2 | Non calculés, affichés « méthode à arbitrer » (Q10, Q11) |
+| 2 | Activation et calendrier des profils externes | Fin S2 | Actifs pour la démonstration avec les droits du § 4.3 (AD-29) |
+| 3 | Échanges avec SIGOBE, SIGOMAP, système de la dette | Fin S3 | Non connectés ; import de fichiers pour les décaissements |
+| 4 | Hébergement de production et dimensionnement | Fin S3 | Hors POC |
+| 5 | Volumétrie | Fin S2 | Non testée en charge |
+| 6 | Circuits et délais cibles : dépense en 12 étapes, exonérations, ANO | Fin S3 | Dépense : 3 étapes provisoires étiquetées ; exonérations : 5 pièces et 30 jours provisoires (`dgf.exemptions`) ; ANO : 21 jours (PPM-04) |
+| 7 | Charte graphique DGF, modèles de documents (courriers, DSEPPP, BAD, CAPS) | Fin S3 | Identité « Registre » (Q15) ; trois modèles de courrier génériques (Q18) ; modèles BAD et CAPS absents |
+| 8 | Prestataire de certification pour la signature électronique | S6 | COU-10 non livré |
+| 9 | Formalités ARTCI | Avant production | Hors POC ; aucune donnée personnelle réelle |
+| 10 | Dénomination officielle de la DSEPPP et organigramme | Fin S2 | Formulation du v2 ; organigramme saisi à l'imputation (Q20) |
+
+23. Exonérations — le CDC ne liste ni les pièces requises par type de dossier ni le délai maximal de traitement (EXO-02, EXO-03). Le POC applique une liste unique de cinq pièces et 30 jours par défaut, modifiables par dossier (`config/dgf.php` › `exemptions`).
+24. Rapports — le CDC autorise le PTF à consulter « les rapports » sans préciser l'étape. Le POC ne montre aux profils externes que les rapports validés, jamais les brouillons ni les synthèses du portefeuille entier.
+25. Contrepartie — EXO-07 demande d'alerter « en cas d'écart » sans tolérance. Le POC alerte dès que les inscriptions cumulées de l'année sont inférieures aux besoins cumulés à date.
+26. Alertes — le § 2.4 mesure les alertes critiques « prises en charge dans le délai paramétré », mais aucun délai de prise en charge n'est paramétré. L'indicateur du POC compte les alertes critiques prises en compte ou traitées, sans délai.
+27. Alertes — le classement par gravité de la question 22 est étendu aux alertes du lot P2 : ANO, exonération, contrepartie et circuit de la dépense en gravité haute ; recommandation échue en gravité moyenne.
+28. Rapports des UGP — le film (décision du maître d'ouvrage du 24/11/2026) annonce que « l'UGP transmet en un seul clic ses rapports harmonisés à tous les acteurs à qui elle rend compte ». La plateforme ne le fait pas encore : l'UGP n'a pas de droit sur le module Rapports et aucune diffusion multi-destinataires n'existe. À arbitrer : liste des destinataires, format harmonisé (dix indicateurs communs ?), validation DSEPPP avant envoi.

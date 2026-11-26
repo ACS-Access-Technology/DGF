@@ -24,7 +24,7 @@ class DemoP2Seeder extends Seeder
         if (Market::query()->exists()) {
             return;
         }
-        $projects = Project::query()->where('code', 'like', 'DEMO-PRJ-%')->whereNotIn('status', ['en_maturation'])->orderBy('code')->get()->keyBy('code');
+        $projects = Project::query()->where('code', 'like', 'PRJ-%')->whereNotIn('status', ['en_maturation'])->orderBy('code')->get()->keyBy('code');
         if ($projects->isEmpty()) {
             return;
         }
@@ -34,16 +34,16 @@ class DemoP2Seeder extends Seeder
 
         // ---------------------------------------------------------------- 6. Markets and ANO
         $markets = [
-            ['DEMO-PRJ-01', 'Travaux de bitumage de pistes rurales — lot 1', 'ptf', 'AOI', 4_800_000_000, 'execution', 'Entreprise fictive Batir Nord', 62],
-            ['DEMO-PRJ-01', 'Contrôle et surveillance des travaux', 'ptf', 'Consultants', 620_000_000, 'approbation', null, null],
-            ['DEMO-PRJ-02', 'Équipement médical des centres de santé', 'ptf', 'AON', 2_150_000_000, 'evaluation', null, null],
-            ['DEMO-PRJ-04', 'Fourniture et pose de mini-réseaux solaires', 'ptf', 'AOI', 7_900_000_000, 'publication', null, null],
-            ['DEMO-PRJ-05', 'Pistes de collecte cacao — lot 2', 'nationale', 'AON', 1_380_000_000, 'execution', 'Entreprise fictive Agro-Routes', 38],
-            ['DEMO-PRJ-06', 'Château d’eau et réseau de distribution', 'ptf', 'AOI', 3_600_000_000, 'notification', 'Groupement fictif Hydro-Sud', null],
-            ['DEMO-PRJ-07', 'Développement de la plateforme de services numériques', 'ptf', 'Consultants', 1_900_000_000, 'dao', null, null],
-            ['DEMO-PRJ-08', 'Réhabilitation du corridor — section 2', 'ptf', 'AOI', 9_200_000_000, 'execution', 'Entreprise fictive Grands Travaux', 18],
-            ['DEMO-PRJ-14', 'Construction de trois ouvrages de franchissement', 'nationale', 'AON', 2_700_000_000, 'attribution', null, null],
-            ['DEMO-PRJ-16', 'Pylônes et liaisons de couverture numérique', 'ptf', 'AOI', 4_100_000_000, 'ouverture', null, null],
+            ['PRJ-01', 'Travaux de bitumage de pistes rurales — lot 1', 'ptf', 'AOI', 4_800_000_000, 'execution', 'Entreprise fictive Batir Nord', 62],
+            ['PRJ-01', 'Contrôle et surveillance des travaux', 'ptf', 'Consultants', 620_000_000, 'approbation', null, null],
+            ['PRJ-02', 'Équipement médical des centres de santé', 'ptf', 'AON', 2_150_000_000, 'evaluation', null, null],
+            ['PRJ-04', 'Fourniture et pose de mini-réseaux solaires', 'ptf', 'AOI', 7_900_000_000, 'publication', null, null],
+            ['PRJ-05', 'Pistes de collecte cacao — lot 2', 'nationale', 'AON', 1_380_000_000, 'execution', 'Entreprise fictive Agro-Routes', 38],
+            ['PRJ-06', 'Château d’eau et réseau de distribution', 'ptf', 'AOI', 3_600_000_000, 'notification', 'Groupement fictif Hydro-Sud', null],
+            ['PRJ-07', 'Développement de la plateforme de services numériques', 'ptf', 'Consultants', 1_900_000_000, 'dao', null, null],
+            ['PRJ-08', 'Réhabilitation du corridor — section 2', 'ptf', 'AOI', 9_200_000_000, 'execution', 'Entreprise fictive Grands Travaux', 18],
+            ['PRJ-14', 'Construction de trois ouvrages de franchissement', 'nationale', 'AON', 2_700_000_000, 'attribution', null, null],
+            ['PRJ-16', 'Pylônes et liaisons de couverture numérique', 'ptf', 'AOI', 4_100_000_000, 'ouverture', null, null],
         ];
         $created = [];
         foreach ($markets as $i => [$code, $title, $procedure, $method, $amount, $stage, $contractor, $physical]) {
@@ -63,10 +63,10 @@ class DemoP2Seeder extends Seeder
                 }
             }
             $created[] = Market::query()->create([
-                'project_id' => $projects[$code]->id, 'reference' => sprintf('MP-DEMO-%03d', $i + 1), 'title' => $title.' — démonstration',
+                'project_id' => $projects[$code]->id, 'reference' => sprintf('MP-%03d', $i + 1), 'title' => $title.'',
                 'procedure' => $procedure, 'method' => $method, 'estimated_xof' => $amount, 'contract_xof' => $contractor ? $amount * 0.97 : null,
                 'contractor' => $contractor ? $contractor.' — fictive' : null, 'stage' => $stage, 'planned' => $planned, 'actual' => $actual,
-                'physical_rate' => $physical, 'blockage' => $code === 'DEMO-PRJ-08' ? 'Défaillance de l’entreprise sur la section 2, mise en demeure — démonstration' : null, 'is_demo' => true,
+                'physical_rate' => $physical, 'blockage' => $code === 'PRJ-08' ? 'Défaillance de l’entreprise sur la section 2, mise en demeure' : null, 'is_demo' => true,
             ]);
         }
         foreach ($created as $i => $market) {
@@ -81,12 +81,12 @@ class DemoP2Seeder extends Seeder
         $checklist = fn (array $done) => collect(['Demande signée du coordonnateur', 'Copie de l’accord de financement', 'Marché approuvé', 'Liste quantitative des biens', 'Factures pro forma'])
             ->map(fn ($label, $k) => ['label' => $label, 'done' => in_array($k, $done, true)])->all();
         $exemptions = [
-            ['DEMO-PRJ-01', 0, 'douaniere', 'DGD', 410_000_000, 'approuve', -120, -78, [0, 1, 2, 3, 4]],
-            ['DEMO-PRJ-04', null, 'douaniere', 'DGD', 690_000_000, 'instruction', -52, null, [0, 1, 2, 3, 4]],
-            ['DEMO-PRJ-05', 4, 'fiscale', 'DGI', 120_000_000, 'instruction', -18, null, [0, 1, 2, 3, 4]],
-            ['DEMO-PRJ-06', 5, 'fiscale', 'MEFB', 260_000_000, 'constitution', null, null, [0, 1, 3]],
-            ['DEMO-PRJ-08', 7, 'douaniere', 'DGD', 830_000_000, 'rejete', -150, -96, [0, 1, 2, 3, 4]],
-            ['DEMO-PRJ-14', null, 'fiscale', 'DGI', 95_000_000, 'constitution', null, null, [0, 1, 2, 3]],
+            ['PRJ-01', 0, 'douaniere', 'DGD', 410_000_000, 'approuve', -120, -78, [0, 1, 2, 3, 4]],
+            ['PRJ-04', null, 'douaniere', 'DGD', 690_000_000, 'instruction', -52, null, [0, 1, 2, 3, 4]],
+            ['PRJ-05', 4, 'fiscale', 'DGI', 120_000_000, 'instruction', -18, null, [0, 1, 2, 3, 4]],
+            ['PRJ-06', 5, 'fiscale', 'MEFB', 260_000_000, 'constitution', null, null, [0, 1, 3]],
+            ['PRJ-08', 7, 'douaniere', 'DGD', 830_000_000, 'rejete', -150, -96, [0, 1, 2, 3, 4]],
+            ['PRJ-14', null, 'fiscale', 'DGI', 95_000_000, 'constitution', null, null, [0, 1, 2, 3]],
         ];
         foreach ($exemptions as $i => [$code, $market, $nature, $admin, $amount, $status, $sub, $dec, $done]) {
             if (! $projects->has($code)) {
@@ -94,12 +94,12 @@ class DemoP2Seeder extends Seeder
             }
             Exemption::query()->create([
                 'project_id' => $projects[$code]->id, 'market_id' => $market !== null && isset($created[$market]) ? $created[$market]->id : null,
-                'reference' => sprintf('EXO-DEMO-%03d', $i + 1), 'nature' => $nature, 'administration' => $admin, 'amount_xof' => $amount,
+                'reference' => sprintf('EXO-%d-%04d', now()->year, $i + 1), 'nature' => $nature, 'administration' => $admin, 'amount_xof' => $amount,
                 'checklist' => $checklist($done), 'status' => $status, 'submitted_on' => $sub === null ? null : $d($sub), 'decided_on' => $dec === null ? null : $d($dec),
                 'max_days' => $admin === 'DGD' ? 30 : 45, 'is_demo' => true,
             ]);
         }
-        foreach (['DEMO-PRJ-01', 'DEMO-PRJ-02', 'DEMO-PRJ-05', 'DEMO-PRJ-06', 'DEMO-PRJ-08', 'DEMO-PRJ-14', 'DEMO-PRJ-16'] as $p => $code) {
+        foreach (['PRJ-01', 'PRJ-02', 'PRJ-05', 'PRJ-06', 'PRJ-08', 'PRJ-14', 'PRJ-16'] as $p => $code) {
             if (! $projects->has($code)) {
                 continue;
             }
@@ -114,17 +114,17 @@ class DemoP2Seeder extends Seeder
         // ---------------------------------------------------------------- 8. Missions
         $team = collect(['chef.projet@dgf.demo', 'suivi@dgf.demo', 'sous.directeur@dgf.demo', 'assistant@dgf.demo'])->map(fn ($e) => $users[$e] ?? null)->filter();
         $missions = [
-            ['Supervision des travaux de pistes rurales', 'supervision', 'Korhogo', -60, -55, 6_500_000, 'realisee', ['DEMO-PRJ-01'], 7_100_000],
-            ['Revue à mi-parcours avec le partenaire', 'revue', 'Abidjan', -30, -28, 2_200_000, 'realisee', ['DEMO-PRJ-02', 'DEMO-PRJ-04'], 1_950_000],
-            ['Mission d’appui à l’UGP Électrification', 'appui', 'Bondoukou', 6, 10, 5_800_000, 'validee', ['DEMO-PRJ-04'], null],
-            ['Constat de terrain sur le corridor suspendu', 'terrain', 'Daloa', 14, 17, 4_300_000, 'soumise', ['DEMO-PRJ-08'], null],
-            ['Supervision des ouvrages de franchissement', 'supervision', 'Man', 25, 29, 6_100_000, 'planifiee', ['DEMO-PRJ-14'], null],
-            ['Visite des sites d’adduction d’eau', 'terrain', 'San-Pédro', -12, -9, 3_900_000, 'en_cours', ['DEMO-PRJ-06'], null],
+            ['Supervision des travaux de pistes rurales', 'supervision', 'Korhogo', -60, -55, 6_500_000, 'realisee', ['PRJ-01'], 7_100_000],
+            ['Revue à mi-parcours avec le partenaire', 'revue', 'Abidjan', -30, -28, 2_200_000, 'realisee', ['PRJ-02', 'PRJ-04'], 1_950_000],
+            ['Mission d’appui à l’UGP Électrification', 'appui', 'Bondoukou', 6, 10, 5_800_000, 'validee', ['PRJ-04'], null],
+            ['Constat de terrain sur le corridor suspendu', 'terrain', 'Daloa', 14, 17, 4_300_000, 'soumise', ['PRJ-08'], null],
+            ['Supervision des ouvrages de franchissement', 'supervision', 'Man', 25, 29, 6_100_000, 'planifiee', ['PRJ-14'], null],
+            ['Visite des sites d’adduction d’eau', 'terrain', 'San-Pédro', -12, -9, 3_900_000, 'en_cours', ['PRJ-06'], null],
         ];
         $seq = 0;
         foreach ($missions as $i => [$object, $kind, $place, $from, $to, $budget, $status, $codes, $cost]) {
             $mission = Mission::query()->create([
-                'object' => $object.' — démonstration', 'kind' => $kind, 'location' => $place, 'starts_on' => $d($from), 'ends_on' => $d($to), 'budget_xof' => $budget,
+                'object' => $object.'', 'kind' => $kind, 'location' => $place, 'starts_on' => $d($from), 'ends_on' => $d($to), 'budget_xof' => $budget,
                 'actual_cost_xof' => $cost, 'status' => $status, 'order_number' => $status === 'planifiee' ? null : sprintf('OM-%d-%04d', now()->year, ++$seq),
                 'requested_by' => $users['chef.projet@dgf.demo']->id ?? null, 'validated_by' => in_array($status, ['validee', 'en_cours', 'realisee'], true) ? ($users['directeur@dgf.demo']->id ?? null) : null,
                 'report' => $status === 'realisee' ? 'Rapport fictif : avancement conforme sur deux sites, retard de mobilisation sur le troisième. Trois recommandations formulées.' : null,
@@ -144,8 +144,8 @@ class DemoP2Seeder extends Seeder
         $meetings = [
             ['comite_pilotage', 'Comité de pilotage du portefeuille — semestre 2', -21, 'Salle du conseil DGF', null, 'cloturee'],
             ['revue_portefeuille', 'Revue trimestrielle du portefeuille — T3', -6, 'Salle DSEPPP', null, 'tenue'],
-            ['comite_technique', 'Comité technique — Électrification rurale', 4, 'Salle 2', 'DEMO-PRJ-04', 'convoquee'],
-            ['reunion', 'Réunion de suivi — corridor routier suspendu', 9, 'Salle DSEPPP', 'DEMO-PRJ-08', 'planifiee'],
+            ['comite_technique', 'Comité technique — Électrification rurale', 4, 'Salle 2', 'PRJ-04', 'convoquee'],
+            ['reunion', 'Réunion de suivi — corridor routier suspendu', 9, 'Salle DSEPPP', 'PRJ-08', 'planifiee'],
             ['journee_nationale', 'Journée nationale des projets — édition de démonstration', 40, 'Palais de la culture (fictif)', null, 'planifiee'],
         ];
         $people = [['Awa Koné', 'DSI'], ['Marie Bamba', 'DSEPPP'], ['Serge Yao', 'DSEPPP'], ['Fatou Diallo', 'DSEPPP'], ['Coordonnateur UGP fictif', 'UGP'], ['Représentant PTF fictif', 'Partenaire']];
@@ -158,7 +158,7 @@ class DemoP2Seeder extends Seeder
             ]);
             if ($days < 0) {
                 foreach ([['Plan d’accélération des décaissements du corridor', 'Chef de projet', 10, 'en_cours'], ['Relance de la DGBF sur la contrepartie', 'Sous-directeur', -3, 'a_faire'], ['Mise à jour du plan de passation', 'UGP', -15, 'realisee']] as [$label, $owner, $due, $st]) {
-                    $meeting->decisions()->create(['label' => $label.' — démonstration', 'responsible' => $owner, 'due_on' => $d($due), 'status' => $st]);
+                    $meeting->decisions()->create(['label' => $label.'', 'responsible' => $owner, 'due_on' => $d($due), 'status' => $st]);
                 }
                 foreach (array_slice($people, 0, 4 + $i) as $k => [$name, $org]) {
                     $meeting->attendances()->create(['name' => $name, 'organization' => $org, 'method' => $k % 2 ? 'qr' : 'compte', 'signed_at' => $meeting->starts_at->copy()->addMinutes(5 + $k)]);

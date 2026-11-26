@@ -2,7 +2,7 @@ import { CountUp } from '@/components/dgf/count-up';
 import { Btn, SelectInput } from '@/components/dgf/form';
 import { BFA, CIV, GHA, GIN, LBR, MLI } from '@/components/dgf/geo-ci';
 import { Kpi, Ring } from '@/components/dgf/kpi';
-import { DemoNotice, PageHead, StatusPill } from '@/components/dgf/registre';
+import { PageHead, StatusPill } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { LIFECYCLE, moneyShort, pct, statusLabel } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -136,8 +136,7 @@ export default function Cartography({ zones, projects }: Props) {
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
                 <PageHead
                     icon={MapIcon}
-                    eyebrow="Module 10 · Cartographie interactive"
-                    title="Répartition territoriale des investissements"
+                    title="Cartographie"
                     meta="Projets de votre périmètre par région d’intervention · molette pour zoomer, glisser pour se déplacer, cliquer une région pour l’explorer"
                     actions={
                         <>
@@ -146,7 +145,6 @@ export default function Cartography({ zones, projects }: Props) {
                         </>
                     }
                 />
-                <DemoNotice />
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <Kpi icon={Briefcase} tone="orange" label="Projets affichés" value={`${shown.length} / ${projects.length}`} note={activeFilters ? `${activeFilters} filtre(s) actif(s)` : 'tout le périmètre'} />

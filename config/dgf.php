@@ -17,7 +17,7 @@ return [
         'cloture' => 'Clôturé',
     ],
 
-    // Proposition de POC : le CDC liste les statuts et ne décrit que le verrou de clôture.
+    // Transition graph proposed to the DSEPPP (Q7): the specification lists the statuses and only the closure lock.
     'transitions' => [
         'en_maturation' => ['signe'],
         'signe' => ['en_vigueur'],
@@ -29,22 +29,54 @@ return [
         'cloture' => [],
     ],
 
-    'modules' => [
-        'administration' => ['label' => 'Administration', 'lot' => 'P1', 'url' => '/administration'],
-        'ged' => ['label' => 'Documents', 'lot' => 'P1', 'url' => '/documents'],
-        'courriers' => ['label' => 'Courriers', 'lot' => 'P1', 'url' => '/courriers'],
-        'projets' => ['label' => 'Projets', 'lot' => 'P1', 'url' => '/projets'],
-        'indicateurs' => ['label' => 'Indicateurs', 'lot' => 'P1', 'url' => '/indicateurs'],
-        'marches' => ['label' => 'Marchés et ANO', 'lot' => 'P2', 'url' => '/marches'],
-        'exonerations' => ['label' => 'Exonérations', 'lot' => 'P2', 'url' => '/exonerations'],
-        'missions' => ['label' => 'Missions', 'lot' => 'P2', 'url' => '/missions'],
-        'reunions' => ['label' => 'Réunions', 'lot' => 'P2', 'url' => '/reunions'],
-        'cartographie' => ['label' => 'Cartographie', 'lot' => 'P2', 'url' => '/cartographie'],
-        'rapports' => ['label' => 'Rapports', 'lot' => 'P3', 'url' => '/rapports'],
-        'presences' => ['label' => 'Présences', 'lot' => 'P3', 'url' => '/presences'],
-        'rh' => ['label' => 'Ressources humaines', 'lot' => 'P3', 'url' => '/rh'],
-        'logistique' => ['label' => 'Logistique', 'lot' => 'P3', 'url' => '/logistique'],
-        'informatique' => ['label' => 'Support informatique', 'lot' => 'P3', 'url' => '/informatique'],
+    // Menu. Owner decision of 26/11/2026: every project-related module of the specifications sits under « Projets », merged into
+    // five modules; each module shows its parts as tabs (`tabs`). No module number is shown (spec « Exécution et pilotage » § 1).
+    // `right` is the matrix module checked for the entry; `match` the URL prefixes that make the entry active.
+    'menu' => [
+        ['group' => 'Pilotage', 'items' => [
+            ['key' => 'dashboard', 'label' => 'Tableau de bord', 'url' => '/dashboard', 'right' => null],
+            ['key' => 'alertes', 'label' => 'Alertes', 'url' => '/alertes', 'right' => 'projets'],
+            ['key' => 'indicateurs', 'label' => 'Indicateurs', 'url' => '/indicateurs', 'right' => 'indicateurs'],
+            ['key' => 'cartographie', 'label' => 'Cartographie', 'url' => '/cartographie', 'right' => 'cartographie'],
+        ]],
+        ['group' => 'Projets', 'items' => [
+            ['key' => 'projets', 'label' => 'Portefeuille', 'url' => '/projets', 'right' => 'projets'],
+            ['key' => 'preparation', 'label' => 'Préparation et démarrage', 'url' => '/projets/preparation', 'right' => 'projets', 'match' => ['/projets/preparation']],
+            ['key' => 'financement', 'label' => 'Financement et dépense', 'url' => '/projets/financement', 'right' => 'projets', 'match' => ['/projets/financement', '/exonerations']],
+            ['key' => 'marches', 'label' => 'Marchés', 'url' => '/marches', 'right' => 'marches', 'match' => ['/marches', '/projets/marches']],
+            ['key' => 'echeances', 'label' => 'Échéances et clôture', 'url' => '/projets/echeances', 'right' => 'projets', 'match' => ['/projets/echeances']],
+        ]],
+        ['group' => 'Suivi des acteurs', 'items' => [
+            ['key' => 'recommandations', 'label' => 'Recommandations', 'url' => '/recommandations', 'right' => 'projets'],
+            ['key' => 'missions', 'label' => 'Missions', 'url' => '/missions', 'right' => 'missions'],
+            ['key' => 'reunions', 'label' => 'Réunions', 'url' => '/reunions', 'right' => 'reunions'],
+        ]],
+        ['group' => 'Outils', 'items' => [
+            ['key' => 'administration', 'label' => 'Administration', 'url' => '/administration', 'right' => 'administration'],
+            ['key' => 'ged', 'label' => 'Documents', 'url' => '/documents', 'right' => 'ged'],
+            ['key' => 'courriers', 'label' => 'Courriers', 'url' => '/courriers', 'right' => 'courriers'],
+        ]],
+    ],
+
+    // Tabs of the merged project modules: the parts of the specifications each one gathers.
+    'module_tabs' => [
+        'preparation' => [
+            ['label' => 'Maturité des projets', 'url' => '/projets/preparation'],
+            ['label' => 'Mise en vigueur et conditions préalables', 'url' => '/projets/preparation/mise-en-vigueur'],
+        ],
+        'financement' => [
+            ['label' => 'Circuit de la dépense', 'url' => '/projets/financement'],
+            ['label' => 'Contrepartie de l’État', 'url' => '/projets/financement/contrepartie'],
+            ['label' => 'Exonérations', 'url' => '/exonerations'],
+        ],
+        'marches' => [
+            ['label' => 'Passation des marchés et ANO', 'url' => '/marches'],
+            ['label' => 'Suivi de l’exécution', 'url' => '/projets/marches/execution'],
+        ],
+        'echeances' => [
+            ['label' => 'Échéances et prorogations', 'url' => '/projets/echeances'],
+            ['label' => 'Clôture et capitalisation', 'url' => '/projets/echeances/cloture'],
+        ],
     ],
 
     'roles' => [
@@ -59,27 +91,38 @@ return [
         'assistant' => ['name' => 'Assistant administratif', 'two_factor' => false],
         'ugp' => ['name' => 'Coordonnateur de projet (UGP)', 'two_factor' => false],
         'acteur_depense' => ['name' => 'Acteur de la dépense', 'two_factor' => false],
-        'dgmp' => ['name' => 'Acteur des marchés publics (DGMP)', 'two_factor' => false],
+        // CDC v2 § 4.1 and § 6.7: 2FA is mandatory for administration and validation profiles. DGMP validates national ANO, the PTF its own (§ 4.3).
+        'dgmp' => ['name' => 'Acteur des marchés publics (DGMP)', 'two_factor' => true],
         'ministere' => ['name' => 'Ministère technique / MPD', 'two_factor' => false],
-        'ptf' => ['name' => 'Partenaire technique et financier', 'two_factor' => false],
+        'ptf' => ['name' => 'Partenaire technique et financier', 'two_factor' => true],
     ],
 
-    // Matrice § 4.14. Les profils externes suivent le § 4.13, limités aux droits explicites.
+    // CDC v2 § 4.3: external contributors, limited to their project, assigned projects, sector or donor.
+    'external_roles' => ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf'],
+
+    // Matrix: CDC v2 § 4.4 (internal profiles, identical to v1 § 4.14). External profiles: rights read from the « Droits principaux » column of § 4.3.
     'matrix' => [
-        'admin' => ['administration' => 'CLMS', 'ged' => 'CLMS', 'courriers' => 'CLMS', 'projets' => 'CLMS', 'indicateurs' => 'CLMS', 'marches' => 'CLMS', 'exonerations' => 'CLMS', 'missions' => 'CLMS', 'reunions' => 'CLMS', 'cartographie' => 'CLMS', 'rapports' => 'CLMS', 'presences' => 'CLMS', 'rh' => 'CLMS', 'logistique' => 'CLMS', 'informatique' => 'CLMS'],
-        'dg' => ['administration' => 'L', 'ged' => 'L', 'courriers' => 'LV', 'projets' => 'L', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'LV', 'presences' => 'L', 'rh' => 'L', 'logistique' => 'L', 'informatique' => 'C'],
-        'directeur' => ['administration' => 'L', 'ged' => 'LV', 'courriers' => 'LV', 'projets' => 'LV', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'LV', 'presences' => 'L', 'rh' => 'LV', 'logistique' => 'LV', 'informatique' => 'C'],
-        'sous_directeur' => ['ged' => 'LV', 'courriers' => 'LMV', 'projets' => 'LMV', 'indicateurs' => 'L', 'marches' => 'LV', 'exonerations' => 'LV', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'CLMV', 'presences' => 'L', 'rh' => 'LV', 'logistique' => 'LV', 'informatique' => 'C'],
-        'chef_projet' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'L', 'marches' => 'CLM', 'exonerations' => 'CLM', 'missions' => 'CLM', 'reunions' => 'CLM', 'cartographie' => 'LM', 'rapports' => 'CLM', 'presences' => 'L', 'logistique' => 'C', 'informatique' => 'C'],
-        'suivi_evaluation' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'CLM', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'CLM', 'reunions' => 'CLM', 'cartographie' => 'LM', 'rapports' => 'CLM', 'presences' => 'CLM', 'logistique' => 'C', 'informatique' => 'C'],
-        'superviseur' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'L', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'CLM', 'presences' => 'L', 'logistique' => 'C', 'informatique' => 'C'],
-        'archiviste' => ['ged' => 'CLMS', 'courriers' => 'L', 'projets' => 'L', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'L', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'L', 'presences' => 'L', 'logistique' => 'C', 'informatique' => 'C'],
-        'assistant' => ['ged' => 'CLM', 'courriers' => 'CLM', 'projets' => 'L', 'indicateurs' => 'L', 'missions' => 'CLM', 'reunions' => 'CLM', 'rapports' => 'L', 'presences' => 'CLM', 'rh' => 'CLM', 'logistique' => 'CLM', 'informatique' => 'C'],
-        'ugp' => ['ged' => 'CLM', 'projets' => 'CLM'],
+        // Owner decision of 26/11/2026 (DT-21): only the platform administrator opens the Administration module; the CDC gave DG and Directeur « L ».
+        'admin' => ['administration' => 'CLMS', 'ged' => 'CLMS', 'courriers' => 'CLMS', 'projets' => 'CLMS', 'indicateurs' => 'CLMS', 'marches' => 'CLMS', 'exonerations' => 'CLMS', 'missions' => 'CLMS', 'reunions' => 'CLMS', 'cartographie' => 'CLMS', 'rapports' => 'CLMS', 'informatique' => 'CLMS'],
+        'dg' => ['ged' => 'L', 'courriers' => 'LV', 'projets' => 'L', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
+        // Owner decision of 26/11/2026 (DT-23): the DSEPPP creates projects and manages GED files (upload, edit, soft delete).
+        'directeur' => ['ged' => 'CLMSV', 'courriers' => 'LV', 'projets' => 'CLMV', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
+        'sous_directeur' => ['ged' => 'CLMSV', 'courriers' => 'LMV', 'projets' => 'CLMV', 'indicateurs' => 'L', 'marches' => 'LV', 'exonerations' => 'LV', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'CLMV', 'informatique' => 'C'],
+        'chef_projet' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'L', 'marches' => 'CLM', 'exonerations' => 'CLM', 'missions' => 'CLM', 'reunions' => 'CLM', 'cartographie' => 'LM', 'rapports' => 'CLM', 'informatique' => 'C'],
+        'suivi_evaluation' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'CLM', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'CLM', 'reunions' => 'CLM', 'cartographie' => 'LM', 'rapports' => 'CLM', 'informatique' => 'C'],
+        'superviseur' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'L', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'CLM', 'informatique' => 'C'],
+        'archiviste' => ['ged' => 'CLMS', 'courriers' => 'L', 'projets' => 'L', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'L', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'L', 'informatique' => 'C'],
+        'assistant' => ['ged' => 'CLM', 'courriers' => 'CLM', 'projets' => 'L', 'indicateurs' => 'L', 'missions' => 'CLM', 'reunions' => 'CLM', 'rapports' => 'L', 'informatique' => 'C'],
+        // UGP: project sheet, PTBA and execution, documents, initiation of exemption files.
+        // Courriers « CL »: owner decision of 24/11/2026, the UGP send their mail to the DGF through the platform (registered as incoming, see CorrespondenceController::store).
+        'ugp' => ['ged' => 'CLM', 'courriers' => 'CL', 'projets' => 'CLM', 'exonerations' => 'CL'],
+        // Expenditure actor: supporting documents; fills the expenditure circuit steps (checked by role in ExpenditureController).
         'acteur_depense' => ['ged' => 'L', 'projets' => 'L'],
-        'dgmp' => ['projets' => 'L'],
+        // DGMP: fills or validates procurement steps and national ANO.
+        'dgmp' => ['projets' => 'L', 'marches' => 'LMV'],
         'ministere' => ['projets' => 'L'],
-        'ptf' => ['ged' => 'L', 'projets' => 'L'],
+        // PTF: financed projects and reports; answers its ANO (checked in MarketController); follows recommendations.
+        'ptf' => ['ged' => 'L', 'projets' => 'L', 'marches' => 'L', 'missions' => 'L', 'rapports' => 'L'],
     ],
 
     'global_roles' => ['admin', 'dg', 'directeur', 'superviseur', 'archiviste', 'assistant'],
@@ -116,7 +159,6 @@ return [
         'digest' => 'Synthèse des alertes ouvertes.',
     ],
 
-    // Courriers (COU-01 à COU-14). Statuses, priorities and dispatch modes are descriptive; reminder lead is a parameter to confirm (Q-COU-01).
     'correspondence' => [
         'statuses' => ['enregistre' => 'Enregistré', 'impute' => 'Imputé', 'traite' => 'Traité', 'en_circuit' => 'En circuit de visa', 'valide' => 'Visé', 'rejete' => 'Rejeté', 'clos' => 'Envoyé / clos'],
         'priorities' => ['normale' => 'Normale', 'haute' => 'Haute', 'urgente' => 'Urgente'],

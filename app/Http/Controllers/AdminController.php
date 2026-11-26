@@ -6,11 +6,9 @@ use App\Models\AccessRequest;
 use App\Models\Announcement;
 use App\Models\AuditLog;
 use App\Models\ExchangeRate;
-use App\Models\JobRun;
 use App\Models\ReferentialItem;
 use App\Models\RoleAssignment;
 use App\Models\User;
-use App\Models\WorkflowDefinition;
 use App\Support\Audit;
 use App\Support\Totp;
 use Illuminate\Http\RedirectResponse;
@@ -27,20 +25,10 @@ class AdminController extends Controller
         return Inertia::render('administration/index', [
             'users' => User::query()->with('assignments')->orderBy('name')->get(),
             'roles' => config('dgf.roles'),
-            'requests' => AccessRequest::query()->latest()->get(),
             'referentials' => ReferentialItem::query()->orderBy('type')->orderBy('label')->get(),
             'types' => config('dgf.referential_types'),
             'rates' => ExchangeRate::query()->orderByDesc('effective_on')->get(),
             'announcement' => Announcement::query()->where('active', true)->latest()->first(),
-            'jobs' => JobRun::query()->latest()->limit(10)->get(),
-            'workflows' => WorkflowDefinition::query()->with('steps')->get(),
-            'interfaces' => [
-                ['name' => 'SIGOBE', 'status' => 'Non connecté'],
-                ['name' => 'SIGOMAP', 'status' => 'Non connecté'],
-                ['name' => 'Système de la dette', 'status' => 'Non connecté'],
-                ['name' => 'LDAP / Active Directory', 'status' => 'Non connecté'],
-                ['name' => 'SYGEPP', 'status' => 'Reprise non exécutée'],
-            ],
             'canManage' => \App\Support\Access::for(request()->user())->allows('administration', 'M'),
         ]);
     }
