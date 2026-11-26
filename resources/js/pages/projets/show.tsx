@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- shortcut: Inertia props are untyped here; add page prop types when this page is next reworked. */
 import { AlertCard } from '@/components/dgf/alert-card';
 import { type AttentionItem, type Level, LevelBadge } from '@/components/dgf/attention';
 import { Btn, Field, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
