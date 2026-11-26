@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- shortcut: Inertia props are untyped here; add page prop types when this page is next reworked. */
-import { AlertCard } from '@/components/dgf/alert-card';
+import { AlertCard, type AlertCardData } from '@/components/dgf/alert-card';
 import { type AttentionItem, type Level, LevelBadge } from '@/components/dgf/attention';
 import { Btn, Field, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
 import { Empty, ExecutionBar, PageHead, Section } from '@/components/dgf/registre';
@@ -69,17 +68,154 @@ type Summary = {
     highRisks: number;
     openRecommendations: number;
     attention: Level | null;
-    items: AttentionItem[];
+    items: (AttentionItem & Partial<Pick<AlertCardData, 'alertId' | 'module' | 'status' | 'remindedAt'>>)[];
     responsible: string | null;
     programme: string | null;
     ugp: string | null;
+};
+
+type Num = string | number;
+type Ref = { id: number; label: string };
+type Named = { name: string } | null;
+type Doc = { id: number; title: string; category: string | null; versions: { id: number }[] };
+type Condition = {
+    id: number;
+    category: string | null;
+    title: string;
+    responsible: string | null;
+    status: string;
+    due_on: string | null;
+    satisfied_on: string | null;
+};
+type Movement = {
+    id: number;
+    kind: string;
+    happened_on: string | null;
+    amount_original: Num;
+    currency_code: string;
+    rate: Num | null;
+    amount_xof: Num;
+};
+type Agreement = {
+    id: number;
+    reference: string;
+    is_counterpart: boolean;
+    payment_circuit: string | null;
+    currency_code: string;
+    amount_original: Num;
+    signed_on: string | null;
+    effective_on: string | null;
+    disbursement_deadline: string | null;
+    closing_on: string | null;
+    donor: Ref | null;
+    amendments: { amount_delta: Num }[];
+    disbursements: Movement[];
+    conditions: Condition[];
+};
+type Activity = {
+    id: number;
+    title: string;
+    responsible: string | null;
+    due_on: string | null;
+    forecast_amount: Num | null;
+    actual_amount: Num | null;
+    physical_rate: Num | null;
+};
+type Risk = {
+    id: number;
+    nature: string;
+    suspension_risk: boolean;
+    action: string | null;
+    severity: string;
+    responsible: string | null;
+    due_on: string | null;
+};
+type Recommendation = { id: number; label: string; source: string | null; responsible: string | null; status: string; due_on: string | null };
+type ClosureCheck = { id: number; component: string; responsible: string | null; checklist: { done: boolean }[] | null; validated_at: string | null };
+type Comment = { id: number; body: string; user: Named };
+type Project = {
+    id: number;
+    code: string;
+    title: string;
+    status: string;
+    description: string | null;
+    starts_on: string | null;
+    ends_on: string | null;
+    validated_at: string | null;
+    completion_document_id: number | null;
+    lessons: string | null;
+    ministry: Ref | null;
+    sector: Ref | null;
+    stakeholders: { id: number; name: string; role: string | null; organization: string | null; contact: string | null }[];
+    agreements: Agreement[];
+    ptbas: { id: number; year: number; activities: Activity[] }[];
+    logical_indicators: { id: number; name: string; target: Num | null; actual: Num | null }[];
+    recommendations: Recommendation[];
+    risks: Risk[];
+    closure_checks: ClosureCheck[];
+    documents: Doc[];
+    comments: Comment[];
+};
+type StatusRequest = {
+    id: number;
+    kind: string;
+    reason: string;
+    effective_on: string;
+    created_at: string;
+    decision: string | null;
+    decided_at: string | null;
+    decision_note: string | null;
+    requester: Named;
+    decider: Named;
+};
+type HistoryEntry = { id: number; action: string; created_at: string; after: { status?: string } | null; user: Named };
+type Market = {
+    id: number;
+    reference: string;
+    title: string;
+    stage: string;
+    physical_rate: Num | null;
+    no_objections: { answered_on: string | null }[];
+};
+type CounterpartMonth = { month: number; need_xof: Num; budgeted_xof: Num; mobilized_xof: Num };
+type ExpenditureFile = {
+    reference: string;
+    object: string;
+    amount: number;
+    status: string;
+    paidOn: string | null;
+    pending: { code: string; action: string; actor: string; target: number | null; elapsed: number; late: boolean } | null;
+};
+type Ptba = { year: number; planned: number; actual: number; financialRate: number | null; physical: number | null; weighted: boolean } | null;
+type Closure = { opensOn: string | null; remaining: string | null; rates: { financial: number; physical: number } };
+type Currency = { id: number; code: string; label: string };
+type Props = {
+    project: Project;
+    summary: Summary;
+    statuses: Record<string, string>;
+    transitions: string[];
+    canUpdate: boolean;
+    canValidate: boolean;
+    donors: Ref[];
+    currencies: Currency[];
+    categories: string[];
+    phases: Phase[];
+    missingFields: string[];
+    ptba: Ptba;
+    statusRequests: StatusRequest[];
+    history: HistoryEntry[];
+    markets: Market[];
+    counterpart: CounterpartMonth[];
+    expenditures: ExpenditureFile[];
+    canRequestStatus: boolean;
+    closure: Closure;
 };
 
 const clean = (s: string | null | undefined) => (s ?? 'Non renseigné').replace(/\s*[—(]\s*(démonstration|fictif)\)?\s*$/u, '');
 const late = (d: string | null | undefined) => !!d && new Date(d.slice(0, 10)) < new Date(new Date().toDateString());
 const monthsTo = (d: string | null) => (d ? (new Date(d).getTime() - Date.now()) / (30.44 * 86400000) : null);
 
-export default function ProjectShow(props: any) {
+export default function ProjectShow(props: Props) {
     const {
         project,
         summary,
@@ -101,7 +237,7 @@ export default function ProjectShow(props: any) {
         canRequestStatus,
         closure,
     } = props;
-    const s = summary as Summary;
+    const s = summary;
     const initial = (typeof window !== 'undefined' ? window.location.hash.slice(1) : '') as TabKey;
     const [tab, setTabState] = useState<TabKey>(TAB_KEYS.includes(initial) ? initial : 'synthese');
     const setTab = (key: TabKey) => {
@@ -110,9 +246,9 @@ export default function ProjectShow(props: any) {
     };
     const months = monthsTo(s.deadline);
     const deadlineTone = months === null ? '' : months > 12 ? 'text-dgf-green-ink' : months >= 6 ? 'text-dgf-orange-ink' : 'text-dgf-danger';
-    const lateRecos = project.recommendations.filter((r: any) => late(r.due_on) && !['realisee', 'abandonnee'].includes(r.status)).length;
+    const lateRecos = project.recommendations.filter((r) => late(r.due_on) && !['realisee', 'abandonnee'].includes(r.status)).length;
     const openRisks = project.risks.length;
-    const special = (statusRequests as any[]).find(
+    const special = statusRequests.find(
         (r) =>
             r.decision === 'validee' &&
             ['suspension', 'prorogation'].includes(r.kind) &&
@@ -234,15 +370,15 @@ export default function ProjectShow(props: any) {
                                 <AlertCard
                                     key={i}
                                     a={{
-                                        alertId: (item as any).alertId ?? null,
+                                        alertId: item.alertId ?? null,
                                         level: item.level,
                                         title: item.title,
                                         detail: item.detail,
                                         responsible: item.responsible,
                                         actionDue: item.date,
-                                        module: (item as any).module ?? null,
-                                        status: (item as any).status ?? undefined,
-                                        remindedAt: (item as any).remindedAt ?? null,
+                                        module: item.module ?? null,
+                                        status: item.status ?? undefined,
+                                        remindedAt: item.remindedAt ?? null,
                                     }}
                                 />
                             ))}
@@ -278,11 +414,9 @@ export default function ProjectShow(props: any) {
                                     <Item label="Unité de gestion">{clean(s.ugp)}</Item>
                                     <Item label="Chargé de portefeuille DSEPPP">{s.responsible ?? 'Non renseigné'}</Item>
                                     <Item label="Bailleurs">
-                                        {[
-                                            ...new Set(
-                                                project.agreements.filter((a: any) => !a.is_counterpart).map((a: any) => clean(a.donor?.label)),
-                                            ),
-                                        ].join(', ') || 'Non renseigné'}
+                                        {[...new Set(project.agreements.filter((a) => !a.is_counterpart).map((a) => clean(a.donor?.label)))].join(
+                                            ', ',
+                                        ) || 'Non renseigné'}
                                     </Item>
                                     <Item label="Période">
                                         {date(project.starts_on)} → {date(project.ends_on)}
@@ -290,7 +424,7 @@ export default function ProjectShow(props: any) {
                                 </dl>
                                 {project.stakeholders.length > 0 && (
                                     <ul className="border-dgf-rule mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3">
-                                        {project.stakeholders.map((p: any) => (
+                                        {project.stakeholders.map((p) => (
                                             <li key={p.id} className="text-sm">
                                                 <b className="break-words">{p.name}</b>
                                                 <span className="text-dgf-muted block text-xs break-words">
@@ -329,7 +463,7 @@ export default function ProjectShow(props: any) {
                                     <Empty>Aucune opération enregistrée.</Empty>
                                 ) : (
                                     <ul className="divide-dgf-rule -my-1 divide-y text-sm">
-                                        {statusRequests.map((r: any) => (
+                                        {statusRequests.map((r) => (
                                             <li key={`r${r.id}`} className="py-2">
                                                 <b>{requestKinds[r.kind]}</b> déclarée par {r.requester?.name ?? 'non renseigné'} le{' '}
                                                 {date(r.created_at)} : {r.reason}
@@ -340,7 +474,7 @@ export default function ProjectShow(props: any) {
                                                 </span>
                                             </li>
                                         ))}
-                                        {history.map((h: any) => (
+                                        {history.map((h) => (
                                             <li key={h.id} className="py-2">
                                                 {HISTORY[h.action] ?? h.action}
                                                 {h.after?.status && ` : ${statuses[h.after.status] ?? h.after.status}`}
@@ -370,7 +504,7 @@ export default function ProjectShow(props: any) {
                         <>
                             <Section title="Activités du PTBA" aside={ptba ? `exécution physique ${pct(ptba.physical)}` : undefined}>
                                 {project.ptbas.length === 0 && <Empty>Non renseigné : PTBA {new Date().getFullYear()} non saisi.</Empty>}
-                                {project.ptbas.map((p: any) => (
+                                {project.ptbas.map((p) => (
                                     <div key={p.id} className="mb-4 overflow-x-auto last:mb-0">
                                         <p className="mb-2 text-sm font-semibold">PTBA {p.year}</p>
                                         <table className="w-full min-w-[640px] text-sm">
@@ -385,7 +519,7 @@ export default function ProjectShow(props: any) {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-dgf-rule divide-y">
-                                                {p.activities.map((a: any) => (
+                                                {p.activities.map((a) => (
                                                     <tr key={a.id}>
                                                         <td className="py-1.5 pr-3 break-words">{a.title}</td>
                                                         <td className="text-dgf-muted py-1.5 pr-3 text-xs">{a.responsible ?? 'Non renseigné'}</td>
@@ -428,8 +562,8 @@ export default function ProjectShow(props: any) {
                                     <Empty>Aucun marché saisi.</Empty>
                                 ) : (
                                     <ul className="divide-dgf-rule -my-1 divide-y text-sm">
-                                        {markets.map((m: any) => {
-                                            const pending = m.no_objections.filter((a: any) => !a.answered_on);
+                                        {markets.map((m) => {
+                                            const pending = m.no_objections.filter((a) => !a.answered_on);
                                             return (
                                                 <li key={m.id} className="grid gap-1 py-2.5 md:grid-cols-[minmax(0,1fr)_12rem_14rem]">
                                                     <span className="min-w-0">
@@ -464,7 +598,7 @@ export default function ProjectShow(props: any) {
                             <Section title="Documents du projet" aside="versions conservées">
                                 {project.documents.length === 0 && <Empty>Aucun document.</Empty>}
                                 <ul className="divide-dgf-rule -my-1 divide-y">
-                                    {project.documents.map((d: any) => {
+                                    {project.documents.map((d) => {
                                         const version = d.versions.at(-1);
                                         return (
                                             <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
@@ -539,7 +673,7 @@ export default function ProjectShow(props: any) {
                                 </Empty>
                             ) : (
                                 <ul className="grid gap-3 md:grid-cols-3">
-                                    {project.closure_checks.map((c: any) => {
+                                    {project.closure_checks.map((c) => {
                                         const list = c.checklist ?? [];
                                         return (
                                             <li
@@ -551,7 +685,7 @@ export default function ProjectShow(props: any) {
                                             >
                                                 <b>{components[c.component] ?? c.component}</b>
                                                 <span className="text-dgf-muted block text-xs">
-                                                    {c.responsible ?? 'Responsable non renseigné'} · {list.filter((i: any) => i.done).length} /{' '}
+                                                    {c.responsible ?? 'Responsable non renseigné'} · {list.filter((i) => i.done).length} /{' '}
                                                     {list.length}
                                                 </span>
                                                 <span className="mt-2 block text-xs font-semibold">
@@ -578,7 +712,7 @@ export default function ProjectShow(props: any) {
                                         defaultValue={project.completion_document_id ?? ''}
                                     >
                                         <option value="">Rapport d’achèvement</option>
-                                        {project.documents.map((d: any) => (
+                                        {project.documents.map((d) => (
                                             <option key={d.id} value={d.id}>
                                                 {d.title}
                                             </option>
@@ -609,7 +743,7 @@ const HISTORY: Record<string, string> = {
 };
 
 /** Lifecycle phases in full with their key date; current in solid orange, past in green, future in grey (01 § 4.2). */
-function Lifecycle({ phases, status, special }: { phases: Phase[]; status: string; special: any }) {
+function Lifecycle({ phases, status, special }: { phases: Phase[]; status: string; special: StatusRequest | undefined }) {
     const current = phases.find((p) => p.state === 'en_cours');
     return (
         <section className="dgf-panel p-5" aria-label="Cycle de vie">
@@ -657,10 +791,24 @@ function Lifecycle({ phases, status, special }: { phases: Phase[]; status: strin
 }
 
 /** Validation and status: no free status change for a suspension or a prorogation, they are declared then validated (01 § 4.3). */
-function StatusBlock({ project, transitions, statuses, canUpdate, canValidate, canRequest }: any) {
+function StatusBlock({
+    project,
+    transitions,
+    statuses,
+    canUpdate,
+    canValidate,
+    canRequest,
+}: {
+    project: Project;
+    transitions: string[];
+    statuses: Record<string, string>;
+    canUpdate: boolean;
+    canValidate: boolean;
+    canRequest: boolean;
+}) {
     const [kind, setKind] = useState<string | null>(null);
     const form = useForm({ kind: '', reason: '', effective_on: new Date().toISOString().slice(0, 10), new_deadline: '', document_id: '' });
-    const plain = (transitions as string[]).filter((t) => !['suspendu', 'proroge'].includes(t));
+    const plain = transitions.filter((t) => !['suspendu', 'proroge'].includes(t));
     return (
         <Section title="Statut et validation">
             {project.validated_at ? (
@@ -751,7 +899,7 @@ function StatusBlock({ project, transitions, statuses, canUpdate, canValidate, c
                         {(id) => (
                             <SelectInput id={id} value={form.data.document_id} onChange={(e) => form.setData('document_id', e.target.value)}>
                                 <option value="">Choisir un document</option>
-                                {project.documents.map((d: any) => (
+                                {project.documents.map((d) => (
                                     <option key={d.id} value={d.id}>
                                         {d.title}
                                     </option>
@@ -781,10 +929,24 @@ function StatusBlock({ project, transitions, statuses, canUpdate, canValidate, c
 type FinTab = 'conventions' | 'conditions' | 'mouvements' | 'contrepartie';
 
 /** Financing tab with its four sub-tabs (01 § 5.4). */
-function Financing({ project, canUpdate, donors, currencies, counterpart, expenditures }: any) {
+function Financing({
+    project,
+    canUpdate,
+    donors,
+    currencies,
+    counterpart,
+    expenditures,
+}: {
+    project: Project;
+    canUpdate: boolean;
+    donors: Ref[];
+    currencies: Currency[];
+    counterpart: CounterpartMonth[];
+    expenditures: ExpenditureFile[];
+}) {
     const [sub, setSub] = useState<FinTab>('conventions');
-    const conditions = project.agreements.flatMap((a: any) => a.conditions.map((c: any) => ({ ...c, agreement: a.reference })));
-    const satisfied = conditions.filter((c: any) => ['satisfaite', 'levee', 'non_applicable'].includes(c.status)).length;
+    const conditions = project.agreements.flatMap((a) => a.conditions.map((c) => ({ ...c, agreement: a.reference })));
+    const satisfied = conditions.filter((c) => ['satisfaite', 'levee', 'non_applicable'].includes(c.status)).length;
     return (
         <>
             <div role="tablist" aria-label="Sous-onglets du financement" className="border-dgf-line flex gap-1 overflow-x-auto border-b">
@@ -815,11 +977,11 @@ function Financing({ project, canUpdate, donors, currencies, counterpart, expend
             {sub === 'conventions' && (
                 <Section title="Conventions de financement">
                     <ul className="divide-dgf-rule -my-1 divide-y">
-                        {project.agreements.map((a: any) => {
-                            const ceiling = Number(a.amount_original) + a.amendments.reduce((n: number, x: any) => n + Number(x.amount_delta), 0);
+                        {project.agreements.map((a) => {
+                            const ceiling = Number(a.amount_original) + a.amendments.reduce((n: number, x) => n + Number(x.amount_delta), 0);
                             const out = a.disbursements
-                                .filter((d: any) => d.kind === 'disbursement')
-                                .reduce((n: number, d: any) => n + Number(d.amount_original), 0);
+                                .filter((d) => d.kind === 'disbursement')
+                                .reduce((n: number, d) => n + Number(d.amount_original), 0);
                             return (
                                 <li
                                     key={a.id}
@@ -882,7 +1044,7 @@ function Financing({ project, canUpdate, donors, currencies, counterpart, expend
                         <p className="text-dgf-muted mt-3 text-sm">Les six conditions sont créées à la saisie de la date de signature.</p>
                     ) : (
                         <ul className="divide-dgf-rule mt-3 divide-y">
-                            {conditions.map((c: any) => (
+                            {conditions.map((c) => (
                                 <li key={c.id} className="grid gap-1 py-2.5 text-sm md:grid-cols-[minmax(0,1fr)_12rem_12rem]">
                                     <span>
                                         {c.category && <b>{c.category}. </b>}
@@ -909,7 +1071,7 @@ function Financing({ project, canUpdate, donors, currencies, counterpart, expend
 
             {sub === 'mouvements' && (
                 <>
-                    {project.agreements.map((a: any) => (
+                    {project.agreements.map((a) => (
                         <Section key={a.id} title={`${a.reference} · ${clean(a.donor?.label)}`}>
                             <Movements rows={a.disbursements} />
                             {canUpdate && (
@@ -932,7 +1094,7 @@ function Financing({ project, canUpdate, donors, currencies, counterpart, expend
                             <Empty>Aucun dossier de dépense.</Empty>
                         ) : (
                             <ul className="divide-dgf-rule -my-1 divide-y text-sm">
-                                {expenditures.map((f: any) => (
+                                {expenditures.map((f) => (
                                     <li key={f.reference} className="flex flex-wrap justify-between gap-2 py-2">
                                         <span>
                                             <b>{f.reference}</b> · {f.object} · {moneyShort(f.amount)} FCFA
@@ -942,7 +1104,7 @@ function Financing({ project, canUpdate, donors, currencies, counterpart, expend
                                                 ? `Payé le ${date(f.paidOn)}`
                                                 : f.status === 'rejete'
                                                   ? 'Rejeté'
-                                                  : `Étape ${f.pending.code} · ${f.pending.actor} · ${f.pending.elapsed} j${f.pending.target ? ` / ${f.pending.target} j` : ''}`}
+                                                  : `Étape ${f.pending?.code} · ${f.pending?.actor} · ${f.pending?.elapsed} j${f.pending?.target ? ` / ${f.pending?.target} j` : ''}`}
                                         </span>
                                     </li>
                                 ))}
@@ -975,7 +1137,7 @@ function Financing({ project, canUpdate, donors, currencies, counterpart, expend
                                 </tr>
                             </thead>
                             <tbody className="divide-dgf-rule divide-y">
-                                {counterpart.map((m: any) => {
+                                {counterpart.map((m) => {
                                     const gap = Number(m.need_xof) - Number(m.budgeted_xof);
                                     return (
                                         <tr key={m.month}>
@@ -1135,7 +1297,7 @@ function AmendmentForm({ agreementId }: { agreementId: number }) {
     );
 }
 
-function AgreementForm({ projectId, donors, currencies }: any) {
+function AgreementForm({ projectId, donors, currencies }: { projectId: number; donors: Ref[]; currencies: Currency[] }) {
     const form = useForm({ donor_id: '', reference: '', currency_code: 'XOF', amount_original: '', financing_type: 'pret', is_counterpart: false });
     return (
         <form
@@ -1152,7 +1314,7 @@ function AgreementForm({ projectId, donors, currencies }: any) {
                 aria-label="Bailleur"
             >
                 <option value="">Bailleur</option>
-                {donors.map((donor: any) => (
+                {donors.map((donor) => (
                     <option key={donor.id} value={donor.id}>
                         {donor.label}
                     </option>
@@ -1170,7 +1332,7 @@ function AgreementForm({ projectId, donors, currencies }: any) {
                 onChange={(event) => form.setData('currency_code', event.target.value)}
                 aria-label="Devise"
             >
-                {currencies.map((item: any) => (
+                {currencies.map((item) => (
                     <option key={item.code} value={item.code}>
                         {item.code}
                     </option>
@@ -1221,7 +1383,7 @@ function ActivityForm({ projectId }: { projectId: number }) {
     );
 }
 
-function DocumentForm({ projectId, categories }: any) {
+function DocumentForm({ projectId, categories }: { projectId: number; categories: string[] }) {
     const form = useForm({ project_id: projectId, category: categories[0], title: '', files: [] as File[] });
     return (
         <form
@@ -1255,13 +1417,13 @@ function DocumentForm({ projectId, categories }: any) {
     );
 }
 
-function LogicalFramework({ project, canUpdate }: any) {
+function LogicalFramework({ project, canUpdate }: { project: Project; canUpdate: boolean }) {
     const logical = useForm({ name: '', target: '', actual: '' });
     return (
         <Section title="Cadre logique">
             {project.logical_indicators.length === 0 && <Empty>Aucun indicateur de cadre logique.</Empty>}
             <ul className="divide-dgf-rule -my-1 divide-y">
-                {project.logical_indicators.map((item: any) => (
+                {project.logical_indicators.map((item) => (
                     <li key={item.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
                         <span className="min-w-0 break-words">{item.name}</span>
                         <span className="dgf-num text-dgf-muted">
@@ -1293,7 +1455,7 @@ function LogicalFramework({ project, canUpdate }: any) {
     );
 }
 
-function RisksAndRecommendations({ project, canUpdate }: any) {
+function RisksAndRecommendations({ project, canUpdate }: { project: Project; canUpdate: boolean }) {
     const risk = useForm({ nature: '', severity: 'moyenne', suspension_risk: false });
     const recommendation = useForm({ source: 'DSEPPP', label: '', status: 'non_demarree' });
     return (
@@ -1301,7 +1463,7 @@ function RisksAndRecommendations({ project, canUpdate }: any) {
             <Section title="Risques">
                 {project.risks.length === 0 && <Empty>Aucun risque enregistré.</Empty>}
                 <ul className="divide-dgf-rule -my-1 divide-y">
-                    {project.risks.map((item: any) => (
+                    {project.risks.map((item) => (
                         <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
                             <span className="min-w-0 break-words">
                                 <b>{item.nature}</b>
@@ -1341,7 +1503,7 @@ function RisksAndRecommendations({ project, canUpdate }: any) {
             <Section title="Recommandations">
                 {project.recommendations.length === 0 && <Empty>Aucune recommandation.</Empty>}
                 <ul className="divide-dgf-rule -my-1 divide-y">
-                    {project.recommendations.map((item: any) => {
+                    {project.recommendations.map((item) => {
                         const overdue = late(item.due_on) && item.status !== 'realisee';
                         return (
                             <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
@@ -1385,13 +1547,13 @@ function RisksAndRecommendations({ project, canUpdate }: any) {
     );
 }
 
-function Comments({ comments, type, id }: any) {
+function Comments({ comments, type, id }: { comments: Comment[]; type: string; id: number }) {
     const form = useForm({ commentable_type: type, commentable_id: id, body: '' });
     return (
         <Section title="Commentaires">
             {comments.length === 0 && <Empty>Aucun commentaire.</Empty>}
             <ul className="grid gap-2">
-                {comments.map((comment: any) => (
+                {comments.map((comment) => (
                     <li key={comment.id} className="text-sm break-words">
                         <strong>{comment.user?.name}</strong> — {comment.body}
                     </li>
@@ -1419,7 +1581,7 @@ function Comments({ comments, type, id }: any) {
 }
 
 /** Latest movements first; the full history stays one click away. */
-function Movements({ rows }: { rows: any[] }) {
+function Movements({ rows }: { rows: Movement[] }) {
     const [all, setAll] = useState(false);
     if (rows.length === 0) return <p className="text-dgf-muted mt-4 text-sm">Aucun engagement ni décaissement.</p>;
     const sorted = [...rows].sort((a, b) => String(b.happened_on).localeCompare(String(a.happened_on)));
