@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 // French figures: « 1 234 », « 444,7 », « 31,2 » (groups separated by space, nbsp or narrow nbsp).
-const NUMBER = /\d{1,3}(?:[\s  ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
+const NUMBER = /\d{1,3}(?:\s\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
 
 type Part = { text: string } | { value: number; decimals: number; grouped: boolean };
 
@@ -12,7 +12,7 @@ function parse(text: string): Part[] {
         if (m.index! > last) parts.push({ text: text.slice(last, m.index) });
         const raw = m[0];
         const decimals = raw.includes(',') ? raw.split(',')[1].length : 0;
-        parts.push({ value: Number(raw.replace(/[\s  ]/g, '').replace(',', '.')), decimals, grouped: /[\s  ]/.test(raw) || raw.replace(/,.*/, '').length > 4 });
+        parts.push({ value: Number(raw.replace(/\s/g, '').replace(',', '.')), decimals, grouped: /\s/.test(raw) || raw.replace(/,.*/, '').length > 4 });
         last = m.index! + raw.length;
     }
     if (last < text.length) parts.push({ text: text.slice(last) });
