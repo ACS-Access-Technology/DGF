@@ -19,6 +19,7 @@ use App\Models\Stakeholder;
 use App\Services\Attention;
 use App\Services\Ged;
 use App\Services\Portfolio;
+use App\Services\ProjectImport;
 use App\Services\ProjectRules;
 use App\Services\Rates;
 use App\Support\Access;
@@ -227,7 +228,7 @@ class ProjectController extends Controller
     public function storeAgreement(Request $request, Project $project): RedirectResponse
     {
         $this->guardEdit($request, $project);
-        $this->createAgreement($project, $request->validate($this->agreementRules()));
+        $this->createAgreement($project, $request->validate(ProjectRules::agreementRules()));
         Audit::write('agreement.create', $project);
 
         return back();
@@ -275,6 +276,27 @@ class ProjectController extends Controller
         return back();
     }
 
+    /** Creates project sheets from a CSV file (template below); each line goes through the form's rules. */
+    public function importProjects(Request $request): RedirectResponse
+    {
+        abort_unless(Access::for($request->user())->allows('projets', 'C'), 403);
+        $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:2048']]);
+
+        return back()->with('import', ProjectImport::run($request->file('file')->getRealPath()));
+    }
+
+    public function importTemplate(Request $request): StreamedResponse
+    {
+        abort_unless(Access::for($request->user())->allows('projets', 'C'), 403);
+
+        return response()->streamDownload(function () {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\u{FEFF}");
+            fputcsv($out, array_values(ProjectImport::COLUMNS), ';');
+            fclose($out);
+        }, 'modele-import-projets.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     public function importDisbursements(Request $request): RedirectResponse
     {
         abort_unless(Access::for($request->user())->allows('projets', 'M'), 403);
@@ -313,7 +335,7 @@ class ProjectController extends Controller
         }
         fclose($handle);
 
-        return back()->with('import_errors', $errors);
+        return back()->with('import', ['created' => [], 'errors' => $errors]);
     }
 
     public function storeActivity(Request $request, Project $project): RedirectResponse
@@ -452,50 +474,7 @@ class ProjectController extends Controller
         $request->merge(collect($request->only(['programme_id', 'ugp_id', 'sector_id', 'responsible_user_id']))
             ->map(fn ($value) => $value === '' ? null : $value)
             ->all());
-        return $request->validate([
-            'code' => [$withAgreement ? 'required' : 'prohibited', 'string', 'max:40', 'unique:projects,code'],
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'objectives' => ['nullable', 'string'],
-            'programme_id' => ['nullable', 'exists:programmes,id'],
-            'ministry_id' => ['required', 'exists:referential_items,id'],
-            'ugp_id' => ['nullable', 'exists:referential_items,id'],
-            'sector_id' => ['nullable', 'exists:referential_items,id'],
-            'total_cost_xof' => ['nullable', 'numeric'],
-            'starts_on' => ['nullable', 'date'],
-            'ends_on' => ['nullable', 'date'],
-            'responsible_user_id' => ['nullable', 'exists:users,id'],
-            'priority' => ['nullable', 'string'],
-            'agreement' => [$withAgreement ? 'required' : 'prohibited', 'array'],
-            ...($withAgreement ? $this->prefixedAgreementRules() : []),
-        ]);
-    }
-
-    private function prefixedAgreementRules(): array
-    {
-        $rules = [];
-        foreach ($this->agreementRules() as $key => $rule) {
-            $rules['agreement.'.$key] = $rule;
-        }
-
-        return $rules;
-    }
-
-    private function agreementRules(): array
-    {
-        return [
-            'donor_id' => ['required', 'exists:referential_items,id'],
-            'reference' => ['required', 'string'],
-            'financing_type' => ['nullable', 'string'],
-            'currency_code' => ['required', 'string', 'size:3'],
-            'amount_original' => ['required', 'numeric', 'gt:0'],
-            'signed_on' => ['nullable', 'date'],
-            'effective_on' => ['nullable', 'date'],
-            'disbursement_deadline' => ['nullable', 'date'],
-            'closing_on' => ['nullable', 'date'],
-            'financial_conditions' => ['nullable', 'string'],
-            'is_counterpart' => ['boolean'],
-        ];
+        return $request->validate(ProjectRules::sheetRules($withAgreement));
     }
 
     private function createAgreement(Project $project, array $data): FinancingAgreement

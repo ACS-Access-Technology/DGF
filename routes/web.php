@@ -38,6 +38,8 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
     Route::middleware('module:projets,L')->group(function () {
         Route::get('projets', [ProjectController::class, 'index'])->name('projects.index');
         Route::get('projets/creer', [ProjectController::class, 'create'])->name('projects.create');
+        Route::get('projets/import/modele', [ProjectController::class, 'importTemplate'])->name('projects.import.template');
+        Route::post('projets/import', [ProjectController::class, 'importProjects'])->name('projects.import');
         // Merged project modules (declared before projets/{project} so the segment is not read as a project id).
         Route::get('projets/preparation', [ProjectModuleController::class, 'maturity'])->name('modules.maturity');
         Route::get('projets/preparation/mise-en-vigueur', [ProjectModuleController::class, 'entryIntoForce'])->name('modules.entry');

@@ -57,7 +57,8 @@ class DashboardController extends Controller
             'totals' => $totals,
             'monthly' => $this->monthly($projects, now()),
             'deadlines' => $this->deadlines($projects),
-            'alertCount' => Alert::query()->where('status', 'nouvelle')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->count(),
+            // same definition as the menu badge (HandleInertiaRequests::alertCounts): open = new or acknowledged
+            'alertCount' => Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->count(),
             'portfolio' => $rows->sortBy('code')->map(fn ($r) => collect($r)->except(['items', 'zones', 'donors'])->all())->values(),
         ]);
     }

@@ -54,6 +54,7 @@ const delayTone = (e: Exemption) => (!exceeded(e) ? 'bg-dgf-green' : e.decided_o
 export default function Exemptions({ exemptions, delays, year, counterpart, can }: Props) {
     const errors = usePage().props.errors as Record<string, string>;
     const need = counterpart.reduce((a, c) => a + c.need, 0);
+    const budgeted = counterpart.reduce((a, c) => a + c.budgeted, 0);
     const mobilized = counterpart.reduce((a, c) => a + c.mobilized, 0);
 
     return (
@@ -80,11 +81,12 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                 <StatTile icon={Wallet} label={`Besoins de contrepartie ${year}`} value={moneyShort(need)} note="FCFA, issus des PTBA" tone="ink" />
                 <StatTile
                     icon={Landmark}
-                    label="Contrepartie mobilisée"
-                    value={need ? pct((mobilized / need) * 100) : '—'}
+                    // taux de mobilisation = mobilisé ÷ inscrit (02 § 2.2), as on the counterpart tab
+                    label="Taux de mobilisation"
+                    value={budgeted ? pct((mobilized / budgeted) * 100) : 'Non calculable'}
                     note={
                         <Link href="/exonerations/contrepartie" className="dgf-link">
-                            {moneyShort(mobilized)} FCFA · détail
+                            {moneyShort(mobilized)} mobilisés sur {moneyShort(budgeted)} inscrits · détail
                         </Link>
                     }
                     tone="green"

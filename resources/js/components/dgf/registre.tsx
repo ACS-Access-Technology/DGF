@@ -24,43 +24,58 @@ export function PageHead({
     icon?: LucideIcon;
 }) {
     return (
-        <div className="dgf-hero relative overflow-hidden rounded-3xl text-[#273142] shadow-[0_18px_36px_-26px_rgba(201,104,30,0.8)]">
-            <HeroBackdrop />
-            <div className="relative flex flex-col gap-3 px-6 pt-5 pb-10 md:flex-row md:items-end md:justify-between md:px-7">
-                <div className="flex min-w-0 items-start gap-4">
-                    {Icon && (
-                        <span
-                            aria-hidden
-                            className="mt-1 hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-white/55 text-[#273142] shadow-sm ring-1 ring-white/60 sm:flex"
-                        >
-                            <Icon className="size-6" />
-                        </span>
-                    )}
-                    <div className="min-w-0">
-                        {eyebrow && (
-                            <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#27865B] px-3 py-1 text-[0.68rem] font-semibold tracking-[0.08em] break-words text-white uppercase">
-                                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-white" />
-                                {eyebrow}
-                            </p>
+        <>
+            <div className="dgf-hero relative overflow-hidden rounded-3xl text-[#273142] shadow-[0_18px_36px_-26px_rgba(201,104,30,0.8)]">
+                <HeroBackdrop />
+                <div className="relative flex flex-col gap-3 px-6 pt-5 pb-10 md:flex-row md:items-end md:justify-between md:px-7">
+                    <div className="flex min-w-0 items-start gap-4">
+                        {Icon && (
+                            <span
+                                aria-hidden
+                                className="mt-1 hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-white/55 text-[#273142] shadow-sm ring-1 ring-white/60 sm:flex"
+                            >
+                                <Icon className="size-6" />
+                            </span>
                         )}
-                        <h1 className="mt-2 font-serif text-[1.75rem] leading-tight font-bold tracking-tight break-words md:text-[2rem]">{title}</h1>
-                        {meta && <div className="mt-1 text-sm font-medium break-words text-[#273142]">{meta}</div>}
+                        <div className="min-w-0">
+                            {eyebrow && (
+                                <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#27865B] px-3 py-1 text-[0.68rem] font-semibold tracking-[0.08em] break-words text-white uppercase">
+                                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-white" />
+                                    {eyebrow}
+                                </p>
+                            )}
+                            <h1 className="mt-2 font-serif text-[1.75rem] leading-tight font-bold tracking-tight break-words md:text-[2rem]">
+                                {title}
+                            </h1>
+                            {meta && <div className="mt-1 text-sm font-medium break-words text-[#273142]">{meta}</div>}
+                        </div>
                     </div>
                 </div>
-                {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+                {/* green ground with a white thread */}
+                <svg
+                    viewBox="0 0 1200 40"
+                    preserveAspectRatio="none"
+                    className="absolute inset-x-0 bottom-0 h-6 w-full"
+                    aria-hidden
+                    focusable="false"
+                >
+                    <path d="M0 18 C 200 0, 420 36, 640 20 S 1000 2, 1200 16 V40 H0 Z" fill="#3E9A6E" />
+                    <path
+                        d="M0 12 C 200 -6, 420 30, 640 14 S 1000 -4, 1200 10"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeWidth="2.5"
+                        vectorEffect="non-scaling-stroke"
+                    />
+                </svg>
             </div>
-            {/* green ground with a white thread */}
-            <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-6 w-full" aria-hidden focusable="false">
-                <path d="M0 18 C 200 0, 420 36, 640 20 S 1000 2, 1200 16 V40 H0 Z" fill="#3E9A6E" />
-                <path
-                    d="M0 12 C 200 -6, 420 30, 640 14 S 1000 -4, 1200 10"
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="2.5"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
-        </div>
+            {/* Actions sit under the band, right-aligned, never inside it (owner request of 26/11/2026); white controls get an outline on the white page. */}
+            {actions && (
+                <div className="-mt-1 flex flex-wrap items-center justify-end gap-2 [&>a]:ring-1 [&>a]:ring-[#E8E7E3] dark:[&>a]:ring-white/15 [&>label]:ring-1 [&>label]:ring-[#E8E7E3] dark:[&>label]:ring-white/15">
+                    {actions}
+                </div>
+            )}
+        </>
     );
 }
 

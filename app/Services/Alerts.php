@@ -64,6 +64,7 @@ class Alerts
         foreach ($projects as $project) {
             self::projectRules($project, $today);
         }
+        self::maturityRules($projects, $today);
         self::procurementRules($today);
         self::exemptionRules($today);
         self::counterpartRules($today);
@@ -188,6 +189,29 @@ class Alerts
         }
     }
 
+    /**
+     * A14 (specifications 01, alert catalogue): a study older than [P] 3 years on a project not yet signed. Haute, technical ministry.
+     * Dates come from the maturity check-list (studies APS, APD, DAO and the EIES).
+     */
+    private static function maturityRules($projects, Carbon $today): void
+    {
+        $maxAge = Parameter::number('etude_anciennete_ans');
+        if (! $maxAge) {
+            return;
+        }
+        $studies = ['aps' => 'APS', 'apd' => 'APD', 'dao' => 'DAO', 'eies' => 'EIES'];
+        foreach ($projects->where('status', 'en_maturation') as $project) {
+            foreach ($studies as $key => $label) {
+                $date = $project->maturity[$key]['date'] ?? null;
+                if ($date && Carbon::parse($date)->addYears((int) $maxAge)->lt($today)) {
+                    self::open('A14', "etude-{$key}", $project, 'Étude à actualiser',
+                        "Étude {$label} du ".Carbon::parse($date)->format('d/m/Y')." : plus de {$maxAge} ans, à actualiser avant la signature.", 'haute',
+                        'Ministère technique'.($project->ministry ? ' ('.$project->ministry->label.')' : ''), null);
+                }
+            }
+        }
+    }
+
     private static function procurementRules(Carbon $today): void
     {
         // A07: pending no-objection beyond its own target (PTF 21 j, DGMP 5 j).
@@ -251,8 +275,8 @@ class Alerts
 
     private static function counterpartRules(Carbon $today): void
     {
-        // A05: budgeted below need for the year to date.
-        CounterpartLine::query()->with('project')->where('year', $today->year)->where('month', '<=', $today->month)->get()
+        // A05: budgeted below need for the year, on the same basis as the counterpart screen so the figures match.
+        CounterpartLine::query()->with('project')->where('year', $today->year)->get()
             ->groupBy('project_id')->each(function ($lines) use ($today) {
                 $project = $lines->first()->project;
                 $need = (float) $lines->sum('need_xof');

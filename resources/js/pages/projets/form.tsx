@@ -35,6 +35,9 @@ type Props = {
     currencies: { code: string; label: string }[];
 };
 
+// Amounts: digits only, anything else typed is dropped (owner request of 26/11/2026).
+const digits = (value: string) => value.replace(/\D/g, '');
+
 // Select values are strings; ids arrive as numbers.
 const id = (value: number | null | undefined) => (value == null ? '' : String(value));
 
@@ -69,14 +72,31 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
         },
     });
 
+    // Amounts typed with spaces (« 50 000 000 ») or a decimal comma are sent as plain numbers.
+    const amount = (value: string) => value.replace(/\s/g, '').replace(',', '.');
+
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (creating) {
+            form.transform((data) => ({
+                ...data,
+                total_cost_xof: amount(data.total_cost_xof),
+                agreement: { ...data.agreement, amount_original: amount(data.agreement.amount_original) },
+            }));
             form.post('/projets');
         } else {
+            // The code and the initial agreement are fixed at creation: the server refuses them on an update.
+            form.transform((data) => {
+                const { code, agreement, ...rest } = data;
+                void code;
+                void agreement;
+                return { ...rest, total_cost_xof: amount(rest.total_cost_xof) };
+            });
             form.put(`/projets/${project.id}`);
         }
     };
+    // Errors on fields without their own message (dates, UGP, priority…) would otherwise fail silently.
+    const errors = Object.values(form.errors as Record<string, string>);
 
     return (
         <AppLayout
@@ -88,6 +108,16 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
             <form onSubmit={submit} className="mx-auto grid max-w-3xl gap-4 p-4">
                 <h1 className="text-xl font-semibold">{creating ? 'Nouvelle fiche projet' : `Modifier ${project.code}`}</h1>
                 <p className="text-dgf-muted text-sm">Un projet est rattaché à un seul ministère et à au moins une convention.</p>
+                {errors.length > 0 && (
+                    <div role="alert" className="bg-dgf-danger-soft text-dgf-danger rounded-xl p-3 text-sm">
+                        <b>Enregistrement impossible :</b>
+                        <ul className="mt-1 list-disc pl-5">
+                            {[...new Set(errors)].map((message) => (
+                                <li key={message}>{message}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
                 {creating && (
                     <Field label="Code" error={form.errors.code}>
                         <Input value={form.data.code} onChange={(event) => form.setData('code', event.target.value)} required />
@@ -135,7 +165,12 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                         />
                     </Field>
                     <Field label="Coût total FCFA">
-                        <Input value={form.data.total_cost_xof} onChange={(event) => form.setData('total_cost_xof', event.target.value)} />
+                        <Input
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            value={form.data.total_cost_xof}
+                            onChange={(event) => form.setData('total_cost_xof', digits(event.target.value))}
+                        />
                     </Field>
                     <Field label="Début">
                         <Input type="date" value={form.data.starts_on} onChange={(event) => form.setData('starts_on', event.target.value)} />
@@ -176,8 +211,13 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                         </Field>
                         <Field label="Montant d’origine" error={(form.errors as Record<string, string>)['agreement.amount_original']}>
                             <Input
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                title="Chiffres uniquement"
                                 value={form.data.agreement.amount_original}
-                                onChange={(event) => form.setData('agreement', { ...form.data.agreement, amount_original: event.target.value })}
+                                onChange={(event) =>
+                                    form.setData('agreement', { ...form.data.agreement, amount_original: digits(event.target.value) })
+                                }
                                 required
                             />
                         </Field>
