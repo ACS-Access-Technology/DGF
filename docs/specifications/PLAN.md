@@ -8,8 +8,8 @@ Le document 02 complète le 01 et le remplace en cas de conflit : **aucun numér
 
 ## Organisation retenue (décision du 26/11/2026, DT-22)
 
-Tout ce qui touche aux projets est rangé sous « Projets », en cinq modules au plus ; chaque module montre ses parties en onglets (`config/dgf.php` `menu` et `module_tabs`) :
-Portefeuille · Préparation et démarrage (maturité, mise en vigueur et conditions) · Financement et dépense (circuit de la dépense, contrepartie, exonérations) · Marchés (passation et ANO, suivi de l'exécution) · Échéances et clôture. Recommandations, Missions et Réunions sont dans « Suivi des acteurs ».
+Tout ce qui touche aux projets est rangé sous « Projets », en six modules (DT-24 : Exonérations et contrepartie de l’État sort de Financement et dépense) ; chaque module montre ses parties en onglets (`config/dgf.php` `menu` et `module_tabs`) :
+Portefeuille · Préparation et démarrage (maturité, mise en vigueur et conditions) · Circuit de la dépense · Exonérations et contrepartie de l’État (dossiers d’exonération, contrepartie) · Marchés (passation et ANO, suivi de l'exécution) · Échéances et clôture. Recommandations, Missions et Réunions sont dans « Suivi des acteurs ».
 
 ## Lot 1 : navigation et règles d'affichage (01 § 1-2, 02 § 1)
 

@@ -41,14 +41,14 @@ export default function Contrepartie({ year, rows, totals, projects, canUpdate }
 
     return (
         <ModulePage
-            module="financement"
-            title="Financement et dépense"
+            module="exonerations"
+            title="Exonérations et contrepartie de l’État"
             tab="Contrepartie de l’État"
             meta={`Besoin issu du PTBA, montant inscrit au budget et montant mobilisé, ${year}`}
             actions={
                 <label className="inline-flex h-10 items-center gap-2 rounded-full bg-white/85 pr-1.5 pl-4 text-sm font-semibold text-dgf-ink shadow-sm">
                     Année
-                    <SelectInput value={year} onChange={(e) => router.get('/projets/financement/contrepartie', { annee: e.target.value })} className="h-8 w-24 rounded-full border-0 text-xs">
+                    <SelectInput value={year} onChange={(e) => router.get('/exonerations/contrepartie', { annee: e.target.value })} className="h-8 w-24 rounded-full border-0 text-xs">
                         {[year - 1, year, year + 1].map((y) => (
                             <option key={y}>{y}</option>
                         ))}
@@ -171,7 +171,7 @@ function Entry({ projects, year }: { projects: Props['projects']; year: number }
             className="dgf-panel grid gap-3 p-5 md:grid-cols-[minmax(0,2fr)_8rem_repeat(3,minmax(0,1fr))_auto] md:items-end"
             onSubmit={(e) => {
                 e.preventDefault();
-                form.post('/projets/financement/contrepartie', { preserveScroll: true, onSuccess: () => form.reset('need_xof', 'budgeted_xof', 'mobilized_xof') });
+                form.post('/exonerations/contrepartie', { preserveScroll: true, onSuccess: () => form.reset('need_xof', 'budgeted_xof', 'mobilized_xof') });
             }}
         >
             <Field label="Projet" error={form.errors.project_id}>

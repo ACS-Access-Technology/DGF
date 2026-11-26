@@ -22,11 +22,7 @@ export function ModulePage({
 }) {
     return (
         <AppLayout
-            breadcrumbs={[
-                { title: 'Projets', href: '/projets' },
-                { title, href: '#' },
-                { title: tab, href: '#' },
-            ]}
+            breadcrumbs={[{ title: 'Projets', href: '/projets' }, { title, href: '#' }, ...(tab === title ? [] : [{ title: tab, href: '#' }])]}
         >
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
                 <PageHead icon={moduleIcon(module)} title={title} meta={meta} actions={actions} />

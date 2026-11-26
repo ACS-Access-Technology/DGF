@@ -51,6 +51,19 @@ class P2RulesTest extends TestCase
         $this->assertFalse($ano->fresh()->isLate());
     }
 
+    public function test_the_approval_authority_follows_the_market_amount(): void
+    {
+        $authority = fn (?string $contract, string $estimate = '0') => (new Market(['contract_xof' => $contract, 'estimated_xof' => $estimate]))->approvalAuthority();
+
+        $this->assertSame('Ministre technique', $authority('300000000'));
+        $this->assertSame('DGMP', $authority('300000001'));
+        $this->assertSame('DGMP', $authority('500000000'));
+        $this->assertSame('Cabinet du MEFB', $authority('1000000000'));
+        $this->assertSame('Ministre du MEFB', $authority('1000000001'));
+        // before the contract is signed, the estimate decides
+        $this->assertSame('Cabinet du MEFB', $authority(null, '620000000'));
+    }
+
     public function test_mission_order_is_numbered_on_submission_and_only_validators_decide(): void
     {
         $mission = Mission::query()->where('status', 'planifiee')->firstOrFail();

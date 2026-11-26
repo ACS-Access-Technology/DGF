@@ -47,6 +47,7 @@ class MarketController extends Controller
                 'estimated' => (float) $m->estimated_xof,
                 'contract' => $m->contract_xof === null ? null : (float) $m->contract_xof,
                 'contractor' => $m->contractor,
+                'approval' => $m->approvalAuthority(),
                 'stage' => $m->stage,
                 'planned' => $m->planned ?? [],
                 'actual' => $m->actual ?? [],

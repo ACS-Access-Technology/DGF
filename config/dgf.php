@@ -42,7 +42,9 @@ return [
         ['group' => 'Projets', 'items' => [
             ['key' => 'projets', 'label' => 'Portefeuille', 'url' => '/projets', 'right' => 'projets'],
             ['key' => 'preparation', 'label' => 'Préparation et démarrage', 'url' => '/projets/preparation', 'right' => 'projets', 'match' => ['/projets/preparation']],
-            ['key' => 'financement', 'label' => 'Financement et dépense', 'url' => '/projets/financement', 'right' => 'projets', 'match' => ['/projets/financement', '/exonerations']],
+            ['key' => 'financement', 'label' => 'Circuit de la dépense', 'url' => '/projets/financement', 'right' => 'projets', 'match' => ['/projets/financement']],
+            // DT-24: exemptions and State counterpart are a module of their own (concept note of 11/2026, specifications 02 § 2).
+            ['key' => 'exonerations', 'label' => 'Exonérations et contrepartie de l’État', 'url' => '/exonerations', 'right' => 'exonerations', 'match' => ['/exonerations']],
             ['key' => 'marches', 'label' => 'Marchés', 'url' => '/marches', 'right' => 'marches', 'match' => ['/marches', '/projets/marches']],
             ['key' => 'echeances', 'label' => 'Échéances et clôture', 'url' => '/projets/echeances', 'right' => 'projets', 'match' => ['/projets/echeances']],
         ]],
@@ -66,8 +68,10 @@ return [
         ],
         'financement' => [
             ['label' => 'Circuit de la dépense', 'url' => '/projets/financement'],
-            ['label' => 'Contrepartie de l’État', 'url' => '/projets/financement/contrepartie'],
-            ['label' => 'Exonérations', 'url' => '/exonerations'],
+        ],
+        'exonerations' => [
+            ['label' => 'Dossiers d’exonération', 'url' => '/exonerations'],
+            ['label' => 'Contrepartie de l’État', 'url' => '/exonerations/contrepartie'],
         ],
         'marches' => [
             ['label' => 'Passation des marchés et ANO', 'url' => '/marches'],

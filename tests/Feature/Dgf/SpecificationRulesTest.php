@@ -130,9 +130,18 @@ class SpecificationRulesTest extends TestCase
 
     public function test_every_project_module_screen_opens_for_the_director(): void
     {
-        foreach (['/projets/preparation', '/projets/preparation/mise-en-vigueur', '/projets/financement', '/projets/financement/contrepartie', '/exonerations', '/marches', '/projets/marches/execution', '/projets/echeances', '/projets/echeances/cloture', '/recommandations', '/alertes'] as $url) {
+        foreach (['/projets/preparation', '/projets/preparation/mise-en-vigueur', '/projets/financement', '/exonerations/contrepartie', '/exonerations', '/marches', '/projets/marches/execution', '/projets/echeances', '/projets/echeances/cloture', '/recommandations', '/alertes'] as $url) {
             $this->as('directeur@dgf.demo')->get($url)->assertOk();
         }
+    }
+
+    public function test_exemptions_and_counterpart_form_their_own_module(): void
+    {
+        $menu = collect(config('dgf.menu'))->firstWhere('group', 'Projets')['items'];
+        $this->assertSame('Exonérations et contrepartie de l’État', collect($menu)->firstWhere('key', 'exonerations')['label']);
+        $this->assertSame(['/exonerations', '/exonerations/contrepartie'], array_column(config('dgf.module_tabs.exonerations'), 'url'));
+        // the former address of the counterpart screen still leads to it
+        $this->as('directeur@dgf.demo')->get('/projets/financement/contrepartie')->assertRedirect('/exonerations/contrepartie');
     }
 
     public function test_closing_requires_financial_and_physical_execution_at_one_hundred_percent(): void
