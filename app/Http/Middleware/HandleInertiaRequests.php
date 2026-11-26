@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
             ],
+            'moduleTabs' => config('dgf.module_tabs'),
             'navigation' => $user ? \App\Support\Access::for($user)->navigation() : [],
             'announcement' => Announcement::query()->where('active', true)->latest()->first(),
             'unreadNotifications' => $user ? $user->unreadNotifications()->count() : 0,
@@ -60,9 +61,12 @@ class HandleInertiaRequests extends Middleware
                 'testing' => 'TEST',
                 default => 'DEV',
             },
-            'unreadAlerts' => $user && \App\Support\Access::for($user)->allows('projets', 'L')
-                ? \App\Models\Alert::query()->where('status', 'nouvelle')->whereIn('project_id', \App\Support\Access::for($user)->projects()->select('id'))->count()
-                : 0,
+            // Open alerts of the user's scope, by severity (shown on hover of the counter).
+            'alertCounts' => fn () => $user && \App\Support\Access::for($user)->allows('projets', 'L')
+                ? \App\Models\Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')
+                    ->whereIn('project_id', \App\Support\Access::for($user)->projects()->select('id'))
+                    ->selectRaw('severity, count(*) as n')->groupBy('severity')->pluck('n', 'severity')
+                : [],
         ];
     }
 }

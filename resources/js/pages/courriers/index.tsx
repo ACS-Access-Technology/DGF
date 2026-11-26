@@ -1,6 +1,6 @@
 import { Btn, Field, Initials, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
 import { CountUp } from '@/components/dgf/count-up';
-import { DemoNotice, Empty, PageHead } from '@/components/dgf/registre';
+import { Empty, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, MAIL_TONE as STATUS_TONE } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -42,12 +42,10 @@ export default function Mails(props: Props) {
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
                 <PageHead
                     icon={Mail}
-                    eyebrow="Module 03 · Gestion électronique du courrier"
                     title="Registres du courrier"
                     meta={`${D.counts.entrant} arrivée(s) · ${D.counts.sortant} départ(s) · ${D.counts.interne} note(s) interne(s) · délai moyen de traitement ${D.counts.averageDays ?? '—'} j`}
                     actions={canCreate && <Btn icon={Plus} onClick={() => setCreating(true)}>Nouveau courrier</Btn>}
                 />
-                <DemoNotice />
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <Counter icon={Inbox} label="En attente d’imputation" value={D.counts.attente} tone="ink" onClick={() => go({ register: 'entrant', status: 'enregistre', late: undefined })} />

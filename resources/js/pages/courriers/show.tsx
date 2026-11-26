@@ -1,5 +1,5 @@
 import { Btn, btnLink, Field, Initials, SelectInput, TextInput } from '@/components/dgf/form';
-import { DemoNotice, PageHead } from '@/components/dgf/registre';
+import { PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, MAIL_TONE } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -54,7 +54,6 @@ export default function MailShow(props: Props) {
                         </>
                     }
                 />
-                {mail.is_demo && <DemoNotice />}
                 <Progress {...props} />
 
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -304,7 +303,7 @@ function Circuit({ mail, steps, canValidate, waitingFor }: Props) {
                     <Btn variant="green" busy={act.processing}>Enregistrer la décision</Btn>
                 </form>
             )}
-            <p className="mt-3 text-[0.7rem] text-dgf-muted">Visa électronique tracé dans la plateforme. La signature par certificat d’un prestataire agréé (COU-10) n’est pas branchée.</p>
+            <p className="mt-3 text-[0.7rem] text-dgf-muted">Visa électronique tracé dans la plateforme. La signature par certificat d’un prestataire agréé n’est pas encore disponible.</p>
         </Card>
     );
 }

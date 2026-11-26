@@ -1,5 +1,5 @@
 import { Btn, Field, SelectInput, StatTile, TextInput } from '@/components/dgf/form';
-import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
+import { Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -44,8 +44,7 @@ export default function Meetings({ bodies, meetings, projects, can }: Props) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Réunions', href: '/reunions' }]}>
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
-                <PageHead icon={CalendarClock} eyebrow="Module 09 · Réunions, instances de concertation et agendas" title="Instances et décisions" meta="Comités techniques et de pilotage, revues de portefeuille, journées nationales : convocations, comptes rendus et suivi des décisions." />
-                <DemoNotice />
+                <PageHead icon={CalendarClock} title="Instances et décisions" meta="Comités techniques et de pilotage, revues de portefeuille, journées nationales : convocations, comptes rendus et suivi des décisions." />
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatTile icon={CalendarClock} label="Réunions à venir" value={upcoming.length} note={upcoming[0] ? `prochaine le ${date(upcoming[0].starts_at)}` : 'aucune'} />
                     <StatTile icon={Gavel} label="Décisions suivies" value={decisions.length} note={`${decisions.filter((d) => d.status === 'realisee').length} réalisées`} tone="green" />
@@ -136,7 +135,7 @@ function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<
                 )}
             </Section>
 
-            <Section title="Décisions et engagements" aside="REU-06">
+            <Section title="Décisions et engagements">
                 {m.decisions.length === 0 ? (
                     <Empty>Aucune décision enregistrée.</Empty>
                 ) : (
@@ -210,7 +209,7 @@ function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<
 function NewMeeting({ bodies, projects }: { bodies: Record<string, string>; projects: Props['projects'] }) {
     const form = useForm({ body: 'reunion', title: '', starts_at: '', room: '', project_id: '', agenda: '' });
     return (
-        <Section title="Planifier une réunion" aside="REU-03 · REU-04">
+        <Section title="Planifier une réunion">
             <form
                 className="grid gap-3"
                 onSubmit={(e) => {

@@ -10,11 +10,16 @@ class Alert extends Model
 
     protected function casts(): array
     {
-        return ["due_on" => "date"];
+        return ["due_on" => "date", "action_due_on" => "date", "reminded_at" => "datetime"];
     }
 
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function assignee()
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
     }
 }

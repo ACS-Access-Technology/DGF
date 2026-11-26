@@ -1,0 +1,338 @@
+{
+  "clips": [
+    {
+      "id": "00-introduction",
+      "start": 0.4,
+      "end": 4.2,
+      "cues": [
+        "Voici les modules de la plateforme, phase après phase."
+      ],
+      "at": [
+        0.4
+      ],
+      "timing": [
+        [
+          0.4,
+          3.143
+        ]
+      ]
+    },
+    {
+      "id": "01-module",
+      "start": 4.8,
+      "end": 12.3,
+      "cues": [
+        "Chaque projet est suivi dès sa préparation.",
+        "Ses études sont versionnées et tracées."
+      ],
+      "at": [
+        4.8,
+        8.1
+      ],
+      "timing": [
+        [
+          4.8,
+          6.917
+        ],
+        [
+          8.1,
+          10.336
+        ]
+      ]
+    },
+    {
+      "id": "02-module",
+      "start": 12.9,
+      "end": 20.400000000000002,
+      "cues": [
+        "La mise en vigueur suit les conditions préalables.",
+        "Chaque condition a son responsable, son échéance et son alerte."
+      ],
+      "at": [
+        12.9,
+        16.2
+      ],
+      "timing": [
+        [
+          12.9,
+          15.541
+        ],
+        [
+          16.2,
+          20.111
+        ]
+      ]
+    },
+    {
+      "id": "03-module",
+      "start": 21,
+      "end": 28.500000000000004,
+      "cues": [
+        "Chaque dossier de dépense suit son circuit.",
+        "Chaque étape est datée, et tout dépassement de délai est signalé."
+      ],
+      "at": [
+        21,
+        24.3
+      ],
+      "timing": [
+        [
+          21,
+          23.019
+        ],
+        [
+          24.3,
+          27.818
+        ]
+      ]
+    },
+    {
+      "id": "04-module",
+      "start": 29.1,
+      "end": 36.60000000000001,
+      "cues": [
+        "La contrepartie de l’État est suivie par projet.",
+        "Les besoins annuels sont rapprochés des crédits inscrits et mobilisés."
+      ],
+      "at": [
+        29.1,
+        32.4
+      ],
+      "timing": [
+        [
+          29.1,
+          31.467
+        ],
+        [
+          32.4,
+          35.853
+        ]
+      ]
+    },
+    {
+      "id": "05-module",
+      "start": 37.2,
+      "end": 44.70000000000001,
+      "cues": [
+        "Les exonérations forment un dossier unique.",
+        "Chaque pièce y est suivie, avec un délai maximal."
+      ],
+      "at": [
+        37.2,
+        40.5
+      ],
+      "timing": [
+        [
+          37.2,
+          39.456
+        ],
+        [
+          40.5,
+          43.281
+        ]
+      ]
+    },
+    {
+      "id": "06-module",
+      "start": 45.3,
+      "end": 52.80000000000001,
+      "cues": [
+        "Chaque marché suit son plan de passation.",
+        "Chaque avis de non-objection est chronométré face au délai convenu."
+      ],
+      "at": [
+        45.3,
+        48.6
+      ],
+      "timing": [
+        [
+          45.3,
+          47.38
+        ],
+        [
+          48.6,
+          52.196
+        ]
+      ]
+    },
+    {
+      "id": "07-module",
+      "start": 53.4,
+      "end": 60.90000000000001,
+      "cues": [
+        "Les marchés en difficulté sont repérés tôt.",
+        "Les écarts entre délais prévus et réels révèlent les blocages."
+      ],
+      "at": [
+        53.4,
+        56.7
+      ],
+      "timing": [
+        [
+          53.4,
+          55.786
+        ],
+        [
+          56.7,
+          60.127
+        ]
+      ]
+    },
+    {
+      "id": "08-module",
+      "start": 61.5,
+      "end": 69.00000000000001,
+      "cues": [
+        "Les échéances des financements sont surveillées.",
+        "L’alerte arrive à temps pour demander la prorogation."
+      ],
+      "at": [
+        61.5,
+        64.8
+      ],
+      "timing": [
+        [
+          61.5,
+          63.564
+        ],
+        [
+          64.8,
+          67.228
+        ]
+      ]
+    },
+    {
+      "id": "09-module",
+      "start": 69.6,
+      "end": 77.10000000000001,
+      "cues": [
+        "La clôture des projets est préparée à l’avance.",
+        "Elle s’ouvre douze mois avant l’échéance, volet par volet."
+      ],
+      "at": [
+        69.6,
+        72.9
+      ],
+      "timing": [
+        [
+          69.6,
+          71.884
+        ],
+        [
+          72.9,
+          76.057
+        ]
+      ]
+    },
+    {
+      "id": "10-module",
+      "start": 77.7,
+      "end": 87.40000000000002,
+      "cues": [
+        "Le tableau de bord réunit les indicateurs.",
+        "En un seul clic, l’UGP transmet ses rapports harmonisés à tous les acteurs à qui elle rend compte."
+      ],
+      "at": [
+        77.7,
+        81
+      ],
+      "timing": [
+        [
+          77.7,
+          79.817
+        ],
+        [
+          81,
+          85.816
+        ]
+      ]
+    },
+    {
+      "id": "11-module",
+      "start": 88,
+      "end": 95.50000000000001,
+      "cues": [
+        "Chaque recommandation est suivie.",
+        "Elle a un porteur, une échéance et un statut."
+      ],
+      "at": [
+        88,
+        91.3
+      ],
+      "timing": [
+        [
+          88,
+          89.592
+        ],
+        [
+          91.3,
+          93.904
+        ]
+      ]
+    },
+    {
+      "id": "12-courriers-ugp",
+      "start": 96.1,
+      "end": 105.00000000000001,
+      "cues": [
+        "Enfin, les UGP envoient leurs courriers en ligne.",
+        "Chaque envoi reçoit un numéro d’arrivée et un accusé de réception."
+      ],
+      "at": [
+        96.1,
+        99.4
+      ],
+      "timing": [
+        [
+          96.1,
+          98.68
+        ],
+        [
+          99.4,
+          102.884
+        ]
+      ]
+    },
+    {
+      "id": "13-conclusion",
+      "start": 105.6,
+      "end": 119.30000000000001,
+      "cues": [
+        "Une plateforme numérique intégrée permettant à la DGF",
+        "de digitaliser, harmoniser et automatiser",
+        "ses principaux processus métiers pour la bonne gouvernance,",
+        "le pilotage des projets et programmes,",
+        "ainsi que la performance institutionnelle."
+      ],
+      "at": [
+        105.6,
+        107.74,
+        109.39,
+        111.77,
+        113.31
+      ],
+      "timing": [
+        [
+          105.6,
+          108.548
+        ],
+        [
+          108.548,
+          110.828
+        ],
+        [
+          110.828,
+          114.109
+        ],
+        [
+          114.109,
+          116.222
+        ],
+        [
+          116.222,
+          118.558
+        ]
+      ]
+    }
+  ]
+}

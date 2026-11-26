@@ -63,7 +63,7 @@ export default function Challenge({ demoCode }: { demoCode?: string | null }) {
                 </form>
                 {demoCode && (
                     <p className="mt-4 flex items-center justify-between rounded-md bg-dgf-warn-soft px-3 py-2 text-xs text-dgf-warn">
-                        <span>Démonstration : code actuel</span>
+                        <span>Code actuel</span>
                         <button type="button" onClick={() => form.setData('code', demoCode)} className="font-mono text-sm font-bold tracking-[0.2em] underline-offset-4 hover:underline" title="Utiliser ce code">
                             {demoCode}
                         </button>

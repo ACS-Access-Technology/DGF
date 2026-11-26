@@ -7,15 +7,30 @@ use App\Models\Indicator;
 use App\Models\IndicatorValue;
 use App\Models\Project;
 use App\Support\Money;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 
 class IndicatorCalculator
 {
-    public static function forProject(Project $project, string $period): array
+    /** A period is a month « YYYY-MM » or a year « YYYY ». */
+    public static function bounds(string $period): array
     {
-        $start = Carbon::createFromFormat('Y-m', $period)->startOfMonth();
-        $end = $start->copy()->endOfMonth();
-        $agreements = $project->agreements()->with(['amendments', 'disbursements'])->get();
+        $start = strlen($period) === 4 ? Carbon::create((int) $period, 1, 1)->startOfDay() : Carbon::createFromFormat('Y-m', $period)->startOfMonth();
+
+        return [$start, strlen($period) === 4 ? $start->copy()->endOfYear() : $start->copy()->endOfMonth()];
+    }
+
+    public static function months(Carbon $start, Carbon $end): int
+    {
+        return (int) round($start->diffInMonths($end->copy()->addDay()));
+    }
+
+    /** Computes the ten indicators for one project; `$store` historises them (TDB-03). Page reads pass false: no write on GET. */
+    public static function forProject(Project $project, string $period, bool $store = true): array
+    {
+        [$start, $end] = self::bounds($period);
+        // reuse relations the caller already eager-loaded (the indicators page loads them for every project)
+        $project->loadMissing(['agreements.amendments', 'agreements.disbursements', 'ptbas.activities', 'logicalIndicators', 'recommendations']);
+        $agreements = $project->agreements;
         $ceiling = '0';
         $disbursed = '0';
         $disbursedPeriod = '0';
@@ -51,7 +66,7 @@ class IndicatorCalculator
             }
         }
         $planned = '0';
-        foreach ($project->ptbas()->where('year', $start->year)->with('activities')->get() as $ptba) {
+        foreach ($project->ptbas->where('year', $start->year) as $ptba) {
             foreach ($ptba->activities as $activity) {
                 $planned = Money::add($planned, (string) $activity->forecast_amount);
             }
@@ -63,7 +78,8 @@ class IndicatorCalculator
         $recommendationsDone = $recommendations->where('status', 'realisee')->count();
 
         $values = [
-            'IND-01' => Money::percent($disbursedPeriod, $planned),
+            // the annual PTBA is prorated to the period (one twelfth a month, all of it for a year)
+            'IND-01' => Money::percent($disbursedPeriod, number_format((float) $planned * self::months($start, $end) / 12, 2, '.', '')),
             'IND-02' => Money::percent($committedPeriod, $remainingAtStart),
             'IND-03' => Money::percent($disbursed, $ceiling),
             'IND-04' => $disbursed,
@@ -80,14 +96,17 @@ class IndicatorCalculator
             'IND-10' => 'Méthode à arbitrer : durée du projet non précisée.',
         ];
 
+        if (! $store) {
+            return $values;
+        }
+        $ids = Indicator::query()->pluck('id', 'code');
         foreach ($values as $code => $value) {
-            $indicator = Indicator::query()->where('code', $code)->first();
-            if (! $indicator) {
+            if (! isset($ids[$code])) {
                 continue;
             }
             IndicatorValue::query()->updateOrCreate(
                 [
-                    'indicator_id' => $indicator->id,
+                    'indicator_id' => $ids[$code],
                     'period' => $period,
                     'scope_type' => 'project',
                     'scope_id' => $project->id,

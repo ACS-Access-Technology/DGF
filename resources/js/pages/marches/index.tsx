@@ -1,5 +1,6 @@
+import { ModuleTabs } from '@/components/dgf/module-tabs';
 import { Btn, Field, SelectInput, StatTile, TextInput } from '@/components/dgf/form';
-import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
+import { Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, moneyShort } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -49,8 +50,8 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
     return (
         <AppLayout breadcrumbs={[{ title: 'Marchés et ANO', href: '/marches' }]}>
             <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
-                <PageHead icon={Gavel} eyebrow="Module 06 · Passation des marchés et avis de non-objection" title="Procédures de passation et ANO" meta="Délais de 41 jours (nationale) à 105 jours (PTF) : chaque étape est datée, chaque ANO est chronométré (cible 21 jours)." />
-                <DemoNotice />
+                <PageHead icon={Gavel} eyebrow="Passation des marchés et ANO" title="Procédures de passation et ANO" meta="Délais de 41 jours (nationale) à 105 jours (PTF) : chaque étape est datée, chaque ANO est chronométré (cible 21 jours)." />
+                <ModuleTabs module="marches" />
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatTile icon={Briefcase} label="Marchés suivis" value={markets.length} note={`${markets.filter((m) => m.procedure === 'ptf').length} procédures PTF · ${markets.filter((m) => m.procedure === 'nationale').length} nationales`} />
@@ -59,7 +60,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                     <StatTile icon={CheckCircle2} label="Marchés en exécution" value={markets.filter((m) => m.stage === 'execution').length} note="contrats notifiés" tone="green" />
                 </div>
 
-                <Section title="Avancement des procédures" aside="PPM-03 · cliquer un marché pour le détail">
+                <Section title="Avancement des procédures" aside="Cliquer un marché pour le détail">
                     <div className="-mx-1 overflow-x-auto pb-2">
                         <div className="grid min-w-[1100px] grid-cols-8 gap-2 px-1">
                             {keys.map((k, i) => {
@@ -100,7 +101,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                 {current && <MarketDetail market={current} stages={stages} can={can} onClose={() => setSelected(null)} />}
 
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-                    <Section title="Goulots d’étranglement" aside="PPM-05 · écart moyen réel − prévu, en jours">
+                    <Section title="Goulots d’étranglement" aside="écart moyen réel − prévu, en jours">
                         <ul className="grid gap-2.5">
                             {keys.slice(0, -1).map((k) => {
                                 const v = delays[k];
@@ -125,7 +126,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                         </div>
                     </Section>
 
-                    <Section title="Avis de non-objection" aside="PPM-04 · cible 21 jours">
+                    <Section title="Avis de non-objection" aside="PTF 21 j · DGMP 5 j">
                         {anos.length === 0 ? (
                             <Empty>Aucun ANO demandé.</Empty>
                         ) : (
