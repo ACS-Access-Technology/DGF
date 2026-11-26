@@ -62,14 +62,15 @@ class StartupAndActorsTest extends TestCase
 
     public function test_a_reminder_reaches_the_ugp_profile_of_the_named_owner(): void
     {
-        $project = Project::query()->where('code', 'PRJ-02')->firstOrFail();
-        $owner = User::query()->where('email', 'ugp.sante@dgf.demo')->firstOrFail();
+        $project = Project::query()->where('code', 'PRJ-01')->firstOrFail();
+        $owner = User::query()->where('email', 'ugp@dgf.demo')->firstOrFail();
         $alert = Alert::query()->create([
             'code' => 'A13-test', 'subject' => 'Recommandation en retard', 'message' => 'Échéance dépassée.', 'status' => 'nouvelle', 'severity' => 'haute',
-            'project_id' => $project->id, 'responsible' => 'Responsable passation des marchés – UGP Santé de proximité (Awa Traoré)', 'module' => 'Recommandations et acteurs',
+            'project_id' => $project->id, 'responsible' => 'Responsable passation des marchés – UGP Pistes rurales (Aminata Diabaté)', 'module' => 'Recommandations et acteurs',
         ]);
 
-        $other = User::query()->where('email', 'ugp.eau@dgf.demo')->firstOrFail();
+        // an internal user of the same project who is not the owner named is not reminded
+        $other = User::query()->where('email', 'suivi@dgf.demo')->firstOrFail();
         $count = fn (User $u) => $u->notifications()->where('data->title', 'like', 'Relance%')->count();
         [$ownerBefore, $officerBefore, $otherBefore] = [$count($owner), $count($project->responsible), $count($other)];
 
@@ -104,7 +105,9 @@ class StartupAndActorsTest extends TestCase
 
     public function test_the_technical_provider_reads_its_project_and_files_documents_only(): void
     {
-        $provider = User::query()->where('email', 'prestataire@dgf.demo')->firstOrFail();
+        // the role stays available without a demo account (DT-27): an account is assigned here
+        $provider = User::factory()->create(['status' => 'active']);
+        $provider->assignments()->create(['role_code' => 'prestataire', 'scope_type' => 'project', 'scope_id' => Project::query()->where('code', 'PRJ-01')->value('id')]);
         $access = Access::for($provider);
         $this->assertTrue($access->isExternal());
         $this->assertSame(['PRJ-01'], $access->projects()->pluck('code')->all());
@@ -114,18 +117,16 @@ class StartupAndActorsTest extends TestCase
         $this->assertFalse($access->allows('indicateurs', 'L'));
 
         $other = Project::query()->where('code', 'PRJ-02')->firstOrFail();
-        $this->as('prestataire@dgf.demo')->get("/projets/{$other->id}")->assertNotFound();
+        $this->actingAs($provider)->withSession(['two_factor_passed' => true])->get("/projets/{$other->id}")->assertNotFound();
     }
 
     public function test_quick_access_lists_the_external_contributors_with_their_function(): void
     {
         $this->get('/login')->assertInertia(fn (Assert $page) => $page
-            ->where('accounts', fn ($accounts) => collect($accounts)->contains(fn ($a) => $a['email'] === 'ugp.sante@dgf.demo' && $a['external']
-                && $a['role'] === 'Équipe de projet' && $a['name'] === 'UGP Santé de proximité · PRJ-02 · PRJ-09')
-                // one profile per UGP: the former per-person accounts are gone from quick access
-                && ! collect($accounts)->contains(fn ($a) => in_array($a['email'], ['ugp.pistes@dgf.demo', 'ugp.sante.coord@dgf.demo'], true))
-                && collect($accounts)->where('external', true)->count() === 7
-                && collect($accounts)->contains(fn ($a) => $a['email'] === 'prestataire@dgf.demo' && $a['external'])
+            ->where('accounts', fn ($accounts) => collect($accounts)->contains(fn ($a) => $a['email'] === 'ugp@dgf.demo' && $a['external']
+                && $a['role'] === 'Équipe de projet' && $a['name'] === 'UGP Pistes rurales · PRJ-01')
+                // a single UGP profile (DT-27): the other UGP accounts are gone from quick access
+                && collect($accounts)->where('external', true)->pluck('email')->all() === ['ugp@dgf.demo']
                 && collect($accounts)->contains(fn ($a) => $a['email'] === 'directeur@dgf.demo' && ! $a['external'])));
     }
 }
