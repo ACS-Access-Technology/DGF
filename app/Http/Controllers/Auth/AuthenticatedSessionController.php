@@ -77,7 +77,8 @@ class AuthenticatedSessionController extends Controller
     }
 
     /** Quick-access cards: the DSEPPP follow-up profiles only (owner decision of 25/11/2026). */
-    private const QUICK = ['admin', 'dg', 'directeur', 'sous_directeur', 'chef_projet', 'suivi_evaluation'];
+    // DSEPPP profiles, then the external contributors: UGP teams (one account per person, linked to their projects) and technical providers.
+    private const QUICK = ['admin', 'dg', 'directeur', 'sous_directeur', 'chef_projet', 'suivi_evaluation', 'ugp', 'prestataire'];
 
     private function accounts(): array
     {
@@ -92,11 +93,16 @@ class AuthenticatedSessionController extends Controller
             ->sortBy(fn (User $user) => $order[$user->assignments->first()?->role_code])
             ->map(function (User $user) {
                 $role = $user->assignments->first()?->role_code;
+                $name = trim(preg_replace('/\s*\([^)]*\)|\bficti(?:f|ve)\b/iu', '', $user->name) ?? $user->name);
+                // « Responsable passation des marchés – UGP Santé de proximité »: the post on the first line, the unit next to the name
+                [$post, $unit] = array_pad(explode(' – ', (string) $user->function, 2), 2, null);
 
                 return [
-                    'name' => trim(preg_replace('/\s*\([^)]*\)|\bficti(?:f|ve)\b/iu', '', $user->name) ?? $user->name),
+                    'name' => $unit ? "{$name} · {$unit}" : $name,
                     'email' => $user->email,
-                    'role' => config("dgf.roles.$role.name", 'Profil'),
+                    // the person's function when known (« Responsable passation des marchés – UGP Santé de proximité »)
+                    'role' => $post ?: config("dgf.roles.$role.name", 'Profil'),
+                    'external' => in_array($role, config('dgf.external_roles'), true),
                 ];
             })
             ->values()

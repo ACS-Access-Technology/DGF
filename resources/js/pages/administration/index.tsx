@@ -40,7 +40,7 @@ const STATUS: Record<Account['status'], { label: string; cls: string }> = {
     disabled: { label: 'Désactivé', cls: 'bg-[#F1EFEA] text-dgf-muted' },
 };
 const SCOPES: Record<string, string> = { global: 'Global', project: 'Projet', donor: 'Bailleur', sector: 'Secteur', ministry: 'Ministère' };
-const EXTERNAL = ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf'];
+const EXTERNAL = ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf', 'prestataire'];
 
 export default function Admin(props: Props) {
     const { users, referentials, rates, canManage } = props;

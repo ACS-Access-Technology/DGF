@@ -93,16 +93,19 @@ return [
         'superviseur' => ['name' => 'Superviseur du portefeuille', 'two_factor' => false],
         'archiviste' => ['name' => 'Gestionnaire documentaire / Archiviste', 'two_factor' => false],
         'assistant' => ['name' => 'Assistant administratif', 'two_factor' => false],
-        'ugp' => ['name' => 'Coordonnateur de projet (UGP)', 'two_factor' => false],
+        // UGP members (coordinator, procurement, finance, M&E…), each linked to the projects of their unit; their function is on the user.
+        'ugp' => ['name' => 'Équipe de projet (UGP)', 'two_factor' => false],
         'acteur_depense' => ['name' => 'Acteur de la dépense', 'two_factor' => false],
         // CDC v2 § 4.1 and § 6.7: 2FA is mandatory for administration and validation profiles. DGMP validates national ANO, the PTF its own (§ 4.3).
         'dgmp' => ['name' => 'Acteur des marchés publics (DGMP)', 'two_factor' => true],
         'ministere' => ['name' => 'Ministère technique / MPD', 'two_factor' => false],
         'ptf' => ['name' => 'Partenaire technique et financier', 'two_factor' => true],
+        // DT-25 (owner request of 26/11/2026, not in CDC § 4.3, rights to validate, Q in 07-questions): design office, contractor or supervising engineer of a project.
+        'prestataire' => ['name' => 'Prestataire technique', 'two_factor' => false],
     ],
 
     // CDC v2 § 4.3: external contributors, limited to their project, assigned projects, sector or donor.
-    'external_roles' => ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf'],
+    'external_roles' => ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf', 'prestataire'],
 
     // Matrix: CDC v2 § 4.4 (internal profiles, identical to v1 § 4.14). External profiles: rights read from the « Droits principaux » column of § 4.3.
     'matrix' => [
@@ -127,6 +130,8 @@ return [
         'ministere' => ['projets' => 'L'],
         // PTF: financed projects and reports; answers its ANO (checked in MarketController); follows recommendations.
         'ptf' => ['ged' => 'L', 'projets' => 'L', 'marches' => 'L', 'missions' => 'L', 'rapports' => 'L'],
+        // Technical provider (DT-25), partner interface limited to its project: reads the project and its markets, files its deliverables, writes to the DGF.
+        'prestataire' => ['ged' => 'CL', 'courriers' => 'CL', 'projets' => 'L', 'marches' => 'L'],
     ],
 
     'global_roles' => ['admin', 'dg', 'directeur', 'superviseur', 'archiviste', 'assistant'],

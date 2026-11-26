@@ -129,6 +129,13 @@ export default function Indicators({ period, asOf, portfolio: P, heatmap, monthl
                         note="décaissé / financement, avenants inclus"
                         threshold={25}
                     />
+                    <GaugeCard
+                        code="IND-06"
+                        label="Taux d’exécution physique du PTBA"
+                        when={`PTBA ${period.slice(0, 4)}`}
+                        value={P['IND-06']}
+                        note="moyenne pondérée des activités par leur montant prévu · méthode à valider DSEPPP"
+                    />
                     <GaugeCard code="IND-07" label="Recommandations mises en œuvre" when={cumul} value={P['IND-07']} note="réalisées / formulées" />
                     <AmountCard code="IND-04" label="Montant total décaissé" when={cumul} value={P['IND-04']} tone="orange" />
                     <AmountCard code="IND-05" label="Montant restant à décaisser" when={cumul} value={P['IND-05']} tone="green" />
@@ -147,6 +154,14 @@ export default function Indicators({ period, asOf, portfolio: P, heatmap, monthl
                             <CountUp value={P['IND-09'] ?? '—'} /> <span className="text-dgf-muted text-sm font-medium">jours</span>
                         </p>
                         <p className="text-dgf-muted mt-auto text-xs">moyenne entre signature et mise en vigueur</p>
+                    </div>
+                    {/* IND-10: listed with the other nine, but no value until the DSEPPP sets the method (Q11) */}
+                    <div className="flex min-w-0 flex-col rounded-3xl bg-[#FAF9F6] p-4 ring-1 ring-[#E8E7E3] dark:bg-white/5 dark:ring-white/10">
+                        <p className="text-dgf-muted font-mono text-[0.65rem] font-bold">IND-10</p>
+                        <p className="text-sm leading-snug font-semibold">Durée du projet</p>
+                        <p className="text-dgf-muted text-[0.7rem]">méthode à préciser</p>
+                        <p className="text-dgf-ink mt-4 text-sm font-semibold">Non calculable</p>
+                        <p className="text-dgf-muted mt-auto text-xs">La méthode de calcul de la durée est à préciser par la DSEPPP.</p>
                     </div>
                 </div>
 
@@ -383,6 +398,7 @@ function Curve({ months }: { months: Month[] }) {
 const HEAT = [
     { code: 'IND-01', label: 'Décaiss. période', unit: '%' },
     { code: 'IND-03', label: 'Décaiss. cumulé', unit: '%' },
+    { code: 'IND-06', label: 'Exéc. physique PTBA', unit: '%' },
     { code: 'IND-07', label: 'Recommandations', unit: '%' },
     { code: 'IND-08', label: 'Cadre logique', unit: '%' },
     { code: 'IND-09', label: 'Mise en vigueur', unit: 'j' },

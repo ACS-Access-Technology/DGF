@@ -20,8 +20,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class IndicatorController extends Controller
 {
-    /** IND-06 and IND-10 have no agreed method (Q10, Q11): they are neither computed nor shown. */
-    private const SHOWN = ['IND-01', 'IND-02', 'IND-03', 'IND-04', 'IND-05', 'IND-07', 'IND-08', 'IND-09'];
+    /** The ten common indicators of the Assinie workshop. IND-06 uses a weighting to validate (Q10); IND-10 has no method yet (Q11) and shows no value. */
+    private const SHOWN = ['IND-01', 'IND-02', 'IND-03', 'IND-04', 'IND-05', 'IND-06', 'IND-07', 'IND-08', 'IND-09', 'IND-10'];
 
     public function index(Request $request): Response|StreamedResponse|\Illuminate\Http\Response
     {
@@ -104,7 +104,7 @@ class IndicatorController extends Controller
             'IND-03' => Money::percent($disbursed, $envelope),
             'IND-04' => $disbursed,
             'IND-05' => Money::sub($envelope, $disbursed),
-            'IND-06' => null,
+            'IND-06' => IndicatorCalculator::physical($projects->flatMap(fn ($p) => $p->ptbas->where('year', $start->year)->flatMap->activities)),
             'IND-07' => $recos ? Money::percent((string) $recosDone, (string) $recos) : null,
             'IND-08' => $logical ? Money::percent((string) $logicalDone, (string) $logical) : null,
             'IND-09' => $delays ? (string) round(array_sum($delays) / count($delays)) : null,

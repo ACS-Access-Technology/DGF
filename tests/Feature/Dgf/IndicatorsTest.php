@@ -29,7 +29,8 @@ class IndicatorsTest extends TestCase
         $this->as('dg@dgf.demo')->get('/indicateurs?period=2026-10')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('indicateurs/index')
             ->where('period', '2026-10')
-            ->where('portfolio.IND-06', null)
+            // IND-06 weighted by planned amounts (to validate, question 30); IND-10 has no method yet
+            ->where('portfolio.IND-06', fn ($v) => $v !== null && (float) $v >= 0 && (float) $v <= 100)
             ->where('portfolio.IND-10', null)
             ->where('portfolio.context.projects', count($ids))
             ->has('monthly', 12)
@@ -38,7 +39,9 @@ class IndicatorsTest extends TestCase
 
         $csv = $this->as('dg@dgf.demo')->get('/indicateurs?export=csv')->streamedContent();
         $this->assertSame(count($ids) + 2, substr_count(trim($csv), "\n") + 1); // title + header + one line per project
-        $this->assertStringNotContainsString('IND-06', $csv);
+        // the ten indicators are exported; IND-10 has no method yet, so its column stays empty
+        $this->assertStringContainsString('IND-06', $csv);
+        $this->assertStringContainsString('IND-10', $csv);
 
         // 02 § 5.4: harmonised report = portfolio synthesis + one sheet per project, without writing indicator history.
         $report = $this->as('dg@dgf.demo')->get('/indicateurs?export=rapport')->assertOk()->assertSee('Synthèse du portefeuille')->getContent();
