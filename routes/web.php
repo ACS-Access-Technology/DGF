@@ -44,8 +44,10 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::get('projets/financement', [ProjectModuleController::class, 'expenditure'])->name('modules.expenditure');
         Route::post('projets/financement/dossiers', [ProjectModuleController::class, 'openFile'])->name('modules.expenditure.open');
         Route::post('projets/financement/dossiers/etape', [ProjectModuleController::class, 'recordStep'])->name('modules.expenditure.step');
-        Route::get('projets/financement/contrepartie', [ProjectModuleController::class, 'counterpart'])->name('modules.counterpart');
-        Route::post('projets/financement/contrepartie', [ProjectModuleController::class, 'saveCounterpart'])->name('modules.counterpart.save');
+        // Tab of the « Exonérations et contrepartie de l’État » module (DT-24); the old address still leads there.
+        Route::get('exonerations/contrepartie', [ProjectModuleController::class, 'counterpart'])->name('modules.counterpart');
+        Route::post('exonerations/contrepartie', [ProjectModuleController::class, 'saveCounterpart'])->name('modules.counterpart.save');
+        Route::redirect('projets/financement/contrepartie', '/exonerations/contrepartie');
         Route::get('projets/marches/execution', [ProjectModuleController::class, 'marketExecution'])->name('modules.markets');
         Route::post('marches/{market}/suivi', [ProjectModuleController::class, 'updateMarketExecution'])->name('modules.markets.update');
         Route::get('projets/echeances', [ProjectModuleController::class, 'deadlines'])->name('modules.deadlines');

@@ -18,7 +18,7 @@ Single functional source: `Cahier Des Charges fonctionnel et technique -DGF v2.d
 - Without Vite: `php artisan serve`, then `npm run build` after every front-end change.
 - Blank pages: a `public/hot` file left by another Vite project; delete it.
 - Demo sign-in: « Accès rapide » tab of the login page (`DGF_DEMO_LOGIN=true` locally only), six internal DSEPPP profiles.
-- Screens and rules follow `docs/specifications/` (two DSEPPP PDFs, priority over the CDC for screens; plan and progress in `PLAN.md`). Menu in `config/dgf.php` `menu`: at most five modules under « Projets », tabs in `module_tabs`, no module number shown (DT-22). Five demo projects (`DemoScopeSeeder::KEEP`). Administration is for the platform administrator only (DT-21).
+- Screens and rules follow `docs/specifications/` (two DSEPPP PDFs, priority over the CDC for screens; plan and progress in `PLAN.md`). Menu in `config/dgf.php` `menu`: six modules under « Projets » (DT-22, DT-24), tabs in `module_tabs`, no module number shown (DT-22). Five demo projects (`DemoScopeSeeder::KEEP`). Administration is for the platform administrator only (DT-21).
 - Alerts: `App\Services\Alerts` (A01 to A18, severity by overrun of the target delay); parameters [P] in `App\Models\Parameter`.
 
 ## Verify

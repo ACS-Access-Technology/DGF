@@ -55,7 +55,7 @@ export default function CircuitDepense({ files, counters, steps, projects, canOp
     return (
         <ModulePage
             module="financement"
-            title="Financement et dépense"
+            title="Circuit de la dépense"
             tab="Circuit de la dépense"
             meta="Chaque dossier suit les étapes du circuit national ou du circuit PTF, avec l’acteur qui le détient et son délai en jours ouvrables"
             actions={

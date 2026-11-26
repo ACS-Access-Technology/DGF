@@ -84,12 +84,13 @@ class AttentionTest extends TestCase
         $this->assertSame(5, Project::query()->count());
     }
 
-    public function test_projects_hold_at_most_five_modules_and_administration_is_reserved_to_the_administrator(): void
+    public function test_projects_hold_six_modules_and_administration_is_reserved_to_the_administrator(): void
     {
         $keys = fn ($groups) => collect($groups)->flatMap(fn ($g) => collect($g['items'])->pluck('key'));
+        // DT-24: exemptions and counterpart became the sixth module under « Projets »
         $this->as('directeur@dgf.demo')->get('/dashboard')->assertInertia(fn (Assert $page) => $page
             ->where('navigation', fn ($groups) => collect($groups)->pluck('group')->all() === ['Pilotage', 'Projets', 'Suivi des acteurs', 'Outils']
-                && count(collect($groups)->firstWhere('group', 'Projets')['items']) <= 5
+                && count(collect($groups)->firstWhere('group', 'Projets')['items']) === 6
                 && ! $keys($groups)->contains('administration')));
         $this->as('directeur@dgf.demo')->get('/administration')->assertForbidden();
         $this->as('dg@dgf.demo')->get('/administration')->assertForbidden();

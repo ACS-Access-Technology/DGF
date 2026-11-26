@@ -1118,7 +1118,7 @@ function Financing({
                 <Section
                     title={`Contrepartie de l’État ${new Date().getFullYear()}`}
                     aside={
-                        <Link href="/projets/financement/contrepartie" className="dgf-link">
+                        <Link href="/exonerations/contrepartie" className="dgf-link">
                             Saisir la contrepartie
                         </Link>
                     }
