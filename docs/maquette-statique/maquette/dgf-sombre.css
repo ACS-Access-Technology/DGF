@@ -1,0 +1,44 @@
+/* dgf-sombre.css : thème sombre, à charger après dgf.css. */
+/* Thème sombre, à l'essai : mêmes écrans, jetons redéfinis */
+:root {
+  color-scheme: dark;
+  --fond: #0f1512; --carte: #18201c; --trait: #2a342f; --filet: #252e2a; --neutre-pale: #212a26;
+  --encre: #e8ece9; --encre-douce: #9aa69f;
+  --orange-texte: #f5a55c; --orange-pale: #3a2715;
+  --vert-texte: #6fcf9f; --vert-pale: #1c3328;
+  --rouge: #f5a55c; --rouge-pale: #3a2715; --ambre-texte: #f5a55c; --ambre-pale: #3a2715; --ambre-trait: #7a4a1f;
+  --critique: #ff6b5e;
+  --barre-fond: #141b18; --barre-texte: #9aa69f; --barre-texte-fort: #e8ece9; --barre-trait: #2a342f;
+  --ombre-carte: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px -10px rgba(0, 0, 0, 0.6);
+}
+body { background: var(--fond); color: var(--encre); }
+.carte, .contenu .carte, .projet, .bloques { background-color: var(--carte); border-color: var(--trait); }
+.contenu .tuile-pleine.tuile-pleine {
+  background-color: var(--carte);
+  background-image:
+    radial-gradient(120% 140% at 100% 0%, rgba(24, 32, 28, 0) 0%, #18201c 62%),
+    linear-gradient(rgba(111, 207, 159, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(111, 207, 159, 0.16) 1px, transparent 1px);
+}
+.entete { background: rgba(20, 27, 24, 0.92); border-color: var(--trait); }
+.barre-logo { background: #fff; border-radius: 4px; padding: 3px 5px; }
+.bouton { background: var(--carte); border-color: #3a4640; color: var(--encre); }
+.bouton:hover { background: var(--carte); }
+.bouton-principal { background: var(--orange); border-color: var(--orange); color: #fff; }
+.entete-groupe, .entete-cloche { border-color: var(--trait); }
+.entete-groupe button { background: var(--neutre-pale); color: var(--encre); }
+/* Pistes et fonds de jauge */
+.progres-clair, .jauge-cible, svg.progres, .piste span { background-color: #2c3732; }
+.anneau .piste-large, .anneau .piste { stroke: #2c3732; }
+.graphique .grille-h { stroke: #2a342f; }
+.graphique .barre-prevu { fill: #3a4640; }
+.graphique .mois:hover .zone, .graphique .mois:focus-visible .zone { fill: #1f2924; }
+.graphique .mois:hover .barre-prevu, .graphique .mois:focus-visible .barre-prevu { fill: #56645d; }
+.graphique .bulle rect { fill: rgba(240, 244, 241, 0.94); }
+.graphique .bulle text { fill: #4a554f; }
+.graphique .bulle .b-titre, .graphique .bulle .b-val { fill: #18201c; }
+.graphique .bulle .b-val.moins { fill: #9c5118; } .graphique .bulle .b-val.plus { fill: #1f6e4a; }
+.etape-avenir .etape-acteur .ico { background: #2c3732; color: #9aa69f; }
+.tuile-pleine.t-orange .progres-clair, .tuile-pleine.t-vert .progres-clair { background: #2c3732; }
+.anneau .bulle rect { fill: rgba(240, 244, 241, 0.95); }
+.anneau .bulle text { fill: #4a554f; } .anneau .bulle .b-titre { fill: #18201c; }

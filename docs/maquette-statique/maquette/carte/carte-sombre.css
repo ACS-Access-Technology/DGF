@@ -1,0 +1,12 @@
+:root {
+  --carte-fond: #0c110f; --zone: #1d2622; --zone-trait: #5d6b64; --zone-survol: #3a2715;
+  --panneau: rgba(24, 32, 28, 0.96);
+  --ombre-panneau: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+}
+.point { stroke: #0c110f; }
+.cp-pastille { box-shadow: 0 0 0 2px #18201c, 0 0 0 3px var(--trait); }
+.cp-encart { background: rgba(232, 236, 233, 0.94); color: #141b18; }
+.cp-encart .cp-encart-sur, .cp-encart dt { color: rgba(20, 27, 24, 0.7); }
+.cp-encart .cp-encart-nom { color: #a8500f; }
+.zone.cl-4, .zone.cl-5 { stroke: #1d2622; }
+.leaflet-tooltip.cp-etiquette.cp-etiquette-pale { color: #141b18; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }

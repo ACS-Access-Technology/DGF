@@ -1,0 +1,145 @@
+/* Lot projets : page « Mes projets » de la chargée de suivi, vue en cartes (par défaut) et vue en liste.
+   Classes préfixées pj-, couleurs par variables uniquement pour suivre le thème sombre.
+   Bascule sans script : radios pj-vue-cartes et pj-vue-liste, enfants directs de la section,
+   placées avant l'en-tête et le corps. Les filtres réutilisent les radios fp-o1 à fp-o4. */
+
+/* En-tête du bloc : titre, recherche, bascule ; passe à la ligne plutôt que de déborder */
+.pj-tete { flex-wrap: wrap; row-gap: 12px; }
+.pj-tete .recherche { min-width: 0; width: 300px; }
+
+/* Bascule Cartes / Liste : deux libellés côte à côte, l'actif en vert pâle */
+.pj-bascule { display: inline-flex; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--trait); border-radius: 3px; background: var(--carte); }
+.pj-bascule label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 3px; font-size: 13px; font-weight: 600; color: var(--encre-douce); cursor: pointer; transition: color 120ms ease, background-color 120ms ease; }
+.pj-bascule label:hover { color: var(--vert-texte); }
+#pj-vue-cartes:checked ~ .pj-tete label[for="pj-vue-cartes"],
+#pj-vue-liste:checked ~ .pj-tete label[for="pj-vue-liste"] { background: var(--vert-pale); color: var(--vert-texte); box-shadow: inset 0 0 0 1px var(--vert); }
+#pj-vue-cartes:focus-visible ~ .pj-tete label[for="pj-vue-cartes"],
+#pj-vue-liste:focus-visible ~ .pj-tete label[for="pj-vue-liste"] { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+/* Une seule vue visible à la fois */
+.pj-vue-liste { display: none; }
+#pj-vue-liste:checked ~ .pa-corps .pj-vue-cartes { display: none; }
+#pj-vue-liste:checked ~ .pa-corps .pj-vue-liste { display: block; }
+
+/* Filtres par état, pour les cartes comme pour les lignes */
+#fp-o2:checked ~ .pa-corps .pj-filtre > :not(.pa-retard),
+#fp-o3:checked ~ .pa-corps .pj-filtre > :not(.pa-surveiller),
+#fp-o4:checked ~ .pa-corps .pj-filtre > :not(.pa-delais) { display: none; }
+
+/* Couleur d'état : vert dans les délais, orange en retard ou à surveiller, rouge réservé au retard critique */
+.pj-etat-v { color: var(--vert-texte); }
+.pj-etat-o { color: var(--orange-texte); }
+.pj-etat-r { color: var(--critique); }
+.progres .pj-crit { fill: var(--critique); }
+.pj-depasse { color: var(--orange-texte); }
+.pj-depasse-r { color: var(--critique); }
+
+/* Pastille d'icône neutre (repères des cartes) : même carré en relief adouci, sans couleur d'état */
+.ico.pj-ico-neutre { width: 30px; height: 30px; background: var(--neutre-pale); color: var(--encre-douce); box-shadow: inset 0 0 0 1px var(--trait); }
+.ico.pj-ico-neutre .icone { width: 15px; height: 15px; }
+
+/* ---------- Vue en cartes : image en haut, informations en bas ---------- */
+.pj-cartes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.pj-carte { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 8px; border: 1px solid var(--trait); border-radius: 10px; background: var(--carte); transition: border-color 120ms ease; }
+.pj-carte:hover { border-color: var(--orange); }
+
+/* Image du secteur, avec sa propre marge et ses arrondis ; un voile en multiplication
+   l'assombrit en thème sombre (fond de carte foncé) et reste sans effet sur fond blanc */
+.pj-visuel { position: relative; overflow: hidden; border-radius: 6px; background: var(--neutre-pale); }
+.pj-image { display: block; width: 100%; height: auto; aspect-ratio: 640 / 250; object-fit: cover; object-position: center 80%; }
+.pj-visuel::after { content: ""; position: absolute; inset: 0; background: var(--carte); mix-blend-mode: multiply; opacity: 0.4; pointer-events: none; }
+
+/* Pastille d'état posée sur l'image, en haut à gauche */
+.pj-pastille { position: absolute; z-index: 1; pointer-events: none; top: 10px; left: 10px; display: flex; align-items: flex-start; gap: 7px; max-width: calc(100% - 20px); padding: 6px 10px 6px 8px; border-radius: 4px; background: var(--carte); font-size: 13px; font-weight: 700; line-height: 1.25; }
+.pj-pastille .icone { flex: none; margin-top: 1px; }
+.pj-pastille small { display: block; font-size: 12px; font-weight: 500; color: var(--encre-douce); }
+
+.pj-infos { display: flex; flex: 1; flex-direction: column; padding: 12px 12px 6px; }
+.pj-montant { font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--encre); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pj-montant small { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--encre-douce); }
+.pj-nom { margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--encre); transition: color 120ms ease; }
+.pj-carte:hover .pj-nom { color: var(--orange-texte); }
+.pj-lieu { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; margin-top: 4px; font-size: 13px; color: var(--encre-douce); }
+.pj-lieu .icone { flex: none; }
+.pj-lieu .pj-ref { margin-left: auto; font-size: 12.5px; white-space: nowrap; }
+.pj-financeurs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; font-size: 12.5px; color: var(--encre-douce); }
+
+/* Repères : deux cases séparées d'un filet vertical, entre deux filets horizontaux */
+.pj-reperes { display: grid; grid-template-columns: 1fr 1fr; margin: 12px -12px 0; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
+.pj-repere { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; min-width: 0; padding: 10px 12px 11px; }
+.pj-repere + .pj-repere { border-left: 1px solid var(--filet); }
+.pj-repere p { display: contents; }
+.pj-repere strong { font-size: 16px; font-weight: 700; line-height: 1; color: var(--encre); font-variant-numeric: tabular-nums; }
+.pj-repere p span { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.2; color: var(--encre-douce); white-space: nowrap; }
+.pj-repere .progres { grid-column: 1 / -1; height: 6px; }
+
+/* Échéance : libellé et objet à gauche, date à droite */
+.pj-echeance { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 10px 0 12px; font-size: 12.5px; font-weight: 600; color: var(--encre-douce); }
+.pj-echeance-lib { min-width: 0; }
+.pj-echeance small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--encre); }
+.pj-echeance strong { flex: none; font-size: 14px; font-weight: 700; color: var(--encre); font-variant-numeric: tabular-nums; }
+.pj-echeance.pj-depasse, .pj-echeance.pj-depasse strong { color: var(--orange-texte); }
+.pj-echeance.pj-depasse-r, .pj-echeance.pj-depasse-r strong { color: var(--critique); }
+
+/* Action : bouton sobre sur toute la largeur, toute la carte est cliquable */
+.pj-ouvrir { justify-content: center; width: 100%; margin-top: auto; margin-bottom: 4px; text-decoration: none; color: var(--encre); }
+.pj-ouvrir::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.pj-ouvrir .icone { transition: color 120ms ease; }
+.pj-carte:hover .pj-ouvrir, .pj-ouvrir:hover { background: var(--carte); border-color: var(--orange); color: var(--orange-texte); }
+.pj-ouvrir:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+
+/* ---------- Vue en liste ---------- */
+.pj-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.pj-table th, .pj-table td { padding: 16px 0 16px 14px; text-align: left; vertical-align: middle; font-weight: 400; }
+.pj-table th:first-child, .pj-table td:first-child { padding-left: 0; }
+.pj-table thead th { padding-top: 0; padding-bottom: 10px; vertical-align: bottom; font-size: 12px; font-weight: 600; color: var(--encre-douce); white-space: nowrap; cursor: pointer; transition: color 120ms ease; }
+.pj-table thead th:hover { color: var(--vert-texte); }
+.pj-table tbody tr { border-top: 1px solid var(--filet); }
+.pj-table small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--encre-douce); }
+
+/* Projet : vignette du secteur à gauche du nom */
+.pj-projet { display: flex; align-items: center; gap: 12px; min-width: 186px; }
+.pj-vignette { position: relative; flex: none; overflow: hidden; width: 56px; height: 31px; border-radius: 4px; }
+.pj-vignette img { display: block; width: 56px; height: 31px; object-fit: cover; }
+.pj-vignette::after { content: ""; position: absolute; inset: 0; background: var(--carte); mix-blend-mode: multiply; opacity: 0.4; }
+.pj-table tbody th a { font-size: 14.5px; font-weight: 700; line-height: 1.3; color: var(--encre); text-decoration: none; }
+.pj-table tbody tr:hover th a, .pj-table tbody th a:hover { color: var(--orange-texte); }
+.pj-table tbody th a:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+.pj-table tbody td:nth-child(2) { white-space: nowrap; }
+
+/* Montant en évidence, bailleurs en dessous */
+.pj-fin strong { display: block; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--encre); font-variant-numeric: tabular-nums; }
+.pj-fin strong span { font-size: 12px; font-weight: 600; color: var(--encre-douce); }
+
+/* Temps écoulé contre décaissé, en deux traits courts */
+.pj-mini { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; gap: 7px 8px; align-items: center; min-width: 140px; font-size: 12px; color: var(--encre-douce); }
+.pj-mini b { font-weight: 700; text-align: right; color: var(--encre); font-variant-numeric: tabular-nums; }
+.pj-mini .progres { height: 6px; }
+
+/* État : pastille d'icône colorée et libellé */
+.pj-statut { display: flex; align-items: center; gap: 10px; min-width: 140px; font-weight: 700; line-height: 1.25; }
+.pj-statut .ico { width: 28px; height: 28px; }
+.pj-statut .ico .icone { width: 15px; height: 15px; }
+.pj-statut small { font-weight: 500; }
+
+/* Échéance : libellé court, date en évidence, objet en dessous */
+.pj-ech { min-width: 140px; }
+.pj-ech-lib { display: block; font-size: 12px; font-weight: 600; color: var(--encre-douce); }
+.pj-ech strong { display: block; font-size: 14px; font-weight: 700; color: var(--encre); font-variant-numeric: tabular-nums; }
+.pj-ech.pj-depasse .pj-ech-lib, .pj-ech.pj-depasse strong { color: var(--orange-texte); }
+.pj-ech.pj-depasse-r .pj-ech-lib, .pj-ech.pj-depasse-r strong { color: var(--critique); }
+
+/* Indicateur de tri : deux pointes, celle de la colonne triée en vert */
+.pj-tri { position: relative; display: inline-block; width: 8px; height: 11px; margin-left: 6px; vertical-align: -1px; color: var(--encre-douce); opacity: 0.55; }
+.pj-tri::before, .pj-tri::after { content: ""; position: absolute; left: 0; border: 4px solid transparent; }
+.pj-tri::before { top: -3px; border-bottom-color: currentColor; }
+.pj-tri::after { bottom: -3px; border-top-color: currentColor; }
+.pj-tri-actif { color: var(--vert-texte); opacity: 1; }
+.pj-tri-actif::before { opacity: 0.25; }
+.pj-table thead th:hover .pj-tri { color: var(--vert-texte); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .pj-carte, .pj-nom, .pj-ouvrir .icone { transition: none; } }
+
+/* Quatre cartes par ligne au plus sur grand écran, trois puis deux quand la place manque */
+@media (max-width: 1480px) { .pj-cartes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1040px) { .pj-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

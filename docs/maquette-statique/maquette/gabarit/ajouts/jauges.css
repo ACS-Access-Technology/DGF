@@ -1,0 +1,8 @@
+/* Largeurs de jauge posées par le JavaScript (aucun style en ligne : la CSP l'interdit). */
+.j-20 { width: 20%; }
+.j-40 { width: 40%; }
+.j-60 { width: 60%; }
+.j-80 { width: 80%; }
+
+/* Annonce de la barre du haut (posée par le JavaScript) : elle se raccourcit au lieu de pousser la cloche. */
+.entete-demo[data-dgf="annonce"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

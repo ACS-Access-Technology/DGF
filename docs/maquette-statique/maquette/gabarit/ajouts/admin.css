@@ -1,0 +1,89 @@
+/* Lot admin : écrans de paramétrage (A1 à A8).
+   Une règle se lit comme une phrase et se modifie en place : la ligne en lecture laisse
+   la place, sans script, à la même phrase dont les valeurs deviennent des champs
+   (radio cachée .ad-bascule + :checked). Couleurs par variables uniquement. */
+
+/* Liste de lignes modifiables (règles, indicateurs, bailleurs, portefeuilles) */
+.ad-lignes { list-style: none; margin: 0; padding: 0; }
+.ad-ligne { position: relative; padding: 16px 0; }
+.ad-ligne + .ad-ligne { border-top: 1px solid var(--filet); }
+.ad-lecture { display: flex; align-items: flex-start; gap: 18px; }
+.ad-lecture > div { flex: 1; min-width: 0; }
+.ad-objet { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: var(--encre); }
+.ad-objet b { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--vert); }
+.ad-phrase { margin-top: 4px; line-height: 1.75; color: var(--encre); }
+.ad-valeur { font-weight: 700; color: var(--encre); }
+.ad-note { margin-top: 4px; font-size: 12.5px; color: var(--encre-douce); }
+.ad-note a { font-weight: 600; color: var(--vert-texte); }
+.ad-note a:hover { color: var(--orange-texte); }
+
+/* « Modifier » et « Annuler » sont des étiquettes de radio, dessinées comme un bouton discret */
+.ad-modifier { flex: none; cursor: pointer; }
+.ad-bascule:focus-visible ~ .ad-lecture .ad-modifier { outline: 2px solid var(--orange-appuye); outline-offset: 2px; }
+
+/* Édition en place */
+.ad-edition { display: none; padding: 16px 18px; border: 1px solid var(--trait); border-radius: 3px; background: var(--neutre-pale); }
+.ad-bascule:checked ~ .ad-lecture { display: none; }
+.ad-bascule:checked ~ .ad-edition { display: block; }
+.ad-edition .ad-phrase, .ad-apercu .ad-phrase { line-height: 2.4; }
+
+/* Champ glissé dans une phrase */
+.ad-champ input, .ad-champ select {
+  height: 30px; padding: 0 6px; border: 1px solid var(--trait); border-radius: 3px;
+  background: var(--carte); color: var(--encre); font: inherit; font-weight: 700; vertical-align: baseline;
+}
+.ad-champ input[type="number"] { width: 62px; text-align: right; }
+.ad-champ input[type="text"] { width: 260px; }
+.ad-champ input:hover, .ad-champ select:hover { border-color: var(--vert); }
+.ad-champ input:focus-visible, .ad-champ select:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+
+/* Formulaire en grille (message, ajout d'une personne, d'un guichet) */
+.ad-formulaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px 16px; margin-top: 14px; }
+.ad-formulaire label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--encre-douce); }
+.ad-formulaire input, .ad-formulaire select, .ad-formulaire textarea {
+  height: 36px; padding: 0 10px; border: 1px solid var(--trait); border-radius: 3px;
+  background: var(--carte); color: var(--encre); font: inherit; font-size: 13.5px; font-weight: 500;
+}
+.ad-formulaire textarea { height: auto; min-height: 64px; padding: 8px 10px; resize: vertical; }
+.ad-formulaire input:hover, .ad-formulaire select:hover, .ad-formulaire textarea:hover { border-color: var(--vert); }
+.ad-formulaire input:focus-visible, .ad-formulaire select:focus-visible, .ad-formulaire textarea:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+.ad-formulaire .ad-large { grid-column: 1 / -1; }
+.ad-formulaire small { font-size: 12px; font-weight: 400; color: var(--encre-douce); }
+
+/* Case à cocher sur une ligne */
+.ad-case { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--encre); cursor: pointer; }
+.ad-case input { width: 16px; height: 16px; margin: 0; accent-color: var(--vert); }
+
+/* Aperçu de ce que produit la règle */
+.ad-apercu { margin-top: 14px; padding: 12px 14px; border: 1px dashed var(--trait); border-radius: 3px; background: var(--carte); color: var(--encre); }
+.ad-apercu strong { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--encre-douce); }
+
+/* Boutons de l'édition */
+.ad-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.ad-actions p { font-size: 12.5px; color: var(--encre-douce); }
+
+/* Puces (guichets d'un bailleur, bailleurs d'un portefeuille) */
+.ad-puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.ad-puce { padding: 2px 8px; border: 1px solid var(--trait); border-radius: 3px; background: var(--carte); font-size: 12.5px; font-weight: 600; color: var(--encre); }
+.ad-puce small { margin-left: 4px; font-weight: 400; color: var(--encre-douce); }
+
+/* Ligne en attente (indicateur sans méthode) */
+.ad-inactive .ad-objet, .ad-inactive .ad-phrase { color: var(--encre-douce); }
+
+/* Étapes d'un circuit, une phrase par étape */
+.ad-etapes { margin: 8px 0 0; padding-left: 22px; }
+.ad-etapes li { padding: 2px 0; line-height: 1.75; }
+.ad-edition .ad-etapes { padding-left: 0; list-style: none; }
+.ad-edition .ad-etapes li { line-height: 2.4; }
+.ad-edition .ad-etapes li + li { border-top: 1px solid var(--trait); }
+.ad-retirer { margin-left: 8px; padding: 0; border: 0; background: none; font-size: 12.5px; font-weight: 600; color: var(--encre-douce); }
+.ad-retirer:hover { color: var(--orange-texte); }
+
+/* Carte d'action isolée (date simulée, réinitialisation) */
+.ad-bloc { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; }
+.ad-bloc .ad-formulaire { flex: 1; margin-top: 0; }
+
+@media (max-width: 900px) {
+  .ad-lecture { flex-direction: column; gap: 10px; }
+  .ad-champ input[type="text"] { width: 100%; }
+}

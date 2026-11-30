@@ -1,0 +1,415 @@
+<!--
+titre: Bailleurs et guichets
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-landmark"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Bailleurs et guichets</h1><p class="sous-titre">Le référentiel des 15 bailleurs et de leurs 17 guichets. Un bailleur a un ou plusieurs guichets ; chaque financement d'un projet passe par un guichet.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte" aria-labelledby="t-bailleurs">
+    <div class="carte-tete liste-tete">
+      <h2 id="t-bailleurs"><span class="ico" aria-hidden="true"><span class="icone i-landmark"></span></span>Les 15 bailleurs</h2>
+      <label class="recherche"><span class="icone icone-petite i-search" aria-hidden="true"></span><input type="search" placeholder="Rechercher un bailleur ou un guichet" aria-label="Rechercher un bailleur ou un guichet"></label>
+      <button type="button" class="bouton"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un bailleur</button>
+    </div>
+    <div class="carte-corps">
+      <input class="onglet-radio" type="radio" name="bailleur" id="ad-b0" aria-label="Aucun bailleur en modification">
+      <ul class="ad-lignes">
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b1" aria-label="Modifier Banque mondiale et ses guichets" checked>
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Banque mondiale</p>
+              <p class="ad-note">2 guichets</p>
+              <ul class="ad-puces"><li class="ad-puce">IDA<small>Association internationale de développement</small></li><li class="ad-puce">BIRD<small>Banque internationale pour la reconstruction et le développement</small></li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b1">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Banque mondiale"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">IDA <button type="button" class="ad-retirer" aria-label="Retirer le guichet IDA de Banque mondiale">Retirer</button></li><li class="ad-puce">BIRD <button type="button" class="ad-retirer" aria-label="Retirer le guichet BIRD de Banque mondiale">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b2" aria-label="Modifier Banque africaine de développement (BAD) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Banque africaine de développement (BAD)</p>
+              <p class="ad-note">2 guichets</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet BAD</li><li class="ad-puce">FAD<small>Fonds africain de développement</small></li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b2">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Banque africaine de développement"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="BAD" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet BAD <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet BAD de Banque africaine de développement (BAD)">Retirer</button></li><li class="ad-puce">FAD <button type="button" class="ad-retirer" aria-label="Retirer le guichet FAD de Banque africaine de développement (BAD)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b3" aria-label="Modifier Agence française de développement (AFD) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Agence française de développement (AFD)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Prêt souverain</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b3">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Agence française de développement"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="AFD" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Prêt souverain <button type="button" class="ad-retirer" aria-label="Retirer le guichet Prêt souverain de Agence française de développement (AFD)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b4" aria-label="Modifier Banque ouest-africaine de développement (BOAD) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Banque ouest-africaine de développement (BOAD)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b4">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Banque ouest-africaine de développement"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="BOAD" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Banque ouest-africaine de développement (BOAD)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b5" aria-label="Modifier Banque islamique de développement (BID) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Banque islamique de développement (BID)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b5">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Banque islamique de développement"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="BID" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Banque islamique de développement (BID)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b6" aria-label="Modifier Banque d'investissement et de développement de la CEDEAO (BIDC) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Banque d'investissement et de développement de la CEDEAO (BIDC)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b6">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Banque d'investissement et de développement de la CEDEAO"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="BIDC" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Banque d'investissement et de développement de la CEDEAO (BIDC)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b7" aria-label="Modifier Kreditanstalt für Wiederaufbau (KfW) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Kreditanstalt für Wiederaufbau (KfW)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b7">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Kreditanstalt für Wiederaufbau"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="KfW" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Kreditanstalt für Wiederaufbau (KfW)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b8" aria-label="Modifier Société Générale Côte d'Ivoire et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Société Générale Côte d'Ivoire</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Prêt commercial<small>Banque commerciale</small></li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b8">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Société Générale Côte d'Ivoire"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Prêt commercial <button type="button" class="ad-retirer" aria-label="Retirer le guichet Prêt commercial de Société Générale Côte d'Ivoire">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b9" aria-label="Modifier Union européenne et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Union européenne</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b9">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Union européenne"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Union européenne">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b10" aria-label="Modifier Banque européenne d'investissement (BEI) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Banque européenne d'investissement (BEI)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b10">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Banque européenne d'investissement"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="BEI" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Banque européenne d'investissement (BEI)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b11" aria-label="Modifier Agence japonaise de coopération internationale (JICA) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Agence japonaise de coopération internationale (JICA)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b11">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Agence japonaise de coopération internationale"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="JICA" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Agence japonaise de coopération internationale (JICA)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b12" aria-label="Modifier Eximbank Inde et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Eximbank Inde</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b12">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Eximbank Inde"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Eximbank Inde">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b13" aria-label="Modifier Eximbank Chine et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Eximbank Chine</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b13">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Eximbank Chine"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Eximbank Chine">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b14" aria-label="Modifier Banque interaméricaine de développement (BID Amériques) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Banque interaméricaine de développement (BID Amériques)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b14">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Banque interaméricaine de développement"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="BID Amériques" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Banque interaméricaine de développement (BID Amériques)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="bailleur" id="ad-b15" aria-label="Modifier Millennium Challenge Corporation (MCC) et ses guichets">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Millennium Challenge Corporation (MCC)</p>
+              <p class="ad-note">1 guichet</p>
+              <ul class="ad-puces"><li class="ad-puce">Guichet principal</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-b15">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du bailleur</span><input type="text" value="Millennium Challenge Corporation"></label> <label class="ad-champ"><span class="masque">Sigle du bailleur</span><input type="text" value="MCC" placeholder="Sigle"></label></p>
+            <ul class="ad-puces"><li class="ad-puce">Guichet principal <button type="button" class="ad-retirer" aria-label="Retirer le guichet Guichet principal de Millennium Challenge Corporation (MCC)">Retirer</button></li></ul>
+            <div class="ad-formulaire">
+              <label>Nouveau guichet<input type="text" placeholder="Par exemple : Fonds fiduciaire"></label>
+              <label>Nom complet<input type="text" placeholder="Facultatif"></label>
+              <label>Nature des financements<select><option>Prêt</option><option>Don</option><option>Prêt et don</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un guichet</button>
+              <button type="button" class="bouton">Enregistrer le bailleur</button>
+              <label class="bouton ad-modifier" for="ad-b0">Annuler</label>
+              <p>Un guichet déjà utilisé par un financement ne peut pas être retiré.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="origine">Noms des bailleurs réels. Liste alignée sur l'écran Bailleurs du chargé de suivi et le jeu de données. Guichets : hypothèse de travail (IDA et BIRD pour la Banque mondiale, guichet BAD et FAD pour la BAD) ; « Guichet principal » en attendant la liste de la DGF.</p>
+</main>

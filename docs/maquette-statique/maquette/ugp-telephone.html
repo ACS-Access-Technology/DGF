@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Vue téléphone · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Mon projet</p>
+      <a href="ugp-accueil.html" aria-current="page"><span class="icone i-house" aria-hidden="true"></span>Tableau de bord<span class="compte">3</span></a>
+      <a href="ugp-fiche-projet.html"><span class="icone i-folder-kanban" aria-hidden="true"></span>Mon projet</a>
+      <a href="ugp-ptba.html"><span class="icone i-list-checks" aria-hidden="true"></span>Programme annuel</a>
+      <a href="ugp-decaissements.html"><span class="icone i-hand-coins" aria-hidden="true"></span>Décaissements</a>
+      <a href="ugp-dossiers.html"><span class="icone i-file-text" aria-hidden="true"></span>Dossiers de dépense</a>
+      <a href="ugp-visites.html"><span class="icone i-flag" aria-hidden="true"></span>Visites</a>
+      <a href="ugp-carte.html"><span class="icone i-map-pin" aria-hidden="true"></span>Carte</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">IT</span>
+      <span><strong>Ibrahim Touré</strong>Coordonnateur d&#x27;UGP</span>
+    </div>
+  </aside>
+
+  <div>
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Coordonnateur d&#x27;UGP</strong><a class="entete-bouton" href="profils.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="ugp-accueil.html" data-dgf="cloche" aria-label="3 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span><span class="pastille" aria-hidden="true">3</span>
+      </a>
+    </header>
+
+    <main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-smartphone"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Vue téléphone</h1><p class="sous-titre">Aperçu de l'application mobile, simulée dans la même fenêtre. Mêmes données que la plateforme, au 30/11/2026.</p></div>
+    <div class="boutons"><a class="bouton" href="ugp-accueil.html"><span class="icone i-arrow-left" aria-hidden="true"></span>Revenir au tableau de bord</a></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <p class="ugp-tel-note">Depuis le chantier, le coordonnateur déclare un décaissement, suit son dossier et saisit sa visite. Touchez les onglets en bas de l'écran.</p>
+
+  <div class="ugp-scene">
+    <section class="ugp-tel" aria-labelledby="t-tel">
+      <div class="ugp-tel-haut"><span>09:41</span><span class="ugp-tel-encoche" aria-hidden="true"></span><span>4G</span></div>
+      <div class="ugp-tel-titre"><p>Eau potable des villes du Nord</p><h2 id="t-tel">Ibrahim Touré, UGP</h2></div>
+
+      <input class="onglet-radio" type="radio" name="tel" id="ugp-t1" checked>
+      <input class="onglet-radio" type="radio" name="tel" id="ugp-t2">
+      <input class="onglet-radio" type="radio" name="tel" id="ugp-t3">
+      <input class="onglet-radio" type="radio" name="tel" id="ugp-t4" aria-label="Confirmation du décaissement">
+      <input class="onglet-radio" type="radio" name="tel" id="ugp-t5" aria-label="Confirmation de la visite">
+
+      <div class="ugp-tel-ecran ugp-te1">
+        <div class="ugp-tel-bloc">
+          <h3>Déclaration de novembre</h3>
+          <p>À envoyer avant le 25/12/2026</p>
+          <ul class="ugp-tel-liste">
+            <li><span>06/11, Banque mondiale<small>Décompte n° 3</small></span><strong>212,5 M</strong></li>
+            <li><span>13/11, État<small>Reçu du Trésor</small></span><strong>38,0 M</strong></li>
+          </ul>
+        </div>
+        <div class="ugp-tel-bloc">
+          <h3>Ajouter un décaissement</h3>
+          <div class="ugp-form">
+            <label class="ugp-champ" for="tel-fin">Financement
+              <select id="tel-fin"><option>Banque mondiale, IDA</option><option>État, contrepartie</option></select></label>
+            <label class="ugp-champ" for="tel-montant">Montant, en FCFA
+              <input id="tel-montant" type="text" inputmode="numeric" value="48 300 000"></label>
+            <label class="ugp-champ" for="tel-piece">Photo de la pièce
+              <input id="tel-piece" type="file" accept="image/*"></label>
+          </div>
+          <label class="bouton bouton-principal ugp-tel-action" for="ugp-t4"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Enregistrer le décaissement</label>
+        </div>
+      </div>
+
+      <div class="ugp-tel-ecran ugp-te2">
+        <div class="ugp-tel-bloc">
+          <h3>Dossier n° 2026-0412</h3>
+          <p>Décompte n° 4, 186 400 000 FCFA</p>
+          <ul class="ugp-tel-liste">
+            <li><span>Vous transmettez<small>Fait le 19/11</small></span><strong>2 j sur 3</strong></li>
+            <li><span>Visa du Contrôle financier<small>En cours, escaladé le 27/11</small></span><strong class="ugp-tel-manque">7 j sur 5</strong></li>
+            <li><span>Vous signez<small>À venir</small></span><strong>2 j</strong></li>
+            <li><span>L'agent comptable paie<small>À venir</small></span><strong>5 j</strong></li>
+          </ul>
+        </div>
+        <div class="ugp-tel-bloc">
+          <h3>Pièce manquante</h3>
+          <p class="ugp-tel-manque">Avis de non-objection de la Banque mondiale</p>
+          <div class="ugp-form">
+            <label class="ugp-champ" for="tel-ano">Photo ou fichier de l'avis
+              <input id="tel-ano" type="file"></label>
+          </div>
+          <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-send" aria-hidden="true"></span>Envoyer la pièce</button>
+        </div>
+      </div>
+
+      <div class="ugp-tel-ecran ugp-te3">
+        <div class="ugp-tel-bloc">
+          <h3>Nouvelle visite</h3>
+          <p>Position du téléphone : Ferkessédougou</p>
+          <div class="ugp-form">
+            <label class="ugp-champ" for="tel-lieu">Lieu
+              <select id="tel-lieu"><option>Château d'eau de Ferkessédougou</option><option>Réseau de distribution de Korhogo</option><option>Branchements sociaux de Korhogo</option></select></label>
+            <label class="ugp-champ" for="tel-constat">Constat
+              <textarea id="tel-constat" placeholder="Ce que vous avez vu sur le chantier"></textarea></label>
+            <label class="ugp-champ" for="tel-avance">Avancement constaté, en %
+              <input id="tel-avance" type="text" inputmode="numeric" value="60"></label>
+            <label class="ugp-champ" for="tel-photo">Photos
+              <input id="tel-photo" type="file" accept="image/*"></label>
+          </div>
+          <label class="bouton bouton-principal ugp-tel-action" for="ugp-t5"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la visite</label>
+        </div>
+      </div>
+
+      <div class="ugp-tel-ecran ugp-te4">
+        <div class="ugp-tel-bloc ugp-tel-ok">
+          <span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span>
+          <h3>Décaissement enregistré</h3>
+          <p>Ajouté à votre déclaration de novembre, le 30/11/2026 à 09:41</p>
+        </div>
+        <div class="ugp-tel-bloc">
+          <h3>Récapitulatif</h3>
+          <dl class="ugp-tel-recap">
+            <div><dt>Financement</dt><dd>Banque mondiale, IDA</dd></div>
+            <div><dt>Montant</dt><dd>48 300 000 FCFA</dd></div>
+            <div><dt>Date de saisie</dt><dd>30/11/2026</dd></div>
+            <div><dt>Pièce jointe</dt><dd>Photo de la pièce, 1 fichier</dd></div>
+          </dl>
+        </div>
+        <div class="ugp-tel-bloc">
+          <h3>Et ensuite</h3>
+          <p>Vous envoyez la déclaration de novembre avant le 25/12/2026. Awa Koné, chargée de suivi du portefeuille Afrique, la vérifie ensuite.</p>
+          <p class="ugp-tel-hypo">Moment de la vérification à valider par la DSEPPP.</p>
+          <label class="bouton bouton-principal ugp-tel-action" for="ugp-t1"><span class="icone icone-petite i-arrow-left" aria-hidden="true"></span>Revenir à la déclaration</label>
+        </div>
+      </div>
+
+      <div class="ugp-tel-ecran ugp-te5">
+        <div class="ugp-tel-bloc ugp-tel-ok">
+          <span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span>
+          <h3>Visite enregistrée</h3>
+          <p>Le 30/11/2026 à 09:41, position : Ferkessédougou</p>
+        </div>
+        <div class="ugp-tel-bloc">
+          <h3>Récapitulatif</h3>
+          <dl class="ugp-tel-recap">
+            <div><dt>Lieu</dt><dd>Château d'eau de Ferkessédougou</dd></div>
+            <div><dt>Avancement constaté</dt><dd>60 %</dd></div>
+            <div><dt>Photos</dt><dd>1 fichier</dd></div>
+          </dl>
+        </div>
+        <div class="ugp-tel-bloc">
+          <h3>Et ensuite</h3>
+          <p>La visite apparaît aussitôt sur la fiche du projet et sur la carte des projets.</p>
+          <label class="bouton bouton-principal ugp-tel-action" for="ugp-t3"><span class="icone icone-petite i-arrow-left" aria-hidden="true"></span>Revenir à la visite</label>
+        </div>
+      </div>
+
+      <div class="ugp-tel-nav">
+        <label for="ugp-t1"><span class="icone i-hand-coins" aria-hidden="true"></span>Déclaration</label>
+        <label for="ugp-t2"><span class="icone i-file-text" aria-hidden="true"></span>Dossier</label>
+        <label for="ugp-t3"><span class="icone i-flag" aria-hidden="true"></span>Visite</label>
+      </div>
+    </section>
+  </div>
+
+  <p class="origine">Application mobile simulée : rien n'est envoyé. Photos et position fictives. La visite enregistrée apparaît sur la fiche projet et sur la carte.</p>
+</main>
+  </div>
+</div>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>
