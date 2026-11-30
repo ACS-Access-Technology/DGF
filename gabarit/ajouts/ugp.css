@@ -1,0 +1,79 @@
+/* Lot ugp : coordonnateur d'UGP (Ibrahim Touré, projet n° 2).
+   1. Formulaire court (déclaration mensuelle, avancement du PTBA, nouvelle visite) : dgf.css n'a aucun style de champ
+      générique, seuls .recherche et .criteres select existent, liés à leur contexte.
+   2. Cadre de téléphone de la vue mobile simulée, avec ses trois écrans basculés en CSS (radios ugp-t1 à ugp-t3).
+   Couleurs par variables uniquement, aucun sélecteur existant redéfini. */
+
+/* 1. Formulaire */
+.ugp-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; align-items: end; }
+.ugp-form .ugp-large { grid-column: span 2; }
+.ugp-champ { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--encre-douce); }
+.ugp-champ input, .ugp-champ select, .ugp-champ textarea, .ugp-saisie {
+  width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--trait); border-radius: 3px;
+  background: var(--carte); color: var(--encre); font: inherit; font-size: 13.5px; font-weight: 500;
+}
+.ugp-champ textarea { height: 76px; padding: 8px 10px; resize: vertical; }
+.ugp-champ input[type="file"] { padding: 6px 10px; font-size: 12.5px; }
+.ugp-champ input:hover, .ugp-champ select:hover, .ugp-champ textarea:hover, .ugp-saisie:hover { border-color: var(--vert); }
+.ugp-champ input:focus-visible, .ugp-champ select:focus-visible, .ugp-champ textarea:focus-visible, .ugp-saisie:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+.ugp-champ input:disabled, .ugp-champ select:disabled { background: var(--neutre-pale); color: var(--encre-douce); }
+.ugp-champ small { font-weight: 400; color: var(--encre-douce); }
+.ugp-saisie { width: 84px; height: 32px; text-align: right; }
+.ugp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.ugp-actions p { font-size: 12.5px; color: var(--encre-douce); }
+.ugp-total { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--filet); font-size: 13.5px; color: var(--encre-douce); }
+.ugp-total strong { color: var(--encre); }
+.ugp-lien { font-weight: 600; color: var(--vert-texte); text-decoration: none; }
+.ugp-lien:hover { color: var(--orange-texte); }
+@media (max-width: 900px) { .ugp-form { grid-template-columns: 1fr 1fr; } }
+
+/* 2. Vue téléphone */
+.ugp-scene { display: flex; justify-content: center; padding: 8px 0 28px; }
+.ugp-tel {
+  position: relative; display: flex; flex-direction: column; width: 360px; height: 740px; overflow: hidden;
+  border: 12px solid var(--encre); border-radius: 40px; background: var(--fond); box-shadow: var(--ombre-carte);
+}
+.ugp-tel-haut { display: flex; justify-content: space-between; align-items: center; padding: 10px 22px 6px; font-size: 12px; font-weight: 700; color: var(--encre); }
+.ugp-tel-encoche { width: 96px; height: 20px; border-radius: 0 0 14px 14px; background: var(--encre); margin-top: -10px; }
+.ugp-tel-titre { padding: 8px 18px 12px; border-bottom: 1px solid var(--trait); background: var(--carte); }
+.ugp-tel-titre p { font-size: 12px; color: var(--encre-douce); }
+.ugp-tel-titre h2 { font-size: 17px; font-weight: 800; color: var(--encre); }
+.ugp-tel-ecran { display: none; flex: 1; overflow-y: auto; padding: 14px 14px 10px; }
+#ugp-t1:checked ~ .ugp-te1, #ugp-t2:checked ~ .ugp-te2, #ugp-t3:checked ~ .ugp-te3 { display: block; }
+.ugp-tel-bloc { margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--carte); }
+.ugp-tel-bloc h3 { font-size: 14px; font-weight: 700; color: var(--encre); }
+.ugp-tel-bloc > p { margin-top: 2px; font-size: 12.5px; color: var(--encre-douce); }
+.ugp-tel-liste { list-style: none; margin: 8px 0 0; padding: 0; }
+.ugp-tel-liste li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 13px; color: var(--encre); }
+.ugp-tel-liste li + li { border-top: 1px solid var(--filet); }
+.ugp-tel-liste small { display: block; font-size: 11.5px; color: var(--encre-douce); }
+.ugp-tel-liste strong { white-space: nowrap; }
+.ugp-tel .ugp-form { grid-template-columns: 1fr; gap: 10px; }
+.ugp-tel .ugp-champ input, .ugp-tel .ugp-champ select, .ugp-tel .ugp-champ textarea { height: 36px; }
+.ugp-tel .ugp-champ textarea { height: 58px; }
+.ugp-tel .bouton { width: 100%; justify-content: center; margin-top: 12px; }
+.ugp-tel-manque { color: var(--orange-texte); font-weight: 700; }
+.ugp-tel-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--trait); background: var(--carte); }
+.ugp-tel-nav label { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 12px; font-size: 11.5px; font-weight: 600; color: var(--encre-douce); cursor: pointer; }
+.ugp-tel-nav label:hover { color: var(--orange-texte); }
+#ugp-t1:checked ~ .ugp-tel-nav label[for="ugp-t1"], #ugp-t2:checked ~ .ugp-tel-nav label[for="ugp-t2"], #ugp-t3:checked ~ .ugp-tel-nav label[for="ugp-t3"] { color: var(--vert-texte); }
+#ugp-t1:focus-visible ~ .ugp-tel-nav label[for="ugp-t1"], #ugp-t2:focus-visible ~ .ugp-tel-nav label[for="ugp-t2"], #ugp-t3:focus-visible ~ .ugp-tel-nav label[for="ugp-t3"] { outline: 2px solid var(--vert); outline-offset: -4px; }
+.ugp-tel-note { max-width: 560px; margin: 0 auto 8px; text-align: center; font-size: 13px; color: var(--encre-douce); }
+
+/* 3. Écrans de confirmation de la vue téléphone (radios ugp-t4 et ugp-t5, même groupe que les onglets).
+   Les boutons d'envoi sont des libellés de ces radios : aucune ligne de script. */
+#ugp-t4:checked ~ .ugp-te4, #ugp-t5:checked ~ .ugp-te5 { display: block; }
+#ugp-t4:checked ~ .ugp-tel-nav label[for="ugp-t1"], #ugp-t5:checked ~ .ugp-tel-nav label[for="ugp-t3"] { color: var(--vert-texte); }
+#ugp-t4:focus-visible ~ .ugp-tel-nav label[for="ugp-t1"], #ugp-t5:focus-visible ~ .ugp-tel-nav label[for="ugp-t3"] { outline: 2px solid var(--vert); outline-offset: -4px; }
+.ugp-tel-action { cursor: pointer; }
+.ugp-tel-ok { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 14px; text-align: center; }
+.ugp-tel-ok h3 { font-size: 16px; }
+.ugp-tel-recap { margin: 8px 0 0; }
+.ugp-tel-recap div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 13px; }
+.ugp-tel-recap div + div { border-top: 1px solid var(--filet); }
+.ugp-tel-recap dt { color: var(--encre-douce); }
+.ugp-tel-recap dd { margin: 0; font-weight: 600; text-align: right; color: var(--encre); }
+.ugp-tel-hypo { margin-top: 6px; font-size: 12px; color: var(--orange-texte); }
+
+/* Icône de la vue téléphone, sur le modèle de .i-search (00-socle.css). */
+.i-smartphone { --src: url("icones/smartphone.svg"); }

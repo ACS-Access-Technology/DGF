@@ -1,0 +1,321 @@
+{
+  "date_simulee": "lundi 30 novembre 2026",
+  "profils": {
+    "ugp": {
+      "profil": "Coordonnateur d'UGP",
+      "personne": "Ibrahim Touré",
+      "initiales": "IT",
+      "role": "Coordonnateur d'UGP",
+      "perimetre": "Projet « Eau potable des villes du Nord »",
+      "alertes": 3,
+      "menu": [
+        {
+          "titre": "Mon projet",
+          "liens": [
+            {
+              "page": "accueil",
+              "libelle": "Tableau de bord",
+              "icone": "house",
+              "compte": 3
+            },
+            {
+              "page": "fiche-projet",
+              "libelle": "Mon projet",
+              "icone": "folder-kanban"
+            },
+            {
+              "page": "ptba",
+              "libelle": "Programme annuel",
+              "icone": "list-checks"
+            },
+            {
+              "page": "decaissements",
+              "libelle": "Décaissements",
+              "icone": "hand-coins"
+            },
+            {
+              "page": "dossiers",
+              "libelle": "Dossiers de dépense",
+              "icone": "file-text"
+            },
+            {
+              "page": "visites",
+              "libelle": "Visites",
+              "icone": "flag"
+            },
+            {
+              "page": "carte",
+              "libelle": "Carte",
+              "icone": "map-pin"
+            }
+          ]
+        }
+      ],
+      "mission": "Déclare l'avancement du projet et transmet les dossiers de dépense"
+    },
+    "charge": {
+      "profil": "Chargé de suivi",
+      "personne": "Awa Koné",
+      "initiales": "AK",
+      "role": "Chargée de suivi",
+      "perimetre": "Portefeuille Afrique",
+      "alertes": 7,
+      "menu": [
+        {
+          "titre": "Mon travail",
+          "liens": [
+            {
+              "page": "accueil",
+              "libelle": "Tableau de bord",
+              "icone": "house",
+              "compte": 7
+            },
+            {
+              "page": "projets",
+              "libelle": "Projets",
+              "icone": "folder-kanban"
+            },
+            {
+              "page": "conditions",
+              "libelle": "Conditions préalables",
+              "icone": "list-checks"
+            },
+            {
+              "page": "dossiers",
+              "libelle": "Dossiers de dépense",
+              "icone": "file-text"
+            },
+            {
+              "page": "echeances",
+              "libelle": "Échéances",
+              "icone": "calendar-clock"
+            }
+          ]
+        },
+        {
+          "titre": "Suivi",
+          "liens": [
+            {
+              "page": "indicateurs",
+              "libelle": "Indicateurs",
+              "icone": "trending-up"
+            },
+            {
+              "page": "carte",
+              "libelle": "Carte des projets",
+              "icone": "map-pin"
+            },
+            {
+              "page": "bailleurs",
+              "libelle": "Bailleurs",
+              "icone": "landmark"
+            },
+            {
+              "page": "alertes",
+              "libelle": "Alertes",
+              "icone": "bell"
+            },
+            {
+              "page": "rapports",
+              "libelle": "Rapports",
+              "icone": "file-bar-chart"
+            }
+          ]
+        }
+      ],
+      "mission": "Suit ses projets, relance et saisit sa hiérarchie en cas de blocage"
+    },
+    "controleur": {
+      "profil": "Contrôleur financier",
+      "personne": "Mamadou Sylla",
+      "initiales": "MS",
+      "role": "Contrôleur financier",
+      "perimetre": "Dossiers à son étape de visa",
+      "alertes": 2,
+      "menu": [
+        {
+          "titre": "Mes visas",
+          "liens": [
+            {
+              "page": "accueil",
+              "libelle": "Dossiers à viser",
+              "icone": "stamp",
+              "compte": 4
+            },
+            {
+              "page": "traites",
+              "libelle": "Dossiers traités",
+              "icone": "circle-check"
+            }
+          ]
+        }
+      ],
+      "mission": "Vise, diffère ou rejette les dossiers de dépense"
+    },
+    "responsable": {
+      "profil": "Responsable DSEPPP",
+      "personne": "Mariam Diabaté",
+      "initiales": "MD",
+      "role": "Responsable DSEPPP",
+      "perimetre": "Tous les portefeuilles",
+      "alertes": 19,
+      "menu": [
+        {
+          "titre": "Mes décisions",
+          "liens": [
+            {
+              "page": "accueil",
+              "libelle": "Tableau de bord",
+              "icone": "house",
+              "compte": 6
+            }
+          ]
+        },
+        {
+          "titre": "Suivi",
+          "liens": [
+            {
+              "page": "projets",
+              "libelle": "Projets",
+              "icone": "folder-kanban"
+            },
+            {
+              "page": "equipe",
+              "libelle": "Suivi de l'équipe",
+              "icone": "activity"
+            },
+            {
+              "page": "indicateurs",
+              "libelle": "Indicateurs",
+              "icone": "trending-up"
+            },
+            {
+              "page": "carte",
+              "libelle": "Carte des projets",
+              "icone": "map-pin"
+            },
+            {
+              "page": "alertes",
+              "libelle": "Alertes",
+              "icone": "bell"
+            },
+            {
+              "page": "rapports",
+              "libelle": "Rapports",
+              "icone": "file-bar-chart"
+            }
+          ]
+        }
+      ],
+      "mission": "Traite les escalades et donne son avis sur les prorogations"
+    },
+    "dg": {
+      "profil": "Direction générale",
+      "personne": "Henri Kacou",
+      "initiales": "HK",
+      "role": "Direction générale",
+      "perimetre": "Tous les portefeuilles, lecture et deux décisions",
+      "alertes": 5,
+      "menu": [
+        {
+          "titre": "Mes décisions",
+          "liens": [
+            {
+              "page": "accueil",
+              "libelle": "Tableau de bord",
+              "icone": "house",
+              "compte": 5
+            }
+          ]
+        },
+        {
+          "titre": "Suivi",
+          "liens": [
+            {
+              "page": "indicateurs",
+              "libelle": "Indicateurs",
+              "icone": "trending-up"
+            },
+            {
+              "page": "projets",
+              "libelle": "Projets",
+              "icone": "folder-kanban"
+            },
+            {
+              "page": "carte",
+              "libelle": "Carte des projets",
+              "icone": "map-pin"
+            }
+          ]
+        }
+      ],
+      "mission": "Décide des escalades et des prorogations"
+    },
+    "admin": {
+      "profil": "Administrateur",
+      "personne": "Clarisse Yobouet",
+      "initiales": "CY",
+      "role": "Administratrice",
+      "perimetre": "Paramétrage de la plateforme",
+      "alertes": 0,
+      "menu": [
+        {
+          "titre": "Règles",
+          "liens": [
+            {
+              "page": "relances",
+              "libelle": "Relances",
+              "icone": "bell-ring"
+            },
+            {
+              "page": "indicateurs",
+              "libelle": "Indicateurs",
+              "icone": "trending-up"
+            },
+            {
+              "page": "circuits",
+              "libelle": "Circuits",
+              "icone": "activity"
+            }
+          ]
+        },
+        {
+          "titre": "Référentiels",
+          "liens": [
+            {
+              "page": "bailleurs",
+              "libelle": "Bailleurs et guichets",
+              "icone": "landmark"
+            },
+            {
+              "page": "portefeuilles",
+              "libelle": "Portefeuilles",
+              "icone": "wallet"
+            },
+            {
+              "page": "utilisateurs",
+              "libelle": "Utilisateurs",
+              "icone": "shield-check"
+            }
+          ]
+        },
+        {
+          "titre": "Démonstration",
+          "liens": [
+            {
+              "page": "simulations",
+              "libelle": "Simulations",
+              "icone": "send"
+            },
+            {
+              "page": "demonstration",
+              "libelle": "Jeu de données",
+              "icone": "download"
+            }
+          ]
+        }
+      ],
+      "mission": "Règle les relances, les circuits et les indicateurs"
+    }
+  }
+}

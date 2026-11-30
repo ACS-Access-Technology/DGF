@@ -1,0 +1,53 @@
+/* Lot contrôleur financier : décision sur un dossier de dépense (viser, différer, rejeter).
+   dgf.css n'a aucun champ de saisie ni choix exclusif. Ici : trois choix en cartes (radios),
+   le motif n'apparaît que pour différer ou rejeter, et le bouton de confirmation reste inactif
+   tant que le motif est vide (:has et :invalid, sans script). Couleurs par variables uniquement. */
+
+.cf-decision .carte-corps { padding-top: 4px; }
+
+/* Choix exclusif */
+.cf-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+.cf-legende { margin: 0 0 10px; padding: 0; font-size: 13.5px; font-weight: 700; color: var(--encre); }
+.cf-option { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--carte); cursor: pointer; }
+.cf-option input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--vert); }
+.cf-option strong { display: block; font-size: 14px; color: var(--encre); }
+.cf-option small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--encre-douce); }
+.cf-option:hover strong { color: var(--orange-texte); }
+.cf-option:has(input:checked) { border-color: var(--vert); box-shadow: 0 0 0 3px var(--vert-pale); }
+.cf-option:has(input:focus-visible) { outline: 2px solid var(--vert); outline-offset: 2px; }
+
+/* Une seule suite visible selon le choix */
+.cf-suite { display: none; padding-top: 16px; border-top: 1px solid var(--filet); }
+.cf-suite > p { margin: 0 0 14px; font-size: 13.5px; color: var(--encre-douce); }
+.cf-decision:has(.cf-r-viser:checked) .cf-suite-viser,
+.cf-decision:has(.cf-r-differer:checked) .cf-suite-motif,
+.cf-decision:has(.cf-r-rejeter:checked) .cf-suite-motif { display: block; }
+
+/* Motif obligatoire */
+.cf-champ { display: block; margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--encre); }
+.cf-requis { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: var(--orange-texte); }
+.cf-motif { display: block; box-sizing: border-box; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 3px; background: var(--carte); font: inherit; font-size: 13.5px; color: var(--encre); resize: vertical; }
+.cf-motif:hover { border-color: var(--vert); }
+.cf-motif:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+.cf-aide { margin: 6px 0 0; font-size: 12.5px; color: var(--encre-douce); }
+.cf-manque { display: none; margin: 6px 0 0; font-size: 12.5px; font-weight: 600; color: var(--orange-texte); }
+.cf-decision:has(.cf-motif:invalid) .cf-manque { display: block; }
+
+/* Boutons de confirmation : celui du choix fait, inactif tant que le motif est vide */
+.cf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.cf-actions small { font-size: 12.5px; color: var(--encre-douce); }
+.cf-b-differer, .cf-b-rejeter { display: none; }
+.cf-decision:has(.cf-r-differer:checked) .cf-b-differer,
+.cf-decision:has(.cf-r-rejeter:checked) .cf-b-rejeter { display: inline-flex; }
+.cf-decision:has(.cf-motif:invalid) .cf-b-differer,
+.cf-decision:has(.cf-motif:invalid) .cf-b-rejeter { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .cf-choix { grid-template-columns: 1fr; }
+}
+
+/* Espace sous les deux colonnes de la fiche, avant la ligne de circuit */
+.cf-colonnes { margin-bottom: 20px; }
+
+/* Tableau des dossiers traités : la colonne Décision garde son motif lisible */
+.cf-traites td:nth-child(3) { min-width: 240px; }

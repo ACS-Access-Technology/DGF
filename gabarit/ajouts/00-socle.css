@@ -1,0 +1,31 @@
+/* Ajouts du socle (tenus par le fil principal) : icônes ajoutées après la feuille d'origine. */
+.i-search { --src: url("icones/search.svg"); }
+
+/* Écrans étroits (portable 1280 à 1440 px) : les tableaux de page se resserrent
+   et leurs cellules passent à la ligne au lieu de sortir de la carte. */
+@media (max-width: 1500px) {
+  .table-page th, .table-page td { padding-left: 16px; }
+  .table-page td { white-space: normal; }
+  /* Sans la largeur forcée de la première colonne, le navigateur partage la place selon le contenu au lieu d'écraser les autres colonnes. */
+  .table-page th:first-child, .table-page td:first-child { width: auto; }
+  .table-page td:not(.pa-texte) { overflow-wrap: normal; word-break: keep-all; }
+  .table-page thead th { white-space: normal; vertical-align: bottom; }
+  .table-indics th, .table-indics td { padding-left: 8px; }
+}
+
+/* Portables (moins de 1560 px de large) : les deux colonnes de l'accueil s'empilent,
+   sinon la liste d'actions et les repères se chevauchent. */
+@media (max-width: 1560px) {
+  .col-4, .col-8 { grid-column: span 12; }
+}
+/* Moins de 1360 px : la barre du haut ne passe pas à la ligne. */
+@media (max-width: 1360px) {
+  .entete-groupe, .entete-demo { white-space: nowrap; }
+  .entete-groupe .icone { display: none; }
+  .entete { gap: 8px; }
+}
+
+/* Libellés courts sous un chiffre : ils passent à la ligne au lieu de sortir de leur colonne. */
+.blocage .bloque-jours small, .etat-reperes dt, .etat-reperes p { white-space: normal; }
+.etat-reperes > div { min-width: 0; padding-right: 8px; }
+.indic-nom span, .indic-nom { min-width: 0; overflow-wrap: break-word; }

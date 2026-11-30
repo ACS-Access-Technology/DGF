@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 640 350" width="640" height="350">
+  <!-- Énergie : ligne électrique sur pylônes à travers les collines, champ de panneaux solaires -->
+  <rect width="640" height="400" fill="#fbefe2"/>
+  <circle cx="300" cy="104" r="46" fill="#f8d3ad"/>
+  <circle cx="300" cy="104" r="30" fill="#f09a4c"/>
+  <path d="M0 228 C 90 200, 190 210, 280 222 S 450 192, 540 204 S 620 218, 640 212 L640 400 L0 400Z" fill="#d4e6d9"/>
+  <path d="M0 262 C 120 240, 240 254, 340 246 S 520 230, 640 248 L640 400 L0 400Z" fill="#9fcdb0"/>
+  <!-- Pylônes, du plus lointain au plus proche -->
+  <g fill="none" stroke="#7b857f" stroke-linejoin="round">
+    <path d="M232 238 L 238 204 L 244 238 M 230 212 L 246 212 M 233 220 L 243 220" stroke-width="2"/>
+    <path d="M340 246 L 350 184 L 360 246 M 336 196 L 364 196 M 341 212 L 359 212 M 344 226 L 356 226" stroke-width="2.5"/>
+    <path d="M482 268 L 498 150 L 514 268 M 474 170 L 522 170 M 484 196 L 512 196 M 488 222 L 508 222 M 486 268 L 510 222 M 510 268 L 486 222" stroke-width="3.5"/>
+  </g>
+  <g fill="none" stroke="#5f6b7c" stroke-width="1.5">
+    <path d="M230 212 C 280 222, 300 214, 336 196"/>
+    <path d="M246 212 C 300 226, 330 218, 364 196"/>
+    <path d="M336 196 C 400 222, 430 210, 474 170"/>
+    <path d="M364 196 C 430 228, 470 214, 522 170"/>
+    <path d="M474 170 C 540 210, 590 210, 640 188"/>
+    <path d="M522 170 C 580 214, 612 214, 640 204"/>
+  </g>
+  <path d="M0 292 C 150 280, 300 288, 400 284 S 570 276, 640 290 L640 400 L0 400Z" fill="#4aa577"/>
+  <!-- Panneaux solaires -->
+  <g>
+    <path d="M40 336 L 70 300 L 150 300 L 124 336 Z" fill="#273142"/>
+    <path d="M150 336 L 176 300 L 256 300 L 234 336 Z" fill="#273142"/>
+    <path d="M260 336 L 282 300 L 362 300 L 344 336 Z" fill="#273142"/>
+    <path d="M55 318 L 163 318 M 163 318 L 269 318 M 269 318 L 353 318" stroke="#5f6b7c" stroke-width="2"/>
+    <path d="M97 300 L 82 336 M 124 300 L 110 336 M 203 300 L 189 336 M 230 300 L 216 336 M 309 300 L 297 336 M 336 300 L 324 336" stroke="#5f6b7c" stroke-width="2"/>
+    <path d="M70 300 L 150 300 M 176 300 L 256 300 M 282 300 L 362 300" stroke="#8a96a3" stroke-width="2"/>
+    <path d="M78 336 L 78 352 M 116 336 L 116 352 M 188 336 L 188 352 M 226 336 L 226 352 M 298 336 L 298 352 M 336 336 L 336 352" stroke="#7b857f" stroke-width="4"/>
+  </g>
+  <!-- Case alimentée -->
+  <rect x="430" y="300" width="64" height="42" fill="#ffffff"/>
+  <path d="M422 302 L 462 276 L 502 302 Z" fill="#d9772a"/>
+  <rect x="446" y="314" width="14" height="14" fill="#f8d3ad"/>
+  <rect x="470" y="316" width="12" height="26" fill="#5f6b7c"/>
+  <path d="M498 300 L 520 300 L 520 268" fill="none" stroke="#5f6b7c" stroke-width="2"/>
+  <!-- Arbres -->
+  <rect x="580" y="300" width="7" height="40" fill="#6e4e33"/>
+  <circle cx="584" cy="286" r="30" fill="#1f6e4a"/>
+  <circle cx="608" cy="300" r="18" fill="#27865b"/>
+  <path d="M0 400 L0 366 C 120 356, 260 362, 400 376 C 500 368, 580 364, 640 368 L640 400 Z" fill="#27865b"/>
+</svg>

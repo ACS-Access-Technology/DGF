@@ -1,0 +1,269 @@
+<!--
+titre: Paramétrage des indicateurs
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-trending-up"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Les 10 indicateurs</h1><p class="sous-titre">Formule, période et seuils de chaque indicateur du référentiel de l'atelier. Ce qui est enregistré ici s'affiche aussitôt sur les écrans du responsable DSEPPP, de la Direction générale et des chargés de suivi.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <input class="onglet-radio" type="radio" name="indic" id="ad-i0" aria-label="Aucun indicateur en modification">
+  <section class="carte" aria-labelledby="t-fin">
+    <div class="carte-tete"><h2 id="t-fin"><span class="ico" aria-hidden="true"><span class="icone i-wallet"></span></span>Indicateurs financiers</h2><p>Montants en FCFA, période ou cumul</p></div>
+    <div class="carte-corps">
+      <ul class="ad-lignes">
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i1" aria-label="Modifier l'indicateur 1, Taux de décaissement de la période">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>1</b>Taux de décaissement de la période <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Décaissé sur la période ÷ montant prévu au PTBA</span>, calculé sur la période choisie (année ou mois). Couleurs : <span class="cellule c-r">moins de 25 %</span> <span class="cellule c-o">moins de 50 %</span> <span class="cellule c-c">moins de 75 %</span> <span class="cellule c-v">75 % et plus</span></p>
+              <p class="ad-note">Formule de l'atelier.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i1">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 1</span><input type="text" value="Taux de décaissement de la période"></label> =
+              <label class="ad-champ"><span class="masque">Numérateur</span><select><option selected>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label> <label class="ad-champ"><span class="masque">Opération</span><select><option selected>÷</option><option>−</option><option>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Dénominateur</span><select><option>Décaissé sur la période</option><option selected>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option selected>sur la période</option><option>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option selected>%</option><option>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Rouge sous <label class="ad-champ"><span class="masque">Seuil rouge, en pourcentage</span><input type="number" min="0" max="100" value="25"></label> %, orange sous <label class="ad-champ"><span class="masque">Seuil orange, en pourcentage</span><input type="number" min="0" max="100" value="50"></label> %, vert à partir de <label class="ad-champ"><span class="masque">Seuil vert, en pourcentage</span><input type="number" min="0" max="100" value="75"></label> %. Entre l'orange et le vert, la case reste grise.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>75,3 % : 194,4 Md décaissés sur 258,0 Md prévus. Vert.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i2" aria-label="Modifier l'indicateur 2, Taux d'engagement de la période">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>2</b>Taux d'engagement de la période <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Engagé sur la période ÷ montant à décaisser</span>, calculé sur la période choisie (année ou mois). Couleurs : <span class="cellule c-r">moins de 25 %</span> <span class="cellule c-o">moins de 50 %</span> <span class="cellule c-c">moins de 75 %</span> <span class="cellule c-v">75 % et plus</span></p>
+              <p class="ad-note">Formule de l'atelier.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i2">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 2</span><input type="text" value="Taux d'engagement de la période"></label> =
+              <label class="ad-champ"><span class="masque">Numérateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option selected>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label> <label class="ad-champ"><span class="masque">Opération</span><select><option selected>÷</option><option>−</option><option>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Dénominateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option selected>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option selected>sur la période</option><option>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option selected>%</option><option>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Rouge sous <label class="ad-champ"><span class="masque">Seuil rouge, en pourcentage</span><input type="number" min="0" max="100" value="25"></label> %, orange sous <label class="ad-champ"><span class="masque">Seuil orange, en pourcentage</span><input type="number" min="0" max="100" value="50"></label> %, vert à partir de <label class="ad-champ"><span class="masque">Seuil vert, en pourcentage</span><input type="number" min="0" max="100" value="75"></label> %. Entre l'orange et le vert, la case reste grise.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>27,4 % : 212,4 Md engagés sur 774,5 Md à décaisser. Orange.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i3" aria-label="Modifier l'indicateur 3, Taux de décaissement cumulé" checked>
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>3</b>Taux de décaissement cumulé <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Total décaissé ÷ montant du financement, avenants inclus</span>, calculé en cumul depuis la signature. Couleurs : <span class="cellule c-r">moins de 25 %</span> <span class="cellule c-o">moins de 50 %</span> <span class="cellule c-c">moins de 75 %</span> <span class="cellule c-v">75 % et plus</span></p>
+              <p class="ad-note">Formule de l'atelier. Seuil d'alerte à 25 %.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i3">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 3</span><input type="text" value="Taux de décaissement cumulé"></label> =
+              <label class="ad-champ"><span class="masque">Numérateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option selected>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label> <label class="ad-champ"><span class="masque">Opération</span><select><option selected>÷</option><option>−</option><option>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Dénominateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option selected>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option>sur la période</option><option selected>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option selected>%</option><option>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Rouge sous <label class="ad-champ"><span class="masque">Seuil rouge, en pourcentage</span><input type="number" min="0" max="100" value="25"></label> %, orange sous <label class="ad-champ"><span class="masque">Seuil orange, en pourcentage</span><input type="number" min="0" max="100" value="50"></label> %, vert à partir de <label class="ad-champ"><span class="masque">Seuil vert, en pourcentage</span><input type="number" min="0" max="100" value="75"></label> %. Entre l'orange et le vert, la case reste grise.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>43,8 % : 452,1 Md sur 1 032,2 Md. Orange.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i4" aria-label="Modifier l'indicateur 4, Montant total décaissé">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>4</b>Montant total décaissé <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Somme des montants décaissés</span>, calculé en cumul depuis la signature. Sans seuil : un montant ne prend pas de couleur.</p>
+              <p class="ad-note">Formule de l'atelier.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i4">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 4</span><input type="text" value="Montant total décaissé"></label> =
+              <label class="ad-champ"><span class="masque">Opération</span><select><option>÷</option><option>−</option><option selected>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Mesure</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option selected>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option>sur la période</option><option selected>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option>%</option><option selected>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Sans seuil : un montant ne prend pas de couleur.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>452,1 Md FCFA.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i5" aria-label="Modifier l'indicateur 5, Montant restant à décaisser">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>5</b>Montant restant à décaisser <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Montant du financement − montant décaissé</span>, calculé en cumul depuis la signature. Sans seuil : un montant ne prend pas de couleur.</p>
+              <p class="ad-note">Formule de l'atelier.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i5">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 5</span><input type="text" value="Montant restant à décaisser"></label> =
+              <label class="ad-champ"><span class="masque">Numérateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option selected>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label> <label class="ad-champ"><span class="masque">Opération</span><select><option>÷</option><option selected>−</option><option>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Dénominateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option selected>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option>sur la période</option><option selected>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option>%</option><option selected>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Sans seuil : un montant ne prend pas de couleur.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>580,1 Md FCFA, soit 56,2 % des financements.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="carte" aria-labelledby="t-ope">
+    <div class="carte-tete"><h2 id="t-ope"><span class="ico" aria-hidden="true"><span class="icone i-list-checks"></span></span>Indicateurs opérationnels</h2><p>Exécution, recommandations, cadre logique, délais</p></div>
+    <div class="carte-corps">
+      <ul class="ad-lignes">
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i6" aria-label="Modifier l'indicateur 6, Exécution physique du PTBA">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>6</b>Exécution physique du PTBA <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Moyenne des taux d'exécution des activités, pondérée par leur montant prévu</span>, calculé sur la période choisie (année ou mois). Couleurs : <span class="cellule c-r">moins de 25 %</span> <span class="cellule c-o">moins de 50 %</span> <span class="cellule c-c">moins de 75 %</span> <span class="cellule c-v">75 % et plus</span></p>
+              <p class="ad-note">Pondération à valider par la DSEPPP.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i6">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 6</span><input type="text" value="Exécution physique du PTBA"></label> =
+              <label class="ad-champ"><span class="masque">Opération</span><select><option>÷</option><option>−</option><option>somme de</option><option selected>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Mesure</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option selected>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>, pondérée par <label class="ad-champ"><span class="masque">Pondération</span><select><option>Décaissé sur la période</option><option selected>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option selected>sur la période</option><option>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option selected>%</option><option>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Rouge sous <label class="ad-champ"><span class="masque">Seuil rouge, en pourcentage</span><input type="number" min="0" max="100" value="25"></label> %, orange sous <label class="ad-champ"><span class="masque">Seuil orange, en pourcentage</span><input type="number" min="0" max="100" value="50"></label> %, vert à partir de <label class="ad-champ"><span class="masque">Seuil vert, en pourcentage</span><input type="number" min="0" max="100" value="75"></label> %. Entre l'orange et le vert, la case reste grise.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>58,6 %. Case grise, entre 50 et 75 %.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i7" aria-label="Modifier l'indicateur 7, Recommandations des bailleurs mises en œuvre">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>7</b>Recommandations des bailleurs mises en œuvre <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Recommandations mises en œuvre ÷ recommandations formulées</span>, calculé en cumul depuis la signature. Couleurs : <span class="cellule c-r">moins de 25 %</span> <span class="cellule c-o">moins de 50 %</span> <span class="cellule c-c">moins de 75 %</span> <span class="cellule c-v">75 % et plus</span></p>
+              <p class="ad-note">Formule de l'atelier.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i7">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 7</span><input type="text" value="Recommandations des bailleurs mises en œuvre"></label> =
+              <label class="ad-champ"><span class="masque">Numérateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option selected>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label> <label class="ad-champ"><span class="masque">Opération</span><select><option selected>÷</option><option>−</option><option>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Dénominateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option selected>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option>sur la période</option><option selected>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option selected>%</option><option>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Rouge sous <label class="ad-champ"><span class="masque">Seuil rouge, en pourcentage</span><input type="number" min="0" max="100" value="25"></label> %, orange sous <label class="ad-champ"><span class="masque">Seuil orange, en pourcentage</span><input type="number" min="0" max="100" value="50"></label> %, vert à partir de <label class="ad-champ"><span class="masque">Seuil vert, en pourcentage</span><input type="number" min="0" max="100" value="75"></label> %. Entre l'orange et le vert, la case reste grise.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>64,9 % : 96 sur 148. Case grise, entre 50 et 75 %.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i8" aria-label="Modifier l'indicateur 8, Indicateurs du cadre logique atteints">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>8</b>Indicateurs du cadre logique atteints <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Indicateurs réalisés ÷ ensemble des indicateurs du cadre logique</span>, calculé en cumul depuis la signature. Couleurs : <span class="cellule c-r">moins de 25 %</span> <span class="cellule c-o">moins de 50 %</span> <span class="cellule c-c">moins de 75 %</span> <span class="cellule c-v">75 % et plus</span></p>
+              <p class="ad-note">Formule de l'atelier.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i8">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 8</span><input type="text" value="Indicateurs du cadre logique atteints"></label> =
+              <label class="ad-champ"><span class="masque">Numérateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option selected>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label> <label class="ad-champ"><span class="masque">Opération</span><select><option selected>÷</option><option>−</option><option>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Dénominateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option selected>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option>sur la période</option><option selected>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option selected>%</option><option>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Rouge sous <label class="ad-champ"><span class="masque">Seuil rouge, en pourcentage</span><input type="number" min="0" max="100" value="25"></label> %, orange sous <label class="ad-champ"><span class="masque">Seuil orange, en pourcentage</span><input type="number" min="0" max="100" value="50"></label> %, vert à partir de <label class="ad-champ"><span class="masque">Seuil vert, en pourcentage</span><input type="number" min="0" max="100" value="75"></label> %. Entre l'orange et le vert, la case reste grise.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>45,4 % : 187 sur 412. Orange.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i9" aria-label="Modifier l'indicateur 9, Délai de mise en vigueur">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>9</b>Délai de mise en vigueur <span class="etat etat-delais">Affiché</span></p>
+              <p class="ad-phrase"><span class="ad-valeur">Moyenne, en jours, de l'écart entre la date de signature et la date de mise en vigueur</span>, calculé en cumul depuis la signature. Couleurs : <span class="cellule c-v">jusqu'à 90 jours</span> <span class="cellule c-o">jusqu'à 180 jours</span> <span class="cellule c-r">au-delà</span></p>
+              <p class="ad-note">Formule de l'atelier.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i9">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 9</span><input type="text" value="Délai de mise en vigueur"></label> =
+              <label class="ad-champ"><span class="masque">Opération</span><select><option>÷</option><option>−</option><option>somme de</option><option>moyenne pondérée de</option><option selected>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Première mesure</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option selected>Date de signature</option><option>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label> et <label class="ad-champ"><span class="masque">Seconde mesure</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option selected>Date de mise en vigueur</option><option>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option>sur la période</option><option selected>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option>%</option><option>Md FCFA</option><option selected>jours</option></select></label>.</p>
+            <p class="ad-phrase">Vert jusqu'à <label class="ad-champ"><span class="masque">Seuil vert, en jours</span><input type="number" min="0" max="720" value="90"></label> jours, orange jusqu'à <label class="ad-champ"><span class="masque">Seuil orange, en jours</span><input type="number" min="0" max="720" value="180"></label> jours, rouge au-delà.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox" checked>Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>142 jours, sur 38 conventions en vigueur. Orange.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne ad-inactive">
+          <input class="onglet-radio ad-bascule" type="radio" name="indic" id="ad-i10" aria-label="Modifier l'indicateur 10, Durée du projet">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet"><b>10</b>Durée du projet <span class="etat etat-neutre">Non calculé</span></p>
+              <p class="ad-phrase">Aucune formule : la méthode de calcul reste à préciser.</p>
+              <p class="ad-note">L'atelier n'a pas fixé le mode de calcul : à demander à la DSEPPP.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-i10">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Libellé de l'indicateur 10</span><input type="text" value="Durée du projet"></label> =
+              <label class="ad-champ"><span class="masque">Numérateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option selected>Mesure à choisir</option></select></label> <label class="ad-champ"><span class="masque">Opération</span><select><option selected>÷</option><option>−</option><option>somme de</option><option>moyenne pondérée de</option><option>moyenne de l'écart entre</option></select></label> <label class="ad-champ"><span class="masque">Dénominateur</span><select><option>Décaissé sur la période</option><option>Montant prévu au PTBA</option><option>Engagé sur la période</option><option>Montant à décaisser</option><option>Total décaissé</option><option>Montant du financement</option><option>Montant décaissé</option><option>Taux d'exécution des activités du PTBA</option><option>Recommandations mises en œuvre</option><option>Recommandations formulées</option><option>Indicateurs du cadre logique réalisés</option><option>Ensemble des indicateurs du cadre logique</option><option>Date de signature</option><option>Date de mise en vigueur</option><option selected>Mesure à choisir</option></select></label>,
+              <label class="ad-champ"><span class="masque">Période</span><select><option>sur la période</option><option selected>en cumul</option></select></label>, en <label class="ad-champ"><span class="masque">Unité</span><select><option selected>%</option><option>Md FCFA</option><option>jours</option></select></label>.</p>
+            <p class="ad-phrase">Seuils à fixer avec la formule.</p>
+            <p class="ad-phrase"><label class="ad-case"><input type="checkbox">Afficher cet indicateur sur les écrans</label></p>
+            <div class="ad-apercu"><strong>Valeur recalculée sur le jeu de démonstration, tous portefeuilles, au 30/11/2026</strong>Non calculé tant que la formule n'est pas choisie.</div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer l'indicateur</button>
+              <label class="bouton ad-modifier" for="ad-i0">Annuler</label>
+              <p>La formule se compose dans la liste des mesures : rien ne se tape à la main, rien n'est exécuté.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="origine">Libellés et formules repris du référentiel de l'atelier. Seuils repris de l'écran Indicateurs du responsable DSEPPP. Les indicateurs 6 et 10 attendent une méthode validée par la DSEPPP. Valeurs d'aperçu fictives.</p>
+</main>
