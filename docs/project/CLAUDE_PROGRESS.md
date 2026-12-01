@@ -1,5 +1,14 @@
 # Point de reprise — Claude Code
 
+## 01/12/2026 — hiérarchie du menu, preuves d'étape, dépendances (fusionné dans `dev`)
+
+- Menu latéral : les groupes « Gestion des projets », « Gestion des partenaires », « Documentation » (et « Pilotage ») deviennent des titres de section assumés — bandeau clair, petites capitales, barre d'accent propre à chaque groupe — nettement distincts des liens-onglets en dessous (icône, casse de phrase, survol et actif vert). (`components/app-sidebar.tsx`)
+- Étapes : une activité se déclare réalisée uniquement par `POST /etapes/{step}/realisation` avec sa date et son justificatif obligatoire (GED) ; `updateStep` ne pose plus `done_on`. Tests `StepFollowUpTest` et `StartupAndActorsTest` alignés sur ce flux (date future et pièce manquante refusées).
+- Aucun changement de statut à la main : `ProjectController::transition` renvoie 422 ; le statut suit `ProjectRules::advance` (activités de l'étape, mise en vigueur, clôture) et les demandes validées (suspension, prorogation, annulation).
+- Dépendances : `symfony/routing` 7.4.24, `symfony/mailer` 7.4.24, `symfony/http-kernel` 7.4.25 — `composer audit` sans avis (CVE-2026-133743, 746, 751, 754, 755).
+- Vérifications : 118 tests verts (1 479 assertions), `npm run build` OK, `npx tsc --noEmit` limité aux 3 erreurs connues des pages starter, `npm audit` 0 vulnérabilité.
+- Reste ouvert : couverture ≥ 80 % non mesurable en local (pcov absent, job CI dédié), Trivy/DAST non lancés en local, `vendor/bin/pint --test` non conforme sur l'existant (le job CI formate sans contrôler).
+
 ## 01/12/2026 — profils de la maquette, vues par profil, Indicateurs au menu (non commité)
 
 - Rôles renommés selon la maquette (`config/dgf.php` › `roles`) : Administrateur, Direction générale, Responsable DSEPPP, Chargé de suivi (chef_projet), Contrôleur financier (acteur_depense, rangé dans le contexte DGF), Coordonnateur d’UGP. Personnes de la maquette posées par `DemoStartSeeder::NAMES` (Ibrahim Touré = UGP de PRJ-01). Accès rapide réduit à ces profils + PTF et Ministère.
