@@ -31,7 +31,7 @@ class DemoSpecificationsSeeder extends Seeder
         $user = User::query()->where('email', 'chef.projet@dgf.demo')->value('id');
 
         // Named project coordinators (mandatory field of the identity sheet, 01 § 3.1).
-        $coordinators = ['PRJ-01' => 'Koffi N’Guessan', 'PRJ-02' => 'Aminata Ouattara', 'PRJ-03' => 'Yao Kouamé', 'PRJ-06' => 'Mariam Traoré', 'PRJ-10' => 'Sékou Diabaté'];
+        $coordinators = ['PRJ-01' => 'Ibrahim Touré', 'PRJ-02' => 'Aminata Ouattara', 'PRJ-06' => 'Mariam Traoré', 'PRJ-10' => 'Sékou Diabaté'];
         foreach ($coordinators as $code => $name) {
             $p[$code]->stakeholders()->firstOrCreate(['role' => 'Coordonnateur du projet'], ['name' => $name, 'organization' => $p[$code]->ugp?->label, 'contact' => 'coordination@ugp.ci']);
         }
@@ -53,7 +53,6 @@ class DemoSpecificationsSeeder extends Seeder
         $working = fn (int $days) => now()->subWeekdays($days)->toDateString();
         $files = [
             ['PRJ-01', 'DEP-2026-014', 'Décompte n° 7 des travaux de pistes', '412500000', 'national', [[null, 32, 'ouvert'], ['1', 28, 'franchie'], ['2', 25, 'franchie']]],
-            ['PRJ-03', 'DEP-2026-009', 'Fourniture de mobilier scolaire', '86400000', 'national', [[null, 14, 'ouvert'], ['1', 12, 'franchie'], ['2', 10, 'franchie'], ['3', 6, 'differee']]],
             ['PRJ-02', 'DEP-2026-021', 'Équipements médicaux, paiement direct', '1250000000', 'ptf', [[null, 9, 'ouvert'], ['5', 6, 'franchie']]],
             ['PRJ-06', 'DEP-2026-005', 'Décompte n° 3 adduction d’eau', '298000000', 'national', [[null, 22, 'ouvert'], ['1', 19, 'franchie'], ['2', 17, 'franchie'], ['3', 13, 'franchie'], ['3b', 12, 'franchie'], ['4', 2, 'franchie']]],
         ];
@@ -74,6 +73,15 @@ class DemoSpecificationsSeeder extends Seeder
         // Contract execution: one on track, one late (alert A08) and without exemption act (alert A16).
         Market::query()->where('reference', 'MP-001')->first()?->update(['service_order_on' => now()->subDays(300)->toDateString(), 'contract_days' => 540, 'paid_xof' => '2700000000', 'local_sme' => false, 'advance_received' => true, 'guarantees_received' => true, 'amendments_count' => 1, 'amendments_xof' => '180000000', 'amendment_reason' => 'Études non actualisées : quantités revues']);
         Market::query()->where('reference', 'MP-006')->first()?->update(['stage' => 'execution', 'contractor' => 'Entreprise Hydro Sud', 'service_order_on' => now()->subDays(250)->toDateString(), 'contract_days' => 360, 'physical_rate' => 40, 'paid_xof' => '1047600000', 'local_sme' => true, 'advance_received' => true, 'guarantees_received' => false]);
+
+        // Late market: a blockage reported by the UGP and a field visit programmed with the DSEPPP (request of 27/11/2026).
+        if ($late = Market::query()->where('reference', 'MP-006')->first()) {
+            $late->blockages()->firstOrCreate(['kind' => 'materiel_non_livre'], ['description' => 'Les conduites de refoulement commandées ne sont pas livrées : la pose du réseau est arrêtée sur 3 km.', 'is_demo' => true]);
+            if (! $late->visits()->exists()) {
+                $visit = $late->visits()->create(['object' => 'Visite de terrain – MP-006', 'kind' => 'terrain', 'location' => $late->title, 'starts_on' => now()->addDays(10)->toDateString(), 'ends_on' => now()->addDays(10)->toDateString(), 'status' => 'planifiee', 'dseppp_associated' => true, 'is_demo' => true]);
+                $visit->projects()->sync([$late->project_id]);
+            }
+        }
 
         // No-objection kinds and their own targets (02 § 3.1): DGMP 5 days, partner 21 days.
         foreach (NoObjection::query()->whereNull('kind')->get() as $ano) {

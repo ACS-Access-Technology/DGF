@@ -26,8 +26,11 @@ export interface SharedData {
     quote: { message: string; author: string };
     auth: Auth;
     moduleTabs?: Record<string, { label: string; url: string }[]>;
-    navigation?: { group: string; items: { key: string; title: string; url: string; match: string[] }[] }[];
+    navigation?: { group: string; key: string | null; collapsible: boolean; items: { key: string; title: string; url: string; match: string[] }[] }[];
     announcement?: { title: string; body: string } | null;
+    context?: string | null;
+    contexts?: Record<string, string>;
+    activeContext?: string | null;
     unreadNotifications: number;
     alertCounts?: Partial<Record<'critique' | 'haute' | 'moyenne' | 'information', number>>;
     environment?: string | null;

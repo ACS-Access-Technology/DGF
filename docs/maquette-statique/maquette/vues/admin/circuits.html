@@ -1,0 +1,76 @@
+<!--
+titre: Circuits des dossiers de dépense
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-activity"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Circuits des dossiers de dépense</h1><p class="sous-titre">Les étapes qu'un dossier parcourt, qui tient chacune et en combien de jours ouvrés. Les retards et les relances se calculent sur ces délais.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte" aria-labelledby="t-circuits">
+    <div class="carte-tete">
+      <h2 id="t-circuits"><span class="ico" aria-hidden="true"><span class="icone i-activity"></span></span>Le circuit en service</h2>
+      <p>Délais en jours ouvrés, comptés à partir du lendemain de la réception</p>
+      <button type="button" class="bouton a-droite"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Créer un circuit</button>
+    </div>
+    <div class="carte-corps">
+      <input class="onglet-radio" type="radio" name="circuit" id="ad-c0" aria-label="Aucun circuit en modification">
+      <ul class="ad-lignes">
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="circuit" id="ad-c1" aria-label="Modifier le circuit de dépense d'un projet cofinancé" checked>
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Dépense d'un projet cofinancé <span class="etat etat-delais">En service</span></p>
+              <ol class="ad-etapes" data-dgf="etapes">
+                <li>Le <span class="ad-valeur">coordonnateur d'UGP</span> transmet le mandat et les pièces, en <span class="ad-valeur">3 jours</span>.</li>
+                <li>Le <span class="ad-valeur">Contrôle financier</span> vise, diffère ou rejette, en <span class="ad-valeur">5 jours</span>.</li>
+                <li>Le <span class="ad-valeur">coordonnateur d'UGP</span> signe et transmet, en <span class="ad-valeur">2 jours</span>.</li>
+                <li>L'<span class="ad-valeur">agent comptable</span> prend en charge et paie, en <span class="ad-valeur">5 jours</span>.</li>
+              </ol>
+              <p class="ad-note">Cible du circuit : <span data-dgf="cible">15 jours ouvrés</span>, de la facture au paiement. Relances et escalades : voir les <a href="admin-relances.html">règles de relance</a>.</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-c1">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom du circuit</span><input type="text" value="Dépense d'un projet cofinancé"></label></p>
+            <ol class="ad-etapes">
+              <li>Étape <label class="ad-champ"><span class="masque">Ordre de l'étape 1</span><input type="number" min="1" max="12" value="1"></label> :
+                <label class="ad-champ"><span class="masque">Acteur de l'étape 1</span><select><option selected>le coordonnateur d'UGP</option><option>le Contrôle financier</option><option>l'agent comptable</option><option>le chargé de suivi</option><option>le bailleur</option></select></label>
+                <label class="ad-champ"><span class="masque">Geste attendu à l'étape 1</span><input type="text" value="transmet le mandat et les pièces"></label>,
+                en <label class="ad-champ"><span class="masque">Délai de l'étape 1, en jours ouvrés</span><input type="number" min="1" max="60" value="3" data-dgf="delai-etape"></label> jours ouvrés.
+                <button type="button" class="ad-retirer" aria-label="Retirer l'étape 1">Retirer</button></li>
+              <li>Étape <label class="ad-champ"><span class="masque">Ordre de l'étape 2</span><input type="number" min="1" max="12" value="2"></label> :
+                <label class="ad-champ"><span class="masque">Acteur de l'étape 2</span><select><option>le coordonnateur d'UGP</option><option selected>le Contrôle financier</option><option>l'agent comptable</option><option>le chargé de suivi</option><option>le bailleur</option></select></label>
+                <label class="ad-champ"><span class="masque">Geste attendu à l'étape 2</span><input type="text" value="vise, diffère ou rejette"></label>,
+                en <label class="ad-champ"><span class="masque">Délai de l'étape 2, en jours ouvrés</span><input type="number" min="1" max="60" value="5" data-dgf="delai-etape"></label> jours ouvrés.
+                <button type="button" class="ad-retirer" aria-label="Retirer l'étape 2">Retirer</button></li>
+              <li>Étape <label class="ad-champ"><span class="masque">Ordre de l'étape 3</span><input type="number" min="1" max="12" value="3"></label> :
+                <label class="ad-champ"><span class="masque">Acteur de l'étape 3</span><select><option selected>le coordonnateur d'UGP</option><option>le Contrôle financier</option><option>l'agent comptable</option><option>le chargé de suivi</option><option>le bailleur</option></select></label>
+                <label class="ad-champ"><span class="masque">Geste attendu à l'étape 3</span><input type="text" value="signe et transmet"></label>,
+                en <label class="ad-champ"><span class="masque">Délai de l'étape 3, en jours ouvrés</span><input type="number" min="1" max="60" value="2" data-dgf="delai-etape"></label> jours ouvrés.
+                <button type="button" class="ad-retirer" aria-label="Retirer l'étape 3">Retirer</button></li>
+              <li>Étape <label class="ad-champ"><span class="masque">Ordre de l'étape 4</span><input type="number" min="1" max="12" value="4"></label> :
+                <label class="ad-champ"><span class="masque">Acteur de l'étape 4</span><select><option>le coordonnateur d'UGP</option><option>le Contrôle financier</option><option selected>l'agent comptable</option><option>le chargé de suivi</option><option>le bailleur</option></select></label>
+                <label class="ad-champ"><span class="masque">Geste attendu à l'étape 4</span><input type="text" value="prend en charge et paie"></label>,
+                en <label class="ad-champ"><span class="masque">Délai de l'étape 4, en jours ouvrés</span><input type="number" min="1" max="60" value="5" data-dgf="delai-etape"></label> jours ouvrés.
+                <button type="button" class="ad-retirer" aria-label="Retirer l'étape 4">Retirer</button></li>
+            </ol>
+            <div class="ad-actions"><button type="button" class="bouton"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter une étape</button></div>
+            <div class="ad-apercu" data-dgf="apercu-circuit">
+              <strong>Cible du circuit : 15 jours ouvrés, somme des délais des étapes</strong>
+              Une facture reçue le 17/11/2026 doit être payée au plus tard le 08/12/2026.
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal" data-dgf="enregistrer-circuit"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le circuit</button>
+              <label class="bouton ad-modifier" for="ad-c0">Annuler</label>
+              <p>Les dossiers déjà en cours gardent leurs étapes passées ; les délais des étapes à venir suivent le nouveau circuit.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="origine">Circuit repris de l'atelier d'Assinie et du décret n° 2015-475, cités comme sources. Le décret et l'arrêté SIGOBE de 2024 cohabitent : la DGF doit dire lequel s'applique et fournir les 12 étapes du circuit, avec acteur et délai.</p>
+</main>

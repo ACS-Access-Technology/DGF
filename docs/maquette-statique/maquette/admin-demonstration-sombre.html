@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Démonstration · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+  <link rel="stylesheet" href="dgf-sombre.css?v=2baee9153c">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Règles</p>
+      <a href="admin-relances-sombre.html"><span class="icone i-bell-ring" aria-hidden="true"></span>Relances</a>
+      <a href="admin-indicateurs-sombre.html"><span class="icone i-trending-up" aria-hidden="true"></span>Indicateurs</a>
+      <a href="admin-circuits-sombre.html"><span class="icone i-activity" aria-hidden="true"></span>Circuits</a>
+      <p class="menu-titre">Référentiels</p>
+      <a href="admin-bailleurs-sombre.html"><span class="icone i-landmark" aria-hidden="true"></span>Bailleurs et guichets</a>
+      <a href="admin-portefeuilles-sombre.html"><span class="icone i-wallet" aria-hidden="true"></span>Portefeuilles</a>
+      <a href="admin-utilisateurs-sombre.html"><span class="icone i-shield-check" aria-hidden="true"></span>Utilisateurs</a>
+      <p class="menu-titre">Démonstration</p>
+      <a href="admin-simulations-sombre.html"><span class="icone i-send" aria-hidden="true"></span>Simulations</a>
+      <a href="admin-demonstration-sombre.html" aria-current="page"><span class="icone i-download" aria-hidden="true"></span>Jeu de données</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">CY</span>
+      <span><strong>Clarisse Yobouet</strong>Administratrice</span>
+    </div>
+  </aside>
+
+  <div>
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Administrateur</strong><a class="entete-bouton" href="profils-sombre.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="admin-relances-sombre.html" data-dgf="cloche" aria-label="0 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span>
+      </a>
+    </header>
+
+    <main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-download"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Démonstration</h1><p class="sous-titre">Le jeu de données, la date simulée et l'origine de chaque donnée. Tout est gardé dans ce navigateur ; rien n'est envoyé ailleurs.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <div class="colonnes">
+    <section class="carte" aria-labelledby="t-date">
+      <div class="carte-tete"><h2 id="t-date"><span class="ico" aria-hidden="true"><span class="icone i-calendar-clock"></span></span>Date simulée</h2><p>Toutes les échéances se calculent sur elle</p></div>
+      <div class="carte-corps">
+        <p class="ad-phrase">Aujourd'hui, pour la démonstration : <span class="ad-valeur" data-dgf="jour-et-date">lundi 30/11/2026</span>.</p>
+        <div class="ad-formulaire">
+          <label>Choisir la date simulée<input type="date" value="2026-11-30" data-dgf="choisir-date"></label>
+        </div>
+        <p class="ad-phrase">Avancer de <label class="ad-champ"><span class="masque">Nombre de jours ouvrés à avancer</span><input type="number" min="1" max="60" value="1" data-dgf="nombre-jours"></label> jours ouvrés.</p>
+        <div class="ad-actions">
+          <button type="button" class="bouton" data-dgf="avancer-n"><span class="icone icone-petite i-clock" aria-hidden="true"></span>Avancer le temps</button>
+          <button type="button" class="bouton" data-dgf="revenir">Revenir au 30/11/2026</button>
+        </div>
+        <div class="ad-apercu" data-dgf="apercu-temps">
+          <strong>En avançant d'un jour ouvré, au mardi 01/12/2026</strong>
+          Aucune relance nouvelle sur le dossier n° 2026-0412, déjà escaladé le 27/11/2026. Les autres alertes se recalculent sur la nouvelle date.
+        </div>
+      </div>
+    </section>
+
+    <section class="carte" aria-labelledby="t-jeu">
+      <div class="carte-tete"><h2 id="t-jeu"><span class="ico" aria-hidden="true"><span class="icone i-layers"></span></span>Jeu de données</h2><p>État au <span data-dgf="date">30/11/2026</span></p></div>
+      <div class="carte-corps">
+        <dl class="fiche">
+          <dt>Projets</dt><dd>31, dans 4 portefeuilles</dd>
+          <dt>Bailleurs</dt><dd>15, avec 17 guichets</dd>
+          <dt>Comptes</dt><dd>9, sur 6 profils</dd>
+          <dt>Règles</dt><dd>7 règles de relance, 10 indicateurs, 1 circuit</dd>
+        </dl>
+        <div class="ad-actions">
+          <button type="button" class="bouton" data-dgf="exporter"><span class="icone icone-petite i-download" aria-hidden="true"></span>Exporter en fichier</button>
+          <label class="bouton ad-modifier" for="ad-import">Importer un fichier</label>
+          <input class="masque" type="file" id="ad-import" accept=".json,application/json">
+          <button type="button" class="bouton" data-dgf="recharger">Recharger le jeu d'origine</button>
+        </div>
+        <p class="ad-note" data-dgf="note-jeu">Export au format JSON. Un fichier importé remplace le jeu courant après contrôle de son contenu ; rien n'y est exécuté.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="carte" aria-labelledby="t-reinit">
+    <div class="carte-tete"><h2 id="t-reinit"><span class="ico" aria-hidden="true"><span class="icone i-triangle-alert"></span></span>Réinitialiser</h2></div>
+    <div class="carte-corps ad-bloc">
+      <p class="fp-alerte">Toutes les saisies faites pendant la démonstration sont effacées : visas, déclarations, règles et seuils modifiés. On revient au jeu d'origine et au 30/11/2026. Exportez d'abord si vous voulez les garder.</p>
+      <label class="ad-case"><input type="checkbox" data-dgf="compris">J'ai compris, je veux tout effacer</label>
+      <button type="button" class="bouton bouton-principal" data-dgf="reinitialiser"><span class="icone icone-petite i-x" aria-hidden="true"></span>Réinitialiser la démonstration</button>
+    </div>
+  </section>
+
+  <section class="carte" aria-labelledby="t-origine">
+    <div class="carte-tete"><h2 id="t-origine"><span class="ico" aria-hidden="true"><span class="icone i-file-text"></span></span>Origine des données</h2><p>Ce qui est réel, ce qui est fictif</p></div>
+    <div class="carte-corps">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Donnée</th><th scope="col">Origine</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Projets, montants, dossiers</th><td><span class="etat etat-neutre">Fictif</span></td><td>Jeu de démonstration</td></tr>
+          <tr><th scope="row">Personnes, numéros, adresses</th><td><span class="etat etat-neutre">Fictif</span></td><td>Jeu de démonstration</td></tr>
+          <tr><th scope="row">Noms des bailleurs</th><td><span class="etat etat-delais">Réel</span></td><td>Bailleurs de la Côte d'Ivoire</td></tr>
+          <tr><th scope="row">Délais du circuit et des relances</th><td><span class="etat etat-delais">Réel</span></td><td>Atelier d'Assinie, du 26/10/2026 au 28/10/2026 ; décret n° 2015-475</td></tr>
+          <tr><th scope="row">Contours des régions</th><td><span class="etat etat-delais">Réel</span></td><td>geoBoundaries, licence CC BY 4.0, 2016</td></tr>
+          <tr><th scope="row">Fond de carte</th><td><span class="etat etat-delais">Réel</span></td><td>Natural Earth, domaine public</td></tr>
+          <tr><th scope="row">SIGOBE, SIGOMAP, Trésor ASTER, SMS</th><td><span class="etat etat-surveiller">Simulé</span></td><td>Écran <a href="admin-simulations-sombre.html">Systèmes simulés</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="origine">Les données sont gardées dans ce navigateur : un autre poste ou un autre navigateur repart du jeu d'origine. Aucune donnée réelle de suivi n'est utilisée.</p>
+</main>
+  </div>
+</div>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>

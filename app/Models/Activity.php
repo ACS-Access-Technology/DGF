@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Activity extends Model
 {
@@ -16,5 +17,10 @@ class Activity extends Model
             "actual_amount" => "decimal:2",
             "physical_rate" => "decimal:2",
         ];
+    }
+
+    public function ptba(): BelongsTo
+    {
+        return $this->belongsTo(Ptba::class);
     }
 }

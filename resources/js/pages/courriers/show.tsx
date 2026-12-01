@@ -1,4 +1,4 @@
-import { Btn, btnLink, Field, Initials, SelectInput, TextInput } from '@/components/dgf/form';
+import { Btn, Field, FilterChip, Initials, SelectInput, TextInput, btnLink } from '@/components/dgf/form';
 import { PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, MAIL_TONE } from '@/lib/dgf';
@@ -237,9 +237,9 @@ function AssignForm({ mail, users, structures }: { mail: Mail; users: User[]; st
                     {users.map((u) => {
                         const on = form.data.user_ids.includes(u.id);
                         return (
-                            <button key={u.id} type="button" aria-pressed={on} onClick={() => toggle(u.id)} className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', on ? 'bg-[#E98735] text-[#273142]' : 'bg-[#F4F3F0] text-[#3A4354] hover:bg-[#FFF1E5]')}>
+                            <FilterChip key={u.id} active={on} onClick={() => toggle(u.id)} className="h-8 px-3 text-xs">
                                 {u.name}
-                            </button>
+                            </FilterChip>
                         );
                     })}
                 </div>

@@ -1,0 +1,8 @@
+{
+  "name": "maquette-statique",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test outils/tests/moteur.test.js"
+  }
+}

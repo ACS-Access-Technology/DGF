@@ -1,9 +1,10 @@
 import { CountUp } from '@/components/dgf/count-up';
 import { btnLink } from '@/components/dgf/form';
-import { ProjectCard, type ProjectRow } from '@/components/dgf/project-card';
+import { type ProjectRow } from '@/components/dgf/project-card';
+import { ModuleTabs } from '@/components/dgf/module-tabs';
 import { Empty, ExecutionBar, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
-import { moneyShort, pct } from '@/lib/dgf';
+import { date, moneyShort, pct, statusLabel } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, useForm, usePage } from '@inertiajs/react';
@@ -11,9 +12,10 @@ import { Briefcase, Download, FileSpreadsheet, Plus, Upload } from 'lucide-react
 import { type FormEvent, type ReactNode, useState } from 'react';
 
 type ImportResult = { created: string[]; errors: string[] };
+type ListRow = ProjectRow & { state: 'critique' | 'retard' | 'surveiller' | 'delais'; donors: string[]; next: { date: string; label: string } | null };
 
 type Props = {
-    rows: ProjectRow[];
+    rows: ListRow[];
     summary: {
         projects: number;
         preparation: number;
@@ -41,11 +43,12 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
                     title="Portefeuille des projets"
                     meta={<>{s.projects} projet(s) dans votre périmètre · contre-valeur FCFA</>}
                 />
+                <ModuleTabs module="projets" />
 
                 {/* Financing ribbon: one coloured band, not four cards (projects not yet closed) */}
                 <section
                     aria-label="Chiffres clés du portefeuille"
-                    className="grid grid-cols-[auto_minmax(0,1fr)] gap-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#FFF1E5] via-[#FFF6EE] to-[#EAF5EE] p-5 ring-1 ring-[#F2D3B4] dark:from-[#E98735]/15 dark:via-white/5 dark:to-[#27865B]/15 dark:ring-white/10"
+                    className="dgf-panel grid grid-cols-[auto_minmax(0,1fr)] gap-6 overflow-hidden p-5"
                 >
                     <div className="flex items-center gap-5">
                         <Ring value={s.financial === null ? null : Number(s.financial)} color="#E98735" label="Exécution financière" />
@@ -92,17 +95,110 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
                 </div>
                 {canCreate && (importing || result) && <ImportPanel result={result} />}
 
-                {rows.length === 0 ? (
-                    <Empty>Aucun projet dans votre périmètre.</Empty>
-                ) : (
-                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        {rows.map((row) => (
-                            <ProjectCard key={row.id} row={row} />
-                        ))}
-                    </div>
-                )}
+                {rows.length === 0 ? <Empty>Aucun projet dans votre périmètre.</Empty> : <ProjectTable rows={rows} />}
             </div>
         </AppLayout>
+    );
+}
+
+const STATE: Record<ListRow['state'], { label: string; cls: string }> = {
+    critique: { label: 'Retard critique', cls: 'bg-[#FDECEA] text-[#B42318] dark:bg-[#3D1714] dark:text-[#FF8A80]' },
+    retard: { label: 'En retard', cls: 'bg-[#FFE6D1] text-[#9C5118] dark:bg-[#3B2614] dark:text-[#FFB36B]' },
+    surveiller: { label: 'À surveiller', cls: 'bg-[#FFF4E8] text-[#9C5118] ring-1 ring-[#F3B27A] dark:bg-[#2A1D12] dark:text-[#FFB36B]' },
+    delais: { label: 'Dans les délais', cls: 'bg-[#EAF5EE] text-[#1F6E4A] dark:bg-[#11301F] dark:text-[#6FDC9F]' },
+};
+const FILTERS = [
+    { key: 'tous', label: 'Tous' },
+    { key: 'retard', label: 'En retard' },
+    { key: 'surveiller', label: 'À surveiller' },
+    { key: 'delais', label: 'Dans les délais' },
+] as const;
+
+/** List of the static mock-up: state of each project, its next deadline and what is disbursed, filtered by state. */
+function ProjectTable({ rows }: { rows: ListRow[] }) {
+    const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('tous');
+    const order = { critique: 0, retard: 1, surveiller: 2, delais: 3 };
+    const match = (r: ListRow) => filter === 'tous' || (filter === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === filter);
+    const count = (k: (typeof FILTERS)[number]['key']) => rows.filter((r) => k === 'tous' || (k === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === k)).length;
+    const shown = rows.filter(match).sort((a, b) => order[a.state] - order[b.state] || a.code.localeCompare(b.code));
+    return (
+        <section className="dgf-panel px-6 py-5">
+            <div role="tablist" aria-label="Filtrer par état" className="flex flex-wrap gap-1.5">
+                {FILTERS.map((f) => (
+                    <button
+                        key={f.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={filter === f.key}
+                        onClick={() => setFilter(f.key)}
+                        className={cn(
+                            'inline-flex items-center gap-2 rounded-[3px] px-3 py-1.5 text-[0.82rem] font-semibold ring-1 ring-inset',
+                            filter === f.key ? 'dgf-selected ring-transparent' : 'bg-white text-[#5F6B7C] ring-[#DFE2E7] hover:text-[#1F6E4A] dark:bg-white/5 dark:text-white/80 dark:ring-white/10',
+                        )}
+                    >
+                        {f.label}
+                        <b className={cn('rounded-[3px] px-1.5 text-[0.72rem]', filter === f.key ? 'bg-white/25' : 'bg-[#F1F2F4] text-[#273142] dark:bg-white/10 dark:text-white')}>{count(f.key)}</b>
+                    </button>
+                ))}
+            </div>
+            <div className="-mx-6 mt-4 overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead className="text-dgf-muted text-left text-xs">
+                        <tr className="border-y border-[#EFEEEA] dark:border-white/10">
+                            <th className="px-6 py-2.5 font-semibold">Projet</th>
+                            <th className="px-3 py-2.5 font-semibold">Bailleurs</th>
+                            <th className="px-3 py-2.5 font-semibold">État</th>
+                            <th className="px-3 py-2.5 font-semibold">Prochaine échéance</th>
+                            <th className="px-6 py-2.5 font-semibold">Décaissé depuis l’origine</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EFEEEA] dark:divide-white/10">
+                        {shown.map((r) => (
+                            <tr key={r.id} className="align-top hover:bg-[#F7F8F7] dark:hover:bg-white/[0.03]">
+                                <td className="px-6 py-3">
+                                    <Link href={`/projets/${r.id}`} className="text-dgf-ink font-bold hover:text-[#9C5118]">
+                                        {r.title}
+                                    </Link>
+                                    <span className="text-dgf-muted block text-xs">
+                                        <span className="font-mono">{r.code}</span> · {statusLabel(r.status)}
+                                        {r.sector && ` · ${r.sector}`}
+                                    </span>
+                                </td>
+                                <td className="px-3 py-3 text-xs">{r.donors.length ? r.donors.join(', ') : '—'}</td>
+                                <td className="px-3 py-3">
+                                    <span className={cn('inline-block rounded-[3px] px-2 py-0.5 text-xs font-bold', STATE[r.state].cls)}>{STATE[r.state].label}</span>
+                                    {r.reasons[0] && <span className="text-dgf-muted mt-1 block max-w-[16rem] text-xs">{r.reasons[0]}</span>}
+                                </td>
+                                <td className="px-3 py-3 text-xs">
+                                    {r.next ? (
+                                        <>
+                                            <b className="dgf-num text-dgf-ink block">{date(r.next.date)}</b>
+                                            <span className="text-dgf-muted">{r.next.label}</span>
+                                        </>
+                                    ) : (
+                                        <span className="text-dgf-muted">—</span>
+                                    )}
+                                </td>
+                                <td className="px-6 py-3">
+                                    <span className="flex items-center gap-2">
+                                        <span className="h-2 w-20 overflow-hidden rounded-full bg-[#E6E9E7] dark:bg-white/10" aria-hidden>
+                                            <span className="block h-full rounded-full bg-[#27865B]" style={{ width: `${Math.min(Number(r.rate ?? 0), 100)}%` }} />
+                                        </span>
+                                        <b className="dgf-num">{pct(r.rate, 0)}</b>
+                                    </span>
+                                    <span className="text-dgf-muted text-xs">
+                                        {moneyShort(r.disbursed)} sur {moneyShort(r.envelope)} FCFA
+                                    </span>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <p className="text-dgf-muted mt-4 text-xs">
+                État calculé à partir des alertes ouvertes du projet : une alerte critique signale un retard critique, une alerte haute un retard, une alerte moyenne ou une échéance proche un projet à surveiller.
+            </p>
+        </section>
     );
 }
 
@@ -133,7 +229,7 @@ function ImportPanel({ result }: { result: ImportResult | null }) {
                     accept=".csv,text/csv"
                     aria-label="Fichier CSV des projets"
                     onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)}
-                    className="text-sm file:mr-3 file:rounded-[15px] file:border-0 file:bg-[#FFF1E5] file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]"
+                    className="text-sm file:mr-3 file:rounded-[5px] file:border-0 file:bg-[#FFF1E5] file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]"
                 />
                 <button type="submit" disabled={!form.data.file || form.processing} className={btnLink('primary')}>
                     <Upload className="size-4" /> {form.processing ? 'Import en cours…' : 'Importer'}

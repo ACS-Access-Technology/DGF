@@ -16,7 +16,7 @@ Artisan::command('dgf:digest', function () {
 
 Artisan::command('dgf:indicators {period?}', function (?string $period = null) {
     $period ??= now()->format('Y-m');
-    $projects = \App\Models\Project::query()->where('status', '!=', 'en_maturation')->get();
+    $projects = \App\Models\Project::query()->whereNotIn('status', \App\Services\ProjectRules::PRE_SIGNATURE)->get();
     $projects->each(fn ($project) => \App\Services\IndicatorCalculator::forProject($project, $period));
     $this->info($projects->count()." projet(s) historisé(s) pour $period.");
 })->purpose('Calcule et historise les indicateurs du référentiel commun (TDB-02, TDB-03)');

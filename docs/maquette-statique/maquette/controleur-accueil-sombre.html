@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Dossiers à viser · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+  <link rel="stylesheet" href="dgf-sombre.css?v=2baee9153c">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Mes visas</p>
+      <a href="controleur-accueil-sombre.html" aria-current="page"><span class="icone i-stamp" aria-hidden="true"></span>Dossiers à viser<span class="compte">4</span></a>
+      <a href="controleur-traites-sombre.html"><span class="icone i-circle-check" aria-hidden="true"></span>Dossiers traités</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">MS</span>
+      <span><strong>Mamadou Sylla</strong>Contrôleur financier</span>
+    </div>
+  </aside>
+
+  <div>
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Contrôleur financier</strong><a class="entete-bouton" href="profils-sombre.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="controleur-accueil-sombre.html" data-dgf="cloche" aria-label="2 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span><span class="pastille" aria-hidden="true">2</span>
+      </a>
+    </header>
+
+    <main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-stamp"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Dossiers à viser</h1><p class="sous-titre">Les dossiers de dépense arrivés à votre étape, du plus urgent au moins urgent. Situation au <span data-dgf="date">30/11/2026</span>.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <div class="grille">
+    <section class="carte bloques col-8" aria-labelledby="t-viser">
+      <input class="onglet-radio" type="radio" name="a-viser" id="o-bloques" checked>
+      <input class="onglet-radio" type="radio" name="a-viser" id="o-surveiller">
+      <div class="blocages-tete">
+        <h2 id="t-viser"><span class="ico orange" aria-hidden="true"><span class="icone i-stamp"></span></span><span data-dgf="titre">4 dossiers attendent votre visa</span></h2>
+        <a class="lien-bloques" href="controleur-traites-sombre.html">Voir les dossiers traités<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+        <a class="lien-surveiller" href="controleur-traites-sombre.html">Voir les dossiers traités<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+      </div>
+      <div class="onglets">
+        <label for="o-bloques">En retard<b data-dgf="n-retard">2</b></label>
+        <label for="o-surveiller">Dans le délai<b data-dgf="n-delai">2</b></label>
+      </div>
+      <div class="panneau panneau-bloques" data-dgf="retard">
+        <p>Ces 2 dossiers ont dépassé les 5 jours ouvrés accordés. Vous avez été relancé par SMS et la Direction générale a été prévenue.</p>
+        <ul>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico orange" aria-hidden="true"><span class="icone i-file-text"></span></span><a href="controleur-fiche-dossier-sombre.html?n=2026-0398">Dossier n° 2026-0398</a><small>Réhabilitation des lycées techniques, Bouaké<br>78 400 000 FCFA, financement AFD</small></p>
+            <p class="blocage-ou">Reçu le 12/11, visa attendu le <strong>19/11</strong><small>Relance reçue le 18/11, au jour 4. Escalade à la Direction générale le 20/11, au jour 6.<span class="simulation">SMS simulé</span></small></p>
+            <p class="bloque-jours">+ 7 j<small>de retard</small></p>
+            <div class="blocage-action"><a class="bouton bouton-principal" href="controleur-fiche-dossier-sombre.html?n=2026-0398"><span class="icone icone-petite i-stamp" aria-hidden="true"></span>Ouvrir le dossier</a><small>Jour 12 sur 5 accordés</small></div>
+          </li>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico orange" aria-hidden="true"><span class="icone i-file-text"></span></span><a href="controleur-fiche-dossier-sombre.html">Dossier n° 2026-0412</a><small>Eau potable des villes du Nord, Korhogo<br>186 400 000 FCFA, financement Banque mondiale</small></p>
+            <p class="blocage-ou">Reçu le 19/11, visa attendu le <strong>26/11</strong><small>Relance reçue le 25/11, au jour 4. Escalade à la Direction générale le 27/11, au jour 6.<span class="simulation">SMS simulé</span></small></p>
+            <p class="bloque-jours">+ 2 j<small>de retard</small></p>
+            <div class="blocage-action"><a class="bouton" href="controleur-fiche-dossier-sombre.html"><span class="icone icone-petite i-stamp" aria-hidden="true"></span>Ouvrir le dossier</a><small>Jour 7 sur 5 accordés</small></div>
+          </li>
+        </ul>
+      </div>
+      <div class="panneau panneau-surveiller" data-dgf="dans-delai">
+        <p>Ces 2 dossiers sont encore dans le délai. Une relance vous sera envoyée par SMS au jour 4.</p>
+        <ul>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico " aria-hidden="true"><span class="icone i-file-text"></span></span><a href="controleur-fiche-dossier-sombre.html?n=2026-0428">Dossier n° 2026-0428</a><small>Pistes rurales de Tabou<br>94 750 000 FCFA, financement BAD</small></p>
+            <p class="blocage-ou">Reçu le 25/11, visa attendu le <strong>02/12</strong><small>Aucune relance pour l'instant</small></p>
+            <p class="bloque-jours attente">2 j<small>restants</small></p>
+            <div class="blocage-action"><a class="bouton" href="controleur-fiche-dossier-sombre.html?n=2026-0428"><span class="icone icone-petite i-stamp" aria-hidden="true"></span>Ouvrir le dossier</a><small>Jour 3 sur 5 accordés</small></div>
+          </li>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico " aria-hidden="true"><span class="icone i-file-text"></span></span><a href="controleur-fiche-dossier-sombre.html?n=2026-0421">Dossier n° 2026-0421</a><small>Électrification rurale du Centre-Est<br>212 300 000 FCFA, financement BOAD</small></p>
+            <p class="blocage-ou">Reçu le 26/11, visa attendu le <strong>03/12</strong><small>Aucune relance pour l'instant</small></p>
+            <p class="bloque-jours calme">3 j<small>restants</small></p>
+            <div class="blocage-action"><a class="bouton" href="controleur-fiche-dossier-sombre.html?n=2026-0421"><span class="icone icone-petite i-stamp" aria-hidden="true"></span>Ouvrir le dossier</a><small>Jour 2 sur 5 accordés</small></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="carte col-4" aria-labelledby="t-regles">
+      <div class="carte-tete"><h2 id="t-regles"><span class="ico " aria-hidden="true"><span class="icone i-clock"></span></span>Vos délais</h2></div>
+      <div class="carte-corps">
+        <dl class="fiche">
+          <dt>Délai accordé</dt><dd><span data-dgf="delai">5 jours ouvrés</span><small>Comptés à partir du jour qui suit la réception du dossier</small></dd>
+          <dt>Relance</dt><dd>Au jour <span data-dgf="relance-jour">4</span><small>Par SMS, à vous</small></dd>
+          <dt>Escalade</dt><dd>Au jour <span data-dgf="escalade-jour">6</span><small>Par SMS, à la Direction générale</small></dd>
+          <dt>Vos décisions</dt><dd>Viser, différer ou rejeter<small>Un motif est demandé pour différer ou rejeter</small></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <p class="origine">Dossiers, montants et dates fictifs. Délais repris de l'atelier d'Assinie, modifiables par l'administrateur. SMS simulés.</p>
+</main>
+  </div>
+</div>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>

@@ -13,6 +13,21 @@ class Recommendation extends Model
         return ["due_on" => "date"];
     }
 
+    /** PROJECT_BASELINE § 6: every recommendation carries a unique reference, given at creation. */
+    protected static function booted(): void
+    {
+        static::created(function (self $r) {
+            if (! $r->reference) {
+                $r->forceFill(['reference' => self::referenceFor($r)])->saveQuietly();
+            }
+        });
+    }
+
+    public static function referenceFor(self $r): string
+    {
+        return sprintf('REC-%s-%04d', $r->created_at?->format('Y') ?? now()->format('Y'), $r->id);
+    }
+
     public function mission(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Mission::class);

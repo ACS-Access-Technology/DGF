@@ -12,6 +12,73 @@ use Illuminate\Validation\ValidationException;
 
 class ProjectRules
 {
+    /** DT-29: the seven points to validate before signature (owner request of 27/11/2026). */
+    /** The four steps before signature (owner's note « Cycle de vie d'un projet DGF », 30/11/2026): nothing is signed yet. */
+    public const PRE_SIGNATURE = ['en_maturation', 'en_preparation', 'en_negociation', 'en_approbation'];
+
+    public const READINESS = [
+        'note_conceptuelle' => 'Note conceptuelle',
+        'etudes' => 'Études faites (APS, APD, DAO)',
+        'etudes_recentes' => 'Études récentes (moins de 3 ans)',
+        'eies' => 'EIES validée',
+        'terrains' => 'Terrains libérés et indemnisations prévues',
+        'populations' => 'Besoins des populations recueillis',
+        'plan' => 'Projet inscrit au ministère du Plan',
+    ];
+
+    /** Field formalities the technical ministry updates itself (PROJECT_BASELINE § 4: « Mettre à jour le suivi terrain »). */
+    public const FIELD_POINTS = ['eies', 'terrains'];
+
+    public static function fieldPoints(\App\Support\Access $access): array
+    {
+        return $access->allows('projets', 'M') ? array_keys(self::READINESS) : ($access->hasRole('ministere') ? self::FIELD_POINTS : []);
+    }
+
+    public const READINESS_STATUSES = ['a_faire' => 'À faire', 'en_cours' => 'En cours', 'valide' => 'Validé'];
+
+    /**
+     * Maturation file of a project: the seven points (owner, date, status, document), the studies with their date and the
+     * EIES (sent on, validated on). Stored in projects.maturity as {points, studies, eies}.
+     */
+    public static function readiness(Project $project): array
+    {
+        $m = $project->maturity ?? [];
+        $points = collect(self::READINESS)->map(fn ($label, $key) => [
+            'key' => $key, 'label' => $label,
+            'status' => $m['points'][$key]['status'] ?? 'a_faire',
+            'responsible' => $m['points'][$key]['responsible'] ?? null,
+            'date' => $m['points'][$key]['date'] ?? null,
+            'document_id' => $m['points'][$key]['document_id'] ?? null,
+        ])->values();
+
+        return [
+            'points' => $points->all(),
+            'validated' => $points->where('status', 'valide')->count(),
+            'studies' => ['aps' => $m['studies']['aps'] ?? null, 'apd' => $m['studies']['apd'] ?? null, 'dao' => $m['studies']['dao'] ?? null],
+            'eies' => ['sent_on' => $m['eies']['sent_on'] ?? null, 'validated_on' => $m['eies']['validated_on'] ?? null],
+        ];
+    }
+
+    /** DT-28: profiles that assign the project manager of a project (DG, DSEPPP director, deputy director). */
+    public const MANAGER_ASSIGNERS = ['dg', 'directeur', 'sous_directeur'];
+
+    public static function canAssignManager(Access $access): bool
+    {
+        return array_intersect($access->roleCodes(), self::MANAGER_ASSIGNERS) !== [];
+    }
+
+    /** Accounts that can be named project manager: active users holding the « chef de projet » role. */
+    public static function managers(): \Illuminate\Support\Collection
+    {
+        return \App\Models\User::query()->where('status', 'active')->whereHas('assignments', fn ($q) => $q->where('role_code', 'chef_projet'))->orderBy('name')->get(['id', 'name']);
+    }
+
+    /** The named manager gets the project in their scope, so they see and follow it. */
+    public static function assignManager(Project $project): void
+    {
+        $project->responsible?->assignments()->firstOrCreate(['role_code' => 'chef_projet', 'scope_type' => 'project', 'scope_id' => $project->id]);
+    }
+
     /** Validation rules of a project sheet, shared by the form and the file import (code and initial agreement only at creation). */
     public static function sheetRules(bool $creating): array
     {
@@ -44,7 +111,8 @@ class ProjectRules
             'donor_id' => ['required', 'exists:referential_items,id'],
             'reference' => ['required', 'string'],
             'financing_type' => ['nullable', 'string'],
-            'currency_code' => ['required', 'string', 'size:3'],
+            // owner decision of 30/11/2026: the FCFA (XOF) is the platform's only currency
+            'currency_code' => ['required', 'in:XOF'],
             'amount_original' => ['required', 'numeric', 'gt:0'],
             'signed_on' => ['nullable', 'date'],
             'effective_on' => ['nullable', 'date'],
@@ -66,6 +134,9 @@ class ProjectRules
                 'status' => 'Cette transition n’est pas prévue.',
             ]);
         }
+        if ($status === 'signe' && in_array($project->status, self::PRE_SIGNATURE, true) && ($done = self::readiness($project)['validated']) < count(self::READINESS)) {
+            throw ValidationException::withMessages(['status' => "Pour passer à Signé, les 7 points doivent être validés ({$done} / 7)."]);
+        }
 
         if ($status === 'cloture') {
             if (! $access->allows('projets', 'V')) {
@@ -82,6 +153,52 @@ class ProjectRules
             self::ensureClosureChecks($project);
         }
         Audit::write('project.status', $project, ['status' => $before], ['status' => $status]);
+    }
+
+    /**
+     * Computed life cycle (owner decision of 30/11/2026, Q38): nobody sets a project status by hand. The project moves to
+     * the next status of the owner's note once the activities of its current step are done (or not applicable), and the
+     * existing gates still apply: the 7 maturity points before « Signé », an agreement in force before « En vigueur »,
+     * the closure conditions before « Clôturé ». Suspension and prorogation keep their validated request.
+     */
+    public static function advance(Project $project): void
+    {
+        for ($guard = 0; $guard < 10; $guard++) {
+            $status = $project->status;
+            $next = collect(config("dgf.transitions.{$status}", []))->reject(fn ($s) => in_array($s, ['suspendu', 'proroge'], true))->first();
+            if (! $next) {
+                return;
+            }
+            $ready = match ($status) {
+                'signe' => $project->agreements()->whereNotNull('effective_on')->exists(),
+                'en_cloture' => rescue(fn () => self::assertClosable($project) ?? true, false, false),
+                default => self::phaseDone($project, self::phaseIndex($project)),
+            };
+            if ($status === 'en_approbation' && $ready) {
+                $ready = self::readiness($project)['validated'] >= count(self::READINESS);
+            }
+            if (! $ready) {
+                return;
+            }
+            $phaseBefore = self::phaseIndex($project);
+            $project->update(['status' => $next]);
+            if ($next === 'en_cloture') {
+                self::ensureClosureChecks($project);
+            }
+            Audit::write('project.status', $project, ['status' => $status], ['status' => $next, 'auto' => true]);
+            // the actors of the step that opens are told what is now theirs to do (Q40)
+            if (($phase = self::phaseIndex($project)) !== $phaseBefore) {
+                Steps::notifyOpening($project, $phase);
+            }
+        }
+    }
+
+    /** Every activity of the step is done or not applicable (a step without activity is never done by default). */
+    private static function phaseDone(Project $project, int $phase): bool
+    {
+        $steps = $project->steps()->where('phase', $phase)->get();
+
+        return $steps->isNotEmpty() && $steps->every(fn ($s) => in_array($s->status, ['fait', 'non_applicable'], true));
     }
 
     public static function assertClosable(Project $project): void
@@ -166,7 +283,8 @@ class ProjectRules
         if (! $agreement->signed_on || $agreement->is_counterpart) {
             return;
         }
-        foreach (self::CONDITIONS as $category => [$title, $owner, $from, $days]) {
+        // the list is configurable (PROJECT_BASELINE § 5 B); the constant stays as the fallback
+        foreach (config('dgf.conditions', self::CONDITIONS) as $category => [$title, $owner, $from, $days]) {
             if ($agreement->conditions()->where('category', $category)->exists()) {
                 continue;
             }
@@ -182,6 +300,22 @@ class ProjectRules
      * Declared suspension, prorogation or cancellation (01 § 4.3): no free status change. The request carries a reason,
      * an effective date, a supporting document and, for a prorogation, the new deadline; it applies once validated.
      */
+    /**
+     * Reasoned opinion on a prorogation request (static mock-up, hypothesis Q36): given once, by a DSEPPP validator
+     * other than the requester, before the decision of the hierarchy.
+     */
+    public static function giveOpinion(\App\Models\StatusRequest $request, bool $favorable, string $note, \App\Models\User $by): void
+    {
+        if ($request->kind !== 'prorogation' || $request->decision !== null || $request->opinion !== null) {
+            throw ValidationException::withMessages(['opinion' => 'Aucun avis n’est attendu sur cette demande.']);
+        }
+        if ($request->requested_by === $by->id) {
+            throw ValidationException::withMessages(['opinion' => 'Vous ne pouvez pas donner un avis sur votre propre demande.']);
+        }
+        $request->update(['opinion' => $favorable ? 'favorable' : 'defavorable', 'opinion_note' => $note, 'opinion_by' => $by->id, 'opinion_at' => now()]);
+        Audit::write('status_request.opinion', $request, null, ['opinion' => $request->opinion, 'note' => $note]);
+    }
+
     public static function decideStatusRequest(\App\Models\StatusRequest $request, bool $approve, ?string $note, \App\Models\User $by): void
     {
         if ($request->decision !== null) {
@@ -189,6 +323,13 @@ class ProjectRules
         }
         if ($request->requested_by === $by->id) {
             throw ValidationException::withMessages(['decision' => 'Vous ne pouvez pas valider votre propre déclaration.']);
+        }
+        // hypothesis Q36 (static mock-up): a prorogation is decided only after a reasoned opinion, by someone else
+        if ($request->kind === 'prorogation' && $request->opinion === null) {
+            throw ValidationException::withMessages(['decision' => 'L’avis motivé de la DSEPPP est requis avant la décision.']);
+        }
+        if ($request->kind === 'prorogation' && $request->opinion_by === $by->id) {
+            throw ValidationException::withMessages(['decision' => 'La décision revient à une autre personne que celle qui a donné l’avis.']);
         }
         $request->update(['decision' => $approve ? 'validee' : 'rejetee', 'decision_note' => $note, 'decided_by' => $by->id, 'decided_at' => now()]);
         if ($approve) {
@@ -225,27 +366,36 @@ class ProjectRules
     public static function missingFields(Project $project): array
     {
         $main = $project->agreements->where('is_counterpart', false)->sortBy('signed_on')->first();
+        // in maturation nothing is signed yet: no signature, deadline or closing date, no coordinator (DT-29)
+        $maturation = in_array($project->status, self::PRE_SIGNATURE, true);
         $checks = [
             'Programme' => $project->programme_id,
             'Ministère de tutelle' => $project->ministry_id,
             'Secteur' => $project->sector_id,
             'Unité de gestion (UGP)' => $project->ugp_id,
-            'Chargé de portefeuille DSEPPP' => $project->responsible_user_id,
-            'Coordonnateur du projet' => $project->stakeholders->first(fn ($s) => str_contains(mb_strtolower((string) $s->role), 'coordonnateur')),
+            'Chargé de suivi DSEPPP' => $project->responsible_user_id,
+            'Coordonnateur du projet' => $maturation ?: $project->stakeholders->first(fn ($s) => str_contains(mb_strtolower((string) $s->role), 'coordonnateur')),
             'Convention de financement' => $main,
-            'Date de signature' => $main?->signed_on,
-            'Date de mise en vigueur' => in_array($project->status, ['en_maturation', 'signe'], true) ? true : $main?->effective_on,
-            'Date limite de décaissement' => $main?->disbursement_deadline,
-            'Date de clôture' => $main?->closing_on,
+            'Date de signature' => $maturation ?: $main?->signed_on,
+            'Date de mise en vigueur' => in_array($project->status, [...self::PRE_SIGNATURE, 'signe'], true) ? true : $main?->effective_on,
+            'Date limite de décaissement' => $maturation ?: $main?->disbursement_deadline,
+            'Date de clôture' => $maturation ?: $main?->closing_on,
         ];
 
         return array_keys(array_filter($checks, fn ($v) => ! $v));
     }
 
+    /** Step of the owner's note a status belongs to (0 to 6, 7 once closed): signed and in force both sit in « Mise en vigueur ». */
+    public static function phaseIndex(Project $project): int
+    {
+        return ['en_maturation' => 0, 'en_preparation' => 1, 'en_negociation' => 2, 'en_approbation' => 3, 'signe' => 4, 'en_vigueur' => 4,
+            'en_execution' => 5, 'suspendu' => 5, 'proroge' => 5, 'en_cloture' => 6, 'cloture' => 7][$project->status] ?? 0;
+    }
+
     /**
      * Lifecycle phases with their key date and, for the current one, what is missing to move to the next (01 § 4.1-4.2).
      *
-     * @return list<array{key: string, label: string, date: ?string, dateLabel: ?string, state: string, missing: list<string>}>
+     * @return list<array{key: string, label: string, objective: string, activities: string, actors: list<string>, date: ?string, dateLabel: ?string, state: string, missing: list<string>}>
      */
     public static function phases(Project $project): array
     {
@@ -253,48 +403,37 @@ class ProjectRules
         $conditions = $project->agreements->flatMap->conditions->whereNotNull('category');
         $open = $conditions->whereNotIn('status', ['satisfaite', 'levee', 'non_applicable']);
         $disbursed = $project->agreements->flatMap->disbursements->where('kind', 'disbursement')->isNotEmpty();
-        $maturity = $project->maturity ?? [];
-        $order = ['en_maturation' => 0, 'signe' => 1, 'en_vigueur' => 2, 'en_execution' => 3, 'suspendu' => 3, 'proroge' => 3, 'en_cloture' => 4, 'cloture' => 5];
-        $current = $order[$project->status] ?? 0;
+        $current = self::phaseIndex($project);
+        $last = 6;
 
+        // what the current step still needs before the next one; the note sets no gate between the first three steps
         $missing = [
-            0 => collect(['aps' => 'Études APS validées', 'apd' => 'Études APD validées', 'eies' => 'EIES validée', 'par' => 'Plan de réinstallation chiffré', 'emprises' => 'Emprises identifiées'])
-                ->filter(fn ($l, $k) => empty($maturity[$k]['done']))->values()->all(),
-            1 => $main?->signed_on && $main?->amount_original ? [] : ['Convention signée et saisie (montant, dates)'],
-            2 => array_values(array_filter([
+            3 => $main?->signed_on && $main?->amount_original ? [] : ['Convention signée et saisie (montant, dates)'],
+            4 => array_values(array_filter([
                 $main?->effective_on ? null : 'Date de mise en vigueur',
                 $conditions->where('category', 1)->whereNotIn('status', ['satisfaite', 'levee', 'non_applicable'])->isNotEmpty() ? 'Formalités de mise en vigueur (ratification, avis juridique, décret)' : null,
-            ])),
-            3 => array_values(array_filter([
                 $open->isNotEmpty() ? (6 - $open->count()).' / 6 conditions préalables satisfaites' : null,
                 $disbursed ? null : 'Premier décaissement enregistré',
             ])),
-            4 => [($opens = self::closureOpensOn($project))
+            5 => [($opens = self::closureOpensOn($project))
                 ? ($opens->isPast() ? 'Clôture ouverte depuis le '.$opens->format('d/m/Y') : 'Ouverture de la clôture le '.$opens->format('d/m/Y').' (dans '.self::remaining($opens).')')
                 : 'Ouverture de la clôture : date limite de décaissement non saisie'],
-            5 => array_values(array_filter([
+            6 => array_values(array_filter([
                 $project->closureChecks->whereNull('validated_at')->count() ? $project->closureChecks->whereNull('validated_at')->count().' volet(s) de clôture à valider' : ($project->closureChecks->isEmpty() ? 'Trois volets de clôture à valider' : null),
                 $project->completion_document_id ? null : 'Rapport d’achèvement',
                 ($r = self::closureRates($project))['financial'] < 100 ? 'Exécution financière à 100 % (actuellement '.self::fr($r['financial']).' %)' : null,
                 $r['physical'] < 100 ? 'Exécution physique à 100 % (actuellement '.self::fr($r['physical']).' %)' : null,
             ])),
         ];
-        $phases = [
-            ['en_maturation', 'Maturation', null, null],
-            ['signe', 'Signé', $main?->signed_on, 'signature'],
-            ['en_vigueur', 'En vigueur', $main?->effective_on, 'mise en vigueur'],
-            ['en_execution', 'Exécution', $main?->disbursement_deadline, 'date limite'],
-            ['en_cloture', 'Clôture', $main?->closing_on, 'clôture'],
-        ];
+        $dates = [3 => [$main?->signed_on, 'signature'], 4 => [$main?->effective_on, 'mise en vigueur'], 5 => [$main?->disbursement_deadline, 'date limite'], 6 => [$main?->closing_on, 'clôture']];
 
-        return collect($phases)->map(function ($phase, $i) use ($current, $missing) {
-            [$key, $label, $date, $dateLabel] = $phase;
+        return collect(config('dgf.phases'))->map(function (array $phase, int $i) use ($current, $last, $missing, $dates) {
+            [$date, $dateLabel] = $dates[$i] ?? [null, null];
 
-            return [
-                'key' => $key, 'label' => $label, 'date' => $date?->toDateString(), 'dateLabel' => $dateLabel,
-                'state' => $i < $current ? 'passee' : ($i === min($current, 4) ? 'en_cours' : 'a_venir'),
-                // what blocks the passage to the next phase, shown under the current one
-                'missing' => $i === min($current, 4) ? ($missing[$current === 5 ? 5 : $i + 1] ?? []) : [],
+            return $phase + [
+                'date' => $date?->toDateString(), 'dateLabel' => $dateLabel,
+                'state' => $i < $current ? 'passee' : ($i === min($current, $last) ? 'en_cours' : 'a_venir'),
+                'missing' => $i === min($current, $last) && $current <= $last ? ($missing[$i] ?? []) : [],
             ];
         })->all();
     }

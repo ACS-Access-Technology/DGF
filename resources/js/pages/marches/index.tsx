@@ -14,6 +14,7 @@ type Ano = {
     subject: string;
     requested_on: string;
     answered_on: string | null;
+    canAnswer?: boolean;
     decision: string | null;
     elapsed: number;
     target: number;
@@ -178,7 +179,7 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                                                     <Tag tone={DECISION[a.decision ?? '']?.tone ?? 'neutral'}>
                                                         {DECISION[a.decision ?? '']?.label ?? a.decision}
                                                     </Tag>
-                                                ) : can.validate ? (
+                                                ) : a.canAnswer ? (
                                                     <span className="flex gap-1">
                                                         <Btn
                                                             variant="green"
@@ -279,7 +280,7 @@ function ProcedureCycle({
     const today = new Date().toISOString().slice(0, 10);
 
     return (
-        <div className="-mx-1 overflow-x-auto px-1 pb-1">
+        <div className="-mx-1 -mt-2 overflow-x-auto px-1 pt-2 pb-1">
             <div className="min-w-[900px]">
                 <ol className={cn('grid items-start', CYCLE_COLS)} aria-label="Étapes de la procédure">
                     <li className="text-dgf-muted self-center pr-4 text-xs">
@@ -315,7 +316,8 @@ function ProcedureCycle({
                                             : i === last
                                               ? 'bg-[#27865B] text-white'
                                               : 'bg-[#E98735] text-[#273142]',
-                                        stage === k && 'outline-2 outline-offset-2 outline-[#273142] dark:outline-white',
+                                        // selected: the white halo turns ink, no outline drawn over it
+                                        stage === k && 'shadow-[0_8px_18px_-8px_rgba(39,49,66,0.7)] ring-[#273142] dark:ring-white',
                                     )}
                                 >
                                     {at.length}

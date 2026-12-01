@@ -112,6 +112,16 @@ class Project extends Model
         return $this->hasMany(Exemption::class);
     }
 
+    public function blockers(): HasMany
+    {
+        return $this->hasMany(ProjectBlocker::class);
+    }
+
+    public function monthlyReports(): HasMany
+    {
+        return $this->hasMany(MonthlyReport::class);
+    }
+
     public function counterpartLines(): HasMany
     {
         return $this->hasMany(CounterpartLine::class);
@@ -125,6 +135,11 @@ class Project extends Model
     public function meetings(): HasMany
     {
         return $this->hasMany(Meeting::class);
+    }
+
+    public function steps(): HasMany
+    {
+        return $this->hasMany(ProjectStep::class)->orderBy('phase')->orderBy('position');
     }
 
     public function comments()

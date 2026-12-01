@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/dgf/ask';
 import { Btn } from '@/components/dgf/form';
 import { Counter, ModulePage } from '@/components/dgf/module-page';
 import { Empty, StatusPill } from '@/components/dgf/registre';
@@ -9,7 +10,7 @@ import { Check } from 'lucide-react';
 type Check_ = {
     id: number;
     component: string;
-    checklist: { label: string; done: boolean }[];
+    checklist: { label: string; done: boolean; document_id?: number }[];
     responsible: string | null;
     validatedAt: string | null;
 };
@@ -125,26 +126,38 @@ export default function Cloture({
                                         </p>
                                         <ul className="mt-2 grid gap-1">
                                             {c.checklist.map((item, i) => (
-                                                <li key={i}>
-                                                    <button
-                                                        type="button"
-                                                        disabled={!canUpdate || !!c.validatedAt}
-                                                        aria-pressed={item.done}
-                                                        onClick={() =>
-                                                            router.post(`/cloture/${c.id}`, { index: i, done: !item.done }, { preserveScroll: true })
-                                                        }
-                                                        className="flex items-center gap-2 text-left text-sm"
+                                                <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
+                                                    {/* Q38: an item is done once its supporting document is filed, never ticked by hand */}
+                                                    <span
+                                                        aria-label={item.done ? 'Pièce déposée' : 'Pièce attendue'}
+                                                        className={cn(
+                                                            'flex size-4 shrink-0 items-center justify-center rounded border',
+                                                            item.done ? 'border-dgf-green bg-dgf-green text-white' : 'border-dgf-stone',
+                                                        )}
                                                     >
-                                                        <span
-                                                            className={cn(
-                                                                'flex size-4 items-center justify-center rounded border',
-                                                                item.done ? 'border-dgf-green bg-dgf-green text-white' : 'border-dgf-stone',
-                                                            )}
-                                                        >
-                                                            {item.done && <Check className="size-3" />}
-                                                        </span>
-                                                        {item.label}
-                                                    </button>
+                                                        {item.done && <Check className="size-3" />}
+                                                    </span>
+                                                    <span className="min-w-0 flex-1">{item.label}</span>
+                                                    {item.document_id ? (
+                                                        <a href={`/documents/${item.document_id}`} className="dgf-link text-xs">
+                                                            pièce
+                                                        </a>
+                                                    ) : (
+                                                        canUpdate &&
+                                                        !c.validatedAt && (
+                                                            <label className="dgf-link cursor-pointer text-xs">
+                                                                Joindre la pièce
+                                                                <input
+                                                                    type="file"
+                                                                    className="sr-only"
+                                                                    onChange={(e) =>
+                                                                        e.target.files?.[0] &&
+                                                                        router.post(`/cloture/${c.id}`, { index: i, file: e.target.files[0] }, { preserveScroll: true, forceFormData: true })
+                                                                    }
+                                                                />
+                                                            </label>
+                                                        )
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>
@@ -159,11 +172,16 @@ export default function Cloture({
                                                         disabled={done < c.checklist.length}
                                                         title={
                                                             done < c.checklist.length
-                                                                ? 'Tous les éléments de la check-list doivent être cochés'
+                                                                ? 'Chaque élément doit avoir sa pièce justificative'
                                                                 : undefined
                                                         }
-                                                        onClick={() =>
-                                                            window.confirm(`Valider le volet ${components[c.component]} de ${r.code} ?`) &&
+                                                        onClick={async () =>
+                                                            (await confirmDialog({
+                                                                title: `Valider le volet ${components[c.component]} de ${r.code} ?`,
+                                                                message: 'La validation est inscrite au journal et compte pour la clôture du projet.',
+                                                                confirmLabel: 'Valider le volet',
+                                                                tone: 'green',
+                                                            })) &&
                                                             router.post(
                                                                 `/projets/${r.id}/cloture`,
                                                                 { component: c.component },

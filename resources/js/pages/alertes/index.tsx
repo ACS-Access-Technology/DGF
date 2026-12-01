@@ -1,9 +1,10 @@
-import { AlertCard } from '@/components/dgf/alert-card';
+import { AlertCard, type AlertCardData } from '@/components/dgf/alert-card';
 import { LEVEL, type Level } from '@/components/dgf/attention';
-import { Tabs } from '@/components/dgf/form';
+import { SelectInput, Tabs } from '@/components/dgf/form';
+import { cn } from '@/lib/utils';
 import { Empty, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
-import { BellRing } from 'lucide-react';
+import { BellRing, Check } from 'lucide-react';
 import { useState } from 'react';
 
 type AlertRow = {
@@ -19,56 +20,98 @@ type AlertRow = {
     since: string | null;
     remindedAt: string | null;
     closingComment: string | null;
+    category: string | null;
+    recommended: string | null;
+    quick: { label: string; href: string } | null;
+    history: { at: string; label: string }[];
+    escalation: AlertCardData['escalation'];
+    canEscalate: boolean;
+    canAnswer: boolean;
 };
 
 const ORDER: Record<Level, number> = { critique: 0, haute: 1, moyenne: 2, info: 3 };
 
 export default function Alerts({ alerts }: { alerts: AlertRow[] }) {
-    const [tab, setTab] = useState<'ouvertes' | 'traitee'>('ouvertes');
+    const [tab, setTab] = useState<'ouvertes' | 'escalades' | 'traitee'>('ouvertes');
     const [level, setLevel] = useState<Level | null>(null);
+    const [category, setCategory] = useState<string>('');
     const open = alerts.filter((a) => a.status !== 'traitee');
-    // severity first, then the oldest (01 § 5.2)
-    const shown = (tab === 'ouvertes' ? open : alerts.filter((a) => a.status === 'traitee'))
+    const categories = [...new Set(alerts.map((a) => a.category).filter(Boolean))] as string[];
+    // severity first, then the oldest
+    // escalations still waiting for the hierarchy's follow-up (hypothesis Q35)
+    const escalated = open.filter((a) => a.escalation && !a.escalation.answer);
+    const shown = (tab === 'ouvertes' ? open : tab === 'escalades' ? escalated : alerts.filter((a) => a.status === 'traitee'))
         .filter((a) => !level || a.level === level)
+        .filter((a) => !category || a.category === category)
         .sort((a, b) => ORDER[a.level] - ORDER[b.level] || String(a.since).localeCompare(String(b.since)));
     const count = (l: Level) => open.filter((a) => a.level === l).length;
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Alertes', href: '/alertes' }]}>
+        <AppLayout breadcrumbs={[{ title: 'Centre d’alertes', href: '/alertes' }]}>
             <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
                 <PageHead
                     icon={BellRing}
-                    title="Alertes"
+                    title="Centre d’alertes"
                     meta={`${open.length} alerte${open.length > 1 ? 's' : ''} ouverte${open.length > 1 ? 's' : ''} : ${count('critique')} critique(s), ${count('haute')} haute(s), ${count('moyenne')} moyenne(s), ${count('info')} information(s)`}
                 />
+                {/* severity filter: one tinted tile per level, its colour scaled to the gravity, the count in large type */}
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Filtrer par gravité">
+                    {(['critique', 'haute', 'moyenne', 'info'] as Level[]).map((l) => {
+                        const Icon = LEVEL[l].icon;
+                        const on = level === l;
+                        return (
+                            <button
+                                key={l}
+                                type="button"
+                                aria-pressed={on}
+                                onClick={() => setLevel(on ? null : l)}
+                                className={cn(
+                                    'group relative flex items-center gap-3 overflow-hidden rounded-2xl! border p-4 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-14px_rgba(39,49,66,0.5)] focus-visible:ring-4 focus-visible:ring-[#E98735]/30 focus-visible:outline-none motion-reduce:hover:translate-y-0',
+                                    on ? LEVEL[l].chip : LEVEL[l].card,
+                                )}
+                            >
+                                <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1.5', on ? 'bg-white/50' : LEVEL[l].bar)} />
+                                <span aria-hidden className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', on ? 'bg-white/25' : LEVEL[l].badge)}>
+                                    {on ? <Check className="size-5" /> : <Icon className="size-5" />}
+                                </span>
+                                <span className="min-w-0">
+                                    <span className={cn('dgf-num block font-serif text-2xl leading-none font-bold', !on && 'text-dgf-ink')}>{count(l)}</span>
+                                    <span className={cn('mt-1 block text-xs font-semibold', !on && 'text-dgf-muted')}>
+                                        {LEVEL[l].label}
+                                        {on ? ' · filtre actif' : ''}
+                                    </span>
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Tabs<'ouvertes' | 'traitee'>
+                    <Tabs<'ouvertes' | 'escalades' | 'traitee'>
                         label="Statut des alertes"
                         value={tab}
                         onChange={setTab}
                         tabs={[
                             { key: 'ouvertes', label: 'Ouvertes', count: open.length },
+                            { key: 'escalades', label: 'Escalades en attente', count: escalated.length },
                             { key: 'traitee', label: 'Traitées', count: alerts.length - open.length },
                         ]}
                     />
-                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par gravité">
-                        {(['critique', 'haute', 'moyenne', 'info'] as Level[]).map((l) => (
-                            <button
-                                key={l}
-                                type="button"
-                                aria-pressed={level === l}
-                                onClick={() => setLevel(level === l ? null : l)}
-                                className={`rounded-full px-3 py-1 text-xs font-bold ${LEVEL[l].badge} ${level === l ? 'ring-dgf-ink/40 ring-2' : ''}`}
-                            >
-                                {LEVEL[l].label} · {count(l)}
-                            </button>
-                        ))}
-                    </div>
+                    <label className="flex items-center gap-2 text-sm">
+                        <span className="text-dgf-muted font-semibold">Catégorie</span>
+                        <SelectInput aria-label="Filtrer par catégorie" value={category} onChange={(e) => setCategory(e.target.value)} className="w-64">
+                            <option value="">Toutes les catégories</option>
+                            {categories.map((c) => (
+                                <option key={c} value={c}>
+                                    {c}
+                                </option>
+                            ))}
+                        </SelectInput>
+                    </label>
                 </div>
                 <div className="flex min-w-0 flex-col gap-3">
                     {shown.length === 0 ? (
                         <Empty>
-                            {tab === 'ouvertes' ? 'Aucune alerte ouverte : les échéances de votre périmètre sont tenues.' : 'Aucune alerte traitée.'}
+                            {tab === 'ouvertes' ? 'Aucune alerte ouverte : les échéances de votre périmètre sont tenues.' : tab === 'escalades' ? 'Aucune escalade en attente de suite.' : 'Aucune alerte traitée.'}
                         </Empty>
                     ) : (
                         shown.map((a) => (
@@ -87,6 +130,13 @@ export default function Alerts({ alerts }: { alerts: AlertRow[] }) {
                                     status: a.status,
                                     remindedAt: a.remindedAt,
                                     closingComment: a.closingComment,
+                                    category: a.category,
+                                    recommended: a.recommended,
+                                    quick: a.quick,
+                                    history: a.history,
+                                    escalation: a.escalation,
+                                    canEscalate: a.canEscalate,
+                                    canAnswer: a.canAnswer,
                                 }}
                             />
                         ))

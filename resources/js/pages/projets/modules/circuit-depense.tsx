@@ -4,7 +4,7 @@ import { Empty } from '@/components/dgf/registre';
 import { date, money, moneyShort } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link, useForm } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Check, Clock, FileText, Hourglass, Plus, User, X } from 'lucide-react';
 import { useState } from 'react';
 
 type Step = { id: number; code: string; name: string; actor: string; target_days: number | null; documents: string | null };
@@ -17,8 +17,29 @@ type File = {
     status: 'en_cours' | 'paye' | 'rejete';
     paidOn: string | null;
     pending: { code: string; action: string; actor: string; target: number | null; elapsed: number; late: boolean } | null;
+    canRecord: boolean;
     timeline: { code: string | null; date: string; outcome: string; note: string | null }[];
     totalDays: number;
+    stages: Stage[];
+};
+/** One step of a file, as computed by ExpenditureCircuit::stages: who holds it, since when, for how long against the target. */
+type Stage = {
+    code: string;
+    actor: string;
+    action: string;
+    documents: string | null;
+    target: number | null;
+    status: 'franchie' | 'differee' | 'rejetee' | 'en_cours' | 'a_venir';
+    entry: string | null;
+    exit: string | null;
+    days: number | null;
+};
+const STAGE_LABEL: Record<Stage['status'], string> = {
+    franchie: 'Franchie',
+    differee: 'Visa différé',
+    rejetee: 'Rejetée',
+    en_cours: 'En cours',
+    a_venir: 'À venir',
 };
 type Props = {
     files: File[];
@@ -88,7 +109,7 @@ export default function CircuitDepense({ files, counters, steps, projects, canOp
             ) : (
                 <div className="grid gap-4">
                     {files.map((f) => (
-                        <FileCard key={`${f.project.id}-${f.reference}`} file={f} steps={steps[f.circuit]} canAct={canOpen} />
+                        <FileCard key={`${f.project.id}-${f.reference}`} file={f} canAct={f.canRecord} />
                     ))}
                 </div>
             )}
@@ -96,8 +117,7 @@ export default function CircuitDepense({ files, counters, steps, projects, canOp
     );
 }
 
-function FileCard({ file: f, steps, canAct }: { file: File; steps: Step[]; canAct: boolean }) {
-    const done = new Map(f.timeline.filter((t) => t.code).map((t) => [t.code, t]));
+function FileCard({ file: f, canAct }: { file: File; canAct: boolean }) {
     const form = useForm({
         project_id: f.project.id,
         reference: f.reference,
@@ -106,8 +126,6 @@ function FileCard({ file: f, steps, canAct }: { file: File; steps: Step[]; canAc
         note: '',
     });
     const canDefer = f.pending && ['3', '4'].includes(f.pending.code);
-    // 3a only appears when the visa was deferred
-    const shown = steps.filter((s) => s.code !== '3a' || done.has('3a') || f.pending?.code === '3a');
 
     return (
         <section className={cn('dgf-panel p-5', f.pending?.late && 'ring-dgf-danger/40 ring-1')}>
@@ -149,34 +167,7 @@ function FileCard({ file: f, steps, canAct }: { file: File; steps: Step[]; canAc
                     </span>
                 )}
             </div>
-            {f.pending && (
-                <p className="mt-2 text-sm">
-                    Étape {f.pending.code} en cours : <b>{f.pending.action}</b>. Dossier détenu par <b>{f.pending.actor}</b>.
-                </p>
-            )}
-            <ol className="mt-4 flex flex-wrap gap-1.5" aria-label="Étapes du dossier">
-                {shown.map((s) => {
-                    const t = done.get(s.code);
-                    const current = f.pending?.code === s.code;
-                    return (
-                        <li
-                            key={s.code}
-                            title={`${s.actor} · ${s.name}${s.target_days ? ` · ${s.target_days} j` : ''}`}
-                            className={cn(
-                                'min-w-16 rounded-lg px-2 py-1.5 text-center text-[0.7rem] font-semibold',
-                                t && t.outcome === 'differee' && 'bg-dgf-warn-soft text-dgf-warn',
-                                t && t.outcome === 'rejetee' && 'bg-dgf-danger-soft text-dgf-danger',
-                                t && t.outcome === 'franchie' && 'bg-dgf-green-soft text-dgf-green-ink',
-                                !t && current && (f.pending?.late ? 'bg-dgf-danger text-white' : 'bg-[#E98735] text-[#273142]'),
-                                !t && !current && 'text-dgf-muted bg-[#F1EFEA] dark:bg-white/10',
-                            )}
-                        >
-                            Étape {s.code}
-                            <span className="block font-normal">{t ? date(t.date) : current ? 'en cours' : 'à venir'}</span>
-                        </li>
-                    );
-                })}
-            </ol>
+            <Stepper file={f} />
             {canAct && f.pending && (
                 <form
                     className="border-dgf-rule mt-4 grid gap-2 border-t pt-3 md:grid-cols-[10rem_13rem_minmax(0,1fr)_auto] md:items-end"
@@ -209,9 +200,14 @@ function FileCard({ file: f, steps, canAct }: { file: File; steps: Step[]; canAc
                         {(id) => <TextInput id={id} value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />}
                     </Field>
                     <Btn type="submit" busy={form.processing}>
-                        Enregistrer
+                        {form.data.outcome === 'franchie' ? `Valider l’étape ${f.pending.code}` : 'Enregistrer la décision'}
                     </Btn>
                 </form>
+            )}
+            {!canAct && f.pending && (
+                <p className="text-dgf-muted mt-3 text-xs">
+                    Étape en cours chez <b className="text-dgf-ink">{f.pending.actor}</b>, seul habilité à enregistrer son passage.
+                </p>
             )}
         </section>
     );
@@ -347,5 +343,137 @@ function CircuitGuide({ steps }: { steps: Props['steps'] }) {
                 ))}
             </div>
         </section>
+    );
+}
+
+/**
+ * The file's circuit as a stepper: every step names its actor and what it does, its state and its time against the target.
+ * Selecting a step shows what is expected there (action, documents, dates); the step in progress is selected first.
+ */
+function Stepper({ file: f }: { file: File }) {
+    const current = f.stages.findIndex((st) => st.status === 'en_cours');
+    const [selected, setSelected] = useState(current >= 0 ? current : f.stages.length - 1);
+    const st = f.stages[selected];
+    const passed = f.stages.filter((x) => x.status === 'franchie').length;
+    const over = (x: Stage) => x.target !== null && x.days !== null && x.days > x.target;
+
+    return (
+        <div className="mt-4">
+            <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="text-dgf-muted font-semibold">
+                    {passed} étape{passed > 1 ? 's' : ''} franchie{passed > 1 ? 's' : ''} sur {f.stages.length} · {f.totalDays} j ouvrables depuis
+                    l’ouverture
+                </span>
+            </div>
+            <ol className="flex gap-0 overflow-x-auto pb-1" aria-label={`Étapes du dossier ${f.reference}`}>
+                {f.stages.map((x, i) => {
+                    const late = x.status === 'en_cours' && over(x);
+                    const tone =
+                        x.status === 'franchie'
+                            ? 'bg-[#27865B] text-white border-[#27865B]'
+                            : x.status === 'en_cours'
+                              ? late
+                                  ? 'bg-[#B42318] text-white border-[#B42318]'
+                                  : 'bg-[#E98735] text-[#273142] border-[#E98735]'
+                              : x.status === 'a_venir'
+                                ? 'bg-white text-dgf-muted border-[#D6D3CC] dark:bg-transparent'
+                                : 'bg-[#FDECEA] text-[#B42318] border-[#B42318]';
+                    return (
+                        <li key={x.code} className="relative min-w-[9.5rem] flex-1">
+                            {/* connector to the next step: green once this step is passed */}
+                            {i < f.stages.length - 1 && (
+                                <span
+                                    aria-hidden
+                                    className={cn(
+                                        'absolute top-[15px] left-1/2 h-0.5 w-full',
+                                        x.status === 'franchie' ? 'bg-[#27865B]' : 'bg-[#E3E1DC] dark:bg-white/15',
+                                    )}
+                                />
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setSelected(i)}
+                                aria-pressed={selected === i}
+                                aria-label={`Étape ${x.code}, ${x.actor} : ${STAGE_LABEL[x.status]}`}
+                                className={cn(
+                                    'relative flex w-full flex-col items-center gap-1 rounded-xl px-1.5 pt-0 pb-2 text-center transition-colors',
+                                    selected === i ? 'bg-dgf-orange-wash dark:bg-white/5' : 'hover:bg-[#F6F5F2] dark:hover:bg-white/5',
+                                )}
+                            >
+                                <span className={cn('flex size-8 items-center justify-center rounded-full border-2 text-xs font-bold', tone)}>
+                                    {x.status === 'franchie' ? (
+                                        <Check className="size-4" />
+                                    ) : x.status === 'rejetee' ? (
+                                        <X className="size-4" />
+                                    ) : (
+                                        x.code
+                                    )}
+                                </span>
+                                <span className="text-dgf-ink line-clamp-2 text-[0.72rem] leading-tight font-semibold">{x.actor}</span>
+                                <span className="text-dgf-muted line-clamp-2 text-[0.68rem] leading-tight">{x.action}</span>
+                                <span
+                                    className={cn(
+                                        'text-[0.68rem] font-semibold',
+                                        late ? 'text-dgf-danger' : x.status === 'a_venir' ? 'text-dgf-muted' : 'text-dgf-ink',
+                                    )}
+                                >
+                                    {x.days !== null
+                                        ? `${x.days} j${x.target ? ` / ${x.target} j` : ''}`
+                                        : x.target
+                                          ? `cible ${x.target} j`
+                                          : 'délai à fixer'}
+                                </span>
+                            </button>
+                        </li>
+                    );
+                })}
+            </ol>
+            {st && (
+                <div className="border-dgf-line mt-2 grid gap-3 rounded-2xl border bg-[#FCFBF9] p-4 text-sm md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] dark:border-white/10 dark:bg-white/5">
+                    <div className="min-w-0">
+                        <p className="text-dgf-orange-ink text-[0.7rem] font-bold tracking-wide uppercase">
+                            Étape {st.code} · {STAGE_LABEL[st.status]}
+                        </p>
+                        <p className="text-dgf-ink mt-1 flex items-center gap-1.5 font-semibold">
+                            <User className="size-4 shrink-0" aria-hidden /> {st.actor}
+                        </p>
+                        <p className="mt-1">{st.action}</p>
+                        {st.documents && (
+                            <p className="text-dgf-muted mt-2 flex gap-1.5 text-xs">
+                                <FileText className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                                <span>
+                                    <b className="text-dgf-ink">Pièces attendues :</b> {st.documents}
+                                </span>
+                            </p>
+                        )}
+                    </div>
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                        <div>
+                            <dt className="text-dgf-muted">Entrée à l’étape</dt>
+                            <dd className="text-dgf-ink font-semibold">{st.entry ? date(st.entry) : 'Pas encore'}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-dgf-muted">Sortie</dt>
+                            <dd className="text-dgf-ink font-semibold">{st.exit ? date(st.exit) : st.status === 'en_cours' ? 'En attente' : '—'}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-dgf-muted flex items-center gap-1">
+                                <Clock className="size-3" aria-hidden /> Temps passé
+                            </dt>
+                            <dd className={cn('font-semibold', over(st) ? 'text-dgf-danger' : 'text-dgf-ink')}>
+                                {st.days === null ? '—' : `${st.days} j ouvrables`}
+                                {over(st) && ` (+${(st.days ?? 0) - (st.target ?? 0)} j)`}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-dgf-muted flex items-center gap-1">
+                                <Hourglass className="size-3" aria-hidden /> Délai cible
+                            </dt>
+                            <dd className="text-dgf-ink font-semibold">{st.target ? `${st.target} j ouvrables` : 'À fixer par la DSEPPP'}</dd>
+                        </div>
+                    </dl>
+                </div>
+            )}
+        </div>
     );
 }

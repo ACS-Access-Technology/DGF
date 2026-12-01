@@ -47,7 +47,8 @@ class DsepppRightsTest extends TestCase
         $project = Project::query()->where('code', 'PRJ-20')->firstOrFail();
         $this->assertSame('en_maturation', $project->status);
         $this->as('sous.directeur@dgf.demo')->get('/projets/creer')->assertOk();
-        $this->as('dg@dgf.demo')->get('/projets/creer')->assertForbidden();
+        // DT-28: the DG may create a project to assign its manager
+        $this->as('dg@dgf.demo')->get('/projets/creer')->assertOk();
     }
 
     public function test_the_dseppp_uploads_edits_and_deletes_a_file_of_the_ged(): void

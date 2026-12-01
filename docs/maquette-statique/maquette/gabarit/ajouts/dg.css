@@ -1,0 +1,33 @@
+/* Lot dg (Direction générale) : décision sur une prorogation.
+   Aucun champ de saisie libre n'existait dans dgf.css : libellé, aide, zone de texte et rangée de boutons.
+   Avis cité de la responsable DSEPPP. Couleurs par variables uniquement, pour suivre le thème sombre. */
+
+.dg-avis { margin: 0; font-size: 14px; line-height: 1.6; color: var(--encre); }
+.dg-signe { margin: 10px 0 0; font-size: 12.5px; color: var(--encre-douce); }
+
+.dg-libelle { display: block; font-size: 13px; font-weight: 600; color: var(--encre); }
+.dg-aide { margin: 3px 0 0; font-size: 12.5px; color: var(--encre-douce); }
+.dg-champ {
+  display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 3px;
+  font: inherit; font-size: 14px; color: var(--encre); background: var(--carte); resize: vertical;
+}
+.dg-champ:hover { border-color: var(--vert); }
+.dg-champ:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+.dg-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.dg-sous-titre { margin: 18px 0 4px; font-size: 13px; font-weight: 600; color: var(--encre-douce); }
+
+/* Décision sur une escalade : choix de la suite par boutons radio en cartes, mention d'hypothèse, champ obligatoire.
+   Composant écrit pour le lot dg, sans dépendre des classes d'un autre lot. */
+.dg-decision { margin: 0; }
+.dg-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+.dg-legende { margin: 0 0 4px; padding: 0; font-size: 13.5px; font-weight: 700; color: var(--encre); }
+.dg-hypothese { grid-column: 1 / -1; margin: 0 0 2px; font-size: 12.5px; color: var(--orange-texte); }
+.dg-option { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--carte); cursor: pointer; }
+.dg-option input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--vert); }
+.dg-option strong { display: block; font-size: 14px; color: var(--encre); }
+.dg-option small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--encre-douce); }
+.dg-option:hover strong { color: var(--orange-texte); }
+.dg-option:has(input:checked) { border-color: var(--vert); box-shadow: 0 0 0 3px var(--vert-pale); }
+.dg-option:has(input:focus-visible) { outline: 2px solid var(--vert); outline-offset: 2px; }
+.dg-requis { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: var(--orange-texte); }
+@media (max-width: 900px) { .dg-choix { grid-template-columns: 1fr; } }

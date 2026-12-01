@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Décaissements · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+  <link rel="stylesheet" href="dgf-sombre.css?v=2baee9153c">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Mon projet</p>
+      <a href="ugp-accueil-sombre.html"><span class="icone i-house" aria-hidden="true"></span>Tableau de bord<span class="compte">3</span></a>
+      <a href="ugp-fiche-projet-sombre.html"><span class="icone i-folder-kanban" aria-hidden="true"></span>Mon projet</a>
+      <a href="ugp-ptba-sombre.html"><span class="icone i-list-checks" aria-hidden="true"></span>Programme annuel</a>
+      <a href="ugp-decaissements-sombre.html" aria-current="page"><span class="icone i-hand-coins" aria-hidden="true"></span>Décaissements</a>
+      <a href="ugp-dossiers-sombre.html"><span class="icone i-file-text" aria-hidden="true"></span>Dossiers de dépense</a>
+      <a href="ugp-visites-sombre.html"><span class="icone i-flag" aria-hidden="true"></span>Visites</a>
+      <a href="ugp-carte-sombre.html"><span class="icone i-map-pin" aria-hidden="true"></span>Carte</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">IT</span>
+      <span><strong>Ibrahim Touré</strong>Coordonnateur d&#x27;UGP</span>
+    </div>
+  </aside>
+
+  <div>
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Coordonnateur d&#x27;UGP</strong><a class="entete-bouton" href="profils-sombre.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="ugp-accueil-sombre.html" data-dgf="cloche" aria-label="3 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span><span class="pastille" aria-hidden="true">3</span>
+      </a>
+    </header>
+
+    <main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-hand-coins"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Déclaration mensuelle des décaissements</h1><p class="sous-titre">Projet Eau potable des villes du Nord. Saisissez une fois, la DSEPPP et la fiche projet reçoivent le même chiffre. Montants en FCFA.</p></div>
+    <div class="boutons"><button type="button" class="bouton"><span class="icone i-send" aria-hidden="true"></span>Envoyer la déclaration de novembre</button></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte fp-fiche" aria-labelledby="t-decl">
+    <input class="onglet-radio" type="radio" name="decl" id="fp-o1" checked>
+    <input class="onglet-radio" type="radio" name="decl" id="fp-o2">
+    <input class="onglet-radio" type="radio" name="decl" id="fp-o3">
+    <div class="carte-tete"><h2 id="t-decl"><span class="ico " aria-hidden="true"><span class="icone i-hand-coins"></span></span>Novembre 2026, à envoyer avant le 25/12/2026</h2></div>
+    <div class="onglets">
+      <label for="fp-o1">Déclaration de novembre<b>2</b></label>
+      <label for="fp-o2">Tirages par financement</label>
+      <label for="fp-o3">Déclarations envoyées<b>10</b></label>
+    </div>
+
+    <div class="fp-panneau fp-p1">
+      <p class="fp-source"><span class="ico " aria-hidden="true"><span class="icone i-calendar"></span></span><span><strong>2 décaissements saisis pour novembre.</strong> Ajoutez chaque paiement reçu ou fait dans le mois, avec sa pièce. Le Trésor transmet ses propres tirages : la plateforme compare les deux.</span></p>
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Date</th><th scope="col">Financement</th><th scope="col">Objet</th><th scope="col">Origine</th><th scope="col">Pièce</th><th scope="col">Montant</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">06/11/2026</th><td>Banque mondiale, IDA</td><td>Décompte n° 3, château d'eau de Ferkessédougou<span class="pa-sous">Dossier n° 2026-0364</span></td><td>Saisi par vous</td><td>Avis de débit</td><td>212 500 000</td></tr>
+          <tr><th scope="row">13/11/2026</th><td>État, contrepartie</td><td>Fonctionnement de l'UGP, novembre<span class="pa-sous">Budget de l'État</span></td><td>Reçu du Trésor<span class="pa-sous">Simulation</span></td><td>Ordre de paiement</td><td>38 000 000</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total de novembre</th><td></td><td></td><td></td><td></td><td>250 500 000</td></tr></tfoot>
+      </table>
+
+      <h3 class="masque">Ajouter un décaissement</h3>
+      <div class="ugp-form">
+        <label class="ugp-champ" for="d-fin">Financement
+          <select id="d-fin"><option>Banque mondiale, guichet IDA</option><option>État, contrepartie nationale</option><option disabled>AFD, prêt pas encore en vigueur</option></select></label>
+        <label class="ugp-champ" for="d-montant">Montant, en FCFA
+          <input id="d-montant" type="text" inputmode="numeric" placeholder="Par exemple 48 300 000"></label>
+        <label class="ugp-champ" for="d-date">Date du paiement
+          <input id="d-date" type="text" placeholder="30/11/2026"></label>
+        <label class="ugp-champ" for="d-piece">Pièce justificative
+          <input id="d-piece" type="file"></label>
+        <label class="ugp-champ ugp-large" for="d-objet">Objet
+          <input id="d-objet" type="text" placeholder="Par exemple : honoraires de la mission de contrôle, octobre"></label>
+      </div>
+      <div class="ugp-actions"><button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Enregistrer le décaissement</button><p>Le prêt AFD n'est pas encore en vigueur : aucun tirage possible avant la levée des 2 conditions.</p></div>
+      <p class="ugp-total"><span>Décaissé en 2026, jusqu'à octobre : <strong>9,85 Md</strong></span><span>Novembre, saisi à ce jour : <strong>0,25 Md</strong></span><span>Avancement physique : <a class="ugp-lien" href="ugp-ptba-sombre.html">à mettre à jour dans le programme annuel</a></span></p>
+    </div>
+
+    <div class="fp-panneau fp-p2">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Financement</th><th scope="col">Montant</th><th scope="col">Décaissé depuis l'origine</th><th scope="col">Dernier tirage</th><th scope="col">Date limite</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Banque mondiale<small>Guichet IDA, prêt</small></th><td>45,0 Md</td><td class="col-decaisse"><span>67 %<small>30,2 Md</small></span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="67" height="6"/></svg></td><td>06/11/2026<span class="pa-sous">212 500 000 FCFA, saisi par vous</span></td><td>30/06/2028</td></tr>
+          <tr><th scope="row">AFD<small>Prêt souverain</small></th><td>18,0 Md</td><td class="col-decaisse"><span>0 %<small>0 Md</small></span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="0" height="6"/></svg></td><td class="en-retard">Pas encore en vigueur<span class="pa-sous">2 conditions à lever avant le 15/12/2026</span></td><td>31/12/2029</td></tr>
+          <tr><th scope="row">État de Côte d'Ivoire<small>Contrepartie nationale</small></th><td>7,0 Md</td><td class="col-decaisse"><span>41 %<small>2,9 Md</small></span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="41" height="6"/></svg></td><td>13/11/2026<span class="pa-sous">38 000 000 FCFA, reçu du Trésor</span></td><td class="aucun">sans objet</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Décaissé depuis l'origine : déclarations vérifiées par la chargée de suivi, au 27/11/2026. Les tirages de novembre y entreront après l'envoi de votre déclaration.</p>
+    </div>
+
+    <div class="fp-panneau fp-p3">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Mois</th><th scope="col">Décaissé déclaré</th><th scope="col">Envoyée le</th><th scope="col">Vérification de la DSEPPP</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Octobre 2026</th><td>1,12 Md</td><td>27/11/2026</td><td><span class="etat etat-delais">Vérifiée le 27/11/2026</span></td></tr>
+          <tr><th scope="row">Septembre 2026</th><td>0,94 Md</td><td>23/10/2026</td><td><span class="etat etat-delais">Vérifiée le 26/10/2026</span></td></tr>
+          <tr><th scope="row">Août 2026</th><td>0,88 Md</td><td>21/09/2026</td><td><span class="etat etat-delais">Vérifiée le 24/09/2026</span></td></tr>
+          <tr><th scope="row">Juillet 2026</th><td>1,05 Md</td><td>25/08/2026</td><td><span class="etat etat-delais">Vérifiée le 27/08/2026</span></td></tr>
+          <tr><th scope="row">Janvier à juin 2026<small>6 déclarations</small></th><td>5,86 Md</td><td class="aucun">de février à juillet</td><td><span class="etat etat-delais">Toutes vérifiées</span></td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total 2026, jusqu'à octobre</th><td>9,85 Md</td><td></td><td></td></tr></tfoot>
+      </table>
+      <p class="table-note">Le total correspond au réalisé du programme annuel (9,85 Md sur 15,60 Md prévus, 63,1 %). SIGOBE indique 9,60 Md payés : l'écart de 0,25 Md est visible par la chargée de suivi.</p>
+    </div>
+  </section>
+
+  <p class="origine">Montants, dates et pièces fictifs. Les tirages du Trésor sont simulés. Échéance de la déclaration fixée par l'administrateur dans les relances.</p>
+</main>
+  </div>
+</div>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { CountUp } from '@/components/dgf/count-up';
 import { cn } from '@/lib/utils';
-import { LoaderCircle, type LucideIcon } from 'lucide-react';
+import { Check, LoaderCircle, type LucideIcon } from 'lucide-react';
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from 'react';
 
 /* Shared form vocabulary for every module: labelled fields, buttons (15 px radius), tabs, avatars, stat tiles. */
@@ -52,12 +52,12 @@ export function Btn({ variant = 'primary', busy, icon: Icon, className, children
     );
 }
 
-/** Class string for links that look like buttons (keeps the 15 px radius via .dgf-btn). */
+/** Class string for links that look like buttons (keeps the button radius via .dgf-btn). */
 export const btnLink = (variant: Variant = 'primary') => cn('dgf-btn inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-semibold transition', variants[variant]);
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { key: T; label: string; icon?: LucideIcon; count?: number }[]; value: T; onChange: (key: T) => void; label: string }) {
     return (
-        <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-[18px] bg-white p-1 shadow-[0_1px_2px_rgba(120,60,0,0.06)] ring-1 ring-[#E8E7E3]">
+        <div role="tablist" aria-label={label} className="flex gap-1.5 overflow-x-auto">
             {tabs.map(({ key, label: text, icon: Icon, count }) => (
                 <button
                     key={key}
@@ -66,18 +66,68 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
                     aria-selected={value === key}
                     onClick={() => onChange(key)}
                     className={cn(
-                        'inline-flex shrink-0 items-center gap-2 px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
-                        value === key ? 'bg-[#E98735] text-[#273142] shadow-[0_6px_14px_-8px_rgba(201,104,30,0.8)]' : 'text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink',
+                        'inline-flex shrink-0 items-center gap-2 rounded-[5px] px-3.5 py-2 text-[0.84rem] font-semibold whitespace-nowrap ring-1 transition-colors ring-inset focus-visible:ring-2 focus-visible:ring-[#27865B] focus-visible:outline-none',
+                        value === key
+                            ? 'dgf-selected ring-transparent'
+                            : 'bg-white text-[#5F6B7C] ring-[#DFE2E7] hover:text-[#1F6E4A] dark:bg-white/5 dark:text-white/80 dark:ring-white/10 dark:hover:bg-white/10',
                     )}
                 >
                     {Icon && <Icon className="size-4" />}
                     {text}
                     {count !== undefined && (
-                        <span className={cn('rounded-full px-1.5 text-[0.7rem]', value === key ? 'bg-white/60 text-[#273142]' : 'bg-[#F1EFEA] text-dgf-muted')}>{count}</span>
+                        <span className={cn('rounded-[3px] px-1.5 text-[0.7rem] font-bold', value === key ? 'bg-white/25 text-white' : 'bg-[#F1F2F4] text-[#273142] dark:bg-white/10 dark:text-white')}>{count}</span>
                     )}
                 </button>
             ))}
         </div>
+    );
+}
+
+/**
+ * Filter toggle used on every list. Inactive: white chip with a visible border that warms on hover, so it reads as a
+ * control; active: solid orange with a check. `activeClass` lets a filter carry its own colour (e.g. alert severity).
+ */
+export function FilterChip({
+    active,
+    onClick,
+    children,
+    count,
+    icon: Icon,
+    activeClass,
+    idleClass,
+    className,
+}: {
+    active: boolean;
+    onClick: () => void;
+    children: ReactNode;
+    count?: number;
+    icon?: LucideIcon;
+    activeClass?: string;
+    idleClass?: string;
+    className?: string;
+}) {
+    return (
+        <button
+            type="button"
+            aria-pressed={active}
+            onClick={onClick}
+            className={cn(
+                'inline-flex h-9 items-center gap-1.5 rounded-full! border px-3.5 text-[0.8rem] font-semibold whitespace-nowrap transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:ring-4 focus-visible:ring-[#E98735]/30 focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100',
+                active
+                    ? (activeClass ?? 'border-[#E98735] bg-[#E98735] text-[#273142] shadow-[0_6px_14px_-8px_rgba(201,104,30,0.9)]')
+                    : (idleClass ??
+                          'text-dgf-ink border-[#D9D4CC] bg-white shadow-[0_1px_2px_rgba(39,49,66,0.06)] hover:border-[#E98735] hover:bg-[#FFF6ED] hover:shadow-[0_4px_10px_-6px_rgba(201,104,30,0.6)] dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10'),
+                className,
+            )}
+        >
+            {active ? <Check className="size-3.5" aria-hidden /> : Icon && <Icon className="size-3.5" aria-hidden />}
+            {children}
+            {count !== undefined && (
+                <span className={cn('dgf-num rounded-full px-1.5 text-[0.7rem]', active ? 'bg-white/70 text-[#273142]' : 'bg-[#F1EFEA] text-dgf-muted dark:bg-white/10')}>
+                    {count}
+                </span>
+            )}
+        </button>
     );
 }
 
@@ -108,8 +158,8 @@ export function Initials({ name, tone = 'orange', className }: { name: string; t
 
 export function StatTile({ icon: Icon, label, value, note, tone = 'orange' }: { icon: LucideIcon; label: string; value: ReactNode; note?: ReactNode; tone?: 'orange' | 'green' | 'ink' | 'alert' }) {
     const chip = {
-        orange: 'bg-gradient-to-br from-[#F19A50] to-[#E98735] text-[#273142]',
-        green: 'bg-[#27865B] text-white',
+        orange: 'dgf-ico dgf-ico-orange',
+        green: 'dgf-ico',
         ink: 'bg-[#EEF0F3] text-[#4A5363]',
         alert: 'bg-[#FDECEA] text-[#B42318]',
     }[tone];
@@ -119,8 +169,8 @@ export function StatTile({ icon: Icon, label, value, note, tone = 'orange' }: { 
                 <Icon className="size-5" />
             </span>
             <div className="min-w-0">
-                <p className="text-[0.68rem] font-semibold tracking-wide break-words text-dgf-muted uppercase">{label}</p>
-                <p className="dgf-num font-serif text-[1.45rem] leading-tight font-bold break-words text-dgf-ink"><CountUp value={value} /></p>
+                <p className="text-[0.8rem] font-semibold break-words text-dgf-muted">{label}</p>
+                <p className="dgf-num text-[1.45rem] leading-tight font-extrabold tracking-[-0.02em] break-words text-dgf-ink"><CountUp value={value} /></p>
                 {note && <p className="text-xs break-words text-dgf-muted">{note}</p>}
             </div>
         </div>

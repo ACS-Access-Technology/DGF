@@ -8,13 +8,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Typeface of the static mock-up (docs/maquette-statique), SIL Open Font License (public/fonts/PlusJakartaSans-OFL.txt). */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('/fonts/PlusJakartaSans-wght.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
 /*
   DGF « Registre » — see docs/project/DESIGN_SYSTEM.md.
   Brand fills (orange, green) are for marks and surfaces; text uses the *-ink variants (WCAG AA).
 */
 @theme {
-    --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+    /* Visual of the static mock-up (owner decision 30/11/2026): one sans typeface, titles included; small radii. */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --radius-xl: 6px;
+    --radius-2xl: 7px;
+    --radius-3xl: 8px;
 
     --color-dgf-orange: #e98735;
     --color-dgf-orange-deep: #d9772a;
@@ -79,7 +91,7 @@
 }
 
 :root {
-    --background: #ffffff;
+    --background: #eceeec;
     --foreground: #273142;
     --card: #ffffff;
     --card-foreground: #202733;
@@ -164,6 +176,16 @@
         border-color: var(--border);
     }
 
+    /* Tailwind 4 dropped the pointer cursor on buttons: every control that acts shows it again */
+    button:not(:disabled),
+    [role='button'],
+    [role='tab'],
+    select:not(:disabled),
+    summary,
+    label[for] {
+        cursor: pointer;
+    }
+
     body {
         @apply bg-background text-foreground;
         font-feature-settings: 'tnum' 0;
@@ -193,20 +215,34 @@
         @apply font-serif text-[1.65rem] leading-tight font-semibold tracking-[-0.01em] text-dgf-ink;
     }
 
-    /* Small-caps section label preceded by the orange seal. */
+    /* Section title of the mock-up: bold ink title preceded by a small green relief square. */
     .dgf-eyebrow {
-        @apply flex items-center gap-2 text-[0.68rem] font-semibold tracking-[0.14em] text-dgf-muted uppercase;
+        @apply flex items-center gap-2.5 text-[0.95rem] font-bold tracking-[-0.005em] text-dgf-ink;
     }
     .dgf-eyebrow::before {
         content: '';
-        @apply inline-block size-2.5 shrink-0 rounded-full;
-        background: #e98735;
+        @apply inline-block size-3 shrink-0 rounded-[3px];
+        background: linear-gradient(160deg, #379468 0%, #27865b 55%, #1f6e4a 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 4px -2px rgba(23, 85, 58, 0.4);
     }
 
-    /* A ledger panel: white sheet, hairline border, no shadow stack. */
+    /* Card of the mock-up: white sheet, 5 px radius, hairline border, soft shadow. */
     .dgf-panel {
-        @apply rounded-2xl border border-[#e8e7e3] bg-white shadow-[0_1px_2px_rgba(39,49,66,0.04),0_8px_24px_-18px_rgba(39,49,66,0.25)];
+        @apply rounded-[5px] border border-[#dfe2e7] bg-white shadow-[0_1px_2px_rgba(23,30,42,0.08),0_6px_16px_-8px_rgba(23,30,42,0.18)];
     }
+
+    /* Icon square of the mock-up: green relief (orange for a delay), white icon. */
+    .dgf-ico {
+        @apply inline-flex shrink-0 items-center justify-center rounded-[3px] text-white;
+        background: linear-gradient(160deg, #379468 0%, #27865b 55%, #1f6e4a 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 8px -4px rgba(23, 85, 58, 0.4), 0 1px 2px rgba(23, 85, 58, 0.16);
+    }
+    .dgf-ico-orange {
+        background: linear-gradient(160deg, #f09a4c 0%, #e98735 55%, #d9772a 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 8px -4px rgba(194, 86, 15, 0.4), 0 1px 2px rgba(194, 86, 15, 0.16);
+        color: #273142;
+    }
+
 
     /* Module header band: softened orange field, ink text. */
     .dgf-hero {
@@ -222,6 +258,13 @@
     .dgf-link {
         @apply font-medium text-dgf-orange-ink underline-offset-4 hover:underline;
     }
+}
+
+/* Selected tab or menu entry of the mock-up: green relief, white text (a utility, so variants such as data-[active] apply). */
+@utility dgf-selected {
+    color: #ffffff;
+    background: linear-gradient(160deg, #379468 0%, #27865b 55%, #1f6e4a 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 8px -4px rgba(23, 85, 58, 0.4), 0 1px 2px rgba(23, 85, 58, 0.16);
 }
 
 @keyframes dgf-rise {
@@ -275,13 +318,28 @@
     }
 }
 
-/* Buttons: one 15 px radius everywhere (user requirement). Unlayered so it wins over per-component utilities.
+/* Buttons: the mock-up's 5 px radius everywhere. Unlayered so it wins over per-component utilities.
    Checkboxes, switches and radios keep their own shape. */
 button:not([role='checkbox']):not([role='switch']):not([role='radio']),
 [role='button'],
 input[type='submit'],
 input[type='button'],
 .dgf-btn {
+    border-radius: 5px;
+}
+
+/* The sign-in / entry scene is frozen (owner decision 30/11/2026): it keeps its own typefaces, radii and 15 px buttons. */
+.dgf-entry {
+    --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+    font-family: var(--font-sans);
+}
+.dgf-entry button:not([role='checkbox']):not([role='switch']):not([role='radio']),
+.dgf-entry [role='button'],
+.dgf-entry .dgf-btn {
     border-radius: 15px;
 }
 

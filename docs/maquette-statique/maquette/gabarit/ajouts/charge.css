@@ -1,0 +1,19 @@
+/* Lot charge : écrans de la chargée de suivi (projets, conditions, dossiers, échéances, alertes, rapports).
+   Classes préfixées ch-, couleurs par variables uniquement pour suivre le thème sombre. */
+
+/* Liste des projets sans colonne Portefeuille : la largeur réservée à l'échéance (5e cellule
+   dans la liste partagée) revient à la 4e cellule ici. */
+.ch-liste.pa-filtre td:nth-child(5) { min-width: 0; }
+.ch-liste.pa-filtre td:nth-child(4) { min-width: 270px; }
+
+/* Ligne de circuit réduite : une barre par étape du dossier de dépense.
+   Faite : vert ; en cours dans les délais : vert pâle cerclé ; en cours hors délai : orange ; à venir : neutre. */
+.ch-circuit { display: flex; gap: 3px; width: 132px; margin-top: 7px; }
+.ch-circuit i { flex: 1; height: 6px; border-radius: 999px; background: var(--neutre-pale); }
+.ch-circuit .ch-fait { background: var(--vert); }
+.ch-circuit .ch-cours { background: var(--vert-pale); box-shadow: inset 0 0 0 1px var(--vert); }
+.ch-circuit .ch-hors { background: var(--orange); }
+
+/* Cellule d'action d'une ligne de tableau : bouton sur une ligne, précision en dessous */
+.ch-action { white-space: nowrap; }
+.ch-action .bouton { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12.5px; }

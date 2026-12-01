@@ -7,12 +7,13 @@ import { router, useForm } from '@inertiajs/react';
 import {
     BadgeCheck,
     Ban,
-    CircleDollarSign,
     Database,
     FileDown,
     Megaphone,
+    Route,
     ScrollText,
     ShieldCheck,
+    SlidersHorizontal,
     UserPlus,
     Users,
     X,
@@ -22,17 +23,19 @@ import { useMemo, useState } from 'react';
 type Assignment = { id: number; role_code: string; scope_type: string; scope_id: number | null; starts_on: string | null; ends_on: string | null };
 type Account = { id: number; name: string; email: string; status: 'active' | 'suspended' | 'disabled'; is_demo: boolean; two_factor_confirmed_at: string | null; assignments: Assignment[] };
 type Referential = { id: number; type: string; code: string; label: string; valid_from: string | null; valid_to: string | null };
-type Rate = { id: number; currency_code: string; rate: string; effective_on: string };
+type Parameter = { key: string; label: string; value: string | null; unit: string | null; group: string; numeric: boolean };
+type CircuitStep = { id: number; circuit: 'national' | 'ptf'; code: string; name: string; actor: string; target_days: number | null };
 type Props = {
     users: Account[];
     roles: Record<string, { name: string; two_factor: boolean }>;
     referentials: Referential[];
     types: Record<string, string>;
-    rates: Rate[];
     announcement: { title: string; body: string } | null;
+    parameters: Parameter[];
+    circuitSteps: CircuitStep[];
     canManage: boolean;
 };
-type TabKey = 'users' | 'referentials' | 'rates' | 'announcement';
+type TabKey = 'users' | 'referentials' | 'parameters' | 'circuits' | 'announcement';
 
 const STATUS: Record<Account['status'], { label: string; cls: string }> = {
     active: { label: 'Actif', cls: 'bg-dgf-green-soft text-dgf-green-ink' },
@@ -43,7 +46,7 @@ const SCOPES: Record<string, string> = { global: 'Global', project: 'Projet', do
 const EXTERNAL = ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf', 'prestataire'];
 
 export default function Admin(props: Props) {
-    const { users, referentials, rates, canManage } = props;
+    const { users, referentials, canManage } = props;
     const [tab, setTab] = useState<TabKey>('users');
 
     return (
@@ -52,7 +55,7 @@ export default function Admin(props: Props) {
                 <PageHead
                     icon={ShieldCheck}
                     title="Administration"
-                    meta="Comptes et habilitations, référentiels, taux de change et annonces."
+                    meta="Comptes et habilitations, référentiels, délais et seuils, circuits de la dépense et annonces."
                     actions={
                         <>
                             <a href="/administration/habilitations.csv" className={btnLink('secondary')}>
@@ -72,14 +75,16 @@ export default function Admin(props: Props) {
                     tabs={[
                         { key: 'users', label: 'Comptes', icon: Users, count: users.length },
                         { key: 'referentials', label: 'Référentiels', icon: Database, count: referentials.length },
-                        { key: 'rates', label: 'Taux de change', icon: CircleDollarSign },
+                        { key: 'parameters', label: 'Délais et seuils', icon: SlidersHorizontal, count: props.parameters.length },
+                        { key: 'circuits', label: 'Circuits de la dépense', icon: Route },
                         { key: 'announcement', label: 'Annonce', icon: Megaphone },
                     ]}
                 />
 
                 {tab === 'users' && <UsersTab {...props} />}
                 {tab === 'referentials' && <ReferentialsTab {...props} />}
-                {tab === 'rates' && <RatesTab rates={rates} canManage={canManage} />}
+                {tab === 'parameters' && <ParametersTab parameters={props.parameters} canManage={canManage} />}
+                {tab === 'circuits' && <CircuitsTab steps={props.circuitSteps} canManage={canManage} />}
                 {tab === 'announcement' && <AnnouncementTab announcement={props.announcement} canManage={canManage} />}
             </div>
         </AppLayout>
@@ -332,71 +337,128 @@ function ReferentialsTab({ referentials, types, canManage }: Props) {
     );
 }
 
-/* ------------------------------------------------------------------ Exchange rates */
 
-function RatesTab({ rates, canManage }: { rates: Rate[]; canManage: boolean }) {
-    const form = useForm({ currency_code: 'EUR', rate: '', effective_on: '' });
-    // Ascending sort: the Map keeps the last (most recent) rate per currency.
-    const latest = [...new Map([...rates].sort((a, b) => a.effective_on.localeCompare(b.effective_on)).map((r) => [r.currency_code, r])).values()];
+/* ------------------------------------------------------------------ Parameters */
+
+/** One editable value: the save button appears only once the value changes. */
+function InlineValue({
+    value,
+    numeric,
+    label,
+    url,
+    field,
+    canManage,
+    suffix,
+}: {
+    value: string | number | null;
+    numeric: boolean;
+    label: string;
+    url: string;
+    field: string;
+    canManage: boolean;
+    suffix?: string | null;
+}) {
+    const initial = value === null ? '' : String(value);
+    const [draft, setDraft] = useState(initial);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    if (!canManage)
+        return (
+            <span className="dgf-num font-semibold">
+                {initial || 'non fixé'} {initial && suffix}
+            </span>
+        );
+    const save = () =>
+        router.post(
+            url,
+            { [field]: draft === '' ? null : draft },
+            {
+                preserveScroll: true,
+                onStart: () => setBusy(true),
+                onFinish: () => setBusy(false),
+                onError: (e) => setError(Object.values(e)[0] ?? 'Valeur refusée'),
+                onSuccess: () => setError(null),
+            },
+        );
     return (
-        <div className="grid gap-5">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {latest.map((r) => (
-                    <div key={r.currency_code} className="dgf-panel relative overflow-hidden p-4">
-                        <span aria-hidden className="absolute -top-6 -right-6 size-20 rounded-full bg-dgf-orange-soft" />
-                        <p className="relative font-mono text-xs font-bold text-[#9C5118]">1 {r.currency_code} =</p>
-                        <p className="dgf-num relative font-serif text-2xl font-bold">{Number(r.rate).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} <span className="text-sm font-medium text-dgf-muted">FCFA</span></p>
-                        <p className="relative text-xs text-dgf-muted">au {date(r.effective_on)} · {rates.filter((x) => x.currency_code === r.currency_code).length} taux daté(s)</p>
-                    </div>
-                ))}
-            </div>
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-                <Section title="Historique des taux" aside="appliqués à la date de chaque opération">
-                    <div className="-mx-5 -my-5 max-h-96 overflow-auto">
-                        <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-[#FAF9F6] text-left text-[0.68rem] tracking-wide text-dgf-muted uppercase">
-                                <tr>
-                                    <th className="px-5 py-2.5">Devise</th>
-                                    <th className="px-3 py-2.5 text-right">Taux</th>
-                                    <th className="px-5 py-2.5 text-right">En vigueur au</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#F1EFEA]">
-                                {rates.map((r) => (
-                                    <tr key={r.id}>
-                                        <td className="px-5 py-2 font-mono font-semibold">{r.currency_code}</td>
-                                        <td className="dgf-num px-3 py-2 text-right">{Number(r.rate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })}</td>
-                                        <td className="dgf-num px-5 py-2 text-right text-dgf-muted">{date(r.effective_on)}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+        <span className="flex flex-wrap items-center justify-end gap-2">
+            <TextInput aria-label={label} inputMode={numeric ? 'decimal' : 'text'} className="h-9 w-24 text-right" value={draft} placeholder="non fixé" onChange={(e) => setDraft(e.target.value)} />
+            {suffix && <span className="w-40 text-xs text-dgf-muted">{suffix}</span>}
+            {draft !== initial && (
+                <Btn className="h-9 px-3 text-xs" busy={busy} onClick={save}>
+                    Enregistrer
+                </Btn>
+            )}
+            {error && <span className="w-full text-right text-xs text-dgf-danger">{error}</span>}
+        </span>
+    );
+}
+
+function ParametersTab({ parameters, canManage }: { parameters: Parameter[]; canManage: boolean }) {
+    const groups = [...new Set(parameters.map((p) => p.group))];
+    return (
+        <div className="grid gap-5 lg:grid-cols-2">
+            {groups.map((g) => (
+                <Section key={g} title={g}>
+                    <ul className="-my-1 divide-y divide-dgf-rule">
+                        {parameters
+                            .filter((p) => p.group === g)
+                            .map((p) => (
+                                <li key={p.key} className="grid gap-2 py-2.5 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                                    <span className="min-w-0">{p.label}</span>
+                                    <InlineValue value={p.value} numeric={p.numeric} label={p.label} url={`/administration/parametres/${p.key}`} field="value" canManage={canManage} suffix={p.unit} />
+                                </li>
+                            ))}
+                    </ul>
                 </Section>
-                {canManage && (
-                    <Section title="Nouveau taux daté">
-                        <form
-                            className="grid gap-3"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                form.post('/administration/taux', { preserveScroll: true, onSuccess: () => form.reset('rate') });
-                            }}
-                        >
-                            <Field label="Code devise (EUR, USD, UC, DTS, JPY…)" error={form.errors.currency_code}>{(id) => <TextInput id={id} maxLength={5} value={form.data.currency_code} onChange={(e) => form.setData('currency_code', e.target.value.toUpperCase())} />}</Field>
-                            <Field label="Contre-valeur de 1 unité en FCFA" error={form.errors.rate}>{(id) => <TextInput id={id} inputMode="decimal" value={form.data.rate} onChange={(e) => form.setData('rate', e.target.value)} />}</Field>
-                            <Field label="Date d’effet" error={form.errors.effective_on}>{(id) => <TextInput id={id} type="date" value={form.data.effective_on} onChange={(e) => form.setData('effective_on', e.target.value)} />}</Field>
-                            <Btn type="submit" busy={form.processing}>
-                                Enregistrer le taux
-                            </Btn>
-                        </form>
-                    </Section>
-                )}
-            </div>
+            ))}
+            <p className="text-xs text-dgf-muted lg:col-span-2">
+                Valeurs proposées par les spécifications, à valider avec la DSEPPP. Une valeur vide laisse sans effet la règle qui l’utilise. Les alertes sont recalculées au prochain passage du moteur ; chaque modification est inscrite au journal d’audit.
+            </p>
         </div>
     );
 }
 
 /* ------------------------------------------------------------------ Circuits */
+
+const CIRCUITS = { national: 'Circuit national', ptf: 'Circuit du bailleur (compte spécial ou paiement direct)' };
+
+function CircuitsTab({ steps, canManage }: { steps: CircuitStep[]; canManage: boolean }) {
+    return (
+        <div className="grid gap-5">
+            {(['national', 'ptf'] as const).map((c) => {
+                const rows = steps.filter((s) => s.circuit === c);
+                // the deferral branch (3a) runs only when a visa is deferred: it stays out of the target of the circuit
+                const target = rows.filter((s) => !/[a-z]$/.test(s.code)).reduce((sum, s) => sum + (s.target_days ?? 0), 0);
+                const missing = rows.filter((s) => s.target_days === null).length;
+                return (
+                    <Section key={c} title={CIRCUITS[c]} aside={`cible : ${target} jours ouvrés${missing ? ` · ${missing} étape(s) sans délai` : ''}`}>
+                        {rows.length === 0 ? (
+                            <Empty>Aucune étape enregistrée.</Empty>
+                        ) : (
+                            <ol className="-my-1 divide-y divide-dgf-rule">
+                                {rows.map((s) => (
+                                    <li key={s.id} className="grid gap-2 py-2.5 text-sm md:grid-cols-[3rem_minmax(0,1fr)_auto] md:items-center">
+                                        <span className="font-mono text-xs font-bold text-[#9C5118] dark:text-dgf-orange">{s.code}</span>
+                                        <span className="min-w-0">
+                                            <b>{s.actor}</b>
+                                            <span className="block text-xs text-dgf-muted">{s.name}</span>
+                                        </span>
+                                        <InlineValue value={s.target_days} numeric label={`Délai de l’étape ${s.code}`} url={`/administration/circuits/${s.id}`} field="target_days" canManage={canManage} suffix="jours ouvrés" />
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
+                    </Section>
+                );
+            })}
+            <p className="text-xs text-dgf-muted">
+                Délais en jours ouvrés, comptés à partir du lendemain de l’entrée dans l’étape. Un dossier qui dépasse le délai de son étape ouvre une alerte « Circuit de la dépense » ; une étape sans délai n’en déclenche aucune. Les dossiers en cours suivent aussitôt les nouveaux délais.
+            </p>
+        </div>
+    );
+}
+
 
 /* ------------------------------------------------------------------ Announcement */
 

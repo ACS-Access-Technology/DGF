@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MarketController;
+use App\Http\Controllers\MarketFollowUpController;
 use App\Http\Controllers\ExemptionController;
 use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\DocumentController;
@@ -41,6 +42,10 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::get('projets/import/modele', [ProjectController::class, 'importTemplate'])->name('projects.import.template');
         Route::post('projets/import', [ProjectController::class, 'importProjects'])->name('projects.import');
         // Merged project modules (declared before projets/{project} so the segment is not read as a project id).
+        Route::get('projets/etapes', [ProjectModuleController::class, 'steps'])->name('modules.steps');
+        Route::post('etapes/{step}', [ProjectModuleController::class, 'updateStep'])->name('modules.steps.update');
+        Route::post('etapes/{step}/relance', [ProjectModuleController::class, 'remindStep'])->name('modules.steps.remind');
+        Route::post('etapes/{step}/realisation', [ProjectModuleController::class, 'completeStep'])->name('modules.steps.complete');
         Route::get('projets/preparation', [ProjectModuleController::class, 'maturity'])->name('modules.maturity');
         Route::get('projets/preparation/mise-en-vigueur', [ProjectModuleController::class, 'entryIntoForce'])->name('modules.entry');
         Route::get('projets/financement', [ProjectModuleController::class, 'expenditure'])->name('modules.expenditure');
@@ -49,15 +54,27 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         // Tab of the « Exonérations et contrepartie de l’État » module (DT-24); the old address still leads there.
         Route::get('exonerations/contrepartie', [ProjectModuleController::class, 'counterpart'])->name('modules.counterpart');
         Route::post('exonerations/contrepartie', [ProjectModuleController::class, 'saveCounterpart'])->name('modules.counterpart.save');
+        Route::post('exonerations/contrepartie/{project}/relance', [ProjectModuleController::class, 'remindCounterpart'])->name('modules.counterpart.remind');
         Route::redirect('projets/financement/contrepartie', '/exonerations/contrepartie');
         Route::get('projets/marches/execution', [ProjectModuleController::class, 'marketExecution'])->name('modules.markets');
         Route::post('marches/{market}/suivi', [ProjectModuleController::class, 'updateMarketExecution'])->name('modules.markets.update');
+        Route::post('marches/{market}/blocages', [MarketFollowUpController::class, 'report'])->name('markets.blockages.store');
+        Route::post('blocages/{blockage}/levee', [MarketFollowUpController::class, 'lift'])->name('markets.blockages.lift');
+        Route::post('marches/{market}/visites', [MarketFollowUpController::class, 'plan'])->name('markets.visits.store');
+        Route::post('visites/{mission}/compte-rendu', [MarketFollowUpController::class, 'complete'])->name('markets.visits.complete');
         Route::get('projets/echeances', [ProjectModuleController::class, 'deadlines'])->name('modules.deadlines');
         Route::get('projets/echeances/cloture', [ProjectModuleController::class, 'closure'])->name('modules.closure');
         Route::post('cloture/{check}', [ProjectModuleController::class, 'updateClosureItem'])->name('modules.closure.item');
         Route::post('projets/{project}/maturite', [ProjectModuleController::class, 'updateMaturity'])->name('modules.maturity.update');
+        Route::post('projets/{project}/maturite/etudes', [ProjectModuleController::class, 'updateStudies'])->name('modules.maturity.studies');
         Route::post('conditions/{condition}', [ProjectModuleController::class, 'updateCondition'])->name('modules.conditions.update');
         Route::get('recommandations', [ProjectModuleController::class, 'recommendations'])->name('modules.recommendations');
+        Route::post('contexte', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'switchContext'])->name('context.switch');
+        Route::get('partenaires', \App\Http\Controllers\PartnerController::class)->name('partners.index');
+        Route::get('partenaires/bailleurs', [\App\Http\Controllers\PartnerController::class, 'donors'])->name('partners.donors');
+        Route::get('reporting', [\App\Http\Controllers\ReportingController::class, 'index'])->name('reporting.index');
+        Route::post('reporting/mensuel', [\App\Http\Controllers\ReportingController::class, 'submit'])->name('reporting.submit');
+        Route::get('reporting/{format}', [\App\Http\Controllers\ReportingController::class, 'export'])->name('reporting.export');
         Route::post('recommandations/{recommendation}/suivi', [ProjectModuleController::class, 'updateRecommendation'])->name('modules.recommendations.update');
         Route::post('projets', [ProjectController::class, 'store'])->name('projects.store');
         Route::get('projets/{project}', [ProjectController::class, 'show'])->name('projects.show');
@@ -67,6 +84,7 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::post('projets/{project}/statut', [ProjectController::class, 'transition'])->name('projects.transition');
         Route::post('projets/{project}/demandes-statut', [ProjectController::class, 'requestStatus'])->name('projects.status-requests.store');
         Route::post('demandes-statut/{statusRequest}', [ProjectController::class, 'decideStatus'])->name('status-requests.decide');
+        Route::post('demandes-statut/{statusRequest}/avis', [ProjectController::class, 'opinionStatus'])->name('status-requests.opinion');
         Route::post('projets/{project}/valider', [ProjectController::class, 'validateRecord'])->name('projects.validate');
         Route::post('projets/{project}/reouvrir', [ProjectController::class, 'reopen'])->name('projects.reopen');
         Route::post('projets/{project}/conventions', [ProjectController::class, 'storeAgreement'])->name('projects.agreements.store');
@@ -111,9 +129,14 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::get('indicateurs', [IndicatorController::class, 'index'])->name('indicators.index');
     });
 
-    Route::get('alertes', [AlertController::class, 'index'])->name('alerts.index');
-    Route::post('alertes/{alert}', [AlertController::class, 'update'])->name('alerts.update');
-    Route::post('alertes/{alert}/relance', [AlertController::class, 'remind'])->name('alerts.remind');
+    // alerts are project data: same right as the menu entry (the technical supervisor has none, DT-28)
+    Route::middleware('module:projets,L')->group(function () {
+        Route::get('alertes', [AlertController::class, 'index'])->name('alerts.index');
+        Route::post('alertes/{alert}', [AlertController::class, 'update'])->name('alerts.update');
+        Route::post('alertes/{alert}/relance', [AlertController::class, 'remind'])->name('alerts.remind');
+        Route::post('alertes/{alert}/escalade', [AlertController::class, 'escalate'])->name('alerts.escalate');
+        Route::post('alertes/{alert}/suite', [AlertController::class, 'answerEscalation'])->name('alerts.escalation.answer');
+    });
 
     Route::middleware('module:administration,L')->group(function () {
         Route::get('administration', [AdminController::class, 'index'])->name('admin.index');
@@ -130,8 +153,9 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::post('administration/demandes/{accessRequest}', [AdminController::class, 'decideRequest'])->name('admin.requests.decide');
         Route::post('administration/referentiels', [AdminController::class, 'storeReferential'])->name('admin.referentials.store');
         Route::post('administration/referentiels/import', [AdminController::class, 'importReferentials'])->name('admin.referentials.import');
-        Route::post('administration/taux', [AdminController::class, 'storeRate'])->name('admin.rates.store');
         Route::post('administration/annonce', [AdminController::class, 'announcement'])->name('admin.announcement');
+        Route::post('administration/parametres/{key}', [AdminController::class, 'updateParameter'])->name('admin.parameters.update');
+        Route::post('administration/circuits/{step}', [AdminController::class, 'updateCircuitStep'])->name('admin.circuits.update');
     });
 
     Route::middleware('module:marches,L')->group(function () {
@@ -142,9 +166,11 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
     });
     Route::middleware('module:exonerations,L')->group(function () {
         Route::get('exonerations', [ExemptionController::class, 'index'])->name('exemptions.index');
+        Route::post('exonerations', [ExemptionController::class, 'store'])->name('exemptions.store');
         Route::post('exonerations/{exemption}/piece', [ExemptionController::class, 'toggle'])->name('exemptions.toggle');
         Route::post('exonerations/{exemption}/transmettre', [ExemptionController::class, 'transmit'])->name('exemptions.transmit');
         Route::post('exonerations/{exemption}/decision', [ExemptionController::class, 'decide'])->name('exemptions.decide');
+        Route::post('exonerations/{exemption}/visa', [ExemptionController::class, 'review'])->name('exemptions.review');
     });
     Route::middleware('module:missions,L')->group(function () {
         Route::get('missions', [MissionController::class, 'index'])->name('missions.index');

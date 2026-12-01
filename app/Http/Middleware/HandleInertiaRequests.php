@@ -49,6 +49,10 @@ class HandleInertiaRequests extends Middleware
             ],
             'moduleTabs' => config('dgf.module_tabs'),
             'navigation' => $user ? \App\Support\Access::for($user)->navigation() : [],
+            'context' => $user ? \App\Support\Access::for($user)->context() : null,
+            // other contexts the account holds, offered as a switch in the top bar
+            'contexts' => $user ? collect(\App\Support\Access::for($user)->contexts())->mapWithKeys(fn ($c) => [$c => config("dgf.contexts.{$c}.label")])->all() : [],
+            'activeContext' => $user ? \App\Support\Access::for($user)->activeContext() : null,
             'announcement' => Announcement::query()->where('active', true)->latest()->first(),
             'unreadNotifications' => $user ? $user->unreadNotifications()->count() : 0,
             'institution' => config('dgf.institution'),
@@ -57,6 +61,8 @@ class HandleInertiaRequests extends Middleware
                 'share_url' => fn () => $request->session()->get('share_url'),
                 // result of a file import: created codes and refused lines
                 'import' => fn () => $request->session()->get('import'),
+                // confirmation of an action, e.g. the people a step reminder reached
+                'success' => fn () => $request->session()->get('success'),
             ],
             // Environment marker shown outside production (ACS standard).
             'environment' => match (app()->environment()) {

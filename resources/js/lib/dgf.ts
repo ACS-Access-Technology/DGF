@@ -2,6 +2,9 @@
 
 export const LIFECYCLE = [
     { key: 'en_maturation', label: 'En maturation', short: 'Maturation' },
+    { key: 'en_preparation', label: 'En préparation', short: 'Préparation' },
+    { key: 'en_negociation', label: 'En évaluation et négociation', short: 'Négociation' },
+    { key: 'en_approbation', label: 'En approbation', short: 'Approbation' },
     { key: 'signe', label: 'Signé', short: 'Signé' },
     { key: 'en_vigueur', label: 'En vigueur', short: 'En vigueur' },
     { key: 'en_execution', label: 'En exécution', short: 'Exécution' },
@@ -13,6 +16,9 @@ export const LIFECYCLE = [
 
 export type ProjectStatus = (typeof LIFECYCLE)[number]['key'];
 
+/** The four steps before signature (owner's note « Cycle de vie d'un projet DGF »): nothing is signed yet. */
+export const isPreSignature = (status: string) => ['en_maturation', 'en_preparation', 'en_negociation', 'en_approbation'].includes(status);
+
 export const statusLabel = (status: string) => LIFECYCLE.find((s) => s.key === status)?.label ?? status;
 
 /** Tone drives the status pill; green only for completed/valid states, red only for a blocking state. */
@@ -20,6 +26,9 @@ export const statusTone = (status: string): 'neutral' | 'progress' | 'active' | 
     (
         ({
             en_maturation: 'neutral',
+            en_preparation: 'neutral',
+            en_negociation: 'progress',
+            en_approbation: 'progress',
             signe: 'progress',
             en_vigueur: 'progress',
             en_execution: 'active',

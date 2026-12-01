@@ -18,7 +18,7 @@ Source of truth: `Cahier Des Charges fonctionnel et technique -DGF v2.docx` (req
 - ANO answers: DGMP for national ANO, PTF for its own, or an internal V role transcribing (`MarketController::canAnswer`).
 
 ## Project lifecycle (PRJ-02)
-en_maturation → signe → en_vigueur → en_execution → (suspendu | proroge) → en_cloture → cloture. Only the statuses and the closure lock are in the CDC; the transition graph in `config/dgf.php` is a POC proposal (Q7).
+en_maturation → en_preparation → en_negociation → en_approbation → signe → en_vigueur → en_execution → (suspendu | proroge) → en_cloture → cloture. The seven steps (Maturation, Préparation, Évaluation et négociation, Approbation et signature, Mise en vigueur, Exécution et suivi, Clôture et évaluation finale) and the actors come from the owner's note of 30/11/2026 (`docs/PROJECT_BASELINE.md` § 5 bis, `config/dgf.php` › `phases`). « Not signed yet » means `ProjectRules::PRE_SIGNATURE` (TS `isPreSignature`), never `status === 'en_maturation'`. Signing requires the seven maturity points validated.
 
 ## Business rules § 5.4 (non-negotiable)
 1. Unique, non-editable project code; exactly one supervising ministry; at least one agreement.

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Utilisateurs et profils · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Règles</p>
+      <a href="admin-relances.html"><span class="icone i-bell-ring" aria-hidden="true"></span>Relances</a>
+      <a href="admin-indicateurs.html"><span class="icone i-trending-up" aria-hidden="true"></span>Indicateurs</a>
+      <a href="admin-circuits.html"><span class="icone i-activity" aria-hidden="true"></span>Circuits</a>
+      <p class="menu-titre">Référentiels</p>
+      <a href="admin-bailleurs.html"><span class="icone i-landmark" aria-hidden="true"></span>Bailleurs et guichets</a>
+      <a href="admin-portefeuilles.html"><span class="icone i-wallet" aria-hidden="true"></span>Portefeuilles</a>
+      <a href="admin-utilisateurs.html" aria-current="page"><span class="icone i-shield-check" aria-hidden="true"></span>Utilisateurs</a>
+      <p class="menu-titre">Démonstration</p>
+      <a href="admin-simulations.html"><span class="icone i-send" aria-hidden="true"></span>Simulations</a>
+      <a href="admin-demonstration.html"><span class="icone i-download" aria-hidden="true"></span>Jeu de données</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">CY</span>
+      <span><strong>Clarisse Yobouet</strong>Administratrice</span>
+    </div>
+  </aside>
+
+  <div>
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Administrateur</strong><a class="entete-bouton" href="profils.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="admin-relances.html" data-dgf="cloche" aria-label="0 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span>
+      </a>
+    </header>
+
+    <main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-shield-check"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Utilisateurs et profils</h1><p class="sous-titre">Les 9 comptes de la démonstration et leurs 6 profils. Le périmètre dit ce que chacun voit ; le numéro reçoit les SMS simulés.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte" aria-labelledby="t-comptes">
+    <div class="carte-tete">
+      <h2 id="t-comptes"><span class="ico" aria-hidden="true"><span class="icone i-shield-check"></span></span>Les 9 comptes</h2>
+      <p>Numéros et adresses fictifs</p>
+    </div>
+    <div class="carte-corps">
+      <input class="onglet-radio" type="radio" name="compte" id="ad-u0" aria-label="Aucun compte en modification" checked>
+      <ul class="ad-lignes">
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u1" aria-label="Modifier le compte de Awa Koné">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Awa Koné <span class="etat etat-neutre">Chargé de suivi</span></p>
+              <p class="ad-phrase">Awa Koné, <span class="ad-valeur">chargée de suivi</span>, voit <span class="ad-valeur">le portefeuille Afrique</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 01</span>.</p>
+              <p class="ad-note">awa.kone@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u1">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Awa Koné"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Awa Koné</span><select><option selected>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Awa Koné</span><select><option selected>le portefeuille Afrique</option><option>le portefeuille Europe</option><option>le portefeuille Asie</option><option>le portefeuille Amériques</option><option>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 01"></label>
+              <label>Courriel simulé<input type="email" value="awa.kone@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u2" aria-label="Modifier le compte de Serge Aka">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Serge Aka <span class="etat etat-neutre">Chargé de suivi</span></p>
+              <p class="ad-phrase">Serge Aka, <span class="ad-valeur">chargé de suivi</span>, voit <span class="ad-valeur">le portefeuille Europe</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 02</span>.</p>
+              <p class="ad-note">serge.aka@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u2">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Serge Aka"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Serge Aka</span><select><option selected>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Serge Aka</span><select><option>le portefeuille Afrique</option><option selected>le portefeuille Europe</option><option>le portefeuille Asie</option><option>le portefeuille Amériques</option><option>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 02"></label>
+              <label>Courriel simulé<input type="email" value="serge.aka@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u3" aria-label="Modifier le compte de Fatou Bamba">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Fatou Bamba <span class="etat etat-neutre">Chargé de suivi</span></p>
+              <p class="ad-phrase">Fatou Bamba, <span class="ad-valeur">chargée de suivi</span>, voit <span class="ad-valeur">le portefeuille Asie</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 03</span>.</p>
+              <p class="ad-note">fatou.bamba@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u3">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Fatou Bamba"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Fatou Bamba</span><select><option selected>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Fatou Bamba</span><select><option>le portefeuille Afrique</option><option>le portefeuille Europe</option><option selected>le portefeuille Asie</option><option>le portefeuille Amériques</option><option>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 03"></label>
+              <label>Courriel simulé<input type="email" value="fatou.bamba@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u4" aria-label="Modifier le compte de Yao Kouadio">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Yao Kouadio <span class="etat etat-neutre">Chargé de suivi</span></p>
+              <p class="ad-phrase">Yao Kouadio, <span class="ad-valeur">chargé de suivi</span>, voit <span class="ad-valeur">le portefeuille Amériques</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 04</span>.</p>
+              <p class="ad-note">yao.kouadio@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u4">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Yao Kouadio"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Yao Kouadio</span><select><option selected>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Yao Kouadio</span><select><option>le portefeuille Afrique</option><option>le portefeuille Europe</option><option>le portefeuille Asie</option><option selected>le portefeuille Amériques</option><option>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 04"></label>
+              <label>Courriel simulé<input type="email" value="yao.kouadio@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u5" aria-label="Modifier le compte de Mariam Diabaté">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Mariam Diabaté <span class="etat etat-neutre">Responsable DSEPPP</span></p>
+              <p class="ad-phrase">Mariam Diabaté, <span class="ad-valeur">responsable DSEPPP</span>, voit <span class="ad-valeur">tous les portefeuilles</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 05</span>.</p>
+              <p class="ad-note">mariam.diabate@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u5">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Mariam Diabaté"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Mariam Diabaté</span><select><option>Chargé de suivi</option><option selected>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Mariam Diabaté</span><select><option>le portefeuille Afrique</option><option>le portefeuille Europe</option><option>le portefeuille Asie</option><option>le portefeuille Amériques</option><option selected>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 05"></label>
+              <label>Courriel simulé<input type="email" value="mariam.diabate@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u6" aria-label="Modifier le compte de Ibrahim Touré">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Ibrahim Touré <span class="etat etat-neutre">Coordonnateur d'UGP</span></p>
+              <p class="ad-phrase">Ibrahim Touré, <span class="ad-valeur">coordonnateur d'UGP</span>, voit <span class="ad-valeur">le projet « Eau potable des villes du Nord »</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 06</span>.</p>
+              <p class="ad-note">ibrahim.toure@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u6">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Ibrahim Touré"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Ibrahim Touré</span><select><option>Chargé de suivi</option><option>Responsable DSEPPP</option><option selected>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Ibrahim Touré</span><select><option>le portefeuille Afrique</option><option>le portefeuille Europe</option><option>le portefeuille Asie</option><option>le portefeuille Amériques</option><option>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option selected>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 06"></label>
+              <label>Courriel simulé<input type="email" value="ibrahim.toure@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u7" aria-label="Modifier le compte de Henri Kacou">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Henri Kacou <span class="etat etat-neutre">Direction générale</span></p>
+              <p class="ad-phrase">Henri Kacou, <span class="ad-valeur">Direction générale</span>, voit <span class="ad-valeur">tous les portefeuilles, en lecture, avec deux décisions</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 07</span>.</p>
+              <p class="ad-note">henri.kacou@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u7">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Henri Kacou"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Henri Kacou</span><select><option>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option selected>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Henri Kacou</span><select><option>le portefeuille Afrique</option><option>le portefeuille Europe</option><option>le portefeuille Asie</option><option>le portefeuille Amériques</option><option>tous les portefeuilles</option><option selected>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 07"></label>
+              <label>Courriel simulé<input type="email" value="henri.kacou@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u8" aria-label="Modifier le compte de Clarisse Yobouet">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Clarisse Yobouet <span class="etat etat-neutre">Administrateur</span></p>
+              <p class="ad-phrase">Clarisse Yobouet, <span class="ad-valeur">administratrice</span>, voit <span class="ad-valeur">le paramétrage, sans données de suivi</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 08</span>.</p>
+              <p class="ad-note">clarisse.yobouet@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u8">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Clarisse Yobouet"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Clarisse Yobouet</span><select><option>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option selected>Administrateur</option><option>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Clarisse Yobouet</span><select><option>le portefeuille Afrique</option><option>le portefeuille Europe</option><option>le portefeuille Asie</option><option>le portefeuille Amériques</option><option>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option selected>le paramétrage, sans données de suivi</option><option>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 08"></label>
+              <label>Courriel simulé<input type="email" value="clarisse.yobouet@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="compte" id="ad-u9" aria-label="Modifier le compte de Mamadou Sylla">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Mamadou Sylla <span class="etat etat-neutre">Contrôleur financier</span></p>
+              <p class="ad-phrase">Mamadou Sylla, <span class="ad-valeur">contrôleur financier</span>, voit <span class="ad-valeur">les dossiers à son étape de visa</span>. SMS simulés au <span class="ad-valeur">+225 07 00 00 00 09</span>.</p>
+              <p class="ad-note">mamadou.sylla@demonstration.invalid</p>
+            </div>
+            <label class="bouton ad-modifier" for="ad-u9">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase"><label class="ad-champ"><span class="masque">Nom de la personne</span><input type="text" value="Mamadou Sylla"></label>
+              a le profil <label class="ad-champ"><span class="masque">Profil de Mamadou Sylla</span><select><option>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option selected>Contrôleur financier</option></select></label>
+              et voit <label class="ad-champ"><span class="masque">Périmètre de Mamadou Sylla</span><select><option>le portefeuille Afrique</option><option>le portefeuille Europe</option><option>le portefeuille Asie</option><option>le portefeuille Amériques</option><option>tous les portefeuilles</option><option>tous les portefeuilles, en lecture, avec deux décisions</option><option>le projet « Eau potable des villes du Nord »</option><option>le paramétrage, sans données de suivi</option><option selected>les dossiers à son étape de visa</option></select></label>.</p>
+            <div class="ad-formulaire">
+              <label>Numéro pour les SMS simulés<input type="tel" value="+225 07 00 00 00 09"></label>
+              <label>Courriel simulé<input type="email" value="mamadou.sylla@demonstration.invalid"></label>
+              <label>État du compte<select><option selected>Actif</option><option>Suspendu</option></select></label>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="bouton"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer le compte</button>
+              <label class="bouton ad-modifier" for="ad-u0">Annuler</label>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="colonnes">
+    <section class="carte" aria-labelledby="t-ajout">
+      <div class="carte-tete"><h2 id="t-ajout"><span class="ico" aria-hidden="true"><span class="icone i-plus"></span></span>Nouveau compte</h2></div>
+      <div class="carte-corps">
+        <div class="ad-formulaire">
+          <label>Nom et prénom<input type="text" autocomplete="off"></label>
+          <label>Profil<select><option>Chargé de suivi</option><option>Responsable DSEPPP</option><option>Coordonnateur d'UGP</option><option>Direction générale</option><option>Administrateur</option><option>Contrôleur financier</option></select></label>
+          <label>Périmètre<select><option>Portefeuille Afrique</option><option>Portefeuille Europe</option><option>Portefeuille Asie</option><option>Portefeuille Amériques</option><option>Tous les portefeuilles</option><option>Un projet, à choisir</option><option>Dossiers à son étape de visa</option><option>Paramétrage</option></select></label>
+          <label>Numéro pour les SMS simulés<input type="tel" placeholder="+225 07 00 00 00 00"></label>
+          <label>Courriel simulé<input type="email" placeholder="prenom.nom@demonstration.invalid"></label>
+        </div>
+        <div class="ad-actions">
+          <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un utilisateur</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="carte" aria-labelledby="t-profils">
+      <div class="carte-tete"><h2 id="t-profils"><span class="ico" aria-hidden="true"><span class="icone i-layers"></span></span>Les 6 profils</h2></div>
+      <div class="carte-corps">
+        <dl class="fiche">
+          <dt>Chargé de suivi</dt><dd>Son portefeuille : projets, conditions, dossiers, échéances, relances.</dd>
+          <dt>Responsable DSEPPP</dt><dd>Tous les portefeuilles, suivi de l'équipe, rapports.</dd>
+          <dt>Coordonnateur d'UGP</dt><dd>Son projet : programme annuel, déclarations, pièces.</dd>
+          <dt>Direction générale</dt><dd>Lecture de tout, deux décisions : traiter une escalade, accorder ou refuser une prorogation avisée par le responsable DSEPPP.</dd>
+          <dt>Contrôleur financier</dt><dd>Les dossiers à son étape de visa : viser, différer, rejeter.</dd>
+          <dt>Administrateur</dt><dd>Règles, référentiels et démonstration. Aucune donnée de suivi.</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <p class="origine">Personnes, numéros et adresses fictifs ; le domaine demonstration.invalid ne peut recevoir aucun message. Dans cette maquette, le choix du profil change l'écran affiché mais ne protège rien : la plateforme réelle devra contrôler les droits côté serveur.</p>
+</main>
+  </div>
+</div>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>

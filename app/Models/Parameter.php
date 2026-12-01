@@ -19,6 +19,9 @@ class Parameter extends Model
         'premier_decaissement_mois' => ['Délai avant alerte « premier décaissement »', '6', 'mois après mise en vigueur', 'Démarrage'],
         'premier_decaissement_critique_mois' => ['Premier décaissement : passage en critique', '12', 'mois après mise en vigueur', 'Démarrage'],
         'etude_anciennete_ans' => ['Ancienneté maximale d’une étude', '3', 'ans', 'Préparation'],
+        'eies_attente_jours' => ['Attente maximale de la validation de l’EIES', '90', 'jours', 'Préparation'],
+        // Step follow-up (owner request of 30/11/2026): proposal to validate with the DSEPPP
+        'etape_preavis_jours' => ['Préavis avant l’échéance d’une étape du projet', '15', 'jours', 'Suivi des étapes'],
         // Deadlines
         'echeance_preparer_mois' => ['Échéance de décaissement : préparer', '12', 'mois avant la date limite', 'Échéances'],
         'echeance_prorogation_mois' => ['Échéance de décaissement : demande de prorogation', '6', 'mois avant la date limite', 'Échéances'],

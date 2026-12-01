@@ -1,0 +1,52 @@
+<!--
+titre: Dossiers de dépense
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-file-text"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Dossiers de dépense</h1><p class="sous-titre">Quels dossiers dépassent leur délai, et chez qui ? Les 7 dossiers en cours du portefeuille Afrique. Situation au 30/11/2026.</p></div>
+    <div class="boutons"><button type="button" class="bouton"><span class="icone i-download" aria-hidden="true"></span>Exporter la liste</button></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte fp-fiche" aria-labelledby="t-dossiers">
+    <input class="onglet-radio" type="radio" name="dossiers" id="fp-o1" checked>
+    <input class="onglet-radio" type="radio" name="dossiers" id="fp-o2">
+    <input class="onglet-radio" type="radio" name="dossiers" id="fp-o3">
+    <input class="onglet-radio" type="radio" name="dossiers" id="fp-o4">
+    <div class="carte-tete liste-tete">
+      <h2 id="t-dossiers"><span class="ico " aria-hidden="true"><span class="icone i-file-text"></span></span>Les 7 dossiers en cours</h2>
+      <label class="recherche"><span class="icone icone-petite i-search" aria-hidden="true"></span><input type="search" placeholder="Rechercher un numéro, un projet, un bailleur" aria-label="Rechercher un numéro de dossier, un projet ou un bailleur"></label>
+    </div>
+    <div class="onglets">
+      <label for="fp-o1">En cours<b>7</b></label>
+      <label for="fp-o2">Hors délai<b>1</b></label>
+      <label for="fp-o3">À surveiller<b>1</b></label>
+      <label for="fp-o4">Dans les délais<b>5</b></label>
+    </div>
+    <div class="pa-corps">
+      <table class="table-bailleurs table-page pa-filtre">
+        <thead><tr>
+          <th scope="col">Dossier</th><th scope="col">Projet</th><th scope="col">Montant</th><th scope="col">Financement</th>
+          <th scope="col">Où en est le dossier</th>
+          <th scope="col" aria-sort="descending">Délai de l'étape<span class="tri" aria-hidden="true"></span></th>
+        </tr></thead>
+        <tbody>
+          <tr class="pa-retard"><th scope="row"><a href="charge-fiche-dossier.html">N° 2026-0412</a><small>Décompte n° 4, château d'eau de Ferkessédougou</small></th><td><a href="charge-fiche-projet.html">Eau potable des villes du Nord</a></td><td>186 400 000 FCFA</td><td>Banque mondiale, IDA</td><td>Étape 2 sur 4, chez le Contrôle financier<span class="pa-sous">Visa attendu depuis le 19/11/2026</span><span class="ch-circuit" aria-hidden="true"><i class="ch-fait"></i><i class="ch-hors"></i><i></i><i></i></span></td><td class="en-retard">7 jours sur 5<span class="pa-sous">Relance le 25/11, escalade le 27/11/2026</span></td></tr>
+          <tr class="pa-surveiller"><th scope="row"><a href="charge-fiche-dossier.html?n=2026-0428">N° 2026-0428</a><small>Décompte n° 1, reprofilage des pistes de Tabou</small></th><td><a href="charge-fiche-projet.html?p=30">Pistes rurales de Tabou</a></td><td>94 750 000 FCFA</td><td>BAD</td><td>Étape 2 sur 4, chez le Contrôle financier<span class="pa-sous">Reçu le 25/11/2026</span><span class="ch-circuit" aria-hidden="true"><i class="ch-fait"></i><i class="ch-cours"></i><i></i><i></i></span></td><td>3 jours sur 5<span class="pa-sous">Relance prévue le 01/12/2026, au jour 4</span></td></tr>
+          <tr class="pa-delais"><th scope="row"><a href="charge-fiche-dossier.html?n=2026-0421">N° 2026-0421</a><small>Décompte n° 3, lignes moyenne tension</small></th><td><a href="charge-fiche-projet.html?p=7">Électrification rurale du Centre-Est</a></td><td>212 300 000 FCFA</td><td>BOAD</td><td>Étape 2 sur 4, chez le Contrôle financier<span class="pa-sous">Reçu le 26/11/2026</span><span class="ch-circuit" aria-hidden="true"><i class="ch-fait"></i><i class="ch-cours"></i><i></i><i></i></span></td><td>2 jours sur 5</td></tr>
+          <tr class="pa-delais"><th scope="row"><a href="charge-fiche-dossier.html?n=2026-0405">N° 2026-0405</a><small>Décompte n° 6, travaux de chaussée</small></th><td><a href="charge-fiche-projet.html?p=9">Route Man-Danané</a></td><td>642 800 000 FCFA</td><td>BAD</td><td>Étape 3 sur 4, chez l'UGP<span class="pa-sous">Visé le 27/11/2026, à signer et transmettre</span><span class="ch-circuit" aria-hidden="true"><i class="ch-fait"></i><i class="ch-fait"></i><i class="ch-cours"></i><i></i></span></td><td>1 jour sur 2</td></tr>
+          <tr class="pa-delais"><th scope="row"><a href="charge-fiche-dossier.html?n=2026-0417">N° 2026-0417</a><small>Raccordement de 6 villages</small></th><td><a href="charge-fiche-projet.html?p=20">Électrification du N'Zi</a></td><td>145 200 000 FCFA</td><td>BOAD</td><td>Étape 4 sur 4, chez l'agent comptable<span class="pa-sous">Pris en charge le 25/11/2026</span><span class="ch-circuit" aria-hidden="true"><i class="ch-fait"></i><i class="ch-fait"></i><i class="ch-fait"></i><i class="ch-cours"></i></span></td><td>3 jours sur 5</td></tr>
+          <tr class="pa-delais"><th scope="row"><a href="charge-fiche-dossier.html?n=2026-0409">N° 2026-0409</a><small>Équipement de 4 centres de santé</small></th><td><a href="charge-fiche-projet.html?p=3">Centres de santé du Gôh</a></td><td>318 000 000 FCFA</td><td>BID</td><td>Étape 4 sur 4, chez l'agent comptable<span class="pa-sous">Pris en charge le 26/11/2026</span><span class="ch-circuit" aria-hidden="true"><i class="ch-fait"></i><i class="ch-fait"></i><i class="ch-fait"></i><i class="ch-cours"></i></span></td><td>2 jours sur 5</td></tr>
+          <tr class="pa-delais"><th scope="row"><a role="button" tabindex="0" data-dgf-action="Ce dossier est encore à l&#x27;UGP : sa fiche s&#x27;ouvre à la réception par le Contrôle financier.">N° 2026-0426</a><small>Semences et intrants, campagne 2027</small></th><td><a href="charge-fiche-projet.html?p=22">Filière coton de la Bagoué</a></td><td>57 600 000 FCFA</td><td>Banque mondiale, IDA</td><td>Étape 1 sur 4, chez l'UGP<span class="pa-sous">Facture reçue le 27/11/2026</span><span class="ch-circuit" aria-hidden="true"><i class="ch-cours"></i><i></i><i></i><i></i></span></td><td>1 jour sur 3</td></tr>
+        </tbody>
+      </table>
+      <div class="table-pied">
+        <p>Classés du plus en retard au plus en avance. Jours ouvrés passés à l'étape en cours sur jours accordés, au 30/11/2026. Circuit d'un projet cofinancé : l'UGP transmet (3 jours), le Contrôle financier vise (5 jours), l'UGP signe (2 jours), l'agent comptable paie (5 jours), cible de 15 jours ouvrés. Relance au jour 4 et escalade au jour 6 du Contrôle financier.</p>
+        <nav class="pages" aria-label="Pagination"><button type="button" class="bouton" disabled>Précédent</button><span>Page 1 sur 1</span><button type="button" class="bouton" disabled>Suivant</button></nav>
+      </div>
+    </div>
+  </section>
+
+  <p class="origine">Dossiers, montants et dates fictifs. Étapes reçues de SIGOBE (simulation) ; délais repris de l'atelier d'Assinie, modifiables par l'administratrice.</p>
+</main>

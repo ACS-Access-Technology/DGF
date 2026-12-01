@@ -4,6 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
+import { AskHost } from './components/dgf/ask';
 import { initializeTheme } from './hooks/use-appearance';
 
 declare global {
@@ -18,7 +19,12 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        root.render(<App {...props} />);
+        root.render(
+            <>
+                <App {...props} />
+                <AskHost />
+            </>,
+        );
     },
     progress: {
         color: '#E98735',

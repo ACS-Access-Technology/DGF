@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Alertes · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+  <link rel="stylesheet" href="dgf-sombre.css?v=2baee9153c">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Mes décisions</p>
+      <a href="responsable-accueil-sombre.html"><span class="icone i-house" aria-hidden="true"></span>Tableau de bord<span class="compte">6</span></a>
+      <p class="menu-titre">Suivi</p>
+      <a href="responsable-projets-sombre.html"><span class="icone i-folder-kanban" aria-hidden="true"></span>Projets</a>
+      <a href="responsable-equipe-sombre.html"><span class="icone i-activity" aria-hidden="true"></span>Suivi de l&#x27;équipe</a>
+      <a href="responsable-indicateurs-sombre.html"><span class="icone i-trending-up" aria-hidden="true"></span>Indicateurs</a>
+      <a href="responsable-carte-sombre.html"><span class="icone i-map-pin" aria-hidden="true"></span>Carte des projets</a>
+      <a href="responsable-alertes-sombre.html" aria-current="page"><span class="icone i-bell" aria-hidden="true"></span>Alertes</a>
+      <a href="responsable-rapports-sombre.html"><span class="icone i-file-bar-chart" aria-hidden="true"></span>Rapports</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">MD</span>
+      <span><strong>Mariam Diabaté</strong>Responsable DSEPPP</span>
+    </div>
+  </aside>
+
+  <div>
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Responsable DSEPPP</strong><a class="entete-bouton" href="profils-sombre.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="responsable-alertes-sombre.html" data-dgf="cloche" aria-label="19 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span><span class="pastille" aria-hidden="true">19</span>
+      </a>
+    </header>
+
+    <main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-bell"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Alertes</h1><p class="sous-titre">Ce qui a été signalé, à qui et quand, sur les 4 portefeuilles. Situation au 30/11/2026.</p></div>
+    <div class="boutons"><button type="button" class="bouton"><span class="icone i-download" aria-hidden="true"></span>Exporter les alertes</button></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte fp-fiche" aria-labelledby="t-alertes">
+    <input class="onglet-radio" type="radio" name="alertes" id="fp-o1" checked>
+    <input class="onglet-radio" type="radio" name="alertes" id="fp-o2">
+    <div class="carte-tete"><h2 id="t-alertes"><span class="ico orange" aria-hidden="true"><span class="icone i-bell-ring"></span></span>Les alertes des 4 portefeuilles</h2><p>Ouvertes : 3 escalades reçues, 11 relances, 5 autres signalements</p></div>
+    <div class="onglets">
+      <label for="fp-o1">Ouvertes<b>19</b></label>
+      <label for="fp-o2">Traitées en novembre<b>6</b></label>
+    </div>
+
+    <div class="fp-panneau fp-p1">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Objet</th><th scope="col">Règle déclenchée</th><th scope="col">Destinataire</th><th scope="col">Canal</th><th scope="col" aria-sort="descending">Date<span class="tri" aria-hidden="true"></span></th><th scope="col">État</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=1#conditions">Escalade reçue : compte spécial non ouvert</a><small>Désenclavement des zones cacaoyères, Afrique</small></th><td>Escalade par la chargée de suivi après 2 relances sans réponse</td><td>Mariam Diabaté<span class="pa-sous">De la part d'Awa Koné</span></td><td>Écran</td><td><time datetime="2026-11-30">30/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=3#echeances">Date limite de décaissement BID le 28/12/2026</a><small>Centres de santé du Gôh, Afrique</small></th><td>Date limite de décaissement : alerte à 30 jours</td><td>Awa Koné<span class="pa-sous">Chargée de suivi</span></td><td>Écran</td><td><time datetime="2026-11-30">30/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-dossier-sombre.html?n=2026-0398">Escalade reçue : dossier n° 2026-0398 sans visa</a><small>Réhabilitation des lycées techniques, Europe</small></th><td>Escalade par le chargé de suivi après relance sans réponse</td><td>Mariam Diabaté<span class="pa-sous">De la part de Serge Aka</span></td><td>Écran</td><td><time datetime="2026-11-27">27/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-dossier-sombre.html">Dossier n° 2026-0412 sans visa au jour 6</a><small>Eau potable des villes du Nord, Afrique</small></th><td>Visa du Contrôle financier : escalade au jour 6</td><td>Henri Kacou<span class="pa-sous">Direction générale</span></td><td>SMS simulé</td><td><time datetime="2026-11-27">27/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=6#decaissements">Déclaration d'octobre non reçue</a><small>Assainissement de San-Pédro, Amériques</small></th><td>Déclaration mensuelle : relance après l'échéance</td><td>Coordonnateur d'UGP</td><td>SMS simulé</td><td><time datetime="2026-11-27">27/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=27#conditions">Condition préalable n° 2 attendue le 18/12/2026</a><small>Zone industrielle de Toumodi, Asie</small></th><td>Condition préalable : rappel 15 jours ouvrés avant l'échéance</td><td>Coordonnateur d'UGP</td><td>Courriel simulé</td><td><time datetime="2026-11-27">27/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=5#echeances">Escalade reçue : avis de non-objection JICA</a><small>Pont de la Marahoué, Asie</small></th><td>Escalade par la chargée de suivi après 2 relances sans réponse</td><td>Mariam Diabaté<span class="pa-sous">De la part de Fatou Bamba</span></td><td>Écran</td><td><time datetime="2026-11-26">26/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=21#echeances">Avis de non-objection demandé le 12/11/2026</a><small>Route Touba-Odienné, Asie</small></th><td>Avis de non-objection : relance au jour 10</td><td>Eximbank Chine</td><td>Courriel simulé</td><td><time datetime="2026-11-26">26/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-dossier-sombre.html">Dossier n° 2026-0412 sans visa au jour 4</a><small>Eau potable des villes du Nord, Afrique</small></th><td>Visa du Contrôle financier : relance au jour 4</td><td>Mamadou Sylla<span class="pa-sous">Contrôle financier</span></td><td>SMS simulé</td><td><time datetime="2026-11-25">25/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=5#echeances">Avis de non-objection attendu le 23/11/2026</a><small>Pont de la Marahoué, Asie</small></th><td>Avis de non-objection : relance après l'échéance, deuxième envoi</td><td>JICA</td><td>Courriel simulé</td><td><time datetime="2026-11-25">25/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=6#echeances">Projet passé en retard</a><small>Assainissement de San-Pédro, Amériques</small></th><td>Changement d'état : projet en retard</td><td>Yao Kouadio<span class="pa-sous">Chargé de suivi</span></td><td>Écran</td><td><time datetime="2026-11-25">25/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html">Plan de passation des marchés attendu le 15/12/2026</a><small>Eau potable des villes du Nord, Afrique</small></th><td>Condition préalable : rappel 15 jours ouvrés avant l'échéance</td><td>Ibrahim Touré<span class="pa-sous">Coordonnateur d'UGP</span></td><td>Courriel simulé</td><td><time datetime="2026-11-24">24/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=1#conditions">Compte spécial non ouvert, condition n° 3</a><small>Désenclavement des zones cacaoyères, Afrique</small></th><td>Condition préalable : relance après l'échéance, deuxième envoi</td><td>Coordonnateur d'UGP</td><td>SMS simulé</td><td><time datetime="2026-11-23">23/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=11#echeances">Paiement du décompte n° 2 attendu le 06/11/2026</a><small>Hôpital régional de Bondoukou, Asie</small></th><td>Paiement du bailleur : relance après l'échéance</td><td>Eximbank Chine</td><td>Courriel simulé</td><td><time datetime="2026-11-23">23/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=5#echeances">Avis de non-objection attendu le 23/11/2026</a><small>Pont de la Marahoué, Asie</small></th><td>Avis de non-objection : relance à l'échéance</td><td>JICA</td><td>Courriel simulé</td><td><time datetime="2026-11-23">23/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-dossier-sombre.html?n=2026-0398">Dossier n° 2026-0398 sans visa au jour 6</a><small>Réhabilitation des lycées techniques, Europe</small></th><td>Visa du Contrôle financier : escalade au jour 6</td><td>Henri Kacou<span class="pa-sous">Direction générale</span></td><td>SMS simulé</td><td><time datetime="2026-11-20">20/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=11#echeances">Projet passé en retard critique</a><small>Hôpital régional de Bondoukou, Asie</small></th><td>Changement d'état : plus de 10 jours ouvrés de retard</td><td>Mariam Diabaté</td><td>Écran</td><td><time datetime="2026-11-20">20/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-dossier-sombre.html?n=2026-0398">Dossier n° 2026-0398 sans visa au jour 4</a><small>Réhabilitation des lycées techniques, Europe</small></th><td>Visa du Contrôle financier : relance au jour 4</td><td>Mamadou Sylla<span class="pa-sous">Contrôle financier</span></td><td>SMS simulé</td><td><time datetime="2026-11-18">18/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=1#conditions">Compte spécial non ouvert, condition n° 3</a><small>Désenclavement des zones cacaoyères, Afrique</small></th><td>Condition préalable : relance après l'échéance</td><td>Coordonnateur d'UGP</td><td>SMS simulé</td><td><time datetime="2026-11-16">16/11/2026</time></td><td><span class="pa-etat pa-etat-o">Ouverte</span></td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Une alerte reste ouverte tant que sa cause demeure : visa donné, pièce reçue, condition levée. Les règles, seuils et canaux sont réglés par l'administratrice.</p>
+    </div>
+
+    <div class="fp-panneau fp-p2">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Objet</th><th scope="col">Règle déclenchée</th><th scope="col">Destinataire</th><th scope="col">Canal</th><th scope="col" aria-sort="descending">Date<span class="tri" aria-hidden="true"></span></th><th scope="col">État</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=26#decaissements">Déclaration d'octobre non reçue</a><small>Eau potable d'Adzopé, Afrique</small></th><td>Déclaration mensuelle : relance après l'échéance</td><td>Coordonnateur d'UGP</td><td>SMS simulé</td><td><time datetime="2026-11-27">27/11/2026</time></td><td><span class="pa-etat">Traitée</span><span class="pa-sous">Déclaration reçue le 30/11/2026</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=12#decaissements">Déclaration d'octobre non reçue</a><small>Voiries de Yamoussoukro, Europe</small></th><td>Déclaration mensuelle : relance après l'échéance</td><td>Coordonnateur d'UGP</td><td>SMS simulé</td><td><time datetime="2026-11-27">27/11/2026</time></td><td><span class="pa-etat">Traitée</span><span class="pa-sous">Déclaration reçue le 27/11/2026</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=17#echeances">Paiement du décompte n° 5 attendu le 12/11/2026</a><small>Pont d'Aboisso, Asie</small></th><td>Paiement du bailleur : relance après l'échéance</td><td>JICA</td><td>Courriel simulé</td><td><time datetime="2026-11-16">16/11/2026</time></td><td><span class="pa-etat">Traitée</span><span class="pa-sous">Paiement reçu le 18/11/2026</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-dossier-sombre.html?n=2026-0377">Dossier n° 2026-0377 sans visa au jour 4</a><small>Lycée professionnel d'Agboville, Europe</small></th><td>Visa du Contrôle financier : relance au jour 4</td><td>Mamadou Sylla<span class="pa-sous">Contrôle financier</span></td><td>SMS simulé</td><td><time datetime="2026-11-12">12/11/2026</time></td><td><span class="pa-etat">Traitée</span><span class="pa-sous">Dossier visé au jour 5 le 13/11/2026</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=20#echeances">Avis de non-objection attendu le 10/11/2026</a><small>Électrification du N'Zi, Afrique</small></th><td>Avis de non-objection : relance à l'échéance</td><td>BOAD</td><td>Courriel simulé</td><td><time datetime="2026-11-10">10/11/2026</time></td><td><span class="pa-etat">Traitée</span><span class="pa-sous">Avis reçu le 12/11/2026</span></td></tr>
+          <tr><th scope="row"><a href="responsable-fiche-projet-sombre.html?p=13#conditions">Condition préalable n° 4 attendue le 06/11/2026</a><small>Université de Daloa, extension, Europe</small></th><td>Condition préalable : rappel 15 jours ouvrés avant l'échéance</td><td>Coordonnateur d'UGP</td><td>Courriel simulé</td><td><time datetime="2026-11-05">05/11/2026</time></td><td><span class="pa-etat">Traitée</span><span class="pa-sous">Condition levée le 09/11/2026</span></td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Alertes closes entre le 01/11/2026 et le 30/11/2026, avec la date et le motif de clôture.</p>
+    </div>
+  </section>
+
+  <p class="origine">Alertes, personnes et dates fictives. SMS et courriels simulés : aucun message ne part réellement.</p>
+</main>
+  </div>
+</div>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>

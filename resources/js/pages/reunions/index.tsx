@@ -1,3 +1,4 @@
+import { promptDialog } from '@/components/dgf/ask';
 import { Btn, Field, SelectInput, StatTile, TextInput } from '@/components/dgf/form';
 import { Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
@@ -100,8 +101,11 @@ function Agenda({ title, items, bodies, selected, onSelect }: { title: string; i
 function Detail({ meeting: m, bodies, can }: { meeting: Meeting; bodies: Record<string, string>; can: Props['can'] }) {
     const decision = useForm({ label: '', responsible: '', due_on: '' });
     const checkin = `${window.location.origin}/presences/emargement/${m.token}`;
-    const setStatus = (status: string) => {
-        const minutes = status === 'cloturee' ? window.prompt('Compte rendu (obligatoire pour clôturer)', m.minutes ?? '') : undefined;
+    const setStatus = async (status: string) => {
+        const minutes =
+            status === 'cloturee'
+                ? await promptDialog({ title: 'Clôturer la réunion', message: m.title, label: 'Compte rendu', required: true, defaultValue: m.minutes ?? '', confirmLabel: 'Clôturer' })
+                : undefined;
         if (status === 'cloturee' && !minutes) return;
         router.post(`/reunions/${m.id}/statut`, { status, minutes }, { preserveScroll: true });
     };

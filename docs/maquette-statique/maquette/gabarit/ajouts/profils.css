@@ -1,0 +1,15 @@
+/* Page d'entrée : choix du profil. */
+.profils { max-width: 880px; margin: 0 auto; padding: 56px 24px; }
+.profils-tete { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; }
+.profils-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.profil-carte {
+  display: flex; align-items: flex-start; gap: 14px; height: 100%; padding: 18px; border: 1px solid var(--trait);
+  border-radius: var(--rayon); background: var(--carte); color: var(--encre); text-decoration: none;
+}
+.profil-carte:hover strong { color: var(--orange-texte); }
+.profil-texte { display: flex; flex-direction: column; gap: 2px; }
+.profil-texte strong { font-size: 16px; }
+.profil-texte small { margin-top: 4px; font-size: 12.5px; color: var(--encre-douce); }
+.profils-pied { display: flex; gap: 24px; margin-top: 24px; font-size: 13.5px; }
+.profils-pied a { color: var(--vert-texte); text-decoration: none; font-weight: 600; }
+.profils-pied a:hover { color: var(--orange-texte); }

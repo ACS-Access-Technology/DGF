@@ -1,0 +1,139 @@
+/* Lot fiche projet : cinq onglets ajoutés à la fiche projet (P2) : décaissements, marchés,
+   échéances, visites, historique. Même mécanique que les onglets fp-o1 à fp-o5 de dgf.css :
+   radios fj-o6 à fj-o10 du groupe « fiche », panneaux .fp-panneau.fj-p6 à .fj-p10.
+   Couleurs par variables ; seul le blanc du libellé actif reprend la valeur de dgf.css (texte
+   blanc sur fond vert, identique dans les deux thèmes). */
+
+#fj-o6:checked ~ .fj-p6, #fj-o7:checked ~ .fj-p7, #fj-o8:checked ~ .fj-p8,
+#fj-o9:checked ~ .fj-p9, #fj-o10:checked ~ .fj-p10 { display: block; }
+
+#fj-o6:checked ~ .onglets label[for="fj-o6"], #fj-o7:checked ~ .onglets label[for="fj-o7"],
+#fj-o8:checked ~ .onglets label[for="fj-o8"], #fj-o9:checked ~ .onglets label[for="fj-o9"],
+#fj-o10:checked ~ .onglets label[for="fj-o10"] { border-color: var(--vert); background: var(--vert); color: #fff; }
+
+#fj-o6:focus-visible ~ .onglets label[for="fj-o6"], #fj-o7:focus-visible ~ .onglets label[for="fj-o7"],
+#fj-o8:focus-visible ~ .onglets label[for="fj-o8"], #fj-o9:focus-visible ~ .onglets label[for="fj-o9"],
+#fj-o10:focus-visible ~ .onglets label[for="fj-o10"] { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+/* Intertitre entre deux tableaux d'un même onglet (décaissements par financement, puis par mois) */
+.fj-intertitre { margin: 24px 0 10px; font-size: 14px; font-weight: 700; color: var(--encre); }
+.fp-source + .fj-intertitre { margin-top: 0; }
+
+/* Onglet Synthèse (fj-o0, ouvert par défaut) : ce qu'il faut comprendre du projet en dix secondes.
+   Blocs empilés, deux colonnes quand le panneau est assez large (requête de conteneur), une sinon.
+   Chaque bloc renvoie à son onglet détaillé par un <label for> discret. Couleurs par variables. */
+#fj-o0:checked ~ .fj-p0 { display: block; }
+#fj-o0:checked ~ .onglets label[for="fj-o0"] { border-color: var(--vert); background: var(--vert); color: #fff; }
+#fj-o0:focus-visible ~ .onglets label[for="fj-o0"] { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+.fj-p0 { container-type: inline-size; }
+.fj-synthese { display: grid; gap: 16px; }
+.fj-colonnes { display: grid; gap: 16px; align-items: start; }
+.fj-col { display: grid; gap: 16px; min-width: 0; }
+@container (min-width: 860px) { .fj-colonnes { grid-template-columns: minmax(0, 1fr) 340px; } }
+
+.fj-chapeau { max-width: 920px; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--encre); }
+.fj-chapeau small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--encre-douce); }
+
+.fj-bloc { min-width: 0; border: 1px solid var(--trait); border-radius: 3px; background: var(--carte); }
+.fj-bloc-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 13px 18px; border-bottom: 1px solid var(--filet); }
+.fj-bloc-tete h3 { font-size: 14px; font-weight: 700; color: var(--encre); }
+.fj-bloc-tete p { font-size: 12.5px; color: var(--encre-douce); }
+.fj-bloc-tete .fj-action, .fj-bloc-tete .fj-taux { margin-left: auto; }
+.fj-bloc-corps { padding: 14px 18px 16px; }
+.fj-taux { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--vert-texte); }
+
+/* Renvoi discret vers un onglet ou une page : lien coloré, le survol change la couleur */
+.fj-action { flex: none; font-size: 13px; font-weight: 600; color: var(--vert-texte); text-decoration: none; cursor: pointer; }
+.fj-action:hover { color: var(--orange-texte); }
+.fj-attente { flex: none; font-size: 12.5px; color: var(--encre-douce); }
+
+/* Cycle de vie : étapes numérotées franchies, en cours, à venir */
+.fj-cycle { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fj-cycle li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 3px; background: var(--carte); color: var(--encre-douce); font-size: 12.5px; }
+.fj-cycle b { font-size: 12px; font-weight: 700; }
+.fj-cycle strong { font-size: 13.5px; font-weight: 700; color: var(--encre); }
+.fj-cycle em { font-style: normal; font-weight: 600; color: var(--orange-texte); }
+.fj-cycle .fj-franchie { border-color: var(--vert-pale); background: var(--vert-pale); color: var(--vert-texte); }
+.fj-cycle .fj-franchie strong { color: var(--vert-texte); }
+.fj-cycle .fj-encours, .fj-cycle .fj-encours strong { border-color: var(--vert); background: var(--vert); color: #fff; }
+@container (max-width: 760px) { .fj-cycle { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fj-suite { display: grid; gap: 6px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--filet); font-size: 13.5px; }
+.fj-suite > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
+.fj-suite dt { font-weight: 700; color: var(--encre); }
+.fj-suite dd { margin: 0; color: var(--encre); }
+.fj-suite ul { margin: 0; padding-left: 18px; }
+.fj-suite li { color: var(--orange-texte); }
+
+/* Listes à icône : complétude, points d'attention, sites, acteurs, points bloquants */
+.fj-ico-petit { width: 26px; height: 26px; }
+.fj-ico-petit .icone { width: 14px; height: 14px; }
+.fj-points, .fj-attention, .fj-sites, .fj-acteurs, .fj-bloquants { margin: 0; padding: 0; list-style: none; }
+.fj-points li, .fj-attention li, .fj-sites li, .fj-acteurs li, .fj-bloquants li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; }
+.fj-attention li + li, .fj-sites li + li, .fj-acteurs li + li, .fj-bloquants li + li { border-top: 1px solid var(--filet); }
+.fj-points p, .fj-attention p, .fj-sites p, .fj-acteurs p, .fj-bloquants p { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--encre); }
+.fj-points small, .fj-attention small, .fj-sites small, .fj-acteurs small, .fj-bloquants small { display: block; font-size: 12.5px; font-weight: 400; color: var(--encre-douce); }
+.fj-acteurs p > small:first-child { font-size: 12px; }
+.fj-acteurs .initiales, .fj-acteurs .fj-ico-petit { width: 30px; height: 30px; font-size: 11.5px; }
+.fj-acteurs .bailleurs { margin-top: 3px; }
+.fj-jauge { height: 8px; margin-bottom: 8px; }
+.fj-points { display: grid; column-gap: 24px; }
+.fj-points li { border-top: 1px solid var(--filet); }
+@container (min-width: 1000px) { .fj-points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 859px) { .fj-points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 560px) { .fj-points { grid-template-columns: minmax(0, 1fr); } }
+.fj-manque p { color: var(--orange-texte); }
+
+.fj-texte { font-size: 13.5px; line-height: 1.55; color: var(--encre); }
+.fj-texte h4 { margin: 12px 0 2px; font-size: 13px; font-weight: 700; color: var(--encre); }
+.fj-texte ul { margin: 0; padding-left: 18px; }
+
+/* État et risque, calendrier : lignes libellé / valeur */
+.fj-lignes { margin: 0; }
+.fj-lignes > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 13px; }
+.fj-lignes > div + div { border-top: 1px solid var(--filet); }
+.fj-lignes dt { color: var(--encre-douce); }
+.fj-lignes dt small { display: block; font-size: 12px; }
+.fj-lignes dd { margin: 0; font-weight: 700; color: var(--encre); text-align: right; white-space: nowrap; }
+.fj-sous-titre { margin: 12px 0 0; font-size: 12.5px; font-weight: 700; color: var(--encre); }
+.fj-bloquants b { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 3px; background: var(--orange); color: #fff; font-size: 12px; }
+
+.fj-frise-dates { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--encre); }
+.fj-frise { height: 12px; margin: 5px 0 4px; }
+.fj-frise-note { margin-bottom: 6px; font-size: 12px; color: var(--encre-douce); }
+
+/* Programme annuel : quatre mini-indicateurs */
+.fj-mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0; }
+.fj-mini dt { font-size: 12px; font-weight: 600; color: var(--encre-douce); }
+.fj-mini dd { margin: 2px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--encre); }
+.fj-mini p { margin-top: 2px; font-size: 12px; color: var(--encre-douce); }
+
+.fj-journal li { grid-template-columns: 78px 18px minmax(0, 1fr); }
+.fj-journal li:first-child { padding-top: 0; }
+
+/* Synthèse, colonne latérale : calendrier en deux jauges comparées, programme annuel en un chiffre et trois lignes, journal resserré */
+.fj-duo { display: grid; gap: 14px; }
+.fj-duo > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: baseline; }
+.fj-duo span { font-size: 13px; color: var(--encre-douce); }
+.fj-duo strong { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--encre); font-variant-numeric: tabular-nums; }
+.fj-duo .progres { grid-column: 1 / -1; height: 8px; }
+.fj-duo small { grid-column: 1 / -1; font-size: 12px; color: var(--encre-douce); }
+.fj-verdict { display: flex; align-items: flex-start; gap: 7px; margin-top: 14px; padding: 9px 11px; border-radius: 3px; background: var(--vert-pale); font-size: 12.5px; font-weight: 600; line-height: 1.4; color: var(--vert-texte); }
+.fj-verdict .icone { flex: none; margin-top: 2px; }
+.fj-bornes { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--filet); }
+.fj-bornes dt { font-size: 12px; color: var(--encre-douce); }
+.fj-bornes dd { margin: 1px 0 0; font-size: 13.5px; font-weight: 700; color: var(--encre); font-variant-numeric: tabular-nums; }
+.fj-bornes > div + div { text-align: right; }
+.fj-bornes + .fj-frise-note { margin: 10px 0 0; }
+.fj-chiffre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.fj-chiffre strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--encre); font-variant-numeric: tabular-nums; }
+.fj-chiffre span { font-size: 13px; color: var(--encre-douce); }
+.fj-chiffre + .fj-frise { height: 8px; margin: 8px 0 8px; }
+.fj-lignes + .fj-frise-note { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--filet); }
+.fj-journal li { grid-template-columns: 18px minmax(0, 1fr); gap: 1px 10px; padding: 12px 0; }
+.fj-journal li:last-child { padding-bottom: 0; }
+.fj-journal .icone { grid-row: 1 / span 2; }
+.fj-journal time { grid-column: 2; grid-row: 1; padding-top: 0; font-size: 12px; }
+.fj-journal p { grid-column: 2; grid-row: 2; font-size: 13.5px; line-height: 1.35; }
+.fj-journal small { margin-top: 3px; line-height: 1.45; }
+.fj-journal .simulation { display: table; margin: 6px 0 0; }

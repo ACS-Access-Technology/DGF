@@ -1,0 +1,118 @@
+<!--
+titre: Tableau de bord
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-house"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Eau potable des villes du Nord</h1><p class="sous-titre">Bonjour Ibrahim Touré. Voici ce que l'on attend de votre UGP. Situation au 30/11/2026, montants en FCFA.</p></div>
+    <div class="boutons"><a class="bouton" href="ugp-telephone.html"><span class="icone i-send" aria-hidden="true"></span>Vue téléphone</a><a class="bouton" href="ugp-fiche-projet.html"><span class="icone i-folder-kanban" aria-hidden="true"></span>Mon projet</a></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <div class="grille">
+    <section class="carte bloques col-8" aria-labelledby="t-faire">
+      <input class="onglet-radio" type="radio" name="a-faire" id="o-bloques" checked>
+      <input class="onglet-radio" type="radio" name="a-faire" id="o-surveiller">
+      <input class="onglet-radio" type="radio" name="a-faire" id="o-verifier">
+      <div class="blocages-tete">
+        <h2 id="t-faire"><span class="ico orange" aria-hidden="true"><span class="icone i-list-checks"></span></span>3 actions vous attendent ce mois-ci</h2>
+        <a class="lien-bloques" href="ugp-dossiers.html">Voir mes dossiers<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+        <a class="lien-surveiller" href="ugp-fiche-projet.html">Voir le projet<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+        <a class="lien-verifier" href="ugp-decaissements.html">Voir l'historique des déclarations<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+      </div>
+      <div class="onglets">
+        <label for="o-bloques">À faire<b>3</b></label>
+        <label for="o-surveiller">En attente chez d'autres<b>2</b></label>
+        <label for="o-verifier">Fait ce mois-ci<b>3</b></label>
+      </div>
+      <div class="panneau panneau-bloques">
+        <p>La plus urgente d'abord. Aucun dossier ne vous est revenu en rejet.</p>
+        <ul>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico orange" aria-hidden="true"><span class="icone i-file-text"></span></span><a href="ugp-fiche-dossier.html">Dossier de dépense n° 2026-0412</a><small>Décompte n° 4, 186 400 000 FCFA, Banque mondiale</small></p>
+            <p class="blocage-ou">Il manque <strong>l'avis de non-objection</strong><small>Le Contrôle financier ne peut pas viser sans cette pièce</small></p>
+            <p class="bloque-jours">+ 2 j<small>de retard</small></p>
+            <div class="blocage-action"><a class="bouton" href="ugp-fiche-dossier.html"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Fournir la pièce</a><small>Escaladé à la Direction générale le 27/11</small></div>
+          </li>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico " aria-hidden="true"><span class="icone i-hand-coins"></span></span><a href="ugp-decaissements.html">Déclaration mensuelle de novembre</a><small>Décaissements et avancement du mois</small></p>
+            <p class="blocage-ou"><strong>2 décaissements</strong> déjà saisis<small>À envoyer avant le 25/12/2026</small></p>
+            <p class="bloque-jours calme">25 j<small>avant l'échéance</small></p>
+            <div class="blocage-action"><a class="bouton bouton-principal" href="ugp-decaissements.html"><span class="icone icone-petite i-send" aria-hidden="true"></span>Faire ma déclaration du mois</a><small>Celle d'octobre a été reçue le 27/11</small></div>
+          </li>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico orange" aria-hidden="true"><span class="icone i-list-checks"></span></span><a href="ugp-fiche-projet.html">Plan de passation des marchés</a><small>Condition préalable du prêt AFD</small></p>
+            <p class="blocage-ou">À envoyer à l'AFD <strong>pour validation</strong><small>Mise en vigueur attendue le 15/12/2026</small></p>
+            <p class="bloque-jours attente">11 j<small>ouvrés restants</small></p>
+            <div class="blocage-action"><a class="bouton" href="ugp-fiche-projet.html"><span class="icone icone-petite i-send" aria-hidden="true"></span>Envoyer le plan</a><small>Rappel reçu le 24/11 par courriel</small></div>
+          </li>
+        </ul>
+      </div>
+      <div class="panneau panneau-surveiller">
+        <p>Ces étapes sont chez d'autres acteurs. La plateforme les relance ; le visa attend toutefois votre pièce manquante.</p>
+        <ul>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico orange" aria-hidden="true"><span class="icone i-landmark"></span></span><a href="ugp-fiche-projet.html">Ouverture du compte désigné</a><small>Condition préalable du prêt AFD</small></p>
+            <p class="blocage-ou">Chez <strong>le Trésor</strong><small>Attendue le 15/12/2026</small></p>
+            <p class="bloque-jours attente">11 j<small>ouvrés restants</small></p>
+            <div class="blocage-action"><a class="bouton" href="ugp-fiche-projet.html"><span class="icone icone-petite i-list-checks" aria-hidden="true"></span>Voir les conditions</a><small>Suivie par la chargée de suivi</small></div>
+          </li>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico orange" aria-hidden="true"><span class="icone i-stamp"></span></span><a href="ugp-fiche-dossier.html">Visa du dossier n° 2026-0412</a><small>Contrôle financier, après votre pièce</small></p>
+            <p class="blocage-ou">Chez <strong>le Contrôle financier</strong><small>Reçu le 19/11/2026, relancé le 25/11</small></p>
+            <p class="bloque-jours">7 j<small>sur 5 accordés</small></p>
+            <div class="blocage-action"><a class="bouton" href="ugp-fiche-dossier.html"><span class="icone icone-petite i-file-text" aria-hidden="true"></span>Suivre le dossier</a><small>Le visa suit la pièce manquante</small></div>
+          </li>
+        </ul>
+      </div>
+      <div class="panneau panneau-verifier">
+        <p>Ce que vous avez saisi en novembre et ce qui en est revenu.</p>
+        <ul>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico " aria-hidden="true"><span class="icone i-circle-check"></span></span><a href="ugp-decaissements.html">Déclaration d'octobre</a><small>Décaissements et avancement d'octobre</small></p>
+            <p class="blocage-ou">Reçue le 27/11/2026<small>Vérifiée par la chargée de suivi le 27/11/2026</small></p>
+            <p class="bloque-jours calme">1,12 Md<small>déclarés</small></p>
+            <div class="blocage-action"><a class="bouton" href="ugp-decaissements.html"><span class="icone icone-petite i-file-text" aria-hidden="true"></span>Revoir la déclaration</a><small>Aucune correction demandée</small></div>
+          </li>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico " aria-hidden="true"><span class="icone i-hand-coins"></span></span><a href="ugp-dossiers.html">Dossier de dépense n° 2026-0364</a><small>Décompte n° 3, 212 500 000 FCFA</small></p>
+            <p class="blocage-ou">Payé le 06/11/2026<small>Circuit terminé en 13 jours ouvrés sur 15</small></p>
+            <p class="bloque-jours calme">13 j<small>sur 15</small></p>
+            <div class="blocage-action"><a class="bouton" href="ugp-dossiers.html"><span class="icone icone-petite i-file-text" aria-hidden="true"></span>Voir mes dossiers</a><small>Repris dans la déclaration de novembre</small></div>
+          </li>
+          <li class="blocage">
+            <p class="blocage-nom"><span class="ico " aria-hidden="true"><span class="icone i-flag"></span></span><a href="ugp-visites.html">Visite du château d'eau de Ferkessédougou</a><small>Saisie depuis le téléphone</small></p>
+            <p class="blocage-ou">Avancement constaté <strong>60 %</strong><small>Le 18/11/2026, avec 3 photos</small></p>
+            <p class="bloque-jours calme">60 %<small>constatés</small></p>
+            <div class="blocage-action"><a class="bouton" href="ugp-visites.html"><span class="icone icone-petite i-flag" aria-hidden="true"></span>Voir les visites</a><small>Visible sur la fiche et la carte</small></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="carte col-4" aria-labelledby="t-ech">
+      <div class="carte-tete"><h2 id="t-ech"><span class="ico " aria-hidden="true"><span class="icone i-calendar-clock"></span></span>Prochaines échéances</h2></div>
+      <div class="carte-corps"><ul class="frise">
+        <li class="a"><span class="jour a"><b>15</b>déc.</span><p>Mise en vigueur du prêt AFD<small>2 conditions à lever, <em>dans 11 jours ouvrés</em></small></p></li>
+        <li><span class="jour"><b>25</b>déc.</span><p>Déclaration de novembre<small>Décaissements et avancement du mois</small></p></li>
+        <li><span class="jour"><b>31</b>déc.</span><p>Fin du programme annuel 2026<small>5,75 Md restent à réaliser</small></p></li>
+        <li><span class="jour"><b>30</b>juin</span><p>Date limite de décaissement 2028<small>Prêt Banque mondiale, guichet IDA</small></p></li>
+      </ul></div>
+    </section>
+  </div>
+
+  <div class="rappel-vue"><h2>Votre projet en chiffres</h2><p>Pour information. Rien à traiter dans cette partie.</p></div>
+
+  <div class="grille">
+    <section class="carte tuile-pleine t-vert col-3"><span class="ico " aria-hidden="true"><span class="icone i-hand-coins"></span></span><p class="tuile-nom">Décaissé depuis l'origine</p><p class="tuile-valeur">47,9 <small>%</small></p>
+      <p class="tuile-pied"><strong>30,2 Md</strong> sur 63,0 Md des bailleurs</p><p class="tuile-formule">Décaissé cumulé ÷ montant des financements des bailleurs<small>Au 27/11/2026, vérifié par la DSEPPP</small></p></section>
+    <section class="carte tuile-pleine t-blanc col-3"><span class="ico " aria-hidden="true"><span class="icone i-list-checks"></span></span><p class="tuile-nom">Programme annuel 2026</p><p class="tuile-valeur">63,1 <small>% réalisé</small></p>
+      <p class="tuile-pied"><strong>9,85 Md</strong> sur 15,60 Md prévus</p><p class="tuile-formule">Réalisé déclaré ÷ prévu au PTBA 2026<small>Déclaration d'octobre, reçue le 27/11/2026</small></p></section>
+    <section class="carte tuile-pleine t-orange col-3"><span class="ico " aria-hidden="true"><span class="icone i-file-text"></span></span><p class="tuile-nom">Dossiers de dépense en cours</p><p class="tuile-valeur">1</p>
+      <p class="tuile-pied"><strong>186,4 M FCFA</strong> au visa depuis 7 jours sur 5</p><p class="tuile-formule">Dossiers déposés et pas encore payés<small>Calculé le 30/11/2026</small></p></section>
+    <section class="carte tuile-pleine t-rouge col-3"><span class="ico " aria-hidden="true"><span class="icone i-bell-ring"></span></span><p class="tuile-nom">Alertes ouvertes</p><p class="tuile-valeur">3</p>
+      <p class="tuile-pied"><strong>1 escalade</strong>, 1 relance et 1 rappel sur votre projet</p><p class="tuile-formule">Alertes non traitées, toutes règles<small>Calculé le 30/11/2026</small></p></section>
+  </div>
+
+  <p class="origine">Projet, montants et personnes fictifs. Échéance de la déclaration mensuelle fixée par l'administrateur dans les relances.</p>
+</main>

@@ -12,7 +12,7 @@ class StatusRequest extends Model
 
     protected function casts(): array
     {
-        return ['effective_on' => 'date', 'new_deadline' => 'date', 'decided_at' => 'datetime'];
+        return ['effective_on' => 'date', 'new_deadline' => 'date', 'decided_at' => 'datetime', 'opinion_at' => 'datetime'];
     }
 
     public function project(): BelongsTo
@@ -23,6 +23,11 @@ class StatusRequest extends Model
     public function requester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by');
+    }
+
+    public function opinionGiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'opinion_by');
     }
 
     public function decider(): BelongsTo

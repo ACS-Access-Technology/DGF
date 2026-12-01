@@ -1,0 +1,144 @@
+/* Écran A1 « Relances et escalades ».
+   Chaque règle se lit comme une séquence d'étapes (rappel, relance, escalade) : quand, qui, par quel canal.
+   « Modifier » coche une radio cachée (ad-r0 à ad-r7) : la lecture laisse place au formulaire, sans script.
+   Couleurs par variables uniquement, pour suivre le thème sombre. */
+
+/* Légende des types d'étape */
+.rl-legende { margin: 0 0 4px; font-size: 13px; line-height: 2; color: var(--encre-douce); }
+.rl-legende .rl-type { display: inline-block; padding: 0 8px; border-radius: 3px; line-height: 1.7; }
+.rl-legende .rl-t-rappel { background: var(--neutre-pale); }
+.rl-legende .rl-t-relance { background: var(--vert-pale); }
+.rl-legende .rl-t-escalade { background: var(--orange-pale); }
+
+/* Liste des règles */
+.rl-regles { list-style: none; margin: 0; padding: 0; }
+.rl-regle { position: relative; padding: 20px 0; }
+.rl-regle + .rl-regle { border-top: 1px solid var(--filet); }
+
+/* Lecture : pastille, contenu, bouton */
+.rl-lecture { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 18px; align-items: start; }
+.rl-lecture > .ico, .rl-edition-tete > .ico { margin-top: 1px; }
+/* Le contenu passe sous le bouton : la séquence garde toute la largeur de la carte. */
+.rl-lecture > .rl-corps { grid-column: 2 / 4; grid-row: 1; }
+.rl-lecture > .rl-modifier { grid-column: 3; grid-row: 1; }
+.rl-lecture .rl-tete, .rl-lecture .rl-quand { padding-right: 120px; }
+.rl-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.rl-nom { margin: 0; font-size: 15px; font-weight: 700; color: var(--encre); }
+.rl-origine {
+  display: inline-block; padding: 1px 8px; border: 1px solid var(--trait); border-radius: 3px;
+  font-size: 12px; font-weight: 600; line-height: 1.6; color: var(--encre-douce); white-space: nowrap;
+}
+.rl-o-atelier { border-color: transparent; background: var(--vert-pale); color: var(--vert-texte); }
+.rl-quand { margin-top: 3px; font-size: 13.5px; color: var(--encre-douce); }
+
+/* Séquence d'étapes, reliées par un chevron */
+.rl-sequence { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 12px 0 0; padding: 0; list-style: none; }
+.rl-etape {
+  position: relative; display: flex; flex-direction: column; gap: 2px; flex: 1 1 160px; min-width: 0; max-width: 240px;
+  padding: 10px 12px 11px; border-radius: 3px; background: var(--neutre-pale);
+}
+.rl-etape + .rl-etape::before {
+  content: ""; position: absolute; top: 50%; left: -24px; width: 20px; height: 20px; margin-top: -10px;
+  background-color: var(--encre-douce); opacity: 0.6;
+  -webkit-mask: url("icones/chevron-right.svg") center / contain no-repeat;
+  mask: url("icones/chevron-right.svg") center / contain no-repeat;
+}
+.rl-e-rappel, .rl-e-critique { background: var(--neutre-pale); }
+.rl-e-relance { background: var(--vert-pale); }
+.rl-e-escalade { background: var(--orange-pale); }
+.rl-type { font-size: 12px; font-weight: 700; color: var(--encre-douce); }
+.rl-t-relance { color: var(--vert-texte); }
+.rl-t-escalade, .rl-t-retard { color: var(--orange-texte); }
+.rl-t-critique { color: var(--critique); }
+.rl-jour { font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--encre); }
+.rl-qui { font-size: 13.5px; color: var(--encre); }
+.rl-canal { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12.5px; font-weight: 600; color: var(--encre-douce); }
+.rl-manuel { font-weight: 500; }
+
+.rl-note { margin-top: 10px; font-size: 12.5px; color: var(--encre-douce); }
+.rl-note .icone { margin-right: 7px; vertical-align: -3px; }
+.rl-note a { font-weight: 600; color: var(--vert-texte); text-decoration: none; }
+.rl-note a:hover { color: var(--orange-texte); }
+
+/* « Modifier » et « Annuler » sont des étiquettes de radio, dessinées comme un bouton discret */
+.rl-modifier { cursor: pointer; }
+.rl-bascule:focus-visible ~ .rl-lecture .rl-modifier { outline: 2px solid var(--orange-appuye); outline-offset: 2px; }
+
+/* Bascule lecture / édition */
+.rl-edition { display: none; }
+.rl-bascule:checked ~ .rl-lecture { display: none; }
+.rl-bascule:checked ~ .rl-edition { display: block; }
+.rl-regle:has(> .rl-bascule:checked) {
+  margin: 6px -12px; padding: 22px 24px 24px; border: 1px solid var(--orange); border-radius: 3px;
+  background: var(--carte); box-shadow: var(--ombre-carte);
+}
+.rl-regle:has(> .rl-bascule:checked) + .rl-regle { border-top-color: transparent; }
+
+.rl-edition-tete { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+.rl-en-cours { padding: 3px 9px; border-radius: 3px; background: var(--orange-pale); font-size: 12px; font-weight: 700; color: var(--orange-texte); white-space: nowrap; }
+.rl-edition > .rl-note { margin-top: 14px; }
+
+/* Colonnes d'étapes du formulaire */
+.rl-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 16px; }
+.rl-bloc { min-width: 0; margin: 0; padding: 0; border: 1px solid var(--trait); border-radius: 3px; background: var(--carte); }
+.rl-bloc-titre {
+  float: left; display: flex; align-items: center; gap: 9px; width: 100%; margin: 0; padding: 10px 14px;
+  border-radius: 2px 2px 0 0; background: var(--neutre-pale); font-size: 13.5px; font-weight: 700; color: var(--encre);
+}
+.rl-e-relance > .rl-bloc-titre { background: var(--vert-pale); color: var(--vert-texte); }
+.rl-e-escalade > .rl-bloc-titre { background: var(--orange-pale); color: var(--orange-texte); }
+.rl-e-critique > .rl-bloc-titre { color: var(--critique); }
+.rl-num {
+  display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 3px;
+  background: var(--encre-douce); font-size: 12px; font-weight: 700; color: var(--carte);
+}
+.rl-e-relance .rl-num { background: var(--vert); color: #fff; }
+.rl-e-escalade .rl-num { background: var(--orange); color: #fff; }
+.rl-e-critique .rl-num { background: var(--critique); }
+
+.rl-champs { clear: both; display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px 16px; padding: 14px; }
+.rl-champs-trois { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.rl-champ { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rl-champ > label { font-size: 12.5px; font-weight: 600; color: var(--encre-douce); }
+.rl-large { grid-column: 1 / -1; }
+.rl-champ input, .rl-champ select, .rl-champ textarea {
+  width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--trait); border-radius: 3px;
+  background: var(--carte); color: var(--encre); font: inherit; font-size: 14px; font-weight: 500;
+}
+.rl-champ textarea { height: auto; min-height: 104px; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.rl-champ input:hover, .rl-champ select:hover, .rl-champ textarea:hover { border-color: var(--vert); }
+.rl-champ input:focus-visible, .rl-champ select:focus-visible, .rl-champ textarea:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+.rl-saisie { display: flex; align-items: center; gap: 10px; }
+.rl-saisie input { flex: none; width: 76px; font-weight: 700; text-align: right; }
+.rl-unite { min-width: 0; font-size: 13px; line-height: 1.3; color: var(--encre-douce); }
+.rl-message-seul { margin-top: 16px; }
+.rl-message-seul textarea { min-height: 84px; }
+.rl-message-colonne textarea { flex: 1; }
+
+.rl-mots { margin-top: 10px; font-size: 12.5px; line-height: 1.9; color: var(--encre-douce); }
+.rl-mots code { padding: 1px 6px; border-radius: 3px; background: var(--neutre-pale); font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--encre); }
+
+/* Aperçu : les messages tels qu'ils sont reçus */
+.rl-apercu { margin-top: 18px; padding: 16px 18px 18px; border: 1px solid var(--trait); border-radius: 3px; background: var(--fond); }
+.rl-apercu-titre { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--encre); }
+.rl-messages { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 12px; }
+.rl-corps, .rl-message { min-width: 0; }
+.rl-message-meta { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--encre-douce); }
+.rl-bulle {
+  margin-top: 7px; padding: 12px 14px; border: 1px solid var(--trait); border-radius: 3px 3px 3px 0;
+  background: var(--carte); font-size: 14px; line-height: 1.5; color: var(--encre);
+}
+
+/* Boutons du formulaire */
+.rl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 20px; }
+.rl-actions p { font-size: 12.5px; color: var(--encre-douce); }
+
+@media (max-width: 900px) {
+  .rl-lecture { grid-template-columns: 38px minmax(0, 1fr); }
+  .rl-lecture > .rl-corps { grid-column: 2; }
+  .rl-lecture > .rl-modifier { grid-column: 2; grid-row: 2; justify-self: start; }
+  .rl-lecture .rl-tete, .rl-lecture .rl-quand { padding-right: 0; }
+  .rl-edition-tete { grid-template-columns: 38px minmax(0, 1fr); }
+  .rl-en-cours { grid-column: 2; justify-self: start; }
+  .rl-regle:has(> .rl-bascule:checked) { margin: 6px 0; padding: 18px 16px; }
+}
