@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\ProjectStep;
 use App\Models\User;
 use App\Services\Alerts;
+use App\Services\Steps;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -84,6 +85,26 @@ class StepFollowUpTest extends TestCase
         $this->as('ugp@dgf.demo')->post("/etapes/{$step->id}/relance")->assertForbidden();
         $step->update(['status' => 'fait', 'done_on' => now()->toDateString()]);
         $this->as('directeur@dgf.demo')->post("/etapes/{$step->id}/relance")->assertStatus(422);
+    }
+
+    /** Owner request of 01/12/2026: a step already validated or past can no longer be modified. */
+    public function test_a_validated_step_is_locked_and_can_no_longer_be_modified(): void
+    {
+        $project = Project::query()->where('code', 'PRJ-01')->firstOrFail();
+        $done = $project->steps()->where('status', 'fait')->firstOrFail();
+        $open = $project->steps()->whereNotIn('status', ['fait', 'non_applicable'])->firstOrFail();
+
+        // a validated step is locked: no update, no declaration, no reminder
+        $this->as('directeur@dgf.demo')->post("/etapes/{$done->id}", ['due_on' => now()->addDays(5)->toDateString()])->assertStatus(422);
+        $this->as('directeur@dgf.demo')->post("/etapes/{$done->id}", ['not_applicable' => true])->assertStatus(422);
+        $this->as('directeur@dgf.demo')->post("/etapes/{$done->id}/relance")->assertStatus(422);
+        $this->as('directeur@dgf.demo')->post("/etapes/{$done->id}/realisation", ['done_on' => now()->toDateString(), 'file' => UploadedFile::fake()->create('x.pdf', 5)])->assertStatus(403);
+
+        // a passed step (phase already left behind) is validated and locked
+        $this->assertTrue(Steps::isLocked($done));
+
+        // an open step can still be updated
+        $this->as('directeur@dgf.demo')->post("/etapes/{$open->id}", ['due_on' => now()->addDays(9)->toDateString()])->assertSessionHasNoErrors();
     }
 
     public function test_the_portfolio_follow_up_lists_late_activities_first_and_only_editors_update(): void

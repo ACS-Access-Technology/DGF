@@ -14,8 +14,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Dashboard of the static mock-up (owner request of 30/11/2026), the same composition for every profile, computed on the
- * user's scope: what waits for the user, the state of the projects, the overall situation, whether money follows the
- * calendar, and the projects by donor. Project states (Q39) are read from the open alerts of the project: a critical
+ * user's scope: what waits for the user, the state of the projects, the overall situation, and the projects by donor. Project states (Q39) are read from the open alerts of the project: a critical
  * one = critical delay, a high one = late, a medium one or a deadline within the notice = to watch, otherwise on time.
  */
 class Overview
@@ -54,7 +53,6 @@ class Overview
                 'remaining' => Money::sub($envelope, $disbursed), 'remainingShare' => Money::percent(Money::sub($envelope, $disbursed), $envelope),
                 'agreements' => $projects->flatMap->agreements->where('is_counterpart', false)->count(),
             ],
-            'calendar' => self::calendar($projects, $rows, $states, $today),
             'donors' => self::donors($projects, $ids),
         ];
     }
@@ -76,7 +74,9 @@ class Overview
         $alerts = Alert::query()->with('project:id,code,title')->whereIn('project_id', $ids)->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->get();
         $row = fn (Alert $a, array $action) => [
             'id' => 'a'.$a->id,
-            'icon' => match (Alerts::rule($a)) { 'A04' => 'depense', 'A07', 'A08', 'A20' => 'marche', 'A01', 'A02', 'A03' => 'condition', 'A09', 'A10', 'A11' => 'echeance', default => 'alerte' },
+            'icon' => match (Alerts::rule($a)) {
+                'A04' => 'depense', 'A07', 'A08', 'A20' => 'marche', 'A01', 'A02', 'A03' => 'condition', 'A09', 'A10', 'A11' => 'echeance', default => 'alerte'
+            },
             'tone' => $a->severity === 'critique' ? 'critique' : ($a->severity === 'haute' ? 'orange' : 'vert'),
             'title' => $a->project?->title, 'code' => $a->project?->code, 'href' => $a->project ? "/projets/{$a->project_id}" : '/alertes',
             'subtitle' => $a->subject, 'where' => $a->responsible ? 'Chez '.$a->responsible : null, 'detail' => $a->message,
@@ -96,7 +96,8 @@ class Overview
 
         $requests = StatusRequest::query()->with('project:id,code,title')->whereIn('project_id', $ids)->where('kind', 'prorogation')->whereNull('decision')->get();
         if ($requests->isNotEmpty()) {
-            $tabs[] = ['key' => 'prorogations', 'label' => 'Prorogations à décider', 'intro' => 'Une prorogation reçoit d’abord l’avis motivé de la DSEPPP, puis la décision ; la demande part ensuite au bailleur.',
+            // owner request of 01/12/2026: no introduction text on this tab, the rows state the step and the delay
+            $tabs[] = ['key' => 'prorogations', 'label' => 'Prorogations à décider', 'intro' => '',
                 'rows' => $requests->map(fn (StatusRequest $r) => [
                     'id' => 'p'.$r->id, 'icon' => 'echeance', 'tone' => 'orange', 'title' => $r->project?->title, 'code' => $r->project?->code, 'href' => "/projets/{$r->project_id}",
                     'subtitle' => 'Date limite au '.$r->effective_on->format('d/m/Y').', demandée jusqu’au '.$r->new_deadline?->format('d/m/Y'),
@@ -129,30 +130,6 @@ class Overview
         $days = $late ? ExpenditureCircuit::workingDays($due, $today) : (int) $today->diffInDays($due);
 
         return ['days' => $days, 'late' => $late, 'label' => $late ? 'de retard' : ($days > 60 ? 'jours restants' : 'restants')];
-    }
-
-    /** « L'argent suit-il le calendrier ? »: share of the financing period elapsed against the share disbursed. */
-    private static function calendar(Collection $projects, Collection $rows, Collection $states, Carbon $today): array
-    {
-        return $rows->whereIn('status', ['en_vigueur', 'en_execution', 'proroge', 'suspendu', 'en_cloture'])->map(function ($r) use ($projects, $states, $today) {
-            $project = $projects->firstWhere('id', $r['id']);
-            $start = $project->agreements->where('is_counterpart', false)->pluck('effective_on')->filter()->min() ?? $project->starts_on;
-            $end = $r['deadline'] ? Carbon::parse($r['deadline']) : $project->ends_on;
-            $elapsed = $start && $end && $end->gt($start) ? max(0, min(100, round($start->diffInDays($today) / $start->diffInDays($end) * 100))) : null;
-            $rate = $r['rate'] === null ? null : (float) $r['rate'];
-            $gap = $elapsed !== null && $rate !== null ? round($elapsed - $rate) : null;
-
-            return [
-                'id' => $r['id'], 'code' => $r['code'], 'title' => $r['title'], 'sector' => $r['sector'], 'envelope' => $r['envelope'], 'donors' => collect($r['donors'])->pluck('label')->filter()->unique()->values()->all(),
-                'elapsed' => $elapsed, 'disbursed' => $rate, 'deadline' => $r['deadline'], 'state' => $states[$r['id']],
-                'note' => match (true) {
-                    $gap === null => 'Calendrier à compléter',
-                    $gap > 15 => "Décaissement en retard de {$gap} points",
-                    $gap < -15 => 'En avance sur le calendrier',
-                    default => 'Au rythme prévu',
-                },
-            ];
-        })->sortByDesc(fn ($c) => ($c['elapsed'] ?? 0) - ($c['disbursed'] ?? 0))->values()->all();
     }
 
     /** Projects by donor: a co-financed project counts with each donor, once in the total; each with its financings. */

@@ -1,6 +1,6 @@
 import { CountUp } from '@/components/dgf/count-up';
 import { btnLink } from '@/components/dgf/form';
-import { type ProjectRow } from '@/components/dgf/project-card';
+import { ProjectGrid, type ProjectRow } from '@/components/dgf/project-card';
 import { ModuleTabs } from '@/components/dgf/module-tabs';
 import { Empty, ExecutionBar, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
@@ -8,7 +8,7 @@ import { date, moneyShort, pct, statusLabel } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Briefcase, Download, FileSpreadsheet, Plus, Upload } from 'lucide-react';
+import { Briefcase, Download, FileSpreadsheet, Grid2X2, Plus, Table2, Upload } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 
 type ImportResult = { created: string[]; errors: string[] };
@@ -95,7 +95,7 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
                 </div>
                 {canCreate && (importing || result) && <ImportPanel result={result} />}
 
-                {rows.length === 0 ? <Empty>Aucun projet dans votre périmètre.</Empty> : <ProjectTable rows={rows} />}
+                {rows.length === 0 ? <Empty>Aucun projet dans votre périmètre.</Empty> : <ProjectBrowser rows={rows} />}
             </div>
         </AppLayout>
     );
@@ -113,6 +113,24 @@ const FILTERS = [
     { key: 'surveiller', label: 'À surveiller' },
     { key: 'delais', label: 'Dans les délais' },
 ] as const;
+
+/** Cards of the static mock-up, with the dense register kept one click away. */
+function ProjectBrowser({ rows }: { rows: ListRow[] }) {
+    const [view, setView] = useState<'cartes' | 'tableau'>('cartes');
+    return (
+        <div className="flex flex-col gap-3">
+            <div className="flex justify-end gap-1" role="group" aria-label="Présentation">
+                <button type="button" aria-pressed={view === 'cartes'} onClick={() => setView('cartes')} className={cn('inline-flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-xs font-semibold', view === 'cartes' ? 'bg-[#273142] text-white' : 'bg-white text-[#5F6B7C] ring-1 ring-[#DFE2E7]')}>
+                    <Grid2X2 className="size-3.5" /> Cartes
+                </button>
+                <button type="button" aria-pressed={view === 'tableau'} onClick={() => setView('tableau')} className={cn('inline-flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-xs font-semibold', view === 'tableau' ? 'bg-[#273142] text-white' : 'bg-white text-[#5F6B7C] ring-1 ring-[#DFE2E7]')}>
+                    <Table2 className="size-3.5" /> Tableau
+                </button>
+            </div>
+            {view === 'cartes' ? <ProjectGrid rows={rows} /> : <ProjectTable rows={rows} />}
+        </div>
+    );
+}
 
 /** List of the static mock-up: state of each project, its next deadline and what is disbursed, filtered by state. */
 function ProjectTable({ rows }: { rows: ListRow[] }) {

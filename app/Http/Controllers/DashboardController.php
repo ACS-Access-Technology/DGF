@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alert;
-use App\Services\Alerts;
 use App\Services\Attention;
+use App\Services\Dashboards;
+use App\Services\Overview;
 use App\Services\Portfolio;
 use App\Support\Access;
 use App\Support\Money;
@@ -28,14 +29,13 @@ class DashboardController extends Controller
         if (! $access->allows('projets', 'L') && $access->allows('administration', 'L')) {
             return redirect('/administration');
         }
-        // shortcut: alerts are recomputed on page load as no scheduler worker runs yet; move to dgf:alerts once one does.
-        Alerts::refresh();
         $projects = $access->projects()->with(Portfolio::WITH)->get();
         $rows = Attention::rows($projects, now()->toDateString());
         $roles = $access->roleCodes();
         $profile = match (true) {
             in_array('dg', $roles, true) => 'dg',
             in_array('directeur', $roles, true) => 'directeur',
+            in_array('directeur_dseppp', $roles, true) => 'directeur',
             in_array('sous_directeur', $roles, true) => 'sous_directeur',
             in_array('chef_projet', $roles, true) => 'chef_projet',
             in_array('suivi_evaluation', $roles, true) => 'suivi',
@@ -68,9 +68,12 @@ class DashboardController extends Controller
             // same definition as the menu badge (HandleInertiaRequests::alertCounts): open = new or acknowledged
             'alertCount' => Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->count(),
             'focus' => $this->focus($profile, $projects, $rows, $access),
-            'portfolio' => $rows->sortBy('code')->map(fn ($r) => collect($r)->except(['items', 'zones', 'donors'])->all())->values(),
+            'portfolio' => $rows->sortBy('code')->map(fn ($r) => [
+                ...collect($r)->except(['items', 'zones'])->all(),
+                'donors' => collect($r['donors'])->pluck('label')->filter()->unique()->values()->all(),
+            ])->values(),
             // owner request of 30/11/2026: the static mock-up's dashboard, for every profile
-            'overview' => \App\Services\Overview::build($projects, $rows, $access),
+            'overview' => Overview::build($projects, $rows, $access),
             'canIndicators' => $access->allows('indicateurs', 'L'),
         ]);
     }
@@ -79,11 +82,11 @@ class DashboardController extends Controller
     private function focus(string $profile, Collection $projects, Collection $rows, Access $access): array
     {
         return match ($profile) {
-            'ugp' => \App\Services\Dashboards::ugp($projects),
-            'ptf' => \App\Services\Dashboards::ptf($projects, $access),
-            'ministere' => \App\Services\Dashboards::ministry($projects),
+            'ugp' => Dashboards::ugp($projects),
+            'ptf' => Dashboards::ptf($projects, $access),
+            'ministere' => Dashboards::ministry($projects),
             'externe', 'standard' => [],
-            default => \App\Services\Dashboards::dseppp($projects, $rows),
+            default => Dashboards::dseppp($projects, $rows),
         };
     }
 

@@ -7,11 +7,11 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Support\Access;
 use App\Support\Audit;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -120,8 +120,7 @@ class AuthenticatedSessionController extends Controller
      * Profile picker: the six profiles of the static mock-up in the order of a file's circuit (owner request of 01/12/2026),
      * then the donor and ministry hats; the administrator stays apart.
      */
-    private const QUICK = ['ugp', 'chef_projet', 'acteur_depense', 'directeur', 'dg', 'ptf', 'ministere', 'admin'];
-
+    private const QUICK = ['ugp', 'chef_projet', 'acteur_depense', 'directeur', 'directeur_dseppp', 'dg', 'ptf', 'ministere', 'admin'];
 
     private function accounts(): array
     {
@@ -143,8 +142,8 @@ class AuthenticatedSessionController extends Controller
                 return [
                     'name' => $unit ? "{$name} · {$unit}" : $name,
                     'email' => $user->email,
-                    'hat' => \App\Support\Access::for($user)->contexts()[0] ?? null,
-                    'context' => \App\Support\Access::for($user)->context(),
+                    'hat' => Access::for($user)->contexts()[0] ?? null,
+                    'context' => Access::for($user)->context(),
                     // the person's function when known (« Responsable passation des marchés – UGP Santé de proximité »)
                     'role' => $post ?: config("dgf.roles.$role.name", 'Profil'),
                     'external' => in_array($role, config('dgf.external_roles'), true),

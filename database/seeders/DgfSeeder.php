@@ -74,6 +74,7 @@ class DgfSeeder extends Seeder
             'admin' => ['admin@dgf.demo', 'Awa Koné (démonstration)', 'global', null],
             'dg' => ['dg@dgf.demo', 'Jean Kouassi (démonstration)', 'global', null],
             'directeur' => ['directeur@dgf.demo', 'Marie Bamba (démonstration)', 'global', null],
+            'directeur_dseppp' => ['directeur.dseppp@dgf.demo', 'Mariam Diabaté (démonstration)', 'global', null],
             'sous_directeur' => ['sous.directeur@dgf.demo', 'Serge Yao (démonstration)', 'project', null],
             'chef_projet' => ['chef.projet@dgf.demo', 'Fatou Diallo (démonstration)', 'project', null],
             'suivi_evaluation' => ['suivi@dgf.demo', 'Ibrahim Touré (démonstration)', 'project', null],
@@ -151,7 +152,7 @@ class DgfSeeder extends Seeder
             'scope_type' => 'donor',
             'scope_id' => $refs['bailleur']['BID']->id,
         ]);
-        foreach (['admin', 'dg', 'directeur', 'superviseur', 'archiviste', 'assistant'] as $role) {
+        foreach (['admin', 'dg', 'directeur', 'directeur_dseppp', 'superviseur', 'archiviste', 'assistant'] as $role) {
             $users[$role]->assignments()->create(['role_code' => $role, 'scope_type' => 'global']);
         }
 

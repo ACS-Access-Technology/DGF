@@ -10,6 +10,7 @@ use App\Models\Market;
 use App\Models\NoObjection;
 use App\Models\Parameter;
 use App\Models\Project;
+use App\Models\ProjectBlocker;
 use App\Models\StatusRequest;
 use App\Models\User;
 use App\Notifications\DgfNotice;
@@ -17,6 +18,9 @@ use App\Support\Access;
 use App\Support\Audit;
 use App\Support\Money;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Alert engine of the DSEPPP specifications (01 § 6, 02 § 2-5): catalogue A01 to A18, one alert per cause,
@@ -116,16 +120,16 @@ class Alerts
      * People reminded about an alert: the project's portfolio officer, plus the named owner (« Responsable passation des
      * marchés – UGP Santé de proximité (Awa Traoré) ») when that person has an account linked to the project.
      */
-    public static function reminderRecipients(Alert $alert): \Illuminate\Support\Collection
+    public static function reminderRecipients(Alert $alert): Collection
     {
         $people = collect([$alert->project?->responsible])->filter();
         if ($alert->responsible && $alert->project_id) {
-            $owner = \Illuminate\Support\Str::lower($alert->responsible);
+            $owner = Str::lower($alert->responsible);
             $people = $people->merge(User::query()->where('status', 'active')
                 ->whereHas('assignments', fn ($q) => $q->where('scope_type', 'project')->where('scope_id', $alert->project_id))
                 ->with('assignments')->get()
                 // the person named, or the UGP profile of the project when the owner belongs to its unit (« … – UGP … »)
-                ->filter(fn (User $u) => str_contains($owner, \Illuminate\Support\Str::lower($u->name))
+                ->filter(fn (User $u) => str_contains($owner, Str::lower($u->name))
                     || (str_contains($owner, 'ugp') && $u->assignments->contains(fn ($a) => $a->role_code === 'ugp' && $a->scope_id === $alert->project_id))));
         }
 
@@ -147,13 +151,13 @@ class Alerts
     public static function escalate(Alert $alert, string $note, User $by): void
     {
         if ($alert->status === 'traitee' || $alert->escalated_at !== null) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['note' => $alert->escalated_at ? 'Cette alerte est déjà escaladée.' : 'Cette alerte est déjà traitée.']);
+            throw ValidationException::withMessages(['note' => $alert->escalated_at ? 'Cette alerte est déjà escaladée.' : 'Cette alerte est déjà traitée.']);
         }
         $alert->update(['escalated_at' => now(), 'escalated_by' => $by->id, 'escalation_note' => $note]);
         $recipients = User::query()->where('status', 'active')->whereKeyNot($by->id)
             ->whereHas('assignments', fn ($q) => $q->whereIn('role_code', self::ESCALATION_ROLES))->get();
         foreach ($recipients as $person) {
-            $person->notify(new \App\Notifications\DgfNotice('Escalade : '.$alert->subject, $note.' (escaladée par '.$by->name.')', '/alertes'));
+            $person->notify(new DgfNotice('Escalade : '.$alert->subject, $note.' (escaladée par '.$by->name.')', '/alertes'));
         }
         Audit::write('alert.escalate', $alert, null, ['note' => $note, 'notified' => $recipients->pluck('name')->all()]);
     }
@@ -162,11 +166,11 @@ class Alerts
     public static function answerEscalation(Alert $alert, string $answer, User $by): void
     {
         if ($alert->escalated_at === null || $alert->escalation_answered_at !== null) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['answer' => $alert->escalated_at ? 'Une suite a déjà été donnée.' : 'Cette alerte n’est pas escaladée.']);
+            throw ValidationException::withMessages(['answer' => $alert->escalated_at ? 'Une suite a déjà été donnée.' : 'Cette alerte n’est pas escaladée.']);
         }
         $alert->update(['escalation_answer' => $answer, 'escalation_answered_by' => $by->id, 'escalation_answered_at' => now()]);
         if ($alert->escalated_by && $alert->escalated_by !== $by->id) {
-            User::query()->find($alert->escalated_by)?->notify(new \App\Notifications\DgfNotice('Suite donnée à votre escalade : '.$alert->subject, $answer.' ('.$by->name.')', '/alertes'));
+            User::query()->find($alert->escalated_by)?->notify(new DgfNotice('Suite donnée à votre escalade : '.$alert->subject, $answer.' ('.$by->name.')', '/alertes'));
         }
         Audit::write('alert.escalation', $alert, null, ['answer' => $answer]);
     }
@@ -188,6 +192,26 @@ class Alerts
             $overrun <= (Parameter::number('gravite_haute_pct') ?? 100) => 'haute',
             default => 'critique',
         };
+    }
+
+    /** Cache key holding true when a business record changed since the last computation. */
+    public const STALE_KEY = 'dgf.alerts.stale';
+
+    /**
+     * Recompute the alerts on the first read that follows a change: no scheduler worker runs in this deployment, and
+     * every dashboard figure (states, counters, badges) is read from these alerts. A pure read reuses the last result.
+     */
+    public static function ensureFresh(): void
+    {
+        if (cache()->get(self::STALE_KEY, true) === true) {
+            self::refresh();
+        }
+    }
+
+    /** A business record changed: the next read recomputes the alerts (AppServiceProvider listens to model events). */
+    public static function markStale(): void
+    {
+        cache()->forever(self::STALE_KEY, true);
     }
 
     public static function refresh(): int
@@ -212,6 +236,7 @@ class Alerts
         Alert::query()->whereNotIn('id', self::$active ?: [0])->whereIn('status', ['nouvelle', 'prise_en_compte'])
             ->update(['status' => 'traitee', 'closing_comment' => 'Fermée automatiquement : la cause a disparu.']);
         JobRun::query()->create(['name' => 'dgf:alerts', 'status' => 'ok', 'message' => count(self::$active).' alerte(s) ouverte(s).', 'ran_at' => now()]);
+        cache()->forever(self::STALE_KEY, false);
 
         return count(self::$active);
     }
@@ -455,9 +480,9 @@ class Alerts
     }
 
     /** A20 / A21: open blocker raised by the UGP; the alert names the actor who must answer and closes with the blocker. */
-    private static function blockerRules(\Illuminate\Support\Collection $projects): void
+    private static function blockerRules(Collection $projects): void
     {
-        foreach (\App\Models\ProjectBlocker::query()->where('status', 'ouvert')->with(['noObjection.market', 'exemption'])->get() as $b) {
+        foreach (ProjectBlocker::query()->where('status', 'ouvert')->with(['noObjection.market', 'exemption'])->get() as $b) {
             $project = $projects->firstWhere('id', $b->project_id);
             if (! $project) {
                 continue;

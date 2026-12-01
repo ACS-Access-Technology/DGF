@@ -4,7 +4,9 @@ namespace Tests\Feature\Dgf;
 
 use App\Models\Activity;
 use App\Models\Alert;
+use App\Models\Document;
 use App\Models\Project;
+use App\Models\ReferentialItem;
 use App\Models\User;
 use App\Services\Alerts;
 use App\Services\ProjectRules;
@@ -88,7 +90,7 @@ class StartupAndActorsTest extends TestCase
         // every activity before signature is done, but the 7 maturity points are not: the project waits in approval
         $this->assertSame('en_approbation', $project->fresh()->status);
 
-        foreach (array_keys(\App\Services\ProjectRules::READINESS) as $key) {
+        foreach (array_keys(ProjectRules::READINESS) as $key) {
             $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => $key, 'status' => 'valide', 'responsible' => 'Coordonnateur – UGP Électrification (Issa Koné)', 'date' => '2026-11-20'])->assertSessionHasNoErrors();
         }
         $this->assertSame('signe', $project->fresh()->status);
@@ -122,7 +124,7 @@ class StartupAndActorsTest extends TestCase
     public function test_a_check_list_point_takes_only_a_document_of_its_project_and_dates_are_checked(): void
     {
         $project = Project::query()->where('code', 'PRJ-12')->firstOrFail();
-        $foreign = \App\Models\Document::query()->where('project_id', '!=', $project->id)->value('id');
+        $foreign = Document::query()->where('project_id', '!=', $project->id)->value('id');
         if ($foreign) {
             $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => 'plan', 'status' => 'valide', 'document_id' => $foreign])->assertSessionHasErrors('document_id');
         }
@@ -210,8 +212,8 @@ class StartupAndActorsTest extends TestCase
     public function test_the_dg_the_director_and_the_deputy_assign_the_project_manager_at_creation(): void
     {
         $manager = User::query()->where('email', 'chef.projet@dgf.demo')->firstOrFail();
-        $ministry = \App\Models\ReferentialItem::query()->where('type', 'ministere')->value('id');
-        $donor = \App\Models\ReferentialItem::query()->where('type', 'bailleur')->value('id');
+        $ministry = ReferentialItem::query()->where('type', 'ministere')->value('id');
+        $donor = ReferentialItem::query()->where('type', 'bailleur')->value('id');
         $payload = fn (string $code, $responsible) => [
             'code' => $code, 'title' => 'Projet '.$code, 'ministry_id' => $ministry, 'responsible_user_id' => $responsible,
             'agreement' => ['donor_id' => $donor, 'reference' => 'CONV-'.$code, 'currency_code' => 'XOF', 'amount_original' => '1000000', 'is_counterpart' => false],
@@ -273,7 +275,7 @@ class StartupAndActorsTest extends TestCase
                 && $a['role'] === 'Coordonnateur d’UGP' && $a['name'] === 'Ibrahim Touré · PRJ-01')
                 // the mock-up's profiles in circuit order (01/12/2026): UGP, financial controller, then the donor and ministry hats
                 && collect($accounts)->where('external', true)->pluck('email')->all() === ['ugp@dgf.demo', 'depense@dgf.demo', 'ptf@dgf.demo', 'ministere@dgf.demo']
-                && collect($accounts)->pluck('email')->all() === ['ugp@dgf.demo', 'chef.projet@dgf.demo', 'depense@dgf.demo', 'directeur@dgf.demo', 'dg@dgf.demo', 'ptf@dgf.demo', 'ministere@dgf.demo', 'admin@dgf.demo']
+                && collect($accounts)->pluck('email')->all() === ['ugp@dgf.demo', 'chef.projet@dgf.demo', 'depense@dgf.demo', 'directeur@dgf.demo', 'directeur.dseppp@dgf.demo', 'dg@dgf.demo', 'ptf@dgf.demo', 'ministere@dgf.demo', 'admin@dgf.demo']
                 && collect($accounts)->contains(fn ($a) => $a['email'] === 'directeur@dgf.demo' && ! $a['external'])));
     }
 }

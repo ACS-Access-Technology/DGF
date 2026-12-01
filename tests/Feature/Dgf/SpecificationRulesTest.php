@@ -3,7 +3,9 @@
 namespace Tests\Feature\Dgf;
 
 use App\Models\Alert;
+use App\Models\AuditLog;
 use App\Models\Document;
+use App\Models\ExpenditureStep;
 use App\Models\FinancingAgreement;
 use App\Models\Market;
 use App\Models\NoObjection;
@@ -12,6 +14,8 @@ use App\Models\StatusRequest;
 use App\Models\User;
 use App\Services\Alerts;
 use App\Services\ExpenditureCircuit;
+use App\Services\ProjectRules;
+use App\Support\Access;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -80,7 +84,7 @@ class SpecificationRulesTest extends TestCase
     public function test_a_suspension_needs_a_reason_a_document_and_another_validator(): void
     {
         $chef = User::query()->where('email', 'chef.projet@dgf.demo')->firstOrFail();
-        $project = \App\Support\Access::for($chef)->projects()->where('status', 'en_execution')->firstOrFail();
+        $project = Access::for($chef)->projects()->where('status', 'en_execution')->firstOrFail();
 
         // no free status change
         $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/statut", ['status' => 'suspendu'])->assertSessionHasErrors('status');
@@ -95,7 +99,7 @@ class SpecificationRulesTest extends TestCase
         $this->as('chef.projet@dgf.demo')->post("/demandes-statut/{$request->id}", ['decision' => 'validee'])->assertForbidden();
         $this->as('directeur@dgf.demo')->post("/demandes-statut/{$request->id}", ['decision' => 'validee'])->assertSessionHasNoErrors();
         $this->assertSame('suspendu', $project->fresh()->status);
-        $this->assertTrue(\App\Models\AuditLog::query()->where('action', 'project.status')->exists(), 'kept in the project history');
+        $this->assertTrue(AuditLog::query()->where('action', 'project.status')->exists(), 'kept in the project history');
     }
 
     public function test_the_expenditure_circuit_follows_the_real_steps_and_flags_the_actor_holding_a_late_file(): void
@@ -103,7 +107,7 @@ class SpecificationRulesTest extends TestCase
         $this->assertSame(['1', '2', '3', '3b', '4', null], array_map(fn ($last) => ExpenditureCircuit::next('national', $last, 'franchie'), [null, '1', '2', '3', '3b', '4']));
         $this->assertSame('3a', ExpenditureCircuit::next('national', '3', 'differee'));
         $this->assertNull(ExpenditureCircuit::next('national', '3', 'rejetee'));
-        $this->assertSame(14, \App\Models\ExpenditureStep::query()->whereNotNull('circuit')->count());
+        $this->assertSame(14, ExpenditureStep::query()->whereNotNull('circuit')->count());
 
         $alert = Alert::query()->where('code', 'like', 'A04-%')->where('severity', 'critique')->firstOrFail();
         $this->assertStringContainsString('(Contrôleur financier)', $alert->message);
@@ -163,12 +167,12 @@ class SpecificationRulesTest extends TestCase
     public function test_closing_requires_financial_and_physical_execution_at_one_hundred_percent(): void
     {
         $project = Project::query()->where('code', 'PRJ-10')->firstOrFail();
-        \App\Services\ProjectRules::ensureClosureChecks($project);
+        ProjectRules::ensureClosureChecks($project);
         $project->closureChecks()->update(['validated_at' => now()]);
         $document = Document::query()->create(['project_id' => $project->id, 'category' => 'Documents_projets', 'title' => 'Rapport d’achèvement', 'folder' => 'x']);
         $project->update(['status' => 'en_cloture', 'completion_document_id' => $document->id]);
 
-        $rates = \App\Services\ProjectRules::closureRates($project->fresh());
+        $rates = ProjectRules::closureRates($project->fresh());
         $this->assertLessThan(100, $rates['financial']);
         $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/statut", ['status' => 'cloture'])->assertSessionHasErrors('status');
         $this->assertSame('en_cloture', $project->fresh()->status);
@@ -181,6 +185,8 @@ class SpecificationRulesTest extends TestCase
 
     public function test_pending_actions_of_the_sheet_carry_the_real_alert_status(): void
     {
+        // the sheet reads the alerts as the engine computes them now: a seeded alert whose cause has disappeared is closed
+        Alerts::refresh();
         $alert = Alert::query()->whereIn('status', ['nouvelle'])->whereNotNull('project_id')->firstOrFail();
         $this->as('directeur@dgf.demo')->post("/alertes/{$alert->id}", ['status' => 'prise_en_compte'])->assertSessionHasNoErrors();
         $this->as('directeur@dgf.demo')->post("/alertes/{$alert->id}/relance")->assertSessionHasNoErrors();

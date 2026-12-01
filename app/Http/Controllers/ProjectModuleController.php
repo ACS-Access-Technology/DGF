@@ -2,25 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\ClosureCheck;
 use App\Models\CounterpartLine;
 use App\Models\FinancingAgreement;
 use App\Models\Market;
+use App\Models\MarketBlockage;
 use App\Models\Parameter;
 use App\Models\PrecedentCondition;
 use App\Models\Project;
+use App\Models\ProjectStep;
 use App\Models\Recommendation;
 use App\Models\StatusRequest;
+use App\Models\User;
+use App\Notifications\DgfNotice;
 use App\Services\ExpenditureCircuit;
+use App\Services\Ged;
 use App\Services\ProjectRules;
 use App\Services\Steps;
-use App\Models\ProjectStep;
 use App\Support\Access;
 use App\Support\Audit;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -79,6 +85,7 @@ class ProjectModuleController extends Controller
                 ->map(fn (ProjectStep $s) => Steps::row($s, $today, $access) + ['project' => ['id' => $p->id, 'code' => $p->code, 'title' => $p->title]]))
                 // only the activities of the current step and before, or dated ones: later steps are not due yet
                 ->filter(fn ($r) => $r['dueOn'] || $r['phase'] <= ProjectRules::phaseIndex($projects->firstWhere('id', $r['project']['id'])))
+                // a step already validated can no longer be modified (owner request of 01/12/2026)
                 ->sortBy(fn ($r) => [$order[$r['state']] ?? 9, $r['dueOn'] ?? '9999', $r['project']['code']])->values(),
             // planning (actor, deadline, not applicable) stays with the DSEPPP; the actors declare their own activities (Q40)
             'canUpdate' => ! $access->isExternal() && $access->allows('projets', 'M'),
@@ -90,6 +97,8 @@ class ProjectModuleController extends Controller
     {
         $access = Access::for($request->user());
         abort_unless(! $access->isExternal() && $access->allows('projets', 'M') && $this->scope($request)->whereKey($step->project_id)->exists(), 403);
+        // owner request of 01/12/2026: a step already validated or past is locked
+        abort_if(Steps::isLocked($step), 422, 'Cette étape est déjà validée ou passée : elle ne peut plus être modifiée.');
         $data = $request->validate([
             'actor' => ['nullable', 'in:'.implode(',', array_keys(config('dgf.step_actors')))],
             'responsible' => ['nullable', 'string', 'max:255'],
@@ -133,6 +142,8 @@ class ProjectModuleController extends Controller
         abort_unless($access->projects()->whereKey($step->project_id)->exists(), 404);
         abort_if($access->isExternal(), 403);
         abort_unless($step->isOpen(), 422);
+        // owner request of 01/12/2026: no reminder on a step already validated or past
+        abort_if(Steps::isLocked($step), 422);
         $sent = Steps::remind($step);
 
         return back()->with('success', 'Relance envoyée'.($sent->isNotEmpty() ? ' à '.$sent->pluck('name')->join(', ', ' et ') : '').'.');
@@ -146,7 +157,7 @@ class ProjectModuleController extends Controller
         $projects = $this->scope($request)->whereIn('status', [...ProjectRules::PRE_SIGNATURE, 'signe'])->with('ministry:id,label')->orderBy('code')->get();
 
         return Inertia::render('projets/modules/maturite', [
-            'editable' => ProjectRules::fieldPoints(\App\Support\Access::for($request->user())),
+            'editable' => ProjectRules::fieldPoints(Access::for($request->user())),
             'statuses' => ProjectRules::READINESS_STATUSES,
             'maxAge' => $maxAge,
             'rows' => $projects->map(function (Project $p) use ($maxAge) {
@@ -168,11 +179,11 @@ class ProjectModuleController extends Controller
         abort_unless($this->scope($request)->whereKey($project->id)->exists(), 403);
         $data = $request->validate([
             // the ministry updates the field formalities only (ProjectRules::fieldPoints)
-            'key' => ['required', 'in:'.implode(',', ProjectRules::fieldPoints(\App\Support\Access::for($request->user())) ?: ['-'])],
+            'key' => ['required', 'in:'.implode(',', ProjectRules::fieldPoints(Access::for($request->user())) ?: ['-'])],
             'status' => ['required', 'in:'.implode(',', array_keys(ProjectRules::READINESS_STATUSES))],
             'responsible' => ['nullable', 'string', 'max:255'],
             'date' => ['nullable', 'date'],
-            'document_id' => ['nullable', \Illuminate\Validation\Rule::exists('documents', 'id')->where('project_id', $project->id)],
+            'document_id' => ['nullable', Rule::exists('documents', 'id')->where('project_id', $project->id)],
         ]);
         $m = $project->maturity ?? [];
         $m['points'][$data['key']] = collect($data)->except('key')->all();
@@ -233,8 +244,24 @@ class ProjectModuleController extends Controller
             'responsible' => ['nullable', 'string', 'max:255'],
             'due_on' => ['nullable', 'date'],
         ]);
-        $before = $condition->only(array_keys($data));
-        $condition->update([...$data, 'satisfied_on' => $data['status'] === 'satisfaite' ? $data['satisfied_on'] : null]);
+        $locked = in_array($condition->status, ['satisfaite', 'levee'], true);
+        if ($locked && $data['status'] !== 'satisfaite') {
+            $request->validate(['proof' => ['required', 'file', 'max:'.config('dgf.max_upload_kb')]]);
+            $project = $condition->agreement->project;
+            $document = \App\Services\Ged::store($project, $request->file('proof'), $request->user(), [
+                'category' => 'Documents_projets',
+                'title' => 'Justificatif — '.$condition->title,
+            ], 'V1');
+            $condition->document_id = $document->id;
+        }
+        $before = $condition->only(['status', 'satisfied_on', 'responsible', 'due_on', 'document_id']);
+        $condition->update([
+            'status' => $data['status'],
+            'satisfied_on' => $data['status'] === 'satisfaite' ? $data['satisfied_on'] : null,
+            'responsible' => $data['responsible'] ?? null,
+            'due_on' => $data['due_on'] ?? null,
+            'document_id' => $condition->document_id,
+        ]);
         Audit::write('condition.update', $condition, $before, $data);
 
         return back();
@@ -296,18 +323,18 @@ class ProjectModuleController extends Controller
     /** « Relancer » on a project whose counterpart is short: the officer, the project unit and the ministry are told, with the figures. */
     public function remindCounterpart(Request $request, Project $project): RedirectResponse
     {
-        $access = \App\Support\Access::for($request->user());
+        $access = Access::for($request->user());
         abort_unless(! $access->isExternal() && $this->scope($request)->whereKey($project->id)->exists(), 403);
         $year = (int) $request->validate(['year' => ['required', 'integer']])['year'];
         $lines = CounterpartLine::query()->where('project_id', $project->id)->where('year', $year)->get();
         $gap = (float) $lines->sum('need_xof') - (float) $lines->sum('budgeted_xof');
         abort_if($gap <= 0, 422, 'Aucun écart de contrepartie sur ce projet.');
-        $recipients = \App\Models\User::query()->where('status', 'active')->whereHas('assignments', fn ($q) => $q
+        $recipients = User::query()->where('status', 'active')->whereHas('assignments', fn ($q) => $q
             ->where(fn ($q) => $q->where('scope_type', 'project')->where('scope_id', $project->id))
             ->orWhere(fn ($q) => $q->where('role_code', 'ministere')->where('scope_type', 'ministry')->where('scope_id', $project->ministry_id)))
             ->where('id', '!=', $request->user()->id)->get()->push($project->responsible)->filter()->unique('id');
         $message = sprintf('Contrepartie %d : %s FCFA de besoin non inscrit au budget. Merci d’inscrire ou de mobiliser le montant manquant.', $year, number_format($gap, 0, ',', ' '));
-        $recipients->each(fn ($u) => $u->notify(new \App\Notifications\DgfNotice("Relance contrepartie : {$project->code}", $message, '/exonerations/contrepartie')));
+        $recipients->each(fn ($u) => $u->notify(new DgfNotice("Relance contrepartie : {$project->code}", $message, '/exonerations/contrepartie')));
         Audit::write('counterpart.remind', $project, null, ['year' => $year, 'gap' => $gap, 'notified' => $recipients->pluck('name')->values()->all()]);
 
         return back();
@@ -334,7 +361,7 @@ class ProjectModuleController extends Controller
         })->filter(fn ($r) => $r['need'] > 0 || $r['budgeted'] > 0)->sortByDesc('gap')->values();
 
         return Inertia::render('projets/modules/contrepartie', [
-            'canRemind' => ! \App\Support\Access::for($request->user())->isExternal(),
+            'canRemind' => ! Access::for($request->user())->isExternal(),
             'year' => $year,
             'rows' => $rows,
             'totals' => [
@@ -390,7 +417,7 @@ class ProjectModuleController extends Controller
                     'report' => $v->report, 'photos' => $v->photos ?? [], 'recommendations' => $v->recommendations->pluck('label'),
                 ]),
             ])->sortByDesc(fn ($r) => $r['gap'] ?? -INF)->values(),
-            'kinds' => \App\Models\MarketBlockage::KINDS,
+            'kinds' => MarketBlockage::KINDS,
             'canUpdate' => $access->allows('marches', 'M'),
             'canReport' => $access->hasRole('ugp'),
             'canLift' => ! $access->isExternal() && $access->allows('projets', 'M'),
@@ -423,7 +450,7 @@ class ProjectModuleController extends Controller
             ->whereIn('project_id', $this->scope($request)->where('status', '!=', 'cloture')->select('id'))
             ->with(['project:id,code,title,status', 'donor:id,label', 'disbursements', 'amendments'])->get()->sortBy('disbursement_deadline');
         $requests = StatusRequest::query()->whereIn('project_id', $this->scope($request)->select('id'))->with(['project:id,code,title', 'requester:id,name', 'decider:id,name', 'opinionGiver:id,name'])->latest()->get();
-        $access = \App\Support\Access::for($request->user());
+        $access = Access::for($request->user());
         $me = $request->user()->id;
 
         return Inertia::render('projets/modules/echeances', [
@@ -487,7 +514,7 @@ class ProjectModuleController extends Controller
         $list = $check->checklist ?? [];
         abort_unless(isset($list[$data['index']]), 422);
         $label = $list[$data['index']]['label'];
-        $document = \App\Services\Ged::store(Project::query()->findOrFail($check->project_id), $request->file('file'), $request->user(), ['category' => 'Documents_projets', 'title' => 'Clôture – '.$label], 'V1');
+        $document = Ged::store(Project::query()->findOrFail($check->project_id), $request->file('file'), $request->user(), ['category' => 'Documents_projets', 'title' => 'Clôture – '.$label], 'V1');
         $list[$data['index']] = [...$list[$data['index']], 'done' => true, 'document_id' => $document->id];
         $check->update(['checklist' => $list]);
         Audit::write('closure.item', $check, null, ['index' => $data['index'], 'document_id' => $document->id]);
@@ -502,7 +529,7 @@ class ProjectModuleController extends Controller
         $today = now()->toDateString();
         $recos = Recommendation::query()->whereIn('project_id', $this->scope($request)->select('id'))->with('project:id,code,title')->orderBy('due_on')->get();
         $total = $recos->whereNotIn('status', ['abandonnee'])->count();
-        $logs = \App\Models\AuditLog::query()->where('auditable_type', Recommendation::class)->whereIn('auditable_id', $recos->pluck('id')->all() ?: [0])
+        $logs = AuditLog::query()->where('auditable_type', Recommendation::class)->whereIn('auditable_id', $recos->pluck('id')->all() ?: [0])
             ->with('user:id,name')->oldest()->get()->groupBy('auditable_id');
         $statuses = ['non_demarree' => 'Non démarrée', 'en_cours' => 'En cours', 'realisee' => 'Réalisée', 'abandonnee' => 'Abandonnée'];
 
