@@ -8,6 +8,9 @@ return [
 
     'statuses' => [
         'en_maturation' => 'En maturation',
+        'en_preparation' => 'En préparation',
+        'en_negociation' => 'En évaluation et négociation',
+        'en_approbation' => 'En approbation',
         'signe' => 'Signé',
         'en_vigueur' => 'En vigueur',
         'en_execution' => 'En exécution',
@@ -17,9 +20,13 @@ return [
         'cloture' => 'Clôturé',
     ],
 
-    // Transition graph proposed to the DSEPPP (Q7): the specification lists the statuses and only the closure lock.
+    // Transition graph proposed to the DSEPPP (Q7). The four pre-signature steps follow the owner's note « Cycle de vie
+    // d'un projet DGF » (30/11/2026); the specification lists the other statuses and only the closure lock.
     'transitions' => [
-        'en_maturation' => ['signe'],
+        'en_maturation' => ['en_preparation'],
+        'en_preparation' => ['en_negociation'],
+        'en_negociation' => ['en_approbation'],
+        'en_approbation' => ['signe'],
         'signe' => ['en_vigueur'],
         'en_vigueur' => ['en_execution'],
         'en_execution' => ['suspendu', 'proroge', 'en_cloture'],
@@ -29,39 +36,96 @@ return [
         'cloture' => [],
     ],
 
-    // Menu. Owner decision of 26/11/2026: every project-related module of the specifications sits under « Projets », merged into
-    // five modules; each module shows its parts as tabs (`tabs`). No module number is shown (spec « Exécution et pilotage » § 1).
-    // `right` is the matrix module checked for the entry; `match` the URL prefixes that make the entry active.
+    // The seven steps of a development project (owner's note « Cycle de vie d'un projet DGF », 30/11/2026): objective,
+    // main activities and, only where the note names them, the actors. Read by ProjectRules::phases for the project timeline.
+    'phases' => [
+        ['key' => 'maturation', 'label' => 'Maturation', 'objective' => 'Identifier le besoin et définir l’idée du projet',
+            'activities' => 'Études préliminaires, identification des problèmes, analyse des besoins, inscription au portefeuille des projets',
+            'steps' => [['Études préliminaires', 'ministere'], ['Identification des problèmes', 'ministere'], ['Analyse des besoins', 'ministere'], ['Inscription au portefeuille des projets', 'dseppp']],
+            'actors' => ['Ministère sectoriel : identifie le besoin et porte le projet', 'DSEPPP : accompagne la maturation']],
+        ['key' => 'preparation', 'label' => 'Préparation', 'objective' => 'Concevoir le projet',
+            'activities' => 'Études de faisabilité, études techniques, économiques, financières, environnementales et sociales ; élaboration du document de projet',
+            'steps' => [['Études de faisabilité', 'ministere'], ['Études techniques', 'ministere'], ['Études économiques et financières', 'ministere'], ['Études environnementales et sociales', 'ministere'], ['Élaboration du document de projet', 'ministere']],
+            'actors' => []],
+        ['key' => 'evaluation', 'label' => 'Évaluation et négociation', 'objective' => 'Vérifier la viabilité du projet et mobiliser le financement',
+            'activities' => 'Missions d’évaluation du bailleur, échanges techniques, négociation des conditions de financement',
+            'steps' => [['Missions d’évaluation du bailleur', 'bailleur'], ['Échanges techniques', 'ministere'], ['Négociation des conditions de financement', 'dgf']],
+            'actors' => ['Bailleur : évalue le projet']],
+        ['key' => 'signature', 'label' => 'Approbation et signature', 'objective' => 'Rendre le financement effectif',
+            'activities' => 'Approbation par les instances nationales et le bailleur, signature de l’accord de financement, ratification si nécessaire',
+            'steps' => [['Approbation par les instances nationales', 'instances'], ['Approbation par le bailleur', 'bailleur'], ['Signature de l’accord de financement', 'dgf'], ['Ratification (si nécessaire)', 'instances']],
+            'actors' => ['Instances nationales et bailleur : approuvent', 'Bailleur : finance']],
+        ['key' => 'mise_en_vigueur', 'label' => 'Mise en vigueur', 'objective' => 'Réunir les conditions pour démarrer le projet',
+            'activities' => 'Création de l’UGP, ouverture des comptes, recrutement du personnel clé, satisfaction des conditions préalables au premier décaissement',
+            'steps' => [['Création de l’UGP', 'ministere'], ['Ouverture des comptes', 'ugp'], ['Recrutement du personnel clé', 'ugp'], ['Satisfaction des conditions préalables au premier décaissement', 'ugp']],
+            'actors' => []],
+        ['key' => 'execution', 'label' => 'Exécution et suivi', 'objective' => 'Réaliser les activités prévues',
+            'activities' => 'Passation des marchés, demandes d’ANO, signature des contrats, décaissements, exécution des travaux, suivi-évaluation, audits et missions de supervision',
+            'steps' => [['Passation des marchés', 'ugp'], ['Demandes d’ANO', 'ugp'], ['Signature des contrats', 'ugp'], ['Tirages et décaissements', 'dgf'], ['Exécution des travaux', 'ugp'], ['Suivi-évaluation', 'ugp'], ['Audits et missions de supervision', 'bailleur']],
+            'actors' => ['UGP : exécute le projet au quotidien', 'Bailleur : délivre les ANO et supervise', 'DGF : tirages et décaissements', 'DSEPPP : suivi du portefeuille et coordination']],
+        ['key' => 'cloture', 'label' => 'Clôture et évaluation finale', 'objective' => 'Achever le projet et mesurer les résultats',
+            'activities' => 'Réception définitive des activités, clôture financière, rapport d’achèvement, évaluation des impacts et archivage',
+            'steps' => [['Réception définitive des activités', 'ugp'], ['Clôture financière', 'dgf'], ['Rapport d’achèvement', 'ugp'], ['Évaluation des impacts', 'dseppp'], ['Archivage', 'dseppp']],
+            'actors' => []],
+    ],
+
+    // Actors a step can be assigned to (owner's note of 30/11/2026). `role` and `scope` find the accounts that are notified, act on
+    // the activity and receive its reminders; without a role (national bodies) the DSEPPP officer relays and records the proof.
+    // Actors of the activities the note leaves blank: hypothesis Q39 (07-questions-a-arbitrer).
+    'step_actors' => [
+        'ministere' => ['label' => 'Ministère sectoriel', 'role' => 'ministere', 'scope' => 'ministry'],
+        'bailleur' => ['label' => 'Bailleur', 'role' => 'ptf', 'scope' => 'donor'],
+        'ugp' => ['label' => 'UGP', 'role' => 'ugp', 'scope' => 'project'],
+        'instances' => ['label' => 'Instances nationales', 'role' => null, 'scope' => null],
+        'dseppp' => ['label' => 'DSEPPP', 'role' => null, 'scope' => null],
+        'dgf' => ['label' => 'DGF', 'role' => 'dg', 'scope' => 'global'],
+        'autre' => ['label' => 'Autre acteur', 'role' => null, 'scope' => null],
+    ],
+
+    // Menu. Owner decisions of 28/11/2026: Pilotage, two folding management sections, then the GED. The project
+    // management screens (preparation, expenditure, exemptions, deadlines) are tabs of « Projets » (module_tabs.projets).
+    // Other modules stay reachable from the pages that use them, never as menu entries.
+    // `key` names the section (icon), `right` is the matrix module checked for an entry, `match` the URL prefixes that make it active.
     'menu' => [
-        ['group' => 'Pilotage', 'items' => [
-            ['key' => 'dashboard', 'label' => 'Tableau de bord', 'url' => '/dashboard', 'right' => null],
+        ['group' => 'Pilotage', 'key' => 'pilotage', 'collapsible' => false, 'items' => [
+            ['key' => 'dashboard', 'label' => 'Tableau de bord', 'url' => '/dashboard', 'right' => 'projets'],
             ['key' => 'alertes', 'label' => 'Alertes', 'url' => '/alertes', 'right' => 'projets'],
-            ['key' => 'indicateurs', 'label' => 'Indicateurs', 'url' => '/indicateurs', 'right' => 'indicateurs'],
+        ]],
+        ['group' => 'Gestion des projets', 'key' => 'gestion_projets', 'collapsible' => true, 'items' => [
             ['key' => 'cartographie', 'label' => 'Cartographie', 'url' => '/cartographie', 'right' => 'cartographie'],
+            // the portfolio, the project record and the management screens in its tabs (/projets/preparation…, /exonerations).
+            // `as` renames an entry for a role; `own_project` opens the single project of a UGP (mock-up « Mon projet »).
+            ['key' => 'projets', 'label' => 'Projets', 'url' => '/projets', 'right' => 'projets', 'match' => ['/projets', '/exonerations'],
+                'as' => ['ugp' => 'Mon projet', 'ministere' => 'Projets du secteur', 'acteur_depense' => 'Dossiers à viser'],
+                'to' => ['acteur_depense' => '/projets/financement'], 'own_project' => ['ugp']],
+            ['key' => 'indicateurs', 'label' => 'Indicateurs', 'url' => '/indicateurs', 'right' => 'indicateurs'],
+            ['key' => 'marches', 'label' => 'Passation des marchés et ANO', 'url' => '/marches', 'right' => 'marches', 'match' => ['/marches', '/projets/marches']],
         ]],
-        ['group' => 'Projets', 'items' => [
-            ['key' => 'projets', 'label' => 'Portefeuille', 'url' => '/projets', 'right' => 'projets'],
-            ['key' => 'preparation', 'label' => 'Préparation et démarrage', 'url' => '/projets/preparation', 'right' => 'projets', 'match' => ['/projets/preparation']],
-            ['key' => 'financement', 'label' => 'Circuit de la dépense', 'url' => '/projets/financement', 'right' => 'projets', 'match' => ['/projets/financement']],
-            // DT-24: exemptions and State counterpart are a module of their own (concept note of 11/2026, specifications 02 § 2).
-            ['key' => 'exonerations', 'label' => 'Exonérations et contrepartie de l’État', 'url' => '/exonerations', 'right' => 'exonerations', 'match' => ['/exonerations']],
-            ['key' => 'marches', 'label' => 'Marchés', 'url' => '/marches', 'right' => 'marches', 'match' => ['/marches', '/projets/marches']],
-            ['key' => 'echeances', 'label' => 'Échéances et clôture', 'url' => '/projets/echeances', 'right' => 'projets', 'match' => ['/projets/echeances']],
+        ['group' => 'Gestion des partenaires', 'key' => 'gestion_partenaires', 'collapsible' => true, 'items' => [
+            ['key' => 'partenaires', 'label' => 'Partenaires', 'url' => '/partenaires', 'right' => 'projets', 'match' => ['/partenaires', '/recommandations'], 'hide' => ['ugp', 'ministere', 'acteur_depense']],
+            ['key' => 'reporting', 'label' => 'Reporting', 'url' => '/reporting', 'right' => 'projets', 'hide' => ['acteur_depense']],
         ]],
-        ['group' => 'Suivi des acteurs', 'items' => [
-            ['key' => 'recommandations', 'label' => 'Recommandations', 'url' => '/recommandations', 'right' => 'projets'],
-            ['key' => 'missions', 'label' => 'Missions', 'url' => '/missions', 'right' => 'missions'],
-            ['key' => 'reunions', 'label' => 'Réunions', 'url' => '/reunions', 'right' => 'reunions'],
-        ]],
-        ['group' => 'Outils', 'items' => [
-            ['key' => 'administration', 'label' => 'Administration', 'url' => '/administration', 'right' => 'administration'],
-            ['key' => 'ged', 'label' => 'Documents', 'url' => '/documents', 'right' => 'ged'],
-            ['key' => 'courriers', 'label' => 'Courriers', 'url' => '/courriers', 'right' => 'courriers'],
+        ['group' => 'Documentation', 'key' => 'documentation', 'collapsible' => false, 'items' => [
+            ['key' => 'ged', 'label' => 'GED', 'url' => '/documents', 'right' => 'ged'],
         ]],
     ],
 
     // Tabs of the merged project modules: the parts of the specifications each one gathers.
     'module_tabs' => [
+        // « Projets »: the portfolio and every project management screen, one click away (owner request of 28/11/2026)
+        'projets' => [
+            ['label' => 'Portefeuille', 'url' => '/projets'],
+            ['label' => 'Suivi des étapes', 'url' => '/projets/etapes'],
+            ['label' => 'Préparation et démarrage', 'url' => '/projets/preparation'],
+            ['label' => 'Circuit de la dépense', 'url' => '/projets/financement'],
+            ['label' => 'Exonérations et contrepartie', 'url' => '/exonerations'],
+            ['label' => 'Échéances et clôture', 'url' => '/projets/echeances'],
+        ],
+        'partenaires' => [
+            ['label' => 'Acteurs', 'url' => '/partenaires'],
+            ['label' => 'Bailleurs', 'url' => '/partenaires/bailleurs'],
+            ['label' => 'Recommandations', 'url' => '/recommandations'],
+        ],
         'preparation' => [
             ['label' => 'Maturité des projets', 'url' => '/projets/preparation'],
             ['label' => 'Mise en vigueur et conditions préalables', 'url' => '/projets/preparation/mise-en-vigueur'],
@@ -84,18 +148,19 @@ return [
     ],
 
     'roles' => [
-        'admin' => ['name' => 'Administrateur général (DSI / DSEPPP)', 'two_factor' => true],
-        'dg' => ['name' => 'Directeur Général (DGF)', 'two_factor' => true],
-        'directeur' => ['name' => 'Directeur (DSEPPP)', 'two_factor' => true],
+        // DT-28: the platform administrator is a technical supervisor (users, rights, referentials, parameters, audit, jobs), no business module.
+        'admin' => ['name' => 'Administrateur', 'two_factor' => true],
+        'dg' => ['name' => 'Direction générale', 'two_factor' => true],
+        'directeur' => ['name' => 'Responsable DSEPPP', 'two_factor' => true],
         'sous_directeur' => ['name' => 'Sous-directeur / Chef de service', 'two_factor' => true],
-        'chef_projet' => ['name' => 'Chef de projet / Chargé de portefeuille', 'two_factor' => false],
+        'chef_projet' => ['name' => 'Chargé de suivi', 'two_factor' => false],
         'suivi_evaluation' => ['name' => 'Chargé de suivi-évaluation', 'two_factor' => false],
         'superviseur' => ['name' => 'Superviseur du portefeuille', 'two_factor' => false],
         'archiviste' => ['name' => 'Gestionnaire documentaire / Archiviste', 'two_factor' => false],
         'assistant' => ['name' => 'Assistant administratif', 'two_factor' => false],
         // UGP members (coordinator, procurement, finance, M&E…), each linked to the projects of their unit; their function is on the user.
-        'ugp' => ['name' => 'Équipe de projet (UGP)', 'two_factor' => false],
-        'acteur_depense' => ['name' => 'Acteur de la dépense', 'two_factor' => false],
+        'ugp' => ['name' => 'Coordonnateur d’UGP', 'two_factor' => false],
+        'acteur_depense' => ['name' => 'Contrôleur financier', 'two_factor' => false],
         // CDC v2 § 4.1 and § 6.7: 2FA is mandatory for administration and validation profiles. DGMP validates national ANO, the PTF its own (§ 4.3).
         'dgmp' => ['name' => 'Acteur des marchés publics (DGMP)', 'two_factor' => true],
         'ministere' => ['name' => 'Ministère technique / MPD', 'two_factor' => false],
@@ -104,14 +169,51 @@ return [
         'prestataire' => ['name' => 'Prestataire technique', 'two_factor' => false],
     ],
 
+    // PROJECT_BASELINE § 6: cross-cutting administrations of the partners directory, code => [name, role in the platform's records].
+    'administrations' => [
+        'DGMP' => ['Direction générale des marchés publics', 'Contrôle la passation ; répond aux ANO nationaux.'],
+        'PGDP' => ['Paierie générale de la dette publique', 'Tient les comptes spéciaux des projets ; intervient dans le circuit de paiement.'],
+        'DGI' => ['Direction générale des impôts', 'Vise les dossiers d’exonération fiscale.'],
+        'DGD' => ['Direction générale des douanes', 'Vise les dossiers d’exonération douanière.'],
+        'MEFB' => ['Ministère chargé de l’Économie et des Finances', 'Vise les dossiers d’exonération ; intervient dans l’entrée en vigueur des accords.'],
+    ],
+
+    // PROJECT_BASELINE § 5 C: the administrations that visa the single shared exemption file, in circuit order.
+    // Provisional list, to be confirmed by the DGF (baseline § 12).
+    'exemption_administrations' => ['MEFB', 'DGI', 'DGD', 'PGDP', 'DGF'],
+    // Pieces required to transmit a new exemption file, and its default maximum processing delay (days). Provisional.
+    'exemption_pieces' => ['Demande signée du coordonnateur', 'Copie de l’accord de financement', 'Marché approuvé', 'Liste quantitative des biens', 'Factures pro forma'],
+    'exemption_max_days' => 30,
+
+    // PROJECT_BASELINE § 5 B: the six conditions precedent to the first disbursement, created on each signed agreement:
+    // [title, responsible, date the delay runs from, days]. Example wording, to be confirmed (baseline § 12).
+    'conditions' => [
+        1 => ['Entrée en vigueur de l’accord : ratification, avis juridique, décret le cas échéant', 'Ministère technique / MEFB', 'signed_on', 90],
+        2 => ['Unité de gestion en place, coordonnateur recruté, équipe opérationnelle', 'Ministère technique', 'signed_on', 60],
+        3 => ['Comptes du projet ouverts, dont le compte spécial (PGDP), attestation d’ouverture', 'UGP / PGDP', 'effective_on', 30],
+        4 => ['Manuel de procédures administratives, financières et comptables adopté', 'UGP', 'effective_on', 60],
+        5 => ['Commissions de structuration ou d’arrangement payées (le cas échéant)', 'DGF', null, null],
+        6 => ['Dossier de demande de décaissement conforme au bailleur (formulaires, lettre, plan de décaissement)', 'UGP', 'effective_on', 60],
+    ],
+
+    // PROJECT_BASELINE § 2: the four contexts of the login selector and the roles each one gathers. The context only picks which
+    // of the account's own assignments apply; it never grants a right (Access::assignments).
+    'contexts' => [
+        'dseppp' => ['label' => 'DSEPPP / DGF', 'roles' => ['dg', 'directeur', 'sous_directeur', 'chef_projet', 'suivi_evaluation', 'superviseur', 'archiviste', 'assistant', 'acteur_depense']],
+        'ugp' => ['label' => 'UGP', 'roles' => ['ugp']],
+        'ptf' => ['label' => 'PTF / Bailleur', 'roles' => ['ptf']],
+        'ministere' => ['label' => 'Ministère technique', 'roles' => ['ministere']],
+    ],
+
     // CDC v2 § 4.3: external contributors, limited to their project, assigned projects, sector or donor.
     'external_roles' => ['ugp', 'acteur_depense', 'dgmp', 'ministere', 'ptf', 'prestataire'],
 
     // Matrix: CDC v2 § 4.4 (internal profiles, identical to v1 § 4.14). External profiles: rights read from the « Droits principaux » column of § 4.3.
     'matrix' => [
         // Owner decision of 26/11/2026 (DT-21): only the platform administrator opens the Administration module; the CDC gave DG and Directeur « L ».
-        'admin' => ['administration' => 'CLMS', 'ged' => 'CLMS', 'courriers' => 'CLMS', 'projets' => 'CLMS', 'indicateurs' => 'CLMS', 'marches' => 'CLMS', 'exonerations' => 'CLMS', 'missions' => 'CLMS', 'reunions' => 'CLMS', 'cartographie' => 'CLMS', 'rapports' => 'CLMS', 'informatique' => 'CLMS'],
-        'dg' => ['ged' => 'L', 'courriers' => 'LV', 'projets' => 'L', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
+        'admin' => ['administration' => 'CLMS', 'informatique' => 'CLMS'],
+        // DT-28: the DG may create a project and assign its project manager (« C » added to the CDC « L »).
+        'dg' => ['ged' => 'L', 'courriers' => 'LV', 'projets' => 'CL', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
         // Owner decision of 26/11/2026 (DT-23): the DSEPPP creates projects and manages GED files (upload, edit, soft delete).
         'directeur' => ['ged' => 'CLMSV', 'courriers' => 'LV', 'projets' => 'CLMV', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
         'sous_directeur' => ['ged' => 'CLMSV', 'courriers' => 'LMV', 'projets' => 'CLMV', 'indicateurs' => 'L', 'marches' => 'LV', 'exonerations' => 'LV', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'CLMV', 'informatique' => 'C'],
@@ -122,14 +224,15 @@ return [
         'assistant' => ['ged' => 'CLM', 'courriers' => 'CLM', 'projets' => 'L', 'indicateurs' => 'L', 'missions' => 'CLM', 'reunions' => 'CLM', 'rapports' => 'L', 'informatique' => 'C'],
         // UGP: project sheet, PTBA and execution, documents, initiation of exemption files.
         // Courriers « CL »: owner decision of 24/11/2026, the UGP send their mail to the DGF through the platform (registered as incoming, see CorrespondenceController::store).
-        'ugp' => ['ged' => 'CLM', 'courriers' => 'CL', 'projets' => 'CLM', 'exonerations' => 'CL'],
+        // Cartographie « L » for UGP, ministry and PTF: owner request of 28/11/2026 (map of their own scope, under « Projets »).
+        'ugp' => ['ged' => 'CLM', 'courriers' => 'CL', 'projets' => 'CLM', 'exonerations' => 'CL', 'cartographie' => 'L'],
         // Expenditure actor: supporting documents; fills the expenditure circuit steps (checked by role in ExpenditureController).
         'acteur_depense' => ['ged' => 'L', 'projets' => 'L'],
         // DGMP: fills or validates procurement steps and national ANO.
         'dgmp' => ['projets' => 'L', 'marches' => 'LMV'],
-        'ministere' => ['projets' => 'L'],
+        'ministere' => ['projets' => 'L', 'cartographie' => 'L'],
         // PTF: financed projects and reports; answers its ANO (checked in MarketController); follows recommendations.
-        'ptf' => ['ged' => 'L', 'projets' => 'L', 'marches' => 'L', 'missions' => 'L', 'rapports' => 'L'],
+        'ptf' => ['ged' => 'L', 'projets' => 'L', 'marches' => 'L', 'missions' => 'L', 'rapports' => 'L', 'cartographie' => 'L'],
         // Technical provider (DT-25), partner interface limited to its project: reads the project and its markets, files its deliverables, writes to the DGF.
         'prestataire' => ['ged' => 'CL', 'courriers' => 'CL', 'projets' => 'L', 'marches' => 'L'],
     ],

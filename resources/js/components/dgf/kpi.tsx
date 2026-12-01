@@ -5,28 +5,30 @@ import { Link } from '@inertiajs/react';
 import { ArrowUpRight, type LucideIcon } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 
-/** KPI card: tinted white card, icon chip, big figure, optional side visual (ring) and footer visual. Orange / green / alert tints only. */
+/** Indicator tile of the static mock-up: white card, label, relief icon square top right, big figure, footer visual. */
 const TONE = {
-    orange: { card: 'from-[#FFF1E3] via-white to-white ring-[#F2D3B4] hover:ring-[#E98735]', chip: 'bg-gradient-to-br from-[#F19A50] to-[#E98735] text-[#273142] shadow-[0_8px_16px_-8px_rgba(233,135,53,0.9)]', value: 'text-[#273142]' },
-    green: { card: 'from-[#E9F5EE] via-white to-white ring-[#CFE6D9] hover:ring-[#27865B]', chip: 'bg-gradient-to-br from-[#3E9A6E] to-[#27865B] text-white shadow-[0_8px_16px_-8px_rgba(39,134,91,0.9)]', value: 'text-[#273142]' },
-    alert: { card: 'from-[#FFEDEA] via-white to-white ring-[#F5C2BC] hover:ring-[#B42318]', chip: 'bg-gradient-to-br from-[#F97066] to-[#B42318] text-white shadow-[0_8px_16px_-8px_rgba(180,35,24,0.8)]', value: 'text-[#B42318]' },
+    orange: { chip: 'dgf-ico dgf-ico-orange', value: 'text-[#273142]' },
+    green: { chip: 'dgf-ico', value: 'text-[#273142]' },
+    alert: { chip: 'dgf-ico bg-[linear-gradient(160deg,#e5483b_0%,#d92d20_55%,#b42318_100%)]', value: 'text-[#B42318]' },
 };
 
 export function Kpi({ icon: Icon, tone, label, value, unit, note, aside, href, children }: { icon: LucideIcon; tone: keyof typeof TONE; label: string; value: ReactNode; unit?: string; note?: ReactNode; aside?: ReactNode; href?: string; children?: ReactNode }) {
     const t = TONE[tone];
     const body = (
         <>
-            <div className="flex items-center gap-2.5">
-                <span aria-hidden className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', t.chip)}>
-                    <Icon className="size-[1.1rem]" />
+            <div className="flex items-start gap-2.5">
+                <span className="min-w-0 flex-1 pt-1 text-[0.84rem] leading-tight font-semibold text-[#5F6B7C] dark:text-white/80">
+                    {label}
+                    {href && <ArrowUpRight aria-hidden className="ml-1 inline size-3.5 text-dgf-muted transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />}
                 </span>
-                <span className="min-w-0 flex-1 text-[0.78rem] leading-tight font-semibold text-[#3A4354] dark:text-white/80">{label}</span>
-                {href && <ArrowUpRight aria-hidden className="size-4 shrink-0 text-dgf-muted transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />}
+                <span aria-hidden className={cn('size-10', t.chip)}>
+                    <Icon className="size-5" />
+                </span>
             </div>
             <div className="mt-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-1">
-                        <span className={cn('dgf-num font-serif text-[1.85rem] leading-none font-bold whitespace-nowrap xl:text-[1.55rem] 2xl:text-[1.85rem] dark:text-white', t.value)}><CountUp value={value} /></span>
+                        <span className={cn('dgf-num text-[1.85rem] leading-none font-extrabold tracking-[-0.02em] whitespace-nowrap xl:text-[1.55rem] 2xl:text-[1.85rem] dark:text-white', t.value)}><CountUp value={value} /></span>
                         {unit && <span className="text-xs font-semibold text-dgf-muted">{unit}</span>}
                     </p>
                     {note && <p className="mt-1 text-xs break-words text-dgf-muted">{note}</p>}
@@ -37,8 +39,9 @@ export function Kpi({ icon: Icon, tone, label, value, unit, note, aside, href, c
         </>
     );
     const cls = cn(
-        'group flex min-w-0 flex-col rounded-3xl bg-gradient-to-br p-4 shadow-[0_12px_30px_-22px_rgba(120,60,0,0.5)] ring-1 transition duration-200 hover:-translate-y-1 dark:from-white/8 dark:via-white/4 dark:to-white/4 dark:ring-white/10',
-        t.card,
+        // faint grid towards the top-right corner, as on the mock-up's indicator tiles
+        'dgf-panel group flex min-w-0 flex-col p-5 transition duration-200 hover:-translate-y-0.5',
+        '[background-image:radial-gradient(120%_140%_at_100%_0%,rgba(255,255,255,0)_0%,#fff_62%),linear-gradient(rgba(39,134,91,0.13)_1px,transparent_1px),linear-gradient(90deg,rgba(39,134,91,0.13)_1px,transparent_1px)] [background-size:auto,22px_22px,22px_22px] dark:[background-image:none]',
     );
     return href ? (
         <Link href={href} className={cls}>

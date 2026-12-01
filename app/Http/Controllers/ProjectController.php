@@ -46,11 +46,18 @@ class ProjectController extends Controller
         $physical = $active->pluck('physical')->filter(fn ($v) => $v !== null);
 
         return Inertia::render('projets/index', [
-            'rows' => $rows->map(fn ($r) => collect($r)->except(['items', 'zones', 'donors'])->all())->values(),
+            // static mock-up list: state of the project (Q39), its next dated deadline and its donors
+            'rows' => $rows->map(fn ($r) => [
+                ...collect($r)->except(['items', 'zones'])->all(),
+                'donors' => collect($r['donors'])->pluck('label')->filter()->unique()->values()->all(),
+                'state' => \App\Services\Overview::state($r),
+                'next' => collect($r['items'])->filter(fn ($i) => $i['date'])->sortBy('date')->map(fn ($i) => ['date' => $i['date'], 'label' => $i['title']])->first()
+                    ?? ($r['deadline'] ? ['date' => $r['deadline'], 'label' => 'Date limite de décaissement'] : null),
+            ])->values(),
             // Portfolio key figures (financing ribbon): closed projects are left out of the amounts.
             'summary' => [
                 'projects' => $rows->count(),
-                'preparation' => $rows->whereIn('status', ['en_maturation', 'signe'])->count(),
+                'preparation' => $rows->whereIn('status', [...ProjectRules::PRE_SIGNATURE, 'signe'])->count(),
                 'execution' => $rows->whereIn('status', ['en_vigueur', 'en_execution', 'proroge'])->count(),
                 'risk' => $rows->filter(fn ($r) => $r['status'] === 'suspendu' || $r['suspensionRisk'])->count(),
                 'envelope' => $sum('envelope'),
@@ -69,7 +76,7 @@ class ProjectController extends Controller
     {
         abort_unless(Access::for($request->user())->allows('projets', 'C'), 403);
 
-        return Inertia::render('projets/form', $this->formOptions());
+        return Inertia::render('projets/form', $this->formOptions($request));
     }
 
     public function store(Request $request): RedirectResponse
@@ -81,8 +88,9 @@ class ProjectController extends Controller
             'is_demo' => false,
         ]);
         $this->createAgreement($project, $data['agreement']);
+        ProjectRules::assignManager($project);
         Ged::scaffold($project);
-        Audit::write('project.create', $project, null, $project->only(['code', 'title', 'status']));
+        Audit::write('project.create', $project, null, $project->only(['code', 'title', 'status', 'responsible_user_id']));
 
         return redirect()->route('projects.show', $project);
     }
@@ -105,16 +113,49 @@ class ProjectController extends Controller
             'summary' => collect($summary)->except(['zones'])->all(),
             'project' => $project,
             'phases' => ProjectRules::phases($project),
+            // follow-up of every activity of the seven steps, with deadlines and reminders (owner request of 30/11/2026)
+            'steps' => (function () use ($project, $access) {
+                \App\Services\Steps::ensure($project);
+
+                return $project->steps()->get()->map(fn ($s) => \App\Services\Steps::row($s, null, $access))->values();
+            })(),
+            'stepActors' => collect(config('dgf.step_actors'))->map(fn ($a) => $a['label']),
+            'stepNotice' => \App\Services\Steps::notice(),
+            'canRemind' => ! $access->isExternal(),
+            // follow-up stays open on a validated sheet: it records progress, not the validated data
+            'canUpdateSteps' => ! $access->isExternal() && $access->allows('projets', 'M'),
             'closure' => [
                 'opensOn' => ProjectRules::closureOpensOn($project)?->toDateString(),
                 'remaining' => ($o = ProjectRules::closureOpensOn($project)) && $o->isFuture() ? ProjectRules::remaining($o) : null,
                 'rates' => ProjectRules::closureRates($project),
             ],
             'missingFields' => $missing,
+            // maturation file (DT-29): the seven points, the studies and the EIES, with the [P] thresholds of alerts A14 and A19
+            'readiness' => ProjectRules::readiness($project),
+            // the ministry's field follow-up goes on during execution; editors keep the maturity checklist above
+            'fieldKeys' => $access->allows('projets', 'M') ? [] : ProjectRules::fieldPoints($access),
+            'readinessStatuses' => ProjectRules::READINESS_STATUSES,
+            'maturityLimits' => ['studyYears' => \App\Models\Parameter::number('etude_anciennete_ans'), 'eiesDays' => \App\Models\Parameter::number('eies_attente_jours') ?? 90],
             'ptba' => ProjectRules::ptbaSummary($project),
             'statusRequests' => \App\Models\StatusRequest::query()->where('project_id', $project->id)->with(['requester:id,name', 'decider:id,name'])->latest()->get(),
             'history' => \App\Models\AuditLog::query()->where('auditable_type', Project::class)->where('auditable_id', $project->id)->with('user:id,name')->latest()->limit(10)->get(['id', 'action', 'user_id', 'created_at', 'after']),
-            'markets' => $project->markets()->with('noObjections')->orderBy('reference')->get(),
+            'markets' => $project->markets()->with('noObjections')->orderBy('reference')->get()
+                ->map(fn (\App\Models\Market $m) => [...$m->toArray(), 'execution' => $m->execution(\App\Models\Parameter::number('marche_ecart_points'))]),
+            'exemptions' => $project->exemptions()->with('reviews.user:id,name')->orderBy('reference')->get(['id', 'reference', 'nature', 'administration', 'amount_xof', 'status', 'submitted_on', 'max_days']),
+            'exemptionAdministrations' => config('dgf.exemption_administrations'),
+            'canReviewExemption' => ! $access->isExternal() && $access->allows('exonerations', 'V'),
+            // ANO of the record with their 21-day clock and who may answer each (MarketController::canAnswer)
+            'anos' => \App\Models\NoObjection::query()->whereHas('market', fn ($q) => $q->where('project_id', $project->id))->with('market:id,project_id,reference')->orderBy('requested_on')->get()
+                ->map(fn ($a) => [
+                    'id' => $a->id, 'market' => $a->market->reference, 'subject' => $a->subject, 'authority' => $a->authority, 'requested' => $a->requested_on->toDateString(),
+                    'elapsed' => $a->elapsedDays(), 'target' => $a->target_days ?: 21, 'answered' => $a->answered_on !== null, 'answeredOn' => $a->answered_on?->toDateString(),
+                    'decision' => $a->decision, 'canAnswer' => $a->answered_on === null && \App\Http\Controllers\MarketController::canAnswer($access, $a),
+                ]),
+            'blockers' => $project->blockers()->with('reporter:id,name', 'noObjection:id,subject', 'exemption:id,reference')->latest()->get()
+                ->map(fn ($b) => [
+                    'id' => $b->id, 'kind' => \App\Models\ProjectBlocker::KINDS[$b->kind], 'target' => $b->noObjection?->subject ?? $b->exemption?->reference, 'description' => $b->description,
+                    'status' => $b->status, 'reporter' => $b->reporter?->name, 'since' => $b->created_at->toDateString(), 'resolution' => $b->resolution, 'resolvedAt' => $b->resolved_at?->toDateString(),
+                ]),
             'counterpart' => $project->counterpartLines()->where('year', now()->year)->orderBy('month')->get(['month', 'need_xof', 'budgeted_xof', 'mobilized_xof']),
             'expenditures' => \App\Services\ExpenditureCircuit::files(collect([$project->id])),
             'canRequestStatus' => $access->allows('projets', 'M'),
@@ -147,10 +188,27 @@ class ProjectController extends Controller
         return back();
     }
 
-    public function decideStatus(Request $request, \App\Models\StatusRequest $statusRequest): RedirectResponse
+    /** Validators decide; the DG also decides prorogations (hypothesis Q36). */
+    public static function canDecide(Access $access, \App\Models\StatusRequest $statusRequest): bool
+    {
+        return $access->allows('projets', 'V') || ($statusRequest->kind === 'prorogation' && $access->hasRole('dg'));
+    }
+
+    /** Reasoned opinion of a DSEPPP validator on a prorogation request (hypothesis Q36). */
+    public function opinionStatus(Request $request, \App\Models\StatusRequest $statusRequest): RedirectResponse
     {
         $this->visible($request, $statusRequest->project);
         abort_unless(Access::for($request->user())->allows('projets', 'V'), 403);
+        $data = $request->validate(['opinion' => ['required', 'in:favorable,defavorable'], 'note' => ['required', 'string', 'max:2000']]);
+        ProjectRules::giveOpinion($statusRequest, $data['opinion'] === 'favorable', $data['note'], $request->user());
+
+        return back();
+    }
+
+    public function decideStatus(Request $request, \App\Models\StatusRequest $statusRequest): RedirectResponse
+    {
+        $this->visible($request, $statusRequest->project);
+        abort_unless(self::canDecide(Access::for($request->user()), $statusRequest), 403);
         $data = $request->validate(['decision' => ['required', 'in:validee,rejetee'], 'note' => ['nullable', 'required_if:decision,rejetee', 'string', 'max:2000']]);
         ProjectRules::decideStatusRequest($statusRequest, $data['decision'] === 'validee', $data['note'] ?? null, $request->user());
 
@@ -164,7 +222,7 @@ class ProjectController extends Controller
         abort_unless(Access::for($request->user())->allows('projets', 'M'), 403);
 
         return Inertia::render('projets/form', [
-            ...$this->formOptions(),
+            ...$this->formOptions($request),
             'project' => $project,
         ]);
     }
@@ -174,10 +232,11 @@ class ProjectController extends Controller
         $this->visible($request, $project);
         abort_if($project->isLocked(), 403);
         abort_unless(Access::for($request->user())->allows('projets', 'M'), 403);
-        $before = $project->only(['title', 'status', 'ministry_id']);
+        $before = $project->only(['title', 'status', 'ministry_id', 'responsible_user_id']);
         $data = $this->validateProject($request, false);
         $project->update(collect($data)->except(['code', 'agreement'])->all());
-        Audit::write('project.update', $project, $before, $project->only(['title', 'status', 'ministry_id']));
+        ProjectRules::assignManager($project->fresh());
+        Audit::write('project.update', $project, $before, $project->only(['title', 'status', 'ministry_id', 'responsible_user_id']));
 
         return redirect()->route('projects.show', $project);
     }
@@ -196,10 +255,8 @@ class ProjectController extends Controller
     public function transition(Request $request, Project $project): RedirectResponse
     {
         $this->visible($request, $project);
-        $data = $request->validate(['status' => ['required', Rule::in(array_keys(config('dgf.statuses')))]]);
-        ProjectRules::transition($project, $data['status'], Access::for($request->user()));
-
-        return back();
+        // owner decision of 30/11/2026 (Q38): the status is computed from the recorded activities, never set by hand
+        throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'Le statut d’un projet ne se modifie pas à la main : il suit les activités réalisées de son étape, la mise en vigueur de la convention et les demandes validées.']);
     }
 
     public function validateRecord(Request $request, Project $project): RedirectResponse
@@ -421,11 +478,11 @@ class ProjectController extends Controller
         abort_unless(Access::for($request->user())->allows('projets', 'V'), 403);
         $data = $request->validate(['component' => ['required', Rule::in(['operationnel', 'financier', 'administratif'])]]);
         ProjectRules::ensureClosureChecks($project);
-        $project->closureChecks()->where('component', $data['component'])->update([
-            'validated_at' => now(),
-            'validated_by' => $request->user()->id,
-        ]);
+        $check = $project->closureChecks()->where('component', $data['component'])->first();
+        abort_if(collect($check->checklist ?? [])->contains(fn ($item) => empty($item['done'])), 422, 'Chaque élément du volet doit avoir sa pièce justificative.');
+        $check->update(['validated_at' => now(), 'validated_by' => $request->user()->id]);
         Audit::write('closure.validate', $project, null, $data);
+        ProjectRules::advance($project);
 
         return back();
     }
@@ -454,9 +511,10 @@ class ProjectController extends Controller
         abort_unless(Access::for($request->user())->allows('projets', 'M'), 403);
     }
 
-    private function formOptions(): array
+    private function formOptions(Request $request): array
     {
         return [
+            'canAssignManager' => ProjectRules::canAssignManager(Access::for($request->user())),
             'project' => null,
             'statuses' => config('dgf.statuses'),
             'ministries' => ReferentialItem::query()->where('type', 'ministere')->orderBy('label')->get(['id', 'label']),
@@ -464,7 +522,7 @@ class ProjectController extends Controller
             'sectors' => ReferentialItem::query()->where('type', 'secteur')->orderBy('label')->get(['id', 'label']),
             'donors' => ReferentialItem::query()->where('type', 'bailleur')->orderBy('label')->get(['id', 'label']),
             'programmes' => Programme::query()->orderBy('name')->get(['id', 'name']),
-            'users' => \App\Models\User::query()->orderBy('name')->get(['id', 'name']),
+            'users' => ProjectRules::managers(),
             'currencies' => ReferentialItem::query()->where('type', 'devise')->orderBy('code')->get(['code', 'label']),
         ];
     }
@@ -474,7 +532,16 @@ class ProjectController extends Controller
         $request->merge(collect($request->only(['programme_id', 'ugp_id', 'sector_id', 'responsible_user_id']))
             ->map(fn ($value) => $value === '' ? null : $value)
             ->all());
-        return $request->validate(ProjectRules::sheetRules($withAgreement));
+        $data = $request->validate([
+            ...ProjectRules::sheetRules($withAgreement),
+            'responsible_user_id' => ['nullable', Rule::in(ProjectRules::managers()->pluck('id')->all())],
+        ], ['responsible_user_id.in' => 'Le chef de projet doit être un compte « Chef de projet » actif.']);
+        // only the DG, the DSEPPP director and the deputy director assign the manager (DT-28); others keep the current one
+        if (! ProjectRules::canAssignManager(Access::for($request->user()))) {
+            unset($data['responsible_user_id']);
+        }
+
+        return $data;
     }
 
     private function createAgreement(Project $project, array $data): FinancingAgreement

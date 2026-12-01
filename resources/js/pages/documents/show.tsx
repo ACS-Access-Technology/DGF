@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/dgf/ask';
 import { Btn, Field, SelectInput, TextInput } from '@/components/dgf/form';
 import { PageHead, Section } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
@@ -43,10 +44,13 @@ export default function DocumentShow({ document: d, canUpdate, canRestore: canDe
     const [copied, setCopied] = useState(false);
     const [editing, setEditing] = useState(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('modifier'));
     const details = useForm({ title: d.title, category: d.category, keywords: d.keywords ?? '', confidentiality: d.confidentiality ?? '' });
-    const remove = () =>
-        window.confirm(
-            `Supprimer « ${d.title} » ? Le document et ses versions quittent la GED ; un administrateur ou l’archiviste peut le restaurer.`,
-        ) && router.delete(`/documents/${d.id}`);
+    const remove = async () =>
+        (await confirmDialog({
+            title: `Supprimer « ${d.title} » ?`,
+            message: 'Le document et ses versions quittent la GED ; un administrateur ou l’archiviste peut le restaurer.',
+            confirmLabel: 'Supprimer',
+            tone: 'danger',
+        })) && router.delete(`/documents/${d.id}`);
     const latest = d.versions.at(-1);
     const sealed = latest?.version_label === 'VF';
 
@@ -237,7 +241,7 @@ export default function DocumentShow({ document: d, canUpdate, canRestore: canDe
                                             aria-label="Fichier de la nouvelle version"
                                             type="file"
                                             onChange={(e) => version.setData('file', e.target.files?.[0] ?? null)}
-                                            className="file:bg-dgf-orange-soft text-xs file:mr-2 file:rounded-[15px] file:border-0 file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]"
+                                            className="file:bg-dgf-orange-soft text-xs file:mr-2 file:rounded-[5px] file:border-0 file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]"
                                         />
                                     </div>
                                     {version.errors.file && <p className="text-dgf-danger text-xs">{version.errors.file}</p>}

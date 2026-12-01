@@ -114,7 +114,7 @@ class ProjectImport
             'agreement' => [
                 'donor_id' => $ref('bailleur', $r['bailleur'], 'Bailleur'),
                 'reference' => $r['reference_convention'],
-                'currency_code' => Str::upper($r['devise'] ?: 'XOF'),
+                'currency_code' => Str::upper($r['devise'] ?: 'XOF'), // refused by agreementRules unless XOF
                 'amount_original' => self::amount($r['montant_convention']),
                 'signed_on' => self::date($r['date_signature']),
                 'effective_on' => self::date($r['date_mise_en_vigueur']),

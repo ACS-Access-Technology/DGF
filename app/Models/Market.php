@@ -35,6 +35,41 @@ class Market extends Model
         };
     }
 
+    /**
+     * Execution figures (02 § 4, alert A08): consumed share of the contractual delay, physical and financial progress,
+     * and the delay / works gap in points. Tone: rouge beyond the [P] threshold (A08), orange when the works lag the
+     * delay below it (proposal, question 31), vert otherwise; null when the delay or the progress is not entered.
+     */
+    public function execution(?float $threshold): array
+    {
+        $amount = (string) ($this->contract_xof ?: $this->estimated_xof ?: '0');
+        $consumed = $this->service_order_on && $this->contract_days ? round(min(100, $this->service_order_on->diffInDays(now()->startOfDay()) / $this->contract_days * 100), 1) : null;
+        $physical = $this->physical_rate !== null ? (float) $this->physical_rate : null;
+        $financial = $this->paid_xof !== null ? Money::percent((string) $this->paid_xof, $amount) : null;
+        $gap = $consumed !== null && $physical !== null ? round($consumed - $physical, 1) : null;
+
+        return [
+            'amount' => (float) $amount, 'consumed' => $consumed, 'physical' => $physical, 'financial' => $financial === null ? null : round((float) $financial, 1), 'gap' => $gap,
+            'endOn' => $consumed !== null ? $this->service_order_on->copy()->addDays($this->contract_days)->toDateString() : null,
+            'tone' => match (true) {
+                $gap === null => null,
+                $threshold !== null && $gap > $threshold => 'rouge',
+                $gap > 0 => 'orange',
+                default => 'vert',
+            },
+        ];
+    }
+
+    public function blockages(): HasMany
+    {
+        return $this->hasMany(MarketBlockage::class);
+    }
+
+    public function visits(): HasMany
+    {
+        return $this->hasMany(Mission::class);
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);

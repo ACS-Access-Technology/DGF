@@ -15,10 +15,17 @@ use Illuminate\Database\Seeder;
 class DemoScopeSeeder extends Seeder
 {
     /**
-     * Routes (execution), Health (execution), Education (extended), Water (deadline near), Agriculture (closing),
+     * Routes (execution), Health (execution), Water (deadline near), Agriculture (closing),
      * plus Hospitals (signed, not in force) and Solar plants (maturation), added on 26/11/2026 (DemoStartSeeder).
+     * Owner request of 28/11/2026: a few projects, one per life-cycle phase; Education (PRJ-03) is soft-deleted.
      */
-    public const KEEP = ['PRJ-01', 'PRJ-02', 'PRJ-03', 'PRJ-06', 'PRJ-10', 'PRJ-09', 'PRJ-12'];
+    public const KEEP = ['PRJ-01', 'PRJ-02', 'PRJ-06', 'PRJ-10', 'PRJ-09', 'PRJ-12'];
+
+    /** The donor and ministry hats of the profile picker: a named person, a function, one scope (owner request of 28/11/2026). */
+    private const HATS = [
+        'ptf@dgf.demo' => ['Claire Mensah', 'Chargée de portefeuille – Banque Atlantique de Développement'],
+        'ministere@dgf.demo' => ['Jean-Marc Yapo', 'Directeur de la planification – Ministère de l’Équipement'],
+    ];
 
     public function run(): void
     {
@@ -31,7 +38,7 @@ class DemoScopeSeeder extends Seeder
         $scopes = [
             'chef.projet@dgf.demo' => ['chef_projet', ['PRJ-01', 'PRJ-02', 'PRJ-06']],
             'sous.directeur@dgf.demo' => ['sous_directeur', self::KEEP],
-            'suivi@dgf.demo' => ['suivi_evaluation', ['PRJ-01', 'PRJ-03', 'PRJ-06', 'PRJ-10']],
+            'suivi@dgf.demo' => ['suivi_evaluation', ['PRJ-01', 'PRJ-06', 'PRJ-10']],
             'ugp@dgf.demo' => ['ugp', ['PRJ-01']],
             'depense@dgf.demo' => ['acteur_depense', ['PRJ-01']],
             'dgmp@dgf.demo' => ['dgmp', ['PRJ-01']],
@@ -41,12 +48,25 @@ class DemoScopeSeeder extends Seeder
             foreach ($user ? $codes : [] as $code) {
                 $user->assignments()->firstOrCreate(['role_code' => $role, 'scope_type' => 'project', 'scope_id' => $ids[$code]]);
             }
+            // only the listed projects: earlier runs may have attached others
+            $user?->assignments()->where('scope_type', 'project')->whereNotIn('scope_id', collect($codes)->map(fn ($c) => $ids[$c]))->delete();
         }
-        // The partner follows the donor of two kept projects (Routes and Water).
+        // The partner follows one donor, the one of two kept projects (Routes and Water).
         $donor = ReferentialItem::query()->where('type', 'bailleur')->where('code', 'BAD-FICT')->value('id');
         $ptf = User::query()->where('email', 'ptf@dgf.demo')->first();
         if ($ptf && $donor) {
             $ptf->assignments()->firstOrCreate(['role_code' => 'ptf', 'scope_type' => 'donor', 'scope_id' => $donor]);
+            $ptf->assignments()->where('scope_id', '!=', $donor)->delete();
+        }
+        // The technical ministry follows the projects it supervises (Ministry of Equipment: the rural roads of PRJ-01).
+        $ministry = Project::query()->where('code', 'PRJ-01')->value('ministry_id');
+        $minister = User::query()->where('email', 'ministere@dgf.demo')->first();
+        if ($minister && $ministry) {
+            $minister->assignments()->firstOrCreate(['role_code' => 'ministere', 'scope_type' => 'ministry', 'scope_id' => $ministry]);
+            $minister->assignments()->where('scope_type', '!=', 'ministry')->delete();
+        }
+        foreach (self::HATS as $email => [$name, $function]) {
+            User::query()->where('email', $email)->update(['name' => $name, 'function' => $function]);
         }
 
         Alerts::refresh();

@@ -6,9 +6,8 @@ import { type ReactNode } from 'react';
 /* ------------------------------------------------------------------ Page frame */
 
 /**
- * Page header shared by every module. Its quiet backdrop is drawn from the subject itself, public-project financing:
- * planned versus disbursed amounts by period, the cumulative disbursement curve and a disbursement-rate gauge.
- * Purely decorative: no figure, no name.
+ * Page header shared by every module, as in the static mock-up: orange band with the DGF green wave, the title on
+ * the left, the page actions inside the band on the right, a faint globe watermark.
  */
 export function PageHead({
     eyebrow,
@@ -24,160 +23,50 @@ export function PageHead({
     icon?: LucideIcon;
 }) {
     return (
-        <>
-            <div className="dgf-hero relative overflow-hidden rounded-3xl text-[#273142] shadow-[0_18px_36px_-26px_rgba(201,104,30,0.8)]">
-                <HeroBackdrop />
-                <div className="relative flex flex-col gap-3 px-6 pt-5 pb-10 md:flex-row md:items-end md:justify-between md:px-7">
-                    <div className="flex min-w-0 items-start gap-4">
-                        {Icon && (
-                            <span
-                                aria-hidden
-                                className="mt-1 hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-white/55 text-[#273142] shadow-sm ring-1 ring-white/60 sm:flex"
-                            >
-                                <Icon className="size-6" />
-                            </span>
+        <div className="dgf-hero relative overflow-hidden rounded-[6px] text-[#273142] shadow-[0_1px_2px_rgba(23,30,42,0.08),0_10px_24px_-14px_rgba(201,104,30,0.6)]">
+            <img
+                src="/brand/filigrane-globe.svg"
+                alt=""
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 right-[24%] hidden h-[150%] -translate-y-1/2 opacity-60 brightness-0 invert md:block"
+            />
+            <div className="relative flex flex-col gap-4 px-6 pt-5 pb-9 md:flex-row md:items-center md:justify-between md:px-7">
+                <div className="flex min-w-0 items-center gap-4">
+                    {Icon && (
+                        <span aria-hidden className="hidden size-11 shrink-0 items-center justify-center rounded-[5px] bg-white/30 text-white ring-1 ring-white/40 sm:flex">
+                            <Icon className="size-5" />
+                        </span>
+                    )}
+                    <div className="min-w-0">
+                        {eyebrow && (
+                            <p className="mb-1 inline-flex max-w-full items-center rounded-[3px] bg-[#27865B] px-2.5 py-0.5 text-[0.7rem] font-semibold break-words text-white">
+                                {eyebrow}
+                            </p>
                         )}
-                        <div className="min-w-0">
-                            {eyebrow && (
-                                <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#27865B] px-3 py-1 text-[0.68rem] font-semibold tracking-[0.08em] break-words text-white uppercase">
-                                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-white" />
-                                    {eyebrow}
-                                </p>
-                            )}
-                            <h1 className="mt-2 font-serif text-[1.75rem] leading-tight font-bold tracking-tight break-words md:text-[2rem]">
-                                {title}
-                            </h1>
-                            {meta && <div className="mt-1 text-sm font-medium break-words text-[#273142]">{meta}</div>}
-                        </div>
+                        {/* owner request of 01/12/2026: module titles in white on the orange band; the shadow lifts the contrast */}
+                        <h1 className="text-[1.5rem] leading-tight font-bold tracking-[-0.01em] break-words text-white [text-shadow:0_1px_2px_rgba(110,45,0,0.45)]">{title}</h1>
+                        {meta && <div className="mt-0.5 text-sm font-medium break-words text-white [text-shadow:0_1px_2px_rgba(110,45,0,0.45)]">{meta}</div>}
                     </div>
                 </div>
-                {/* green ground with a white thread */}
-                <svg
-                    viewBox="0 0 1200 40"
-                    preserveAspectRatio="none"
-                    className="absolute inset-x-0 bottom-0 h-6 w-full"
-                    aria-hidden
-                    focusable="false"
-                >
-                    <path d="M0 18 C 200 0, 420 36, 640 20 S 1000 2, 1200 16 V40 H0 Z" fill="#3E9A6E" />
-                    <path
-                        d="M0 12 C 200 -6, 420 30, 640 14 S 1000 -4, 1200 10"
-                        fill="none"
-                        stroke="#FFFFFF"
-                        strokeWidth="2.5"
-                        vectorEffect="non-scaling-stroke"
-                    />
-                </svg>
+                {actions && <div className="relative flex flex-wrap items-center gap-2 md:justify-end">{actions}</div>}
             </div>
-            {/* Actions sit under the band, right-aligned, never inside it (owner request of 26/11/2026); white controls get an outline on the white page. */}
-            {actions && (
-                <div className="-mt-1 flex flex-wrap items-center justify-end gap-2 [&>a]:ring-1 [&>a]:ring-[#E8E7E3] dark:[&>a]:ring-white/15 [&>label]:ring-1 [&>label]:ring-[#E8E7E3] dark:[&>label]:ring-white/15">
-                    {actions}
-                </div>
-            )}
-        </>
-    );
-}
-
-/** Abstract disbursement chart: planned (outline) and disbursed (filled) bars, cumulative curve, rate gauge. Illustrative shapes only. */
-function HeroBackdrop() {
-    const planned = [52, 70, 64, 88, 96, 110, 104, 126];
-    const disbursed = [40, 58, 60, 66, 84, 80, 98, 92];
-    const base = 172;
-    const x = (i: number) => 260 + i * 46;
-    let sum = 0;
-    const total = disbursed.reduce((a, v) => a + v, 0);
-    const curve = disbursed.map((v, i) => {
-        sum += v;
-        return [x(i) + 13, base - 18 - (sum / total) * 128] as const;
-    });
-    const path = curve.map(([cx, cy], i) => `${i ? 'L' : 'M'}${cx} ${cy}`).join(' ');
-    const r = 34;
-    const arc = 2 * Math.PI * r;
-    return (
-        <svg
-            aria-hidden
-            focusable="false"
-            className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[48%] max-w-[620px] md:block"
-            viewBox="0 0 780 210"
-            preserveAspectRatio="xMaxYMid meet"
-        >
-            <defs>
-                <linearGradient id="hero-fade" x1="236" x2="756" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stopColor="#fff" stopOpacity="0" />
-                    <stop offset="0.3" stopColor="#fff" stopOpacity="0.6" />
-                    <stop offset="1" stopColor="#fff" stopOpacity="1" />
-                </linearGradient>
-                <mask id="hero-mask">
-                    <rect x="236" width="520" height="210" fill="url(#hero-fade)" />
-                </mask>
-            </defs>
-            <g mask="url(#hero-mask)">
-                {[60, 100, 140].map((y) => (
-                    <line key={y} x1={240} x2={640} y1={y} y2={y} stroke="#FFFFFF" strokeOpacity="0.25" strokeDasharray="2 6" />
-                ))}
-                <line x1={240} x2={640} y1={base} y2={base} stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.5" />
-                {planned.map((v, i) => (
-                    <g key={i}>
-                        <rect
-                            x={x(i)}
-                            y={base - v}
-                            width={26}
-                            height={v}
-                            rx={4}
-                            fill="none"
-                            stroke="#FFFFFF"
-                            strokeOpacity="0.75"
-                            strokeWidth="1.5"
-                            strokeDasharray="3 3"
-                        />
-                        <rect x={x(i) + 4} y={base - disbursed[i]} width={18} height={disbursed[i]} rx={3} fill="#FFFFFF" fillOpacity="0.7" />
-                    </g>
-                ))}
-                <path d={path} fill="none" stroke="#27865B" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-                {curve.map(([cx, cy], i) => (
-                    <circle key={i} cx={cx} cy={cy} r={i === curve.length - 1 ? 5 : 3.2} fill="#FFFFFF" stroke="#27865B" strokeWidth="2" />
-                ))}
-                <g transform="translate(712 96)">
-                    <circle r={r} fill="none" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="10" />
-                    <circle
-                        r={r}
-                        fill="none"
-                        stroke="#FFFFFF"
-                        strokeWidth="10"
-                        strokeLinecap="round"
-                        strokeDasharray={`${arc * 0.68} ${arc}`}
-                        transform="rotate(-90)"
-                    />
-                    <text y={-2} textAnchor="middle" fill="#273142" fillOpacity="0.75" fontSize="15" fontWeight="800" fontFamily="inherit">
-                        F CFA
-                    </text>
-                    <text
-                        y={13}
-                        textAnchor="middle"
-                        fill="#273142"
-                        fillOpacity="0.6"
-                        fontSize="7.5"
-                        fontWeight="700"
-                        letterSpacing="0.8"
-                        fontFamily="inherit"
-                    >
-                        DÉCAISSÉ
-                    </text>
-                </g>
-            </g>
-        </svg>
+            {/* green ground with a white thread */}
+            <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-5 w-full" aria-hidden focusable="false">
+                <path d="M0 18 C 200 0, 420 36, 640 20 S 1000 2, 1200 16 V40 H0 Z" fill="#27865B" />
+                <path d="M0 12 C 200 -6, 420 30, 640 14 S 1000 -4, 1200 10" fill="none" stroke="#FFFFFF" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            </svg>
+        </div>
     );
 }
 
 export function Section({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
     return (
         <section className={cn('dgf-panel flex min-w-0 flex-col', className)}>
-            <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-[#F1EFEA] px-5 py-3.5">
+            <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#EFEEEA] px-6 py-4 dark:border-white/10">
                 <h2 className="dgf-eyebrow text-dgf-ink">{title}</h2>
                 {aside && <div className="text-dgf-muted text-xs">{aside}</div>}
             </header>
-            <div className="min-w-0 flex-1 p-5">{children}</div>
+            <div className="min-w-0 flex-1 px-6 py-5">{children}</div>
         </section>
     );
 }

@@ -57,7 +57,9 @@ class DashboardProfilesTest extends TestCase
 
         $this->assertNotEmpty($scope);
         $this->as('ptf@dgf.demo')->get('/dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('profile', 'externe')
+            ->where('profile', 'ptf')
+            // PRJ-01 carries an ANO on the bid evaluation awaiting the donor
+            ->where('focus.anoPending', fn ($n) => $n >= 1)
             ->where('portfolio', fn ($rows) => collect($rows)->pluck('id')->sort()->values()->all() === $scope));
     }
 

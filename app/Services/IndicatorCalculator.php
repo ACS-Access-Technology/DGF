@@ -8,6 +8,7 @@ use App\Models\IndicatorValue;
 use App\Models\Project;
 use App\Support\Money;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 class IndicatorCalculator
 {
@@ -143,5 +144,57 @@ class IndicatorCalculator
         }
 
         return $totals;
+    }
+
+    /** Portfolio-level values of the ten common indicators, from summed amounts (TDB-02). */
+    public static function consolidated(Collection $projects, Collection $rows, Carbon $start, Carbon $end): array
+    {
+        $disbursedPeriod = $committedPeriod = $planned = $disbursedBefore = '0';
+        $recos = $recosDone = $logical = $logicalDone = 0;
+        $delays = [];
+        foreach ($projects as $p) {
+            foreach ($p->agreements->where('is_counterpart', false) as $a) {
+                foreach ($a->disbursements as $d) {
+                    $x = (string) $d->amount_xof;
+                    if ($d->kind === 'disbursement' && $d->happened_on->between($start, $end)) {
+                        $disbursedPeriod = Money::add($disbursedPeriod, $x);
+                    }
+                    if ($d->kind === 'disbursement' && $d->happened_on->lt($start)) {
+                        $disbursedBefore = Money::add($disbursedBefore, $x);
+                    }
+                    if ($d->kind === 'commitment' && $d->happened_on->between($start, $end)) {
+                        $committedPeriod = Money::add($committedPeriod, $x);
+                    }
+                }
+                if ($a->signed_on && $a->effective_on) {
+                    $delays[] = $a->signed_on->diffInDays($a->effective_on);
+                }
+            }
+            foreach ($p->ptbas->where('year', $start->year) as $ptba) {
+                $planned = Money::add($planned, (string) $ptba->activities->sum('forecast_amount'));
+            }
+            $recos += $p->recommendations->count();
+            $recosDone += $p->recommendations->where('status', 'realisee')->count();
+            $logical += $p->logicalIndicators->count();
+            $logicalDone += $p->logicalIndicators->filter(fn ($l) => $l->target !== null && $l->actual !== null && (float) $l->actual >= (float) $l->target)->count();
+        }
+        $envelope = $rows->reduce(fn ($c, $r) => Money::add($c, $r['envelope']), '0');
+        $disbursed = $rows->reduce(fn ($c, $r) => Money::add($c, $r['disbursed']), '0');
+        // Monthly planned amount: annual PTBA spread evenly (the PTBA is annual; its monthly profile is not captured).
+        $plannedMonth = number_format((float) $planned * self::months($start, $end) / 12, 2, '.', '');
+
+        return [
+            'IND-01' => Money::percent($disbursedPeriod, $plannedMonth),
+            'IND-02' => Money::percent($committedPeriod, Money::sub($envelope, $disbursedBefore)),
+            'IND-03' => Money::percent($disbursed, $envelope),
+            'IND-04' => $disbursed,
+            'IND-05' => Money::sub($envelope, $disbursed),
+            'IND-06' => self::physical($projects->flatMap(fn ($p) => $p->ptbas->where('year', $start->year)->flatMap->activities)),
+            'IND-07' => $recos ? Money::percent((string) $recosDone, (string) $recos) : null,
+            'IND-08' => $logical ? Money::percent((string) $logicalDone, (string) $logical) : null,
+            'IND-09' => $delays ? (string) round(array_sum($delays) / count($delays)) : null,
+            'IND-10' => null,
+            'context' => ['envelope' => $envelope, 'disbursedPeriod' => $disbursedPeriod, 'committedPeriod' => $committedPeriod, 'plannedYear' => $planned, 'projects' => $projects->count()],
+        ];
     }
 }

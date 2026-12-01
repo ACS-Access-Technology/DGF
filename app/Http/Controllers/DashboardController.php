@@ -8,6 +8,7 @@ use App\Services\Attention;
 use App\Services\Portfolio;
 use App\Support\Access;
 use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -20,11 +21,15 @@ use Inertia\Response;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request): Response|RedirectResponse
     {
+        // the technical supervisor has no business module (DT-28): its home is the administration
+        $access = Access::for($request->user());
+        if (! $access->allows('projets', 'L') && $access->allows('administration', 'L')) {
+            return redirect('/administration');
+        }
         // shortcut: alerts are recomputed on page load as no scheduler worker runs yet; move to dgf:alerts once one does.
         Alerts::refresh();
-        $access = Access::for($request->user());
         $projects = $access->projects()->with(Portfolio::WITH)->get();
         $rows = Attention::rows($projects, now()->toDateString());
         $roles = $access->roleCodes();
@@ -35,6 +40,9 @@ class DashboardController extends Controller
             in_array('chef_projet', $roles, true) => 'chef_projet',
             in_array('suivi_evaluation', $roles, true) => 'suivi',
             in_array('superviseur', $roles, true) => 'superviseur',
+            in_array('ugp', $roles, true) => 'ugp',
+            in_array('ptf', $roles, true) => 'ptf',
+            in_array('ministere', $roles, true) => 'ministere',
             $access->isExternal() => 'externe',
             default => 'standard',
         };
@@ -59,8 +67,24 @@ class DashboardController extends Controller
             'deadlines' => $this->deadlines($projects),
             // same definition as the menu badge (HandleInertiaRequests::alertCounts): open = new or acknowledged
             'alertCount' => Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->count(),
+            'focus' => $this->focus($profile, $projects, $rows, $access),
             'portfolio' => $rows->sortBy('code')->map(fn ($r) => collect($r)->except(['items', 'zones', 'donors'])->all())->values(),
+            // owner request of 30/11/2026: the static mock-up's dashboard, for every profile
+            'overview' => \App\Services\Overview::build($projects, $rows, $access),
+            'canIndicators' => $access->allows('indicateurs', 'L'),
         ]);
+    }
+
+    /** The block proper to each of the four dashboards (PROJECT_BASELINE § 3). */
+    private function focus(string $profile, Collection $projects, Collection $rows, Access $access): array
+    {
+        return match ($profile) {
+            'ugp' => \App\Services\Dashboards::ugp($projects),
+            'ptf' => \App\Services\Dashboards::ptf($projects, $access),
+            'ministere' => \App\Services\Dashboards::ministry($projects),
+            'externe', 'standard' => [],
+            default => \App\Services\Dashboards::dseppp($projects, $rows),
+        };
     }
 
     private function sum(Collection $rows, string $key): string

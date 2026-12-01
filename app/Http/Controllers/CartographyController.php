@@ -24,12 +24,14 @@ class CartographyController extends Controller
             ->with(['sector:id,label', 'ministry:id,label', 'programme:id,name', 'agreements.donor:id,label', 'agreements.amendments', 'agreements.disbursements'])
             ->get();
         $zones = ReferentialItem::query()->where('type', 'zone')->get(['id', 'code', 'label', 'meta']);
+        // state of each project, as on the dashboard and the project list (Q39)
+        $states = \App\Services\Attention::rows($projects->load(\App\Services\Portfolio::WITH), $today)->mapWithKeys(fn ($r) => [$r['id'] => \App\Services\Overview::state($r)]);
 
         return Inertia::render('cartographie/index', [
             'zones' => $zones->filter(fn ($z) => isset($z->meta['lat'], $z->meta['lng']))->map(fn ($z) => [
                 'id' => $z->id, 'code' => $z->code, 'label' => $z->label, 'level' => $z->meta['niveau'] ?? 'région', 'lat' => $z->meta['lat'], 'lng' => $z->meta['lng'],
             ])->values(),
-            'projects' => $projects->map(function (Project $p) use ($today) {
+            'projects' => $projects->map(function (Project $p) use ($today, $states) {
                 $envelope = '0';
                 $disbursed = '0';
                 foreach ($p->agreements->where('is_counterpart', false) as $a) {
@@ -44,6 +46,7 @@ class CartographyController extends Controller
                     'donors' => $p->agreements->where('is_counterpart', false)->pluck('donor.label')->filter()->unique()->values(),
                     'zones' => $p->zone_ids ?? [], 'startYear' => $p->starts_on?->year,
                     'envelope' => (float) $envelope, 'disbursed' => (float) $disbursed,
+                    'state' => $states[$p->id] ?? 'delais',
                 ];
             }),
         ]);

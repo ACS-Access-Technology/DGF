@@ -221,7 +221,7 @@ function CreateMail({ options, register, onClose }: { options: Options; register
                     <button type="button" onClick={onClose} aria-label="Fermer" className="flex size-9 items-center justify-center bg-white/50 text-[#273142] hover:bg-white/80"><X className="size-4" /></button>
                 </div>
                 <div className="grid gap-4 p-5">
-                    <div role="radiogroup" aria-label="Registre" className="grid grid-cols-3 gap-1 rounded-[18px] bg-white p-1 ring-1 ring-[#E8E7E3]">
+                    <div role="radiogroup" aria-label="Registre" className="grid grid-cols-3 gap-1 rounded-[5px] bg-white p-1 ring-1 ring-[#E8E7E3]">
                         {(['entrant', 'sortant', 'interne'] as const).map((k) => (
                             <button key={k} type="button" role="radio" aria-checked={d.direction === k} onClick={() => form.setData('direction', k)} className={cn('py-2 text-sm font-semibold', d.direction === k ? 'bg-[#E98735] text-[#273142]' : 'text-dgf-muted hover:bg-[#FFF1E5]')}>
                                 {{ entrant: 'Arrivée', sortant: 'Départ', interne: 'Note interne' }[k]}

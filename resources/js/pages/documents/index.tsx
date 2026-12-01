@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/dgf/ask';
 import { Btn, Field, SelectInput, StatTile, TextInput } from '@/components/dgf/form';
 import { Empty, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
@@ -189,7 +190,7 @@ export default function Documents({ documents, filters, categories, projects, ca
                                     className="pl-9"
                                 />
                             </form>
-                            <div className="flex rounded-[15px] bg-[#F1EFEA] p-1" role="group" aria-label="Affichage">
+                            <div className="flex rounded-[5px] bg-[#F1EFEA] p-1" role="group" aria-label="Affichage">
                                 {(
                                     [
                                         ['grid', LayoutGrid, 'Vignettes'],
@@ -300,10 +301,13 @@ function DocActions({ d, canUpdate, canDelete, className }: { d: Doc; canUpdate:
                     type="button"
                     aria-label={`Supprimer ${d.title}`}
                     title="Supprimer"
-                    onClick={() =>
-                        window.confirm(
-                            `Supprimer « ${d.title} » ? Le document quitte la GED ; un administrateur ou l’archiviste peut le restaurer.`,
-                        ) && router.delete(`/documents/${d.id}`, { preserveScroll: true })
+                    onClick={async () =>
+                        (await confirmDialog({
+                            title: `Supprimer « ${d.title} » ?`,
+                            message: 'Le document quitte la GED ; un administrateur ou l’archiviste peut le restaurer.',
+                            confirmLabel: 'Supprimer',
+                            tone: 'danger',
+                        })) && router.delete(`/documents/${d.id}`, { preserveScroll: true })
                     }
                     className="text-dgf-muted hover:text-dgf-danger rounded-lg bg-white/90 p-1.5 shadow-sm dark:bg-white/10"
                 >

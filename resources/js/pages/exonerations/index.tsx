@@ -1,11 +1,14 @@
+import { confirmDialog } from '@/components/dgf/ask';
 import { CountUp } from '@/components/dgf/count-up';
-import { Btn, StatTile } from '@/components/dgf/form';
+import { ExemptionReviews, type Review } from '@/components/dgf/exemption-reviews';
+import { Btn, Field, FilterChip, SelectInput, StatTile, TextInput } from '@/components/dgf/form';
 import { ModulePage } from '@/components/dgf/module-page';
 import { Empty, Section, Tag } from '@/components/dgf/registre';
 import { date, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router, usePage } from '@inertiajs/react';
-import { CheckSquare, Clock, Landmark, ReceiptText, Send, Square, TriangleAlert, Wallet } from 'lucide-react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { CheckSquare, Clock, Landmark, Plus, ReceiptText, Send, Square, TriangleAlert, Wallet } from 'lucide-react';
+import { useState } from 'react';
 
 type Exemption = {
     id: number;
@@ -22,6 +25,14 @@ type Exemption = {
     max_days: number;
     late: boolean;
     project: { id: number; code: string; title: string };
+    reviews: Review[];
+    blockers: number;
+};
+type Options = {
+    projects: { id: number; code: string; title: string; markets: { id: number; reference: string; title: string }[] }[];
+    administrations: string[];
+    pieces: string[];
+    maxDays: number;
 };
 type Counterpart = {
     project: { id: number; code: string; title: string };
@@ -35,7 +46,8 @@ type Props = {
     delays: Record<string, number>;
     year: number;
     counterpart: Counterpart[];
-    can: { update: boolean; validate: boolean };
+    can: { create: boolean; update: boolean; validate: boolean };
+    options: Options;
 };
 
 const STATUS: Record<Exemption['status'], { label: string; tone: 'neutral' | 'warn' | 'done' | 'danger' }> = {
@@ -51,8 +63,20 @@ const NATURE: Record<string, string> = { douaniere: 'douanière', fiscale: 'fisc
 const exceeded = (e: Exemption) => (e.elapsed ?? 0) > e.max_days;
 const delayTone = (e: Exemption) => (!exceeded(e) ? 'bg-dgf-green' : e.decided_on ? 'bg-dgf-orange' : 'bg-dgf-danger');
 
-export default function Exemptions({ exemptions, delays, year, counterpart, can }: Props) {
+type Filter = 'tous' | Exemption['status'];
+
+export default function Exemptions({ exemptions, delays, year, counterpart, can, options }: Props) {
     const errors = usePage().props.errors as Record<string, string>;
+    const [creating, setCreating] = useState(false);
+    const [filter, setFilter] = useState<Filter>('tous');
+    const shown = exemptions.filter((e) => filter === 'tous' || e.status === filter);
+    const transmit = async (e: Exemption) =>
+        (await confirmDialog({
+            title: `Transmettre le dossier ${e.reference} ?`,
+            message: 'Le dossier part aux administrations ; les pièces ne pourront plus être modifiées.',
+            confirmLabel: 'Transmettre',
+        })) &&
+        router.post(`/exonerations/${e.id}/transmettre`, {}, { preserveScroll: true });
     const need = counterpart.reduce((a, c) => a + c.need, 0);
     const budgeted = counterpart.reduce((a, c) => a + c.budgeted, 0);
     const mobilized = counterpart.reduce((a, c) => a + c.mobilized, 0);
@@ -63,6 +87,13 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
             title="Exonérations et contrepartie de l’État"
             tab="Dossiers d’exonération"
             meta="Procédures d’exonération tracées pièce par pièce ; besoins de contrepartie rapprochés des dotations."
+            actions={
+                can.create && (
+                    <Btn icon={Plus} onClick={() => setCreating(true)}>
+                        Nouveau dossier
+                    </Btn>
+                )
+            }
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatTile
@@ -94,9 +125,23 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
             </div>
 
             <>
+                {creating && <NewExemption options={options} onClose={() => setCreating(false)} />}
                 {errors.checklist && <p className="bg-dgf-danger-soft text-dgf-danger rounded-xl p-3 text-sm font-medium">{errors.checklist}</p>}
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par statut">
+                    {(['tous', 'constitution', 'instruction', 'approuve', 'rejete'] as Filter[]).map((f) => (
+                        <FilterChip
+                            key={f}
+                            active={filter === f}
+                            onClick={() => setFilter(f)}
+                            count={f === 'tous' ? exemptions.length : exemptions.filter((e) => e.status === f).length}
+                        >
+                            {f === 'tous' ? 'Tous' : STATUS[f].label}
+                        </FilterChip>
+                    ))}
+                </div>
+                {shown.length === 0 && <Empty>Aucun dossier pour ce filtre.</Empty>}
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {exemptions.map((e) => {
+                    {shown.map((e) => {
                         const done = e.checklist.filter((c) => c.done).length;
                         return (
                             <article key={e.id} className="dgf-panel flex flex-col gap-3 p-5">
@@ -110,8 +155,14 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                         </p>
                                         <p className="dgf-num font-serif text-xl font-bold text-[#9C5118]">{money(e.amount)}</p>
                                     </div>
-                                    <Tag tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Tag>
+                                    <span className="flex flex-col items-end gap-1">
+                                        <Tag tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Tag>
+                                        {e.blockers > 0 && <Tag tone="danger">Blocage signalé par l’UGP</Tag>}
+                                    </span>
                                 </div>
+                                <Link href={`/projets/${e.project.id}#finances`} className="dgf-link -mt-2 text-xs">
+                                    {e.project.title}
+                                </Link>
                                 <div>
                                     <div className="mb-1.5 flex items-center justify-between text-xs">
                                         <span className="font-semibold text-[#4A5363]">Pièces requises</span>
@@ -166,6 +217,14 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                         </span>
                                     </div>
                                 )}
+                                {e.reviews.length > 0 && (
+                                    <ExemptionReviews
+                                        id={e.id}
+                                        reference={e.reference}
+                                        reviews={e.reviews}
+                                        canReview={can.validate && e.status === 'instruction'}
+                                    />
+                                )}
                                 <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#F1EFEA] pt-3">
                                     {e.status === 'constitution' && can.update && (
                                         <Btn
@@ -173,32 +232,15 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                                             className="flex-1"
                                             disabled={!e.complete}
                                             title={e.complete ? undefined : 'Pièces manquantes'}
-                                            onClick={() => router.post(`/exonerations/${e.id}/transmettre`, {}, { preserveScroll: true })}
+                                            onClick={() => transmit(e)}
                                         >
-                                            Transmettre
+                                            {e.complete
+                                                ? 'Transmettre aux administrations'
+                                                : `Transmettre (${e.checklist.length - done} pièce(s) manquante(s))`}
                                         </Btn>
                                     )}
-                                    {e.status === 'instruction' && can.validate && (
-                                        <>
-                                            <Btn
-                                                variant="green"
-                                                className="flex-1"
-                                                onClick={() =>
-                                                    router.post(`/exonerations/${e.id}/decision`, { status: 'approuve' }, { preserveScroll: true })
-                                                }
-                                            >
-                                                Arrêté obtenu
-                                            </Btn>
-                                            <Btn
-                                                variant="danger"
-                                                className="flex-1"
-                                                onClick={() =>
-                                                    router.post(`/exonerations/${e.id}/decision`, { status: 'rejete' }, { preserveScroll: true })
-                                                }
-                                            >
-                                                Rejet
-                                            </Btn>
-                                        </>
+                                    {e.status === 'constitution' && !can.update && (
+                                        <span className="text-dgf-muted text-xs">En constitution par l’unité de gestion du projet.</span>
                                     )}
                                     {e.late && (
                                         <span className="text-dgf-danger inline-flex items-center gap-1 text-xs font-semibold">
@@ -228,5 +270,98 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can 
                 </Section>
             </>
         </ModulePage>
+    );
+}
+
+/** A new exemption file: project, purchase, nature, lead administration and amount; the pieces to collect come from the settings. */
+function NewExemption({ options, onClose }: { options: Options; onClose: () => void }) {
+    const form = useForm({
+        project_id: String(options.projects[0]?.id ?? ''),
+        market_id: '',
+        nature: 'douaniere',
+        administration: 'DGD',
+        amount_xof: '',
+        max_days: String(options.maxDays),
+    });
+    const markets = options.projects.find((p) => String(p.id) === form.data.project_id)?.markets ?? [];
+
+    return (
+        <form
+            className="dgf-panel grid gap-3 p-5 md:grid-cols-3"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post('/exonerations', { preserveScroll: true, onSuccess: onClose });
+            }}
+        >
+            <p className="text-dgf-ink font-semibold md:col-span-3">Nouveau dossier d’exonération</p>
+            <Field label="Projet" error={form.errors.project_id}>
+                {(id) => (
+                    <SelectInput
+                        id={id}
+                        value={form.data.project_id}
+                        onChange={(e) => form.setData({ ...form.data, project_id: e.target.value, market_id: '' })}
+                    >
+                        {options.projects.map((p) => (
+                            <option key={p.id} value={p.id}>
+                                {p.code} · {p.title}
+                            </option>
+                        ))}
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Marché concerné (facultatif)" error={form.errors.market_id}>
+                {(id) => (
+                    <SelectInput id={id} value={form.data.market_id} onChange={(e) => form.setData('market_id', e.target.value)}>
+                        <option value="">Aucun marché</option>
+                        {markets.map((m) => (
+                            <option key={m.id} value={m.id}>
+                                {m.reference} · {m.title}
+                            </option>
+                        ))}
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Nature" error={form.errors.nature}>
+                {(id) => (
+                    <SelectInput id={id} value={form.data.nature} onChange={(e) => form.setData('nature', e.target.value)}>
+                        <option value="douaniere">Douanière</option>
+                        <option value="fiscale">Fiscale</option>
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Administration chef de file" error={form.errors.administration}>
+                {(id) => (
+                    <SelectInput id={id} value={form.data.administration} onChange={(e) => form.setData('administration', e.target.value)}>
+                        {options.administrations.map((a) => (
+                            <option key={a}>{a}</option>
+                        ))}
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Montant des biens (FCFA)" error={form.errors.amount_xof}>
+                {(id) => (
+                    <TextInput
+                        id={id}
+                        inputMode="numeric"
+                        value={form.data.amount_xof}
+                        onChange={(e) => form.setData('amount_xof', e.target.value)}
+                    />
+                )}
+            </Field>
+            <Field label="Délai maximal (jours)" error={form.errors.max_days}>
+                {(id) => (
+                    <TextInput id={id} type="number" min={1} value={form.data.max_days} onChange={(e) => form.setData('max_days', e.target.value)} />
+                )}
+            </Field>
+            <p className="text-dgf-muted text-xs md:col-span-3">Pièces à réunir avant transmission : {options.pieces.join(' · ')}.</p>
+            <div className="flex justify-end gap-2 md:col-span-3">
+                <Btn variant="secondary" type="button" onClick={onClose}>
+                    Annuler
+                </Btn>
+                <Btn type="submit" busy={form.processing}>
+                    Créer le dossier
+                </Btn>
+            </div>
+        </form>
     );
 }

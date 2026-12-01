@@ -19,7 +19,17 @@ class DemoStartSeeder extends Seeder
 {
     /** email => [name, function, role, project codes]: the single external profile kept (owner request of 26/11/2026, DT-27). */
     public const PEOPLE = [
-        'ugp@dgf.demo' => ['UGP Pistes rurales', 'Équipe de projet – PRJ-01', 'ugp', ['PRJ-01']],
+        'ugp@dgf.demo' => ['Ibrahim Touré', 'Coordonnateur d’UGP – PRJ-01', 'ugp', ['PRJ-01']],
+    ];
+
+    /** email => name: the persons of the static mock-up's six profiles (owner request of 01/12/2026); suivi renamed to avoid a duplicate. */
+    public const NAMES = [
+        'chef.projet@dgf.demo' => 'Awa Koné',
+        'depense@dgf.demo' => 'Mamadou Sylla',
+        'directeur@dgf.demo' => 'Mariam Diabaté',
+        'dg@dgf.demo' => 'Henri Kacou',
+        'admin@dgf.demo' => 'Clarisse Yobouet',
+        'suivi@dgf.demo' => 'Koffi Assi',
     ];
 
     /** Former UGP accounts (per person, then per unit): deactivated and detached, kept for the audit trail. */
@@ -27,7 +37,7 @@ class DemoStartSeeder extends Seeder
 
     /** Named owners of recommendations and PTBA activities, per project, in turn: « function – unit (name) ». */
     public const OWNERS = [
-        'PRJ-01' => ['Coordonnateur – UGP Pistes rurales (Koffi N’Guessan)', 'Responsable passation des marchés – UGP Pistes rurales (Aminata Diabaté)'],
+        'PRJ-01' => ['Coordonnateur – UGP Pistes rurales (Ibrahim Touré)', 'Responsable passation des marchés – UGP Pistes rurales (Aminata Diabaté)'],
         'PRJ-02' => ['Responsable passation des marchés – UGP Santé de proximité (Awa Traoré)', 'Coordonnateur – UGP Santé de proximité (Hervé Kouamé)'],
         'PRJ-09' => ['Coordonnateur – UGP Santé de proximité (Hervé Kouamé)', 'Responsable passation des marchés – UGP Santé de proximité (Awa Traoré)'],
         'PRJ-03' => ['Responsable suivi-évaluation – UGP Écoles (Moussa Bakayoko)', 'Coordonnateur – UGP Écoles (Bintou Camara)'],
@@ -65,35 +75,53 @@ class DemoStartSeeder extends Seeder
                 $user->assignments()->firstOrCreate(['role_code' => $role, 'scope_type' => 'project', 'scope_id' => $projects[$code]->id]);
             }
         }
+        foreach (self::NAMES as $email => $name) {
+            User::query()->where('email', $email)->where('is_demo', true)->update(['name' => $name]);
+        }
         User::query()->whereIn('email', self::RETIRED)->where('is_demo', true)->get()->each(function (User $user) {
-            $user->update(['status' => 'inactive']);
+            $user->update(['status' => 'disabled']);
             $user->assignments()->delete();
         });
     }
 
+    /**
+     * PRJ-12, solar plants, in maturation (DT-29): 4 points out of 7, the APS study over 3 years old (A14), the DAO not done and
+     * the EIES sent to the ANDE more than 90 days ago without validation (A19). It belongs to an energy programme.
+     */
     private function maturation(Project $project): void
     {
+        $programme = \App\Models\Programme::query()->firstOrCreate(['code' => 'PROG-ENER'], ['name' => 'Programme d’accès à l’énergie']);
+        $point = fn (string $status, string $owner, ?string $date) => ['status' => $status, 'responsible' => $owner, 'date' => $date, 'document_id' => null];
+        $ugp = 'UGP Électrification';
         $project->update([
             'status' => 'en_maturation',
+            'programme_id' => $programme->id,
+            'total_cost_xof' => $project->total_cost_xof ?: '85000000000',
             'maturity' => [
-                'aps' => ['done' => true, 'date' => '2022-03-15', 'note' => null],
-                'apd' => ['done' => true, 'date' => '2025-06-10', 'note' => null],
-                'dao' => ['done' => false, 'date' => null, 'note' => 'Manquant : DAO à élaborer'],
-                'eies' => ['done' => false, 'date' => null, 'note' => 'En attente de validation à l’ANDE'],
-                'par' => ['done' => false, 'date' => null, 'note' => 'Chiffrage en cours'],
-                'emprises' => ['done' => false, 'date' => null, 'note' => '2 sites sur 3 identifiés'],
-                'fonds' => ['done' => false, 'date' => null, 'note' => null],
+                'points' => [
+                    'note_conceptuelle' => $point('valide', 'Direction de la planification – Ministère de l’Énergie (Adama Koné)', '2024-05-20'),
+                    'etudes' => $point('en_cours', "Coordonnateur – {$ugp} (Issa Koné)", '2025-06-10'),
+                    'etudes_recentes' => $point('a_faire', "Coordonnateur – {$ugp} (Issa Koné)", null),
+                    'eies' => $point('en_cours', "Responsable environnement et social – {$ugp} (Mariam Sylla)", '2026-07-20'),
+                    'terrains' => $point('valide', "Responsable environnement et social – {$ugp} (Mariam Sylla)", '2026-02-14'),
+                    'populations' => $point('valide', "Responsable suivi-évaluation – {$ugp} (Awa Kouassi)", '2025-11-08'),
+                    'plan' => $point('valide', 'Direction de la programmation – Ministère du Plan et du Développement', '2026-03-30'),
+                ],
+                'studies' => ['aps' => '2022-03-15', 'apd' => '2025-06-10', 'dao' => null],
+                'eies' => ['sent_on' => '2026-07-20', 'validated_on' => null],
             ],
         ]);
     }
 
     private function signedNotInForce(Project $project): void
     {
-        // a signed project went through maturation: its check-list is complete, with recent studies
-        $done = fn (string $date) => ['done' => true, 'date' => $date, 'note' => null];
+        // a signed project went through maturation: its seven points are validated, with recent studies
+        $owner = 'Coordonnateur – UGP Santé de proximité (Hervé Kouamé)';
+        $dates = ['note_conceptuelle' => '2023-09-18', 'etudes' => '2025-04-22', 'etudes_recentes' => '2025-04-22', 'eies' => '2025-01-30', 'terrains' => '2024-12-10', 'populations' => '2024-06-05', 'plan' => '2025-03-14'];
         $project->update(['status' => 'signe', 'maturity' => [
-            'aps' => $done('2024-02-12'), 'apd' => $done('2024-11-05'), 'dao' => $done('2025-04-22'), 'eies' => $done('2025-01-30'),
-            'par' => $done('2025-03-14'), 'emprises' => $done('2024-12-10'), 'fonds' => $done('2023-09-18'),
+            'points' => collect($dates)->map(fn ($d) => ['status' => 'valide', 'responsible' => $owner, 'date' => $d, 'document_id' => null])->all(),
+            'studies' => ['aps' => '2024-02-12', 'apd' => '2024-11-05', 'dao' => '2025-04-22'],
+            'eies' => ['sent_on' => '2024-11-20', 'validated_on' => '2025-01-30'],
         ]]);
         $agreement = $project->agreements()->where('is_counterpart', false)->orderBy('id')->firstOrFail();
 

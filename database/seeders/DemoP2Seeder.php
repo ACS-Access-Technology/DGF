@@ -24,7 +24,7 @@ class DemoP2Seeder extends Seeder
         if (Market::query()->exists()) {
             return;
         }
-        $projects = Project::query()->where('code', 'like', 'PRJ-%')->whereNotIn('status', ['en_maturation'])->orderBy('code')->get()->keyBy('code');
+        $projects = Project::query()->where('code', 'like', 'PRJ-%')->whereNotIn('status', \App\Services\ProjectRules::PRE_SIGNATURE)->orderBy('code')->get()->keyBy('code');
         if ($projects->isEmpty()) {
             return;
         }

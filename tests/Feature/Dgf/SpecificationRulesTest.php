@@ -152,8 +152,9 @@ class SpecificationRulesTest extends TestCase
 
     public function test_exemptions_and_counterpart_form_their_own_module(): void
     {
-        $menu = collect(config('dgf.menu'))->firstWhere('group', 'Projets')['items'];
-        $this->assertSame('Exonérations et contrepartie de l’État', collect($menu)->firstWhere('key', 'exonerations')['label']);
+        // no menu entry since 28/11/2026: the module is reached from the project record and keeps its two tabs
+        $this->assertNotContains('exonerations', collect(config('dgf.menu'))->flatMap(fn ($g) => collect($g['items'])->pluck('key'))->all());
+        $this->as('directeur@dgf.demo')->get('/exonerations')->assertOk();
         $this->assertSame(['/exonerations', '/exonerations/contrepartie'], array_column(config('dgf.module_tabs.exonerations'), 'url'));
         // the former address of the counterpart screen still leads to it
         $this->as('directeur@dgf.demo')->get('/projets/financement/contrepartie')->assertRedirect('/exonerations/contrepartie');

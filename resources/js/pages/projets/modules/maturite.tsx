@@ -3,58 +3,67 @@ import { Empty, StatusPill } from '@/components/dgf/registre';
 import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
-import { Check } from 'lucide-react';
 
+type Point = { key: string; label: string; status: string; responsible: string | null; date: string | null; document_id: number | null };
 type Row = {
     id: number;
     code: string;
     title: string;
     status: string;
     ministry: string | null;
-    maturity: Record<string, { done: boolean; date: string | null; note: string | null }>;
-    done: number;
+    points: Point[];
+    validated: number;
+    studies: { aps: string | null; apd: string | null; dao: string | null };
+    eies: { sent_on: string | null; validated_on: string | null };
     oldest: string | null;
     outdated: boolean;
 };
 
-/** Préparer: maturity checklist of the projects not yet in force (01 § 4.1, § 5.6). */
-/** A study dated more than `years` ago must be updated (same rule as alert A14). */
-const outdated = (date: string, years: number) => {
-    const limit = new Date(date);
-    limit.setFullYear(limit.getFullYear() + years);
-    return limit < new Date();
+const TONE: Record<string, string> = {
+    valide: 'bg-dgf-green-soft border-[#CFE6D9] text-dgf-green-ink dark:bg-[#27865B]/15',
+    en_cours: 'bg-dgf-orange-soft border-[#F2D3B4] text-dgf-orange-ink dark:bg-[#E98735]/15',
+    a_faire: 'border-dgf-line text-dgf-muted',
 };
 
+/** Préparer: the seven points to validate before signature, per project not yet in force (DT-29). Entered on the project sheet. */
 export default function Maturite({
-    items,
+    statuses,
     maxAge,
     rows,
-    canUpdate,
+    editable,
 }: {
-    items: Record<string, string>;
+    statuses: Record<string, string>;
     maxAge: number | null;
     rows: Row[];
-    canUpdate: boolean;
+    editable: string[];
 }) {
-    const total = Object.keys(items).length;
-    const today = new Date().toISOString().slice(0, 10);
-    const save = (row: Row, key: string, done: boolean, when: string | null) =>
-        router.post(`/projets/${row.id}/maturite`, { key, done, date: when }, { preserveScroll: true });
-
+    // the date follows the status: today when a point is validated, the previous date otherwise
+    const update = (row: Row, p: Point, status: string) =>
+        router.post(
+            `/projets/${row.id}/maturite`,
+            {
+                key: p.key,
+                status,
+                responsible: p.responsible,
+                date: status === 'valide' ? new Date().toISOString().slice(0, 10) : p.date,
+                document_id: p.document_id,
+            },
+            { preserveScroll: true },
+        );
     return (
         <ModulePage
             module="preparation"
             title="Préparation et démarrage"
             tab="Maturité des projets"
-            meta="Études, EIES, réinstallation et emprises des projets en maturation ou signés"
+            meta="Les 7 points à valider avant la signature, pour les projets en maturation ou signés"
         >
             <div className="grid gap-4 sm:grid-cols-3">
                 <Counter label="Projets suivis" value={rows.length} />
                 <Counter
                     label="Prêts pour la signature"
-                    value={rows.filter((r) => r.done === total).length}
+                    value={rows.filter((r) => r.validated === 7).length}
                     tone="green"
-                    note={`${total} éléments validés`}
+                    note="7 points validés sur 7"
                 />
                 <Counter
                     label="Études à actualiser"
@@ -76,72 +85,53 @@ export default function Maturite({
                                 </Link>
                                 <span className="flex items-center gap-2">
                                     <StatusPill status={row.status} />
-                                    <span className="dgf-num text-sm font-bold">
-                                        {row.done} / {total}
-                                    </span>
+                                    <span className="dgf-num text-sm font-bold">{row.validated} / 7</span>
                                 </span>
                             </div>
+                            <p className="text-dgf-muted mt-1 text-xs">
+                                Études : APS {date(row.studies.aps)} · APD {date(row.studies.apd)} · DAO {date(row.studies.dao)} · EIES{' '}
+                                {row.eies.validated_on
+                                    ? `validée le ${date(row.eies.validated_on)}`
+                                    : row.eies.sent_on
+                                      ? `envoyée le ${date(row.eies.sent_on)}, non validée`
+                                      : 'non envoyée'}
+                            </p>
                             {row.outdated && (
-                                <p className="text-dgf-danger mt-2 text-xs font-semibold">
+                                <p className="text-dgf-danger mt-1 text-xs font-semibold">
                                     Étude la plus ancienne du {date(row.oldest)} : à actualiser avant la signature.
                                 </p>
                             )}
                             <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                                {Object.entries(items).map(([key, label]) => {
-                                    const item = row.maturity[key];
-                                    return (
-                                        <li key={key}>
-                                            <div
-                                                className={cn(
-                                                    'flex w-full items-start gap-2 rounded-xl border p-2.5 text-sm',
-                                                    item.done ? 'bg-dgf-green-soft border-[#CFE6D9] dark:bg-[#27865B]/15' : 'border-dgf-line',
-                                                )}
+                                {row.points.map((p) => (
+                                    <li key={p.key} className={cn('rounded-xl border p-2.5 text-sm', TONE[p.status])}>
+                                        <span className="text-dgf-ink block font-medium">{p.label}</span>
+                                        <span className="block text-xs font-semibold">
+                                            {statuses[p.status]}
+                                            {p.date && ` · ${date(p.date)}`}
+                                        </span>
+                                        <span className="text-dgf-muted block truncate text-xs" title={p.responsible ?? undefined}>
+                                            {p.responsible ?? 'Responsable non renseigné'}
+                                        </span>
+                                        {editable.includes(p.key) && (
+                                            <select
+                                                aria-label={`Statut : ${p.label}`}
+                                                value={p.status}
+                                                onChange={(e) => update(row, p, e.target.value)}
+                                                className="border-dgf-line mt-1.5 w-full rounded-lg border bg-white px-2 py-1 text-xs dark:bg-white/5"
                                             >
-                                                <button
-                                                    type="button"
-                                                    disabled={!canUpdate}
-                                                    aria-pressed={item.done}
-                                                    aria-label={`${label} : ${item.done ? 'validé' : 'non validé'}`}
-                                                    onClick={() => save(row, key, !item.done, item.done ? item.date : today)}
-                                                    className={cn(
-                                                        'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border',
-                                                        item.done ? 'border-dgf-green bg-dgf-green text-white' : 'border-dgf-stone',
-                                                    )}
-                                                >
-                                                    {item.done && <Check className="size-3" />}
-                                                </button>
-                                                <span className="min-w-0">
-                                                    {label}
-                                                    {item.done ? (
-                                                        <input
-                                                            type="date"
-                                                            aria-label={`Date de validation : ${label}`}
-                                                            disabled={!canUpdate}
-                                                            defaultValue={item.date ?? ''}
-                                                            max={today}
-                                                            onBlur={(e) =>
-                                                                e.target.value && e.target.value !== item.date && save(row, key, true, e.target.value)
-                                                            }
-                                                            className="border-dgf-line mt-1 block rounded-md border bg-white px-1.5 py-0.5 text-xs dark:bg-transparent"
-                                                        />
-                                                    ) : item.note ? (
-                                                        <span className="block text-xs font-semibold text-[#9C5118] dark:text-[#FFB36B]">
-                                                            {item.note}
-                                                        </span>
-                                                    ) : (
-                                                        <span className="text-dgf-muted block text-xs">Non renseigné</span>
-                                                    )}
-                                                    {item.done && maxAge && item.date && outdated(item.date, maxAge) && (
-                                                        <span className="text-dgf-danger block text-xs font-semibold">
-                                                            Plus de {maxAge} ans : à actualiser
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </li>
-                                    );
-                                })}
+                                                {Object.entries(statuses).map(([k, l]) => (
+                                                    <option key={k} value={k}>
+                                                        {l}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        )}
+                                    </li>
+                                ))}
                             </ul>
+                            <Link href={`/projets/${row.id}#maturite`} className="dgf-link mt-3 inline-block text-xs font-semibold">
+                                {editable.length ? 'Responsables, dates d’études et pièces : ouvrir la fiche projet' : 'Ouvrir la fiche projet'}
+                            </Link>
                         </section>
                     ))}
                 </div>

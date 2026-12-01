@@ -87,7 +87,7 @@ export function EntryCanvas({ title, children }: { title: string; children: Reac
         : 'bg-[linear-gradient(100deg,rgba(150,66,0,0.95)_0%,rgba(196,92,0,0.9)_27%,rgba(236,118,0,0.62)_44%,rgba(244,127,0,0.2)_60%,rgba(244,127,0,0)_76%)]';
 
     return (
-        <div className="relative isolate flex min-h-svh flex-col overflow-hidden text-dgf-ink" style={{ background: dark ? FIELD_NIGHT : FIELD }}>
+        <div className="dgf-entry relative isolate flex min-h-svh flex-col overflow-hidden text-dgf-ink" style={{ background: dark ? FIELD_NIGHT : FIELD }}>
             <Head title={title} />
 
             <div className="absolute inset-0 -z-10">

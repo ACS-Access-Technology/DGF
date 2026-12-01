@@ -326,3 +326,13 @@ Profil responsable : Tous (tickets) ; traitement : techniciens. Dépendances : A
 | § 6.5 — interfaces envisagées | Affiché — Administration › Interfaces, statut CDC et « non connecté » | — |
 | § 6.3 — socle technique | Écart signalé (AD-27) | — |
 | Annexe C — 10 points en suspens | Reportés avec l'hypothèse du POC | `docs/analyse/07-questions-a-arbitrer.md` |
+| Note du 30/11/2026 — cycle de vie en sept étapes | Livré (testé) — statuts, frise, passage dans l'ordre | `StartupAndActorsTest::test_the_project_sheet_shows_the_seven_steps_of_the_life_cycle_with_the_current_one` |
+| Demande du 30/11/2026 — suivi de toutes les étapes, préavis et relances des acteurs (A22) | Livré (testé) — onglet « Suivi des étapes » (portefeuille et fiche), alerte A22, relance notifiée et tracée | `StepFollowUpTest` (4 tests) |
+| Maquette statique — délais et seuils [P], délai par étape du circuit de la dépense (§ 4) | Livré (testé) — Administration › « Délais et seuils », « Circuits de la dépense » | `MockupIntegrationTest::test_the_administrator_sets_a_parameter_and_a_circuit_delay` |
+| Maquette statique — escalade d'une alerte et suite donnée (Q35) | Livré (testé), hypothèse | `MockupIntegrationTest::test_an_officer_escalates_an_alert_and_the_hierarchy_gives_a_follow_up` |
+| Maquette statique — prorogation : avis motivé puis décision (Q36) | Livré (testé), hypothèse | `MockupIntegrationTest::test_a_prorogation_needs_a_reasoned_opinion_before_the_decision` |
+| Maquette statique — déclarations mensuelles reçues / non reçues (Q37) | Livré (testé) — Reporting | `MockupIntegrationTest::test_the_dseppp_sees_which_ugp_reported_last_month` |
+| Demande du 30/11/2026 — tableau de bord de la maquette pour tous les profils (décisions, état des projets, situation d'ensemble, calendrier, bailleurs) | Livré — `App\Services\Overview` | `MockupIntegrationTest::test_every_profile_gets_the_mockup_dashboard` |
+| Demande du 30/11/2026 — FCFA seule devise, données réalistes (`DemoRealismSeeder`) | Livré | `MockupIntegrationTest::test_the_platform_keeps_one_currency_the_fcfa` |
+| Demande du 30/11/2026 — statuts calculés (cycle de vie, circuit, clôture), Q38 | Livré | `StartupAndActorsTest`, `MockupIntegrationTest` (circuit, clôture) |
+| Demande du 30/11/2026 — carte, rapports, liste des projets et onglet Bailleurs de la maquette | Livré | `MockupIntegrationTest::test_the_project_list_shows_the_state_and_the_partners_list_the_donors` |

@@ -1,3 +1,4 @@
+import { promptDialog } from '@/components/dgf/ask';
 import { Btn } from '@/components/dgf/form';
 import { Counter, ModulePage } from '@/components/dgf/module-page';
 import { Empty, Section } from '@/components/dgf/registre';
@@ -32,18 +33,41 @@ type Request = {
     createdAt: string;
     documentId: number | null;
     canDecide: boolean;
+    // hypothesis Q36: reasoned opinion of the DSEPPP before a prorogation is decided
+    opinion: 'favorable' | 'defavorable' | null;
+    opinionNote: string | null;
+    opinionBy: string | null;
+    opinionAt: string | null;
+    canOpinion: boolean;
 };
 
 const TONE = { vert: 'bg-dgf-green-soft text-dgf-green-ink', orange: 'bg-dgf-orange-soft text-dgf-orange-ink', rouge: 'bg-dgf-danger-soft text-dgf-danger' };
 const KIND = { suspension: 'Suspension', prorogation: 'Prorogation', annulation: 'Annulation' };
 
 /** Exécuter: disbursement deadlines (green > 12 months, orange 6 to 12, red < 6) and status requests to validate (01 § 4.3, A09 to A11). */
-export default function Echeances({ rows, requests, canValidate }: { rows: Row[]; requests: Request[]; canValidate: boolean }) {
+export default function Echeances({ rows, requests }: { rows: Row[]; requests: Request[] }) {
     const pending = requests.filter((r) => r.decision === null);
-    const decide = (r: Request, approve: boolean) => {
-        const note = window.prompt(approve ? 'Observation (facultative)' : 'Motif du rejet (obligatoire)') ?? '';
-        if (!approve && !note.trim()) return;
+    const decide = async (r: Request, approve: boolean) => {
+        const what = `la ${KIND[r.kind].toLowerCase()} de ${r.project.code}`;
+        const note = await promptDialog(
+            approve
+                ? { title: `Valider ${what} ?`, label: 'Observation', confirmLabel: 'Valider', tone: 'green' }
+                : { title: `Rejeter ${what} ?`, label: 'Motif du rejet', required: true, confirmLabel: 'Rejeter', tone: 'danger' },
+        );
+        if (note === null) return;
         router.post(`/demandes-statut/${r.id}`, { decision: approve ? 'validee' : 'rejetee', note }, { preserveScroll: true });
+    };
+    const giveOpinion = async (r: Request, favorable: boolean) => {
+        const note = await promptDialog({
+            title: `Avis ${favorable ? 'favorable' : 'défavorable'} sur la prorogation de ${r.project.code} ?`,
+            message: 'L’avis et son motif sont transmis à la personne qui décide et restent dans l’historique du projet.',
+            label: 'Motif de l’avis',
+            required: true,
+            confirmLabel: 'Transmettre l’avis',
+            tone: favorable ? 'green' : 'danger',
+        });
+        if (note === null) return;
+        router.post(`/demandes-statut/${r.id}/avis`, { opinion: favorable ? 'favorable' : 'defavorable', note }, { preserveScroll: true });
     };
 
     return (
@@ -83,7 +107,7 @@ export default function Echeances({ rows, requests, canValidate }: { rows: Row[]
                     </ul>
                 )}
             </Section>
-            <Section title="Suspensions, prorogations et annulations" aside="déclarées depuis la fiche projet, appliquées après validation">
+            <Section title="Suspensions, prorogations et annulations" aside="déclarées depuis la fiche projet, appliquées après validation ; une prorogation reçoit d’abord l’avis motivé de la DSEPPP">
                 {requests.length === 0 ? (
                     <Empty>Aucune demande enregistrée.</Empty>
                 ) : (
@@ -109,19 +133,36 @@ export default function Echeances({ rows, requests, canValidate }: { rows: Row[]
                                         )}
                                         {r.decision && ` · ${r.decision === 'validee' ? 'validée' : 'rejetée'} par ${r.decider} le ${date(r.decidedAt)}${r.decisionNote ? ` : ${r.decisionNote}` : ''}`}
                                     </span>
+                                    {r.opinion && (
+                                        <span className={cn('mt-1 block text-xs font-semibold', r.opinion === 'favorable' ? 'text-dgf-green-ink' : 'text-dgf-danger')}>
+                                            Avis {r.opinion === 'favorable' ? 'favorable' : 'défavorable'} de {r.opinionBy ?? 'la DSEPPP'} le {date(r.opinionAt)}
+                                            {r.opinionNote && <span className="font-normal text-dgf-muted"> : {r.opinionNote}</span>}
+                                        </span>
+                                    )}
                                 </span>
                                 {r.decision === null &&
-                                    (canValidate && r.canDecide ? (
+                                    (r.canOpinion ? (
+                                        <span className="flex gap-2">
+                                            <Btn variant="secondary" className="h-8 px-3 text-xs" onClick={() => giveOpinion(r, false)}>
+                                                Avis défavorable
+                                            </Btn>
+                                            <Btn variant="green" className="h-8 px-3 text-xs" onClick={() => giveOpinion(r, true)}>
+                                                Avis favorable
+                                            </Btn>
+                                        </span>
+                                    ) : r.canDecide ? (
                                         <span className="flex gap-2">
                                             <Btn variant="secondary" className="h-8 px-3 text-xs" onClick={() => decide(r, false)}>
                                                 Rejeter
                                             </Btn>
-                                            <Btn variant="green" className="h-8 px-3 text-xs" onClick={() => window.confirm(`Valider la ${KIND[r.kind].toLowerCase()} de ${r.project.code} ?`) && decide(r, true)}>
+                                            <Btn variant="green" className="h-8 px-3 text-xs" onClick={() => decide(r, true)}>
                                                 Valider
                                             </Btn>
                                         </span>
                                     ) : (
-                                        <span className="text-xs font-semibold text-dgf-orange-ink">En attente de validation</span>
+                                        <span className="text-xs font-semibold text-dgf-orange-ink">
+                                            {r.kind === 'prorogation' && !r.opinion ? 'Avis de la DSEPPP attendu' : 'En attente de décision'}
+                                        </span>
                                     ))}
                             </li>
                         ))}

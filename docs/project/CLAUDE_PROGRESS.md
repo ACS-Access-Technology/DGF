@@ -1,5 +1,43 @@
 # Point de reprise — Claude Code
 
+## 01/12/2026 — profils de la maquette, vues par profil, Indicateurs au menu (non commité)
+
+- Rôles renommés selon la maquette (`config/dgf.php` › `roles`) : Administrateur, Direction générale, Responsable DSEPPP, Chargé de suivi (chef_projet), Contrôleur financier (acteur_depense, rangé dans le contexte DGF), Coordonnateur d’UGP. Personnes de la maquette posées par `DemoStartSeeder::NAMES` (Ibrahim Touré = UGP de PRJ-01). Accès rapide réduit à ces profils + PTF et Ministère.
+- Connexion : hors DGF, un clic sur le contexte entre directement (compte préconfiguré unique, local seulement).
+- Menu par profil (`as`, `to`, `hide`, `own_project` dans `menu`, lus par `Access::navigation`) : UGP « Mon projet » vers sa fiche, Ministère « Projets du secteur », Contrôleur « Dossiers à viser » ; Partenaires masqué pour eux. Entrée « Indicateurs » ajoutée.
+- Titres du bandeau orange en blanc (`PageHead`) : demande explicite, contraste AA non atteint (≈2,6:1, ombre portée ajoutée).
+- Reporting : « Télécharger » à côté du PDF et sur chaque rapport produit (`?telecharger=1`) : vrai fichier PDF par `dompdf/dompdf` 3.1 (AD-31) ; le CSV reste en CSV.
+- Relance UGP : le compte UGP du projet reçoit les relances d’un membre de son unité (`Alerts::reminderRecipients`), plus seulement par son nom.
+
+## 30/11/2026 (suite) — tableau de bord, carte et rapports de la maquette ; FCFA ; statuts calculés (non commité)
+
+- Tableau de bord unique pour tous les profils (`App\Services\Overview`, `components/dgf/overview.tsx`) : décisions en attente (escalades, prorogations, bloqués, à surveiller), état des projets, situation d'ensemble, dix indicateurs conservés, calendrier, échéances, projets par bailleur.
+- FCFA seule devise : validation `in:XOF`, saisie de devise retirée, onglet « Taux de change » retiré ; `DemoRealismSeeder` convertit les conventions et rend les données réalistes (1 projet en retard : PRJ-09 ; PRJ-06 avec prorogation à aviser).
+- Statuts calculés (Q38) : `ProjectRules::advance`, `Steps::statusFor`, `ExpenditureCircuit::rolesFor`, pièce obligatoire pour un élément de clôture.
+- Carte de la maquette en Leaflet (`components/dgf/project-map.tsx`, `public/geo/`, AD-30) ; rapports au format de la maquette ; liste des projets en tableau avec état et prochaine échéance ; onglet « Partenaires › Bailleurs ».
+- Suites : le maître d'ouvrage a demandé de ne plus écrire de tests unitaires.
+
+## 30/11/2026 — intégration des manques de la maquette statique (non commité)
+
+- Comparaison `docs/maquette-statique` (51 écrans, 6 profils) / plateforme. Le design actuel est conservé ; aucune entrée de menu ajoutée (§ 2 bis).
+- Administration : onglets « Délais et seuils » (paramètres [P], `AdminController::updateParameter`) et « Circuits de la dépense » (délai par étape, `updateCircuitStep`), audités.
+- Alertes : « Escalader » (profils internes hors direction) et « Donner suite » (directeur, sous-directeur, DG), onglet « Escalades en attente » (`Alerts::escalate`, `answerEscalation`) — Q35.
+- Échéances : avis motivé avant décision d'une prorogation, le DG décide les prorogations (`ProjectRules::giveOpinion`, `ProjectController::canDecide`) — Q36.
+- Reporting : déclarations mensuelles reçues / non reçues du mois écoulé pour la DSEPPP — Q37 (liste de ce qui n'est pas repris).
+- Migration additive `2026_11_30_200000_escalation_and_prorogation_opinion` (appliquée en local). 112 tests verts, build OK, tsc 3 erreurs connues. Vu à l'écran : onglets d'administration, centre d'alertes du chef de projet.
+
+## 28/11/2026 — nouveau référentiel fonctionnel `docs/PROJECT_BASELINE.md` (non commité)
+
+- Décision du maître d'ouvrage : `docs/PROJECT_BASELINE.md` devient la seule référence fonctionnelle ; le CDC et les spécifications restent pour l'historique (CLAUDE.md mis à jour).
+- Contexte de connexion : 4 contextes (`config/dgf.php` › `contexts`) ; choix du contexte puis identifiants ; refus si le compte n'en détient pas les rôles ; bascule `POST /contexte` ; seules les affectations du contexte actif s'appliquent (`Access::activeContext`, `assignments`). Badge et sélecteur dans la barre supérieure.
+- Tableaux de bord distincts (`App\Services\Dashboards`) : DSEPPP (10 indicateurs via `IndicatorCalculator::consolidated`, régions, actions en attente), UGP (conditions, ANO avec chrono 21 j, exonérations, rapport du mois), PTF (ANO à traiter avec réponse, conventions, recommandations), Ministère (formalités terrain, blocages, décisions).
+- Référentiel partagé (migration `2026_11_28_100000`) : `monthly_reports`, `project_blockers` (service `Blockers`, alertes A20/A21, levée par la réponse ANO ou la décision d'exonération), `exemption_reviews` (dossier unique visé par les 5 administrations de `exemption_administrations`, service `Exemptions`), `recommendations.reference`.
+- Droits corrigés : le PTF répond à ses ANO, la DGMP aux ANO nationaux (`MarketController::canAnswer`) ; le ministère met à jour EIES et emprises (`ProjectRules::fieldPoints`) ; « Relancer l'acteur » réservé aux profils internes.
+- Centre d'alertes : catégories, action recommandée, historique, action rapide par contexte (`Alerts::CATEGORIES`, `RECOMMENDED`, `quickAction`). Fiche projet : ANO avec chrono et réponse, blocages, visas d'exonération, circuit de la dépense étape par étape. Partenaires : annuaire avec administrations transversales (`administrations`), recherche, filtre, actions en attente. Recommandations : référence, priorité, porteur obligatoire, historique. Reporting : rapport mensuel UGP (PTBA, difficultés, pièce, blocage), 3 modèles provisoires par contexte, aperçu, historique.
+- Données : `DemoBaselineSeeder` (formalités terrain, dossier d'exonération EXO-2026-0007 de PRJ-01, visas, références).
+- Vérifié : 100 tests verts dont `BaselineScenarioTest` (scénario UGP → PTF → DSEPPP de bout en bout), build OK, tsc 3 erreurs connues. Non vérifié à l'écran (navigateur indisponible en fin de session).
+- À trancher : libellés des 6 conditions et liste des 5 administrations (paramétrés), modèles officiels des rapports, circuit de validation du rapport mensuel ; saisie de test « Eos saepe ut eligend » (dossier de dépense de 2014 sur PRJ-01) à supprimer ou non.
+
 ## 26/11/2026 — refonte sur les spécifications DSEPPP (non commité, remplace la refonte allégée du 25/11)
 
 - Référence : `docs/specifications/01-Partie-Projets.pdf` et `02-Execution-Pilotage.pdf` ; avancement coché dans `docs/specifications/PLAN.md` (reste : exonérations, passation, indicateurs, écran Paramètres, A14).

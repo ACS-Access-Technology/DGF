@@ -43,6 +43,21 @@ class ExpenditureCircuit
         }
     }
 
+    /**
+     * Roles that hold each actor of the circuit (Q38): only the actor of the step in progress records its passage.
+     * The State's spending agents (programme manager, financial controller, project accountant) are the « acteur de la dépense ».
+     */
+    public static function rolesFor(string $actor): array
+    {
+        return match (true) {
+            str_starts_with($actor, 'Coordonnateur') => ['ugp'],
+            str_starts_with($actor, 'Ministère') => ['ministere'],
+            $actor === 'PTF' => ['ptf'],
+            $actor === 'DGF' => ['directeur', 'sous_directeur', 'chef_projet', 'suivi_evaluation'],
+            default => ['acteur_depense'],
+        };
+    }
+
     /** Steps of one circuit, in order. */
     public static function steps(string $circuit): Collection
     {
@@ -121,8 +136,40 @@ class ExpenditureCircuit
                         'date' => $e->happened_at->toDateString(), 'outcome' => $e->outcome, 'note' => $e->note,
                     ])->values(),
                     'totalDays' => self::workingDays($first->happened_at, $code === null ? $last->happened_at : $today),
+                    'stages' => self::stages($steps[$circuit], $events, $pending, $today),
                 ];
             })->values();
+    }
+
+    /**
+     * Every step of the file's circuit (PROJECT_BASELINE § 5 C): actor, status, entry and exit dates, working days spent,
+     * target and documents. A step is entered when the previous one is passed; a deferral branch (« 3a ») shows only if used.
+     */
+    private static function stages(Collection $steps, Collection $events, ?ExpenditureStep $pending, \Illuminate\Support\Carbon $today): array
+    {
+        $passed = $events->where('outcome', '!=', 'ouvert')->keyBy('expenditure_step_id');
+        $entry = $events->first()->happened_at;
+        $rows = [];
+        foreach ($steps as $step) {
+            $event = $passed->get($step->id);
+            $current = $pending?->id === $step->id;
+            if (! $event && ! $current && preg_match('/^\d+[a-z]$/', $step->code)) {
+                continue;
+            }
+            $exit = $event?->happened_at;
+            $rows[] = [
+                'code' => $step->code, 'actor' => $step->actor, 'action' => $step->name, 'documents' => $step->documents, 'target' => $step->target_days,
+                'status' => $event ? $event->outcome : ($current ? 'en_cours' : 'a_venir'),
+                'entry' => $event || $current ? $entry->toDateString() : null,
+                'exit' => $exit?->toDateString(),
+                'days' => $event ? self::workingDays($entry, $exit) : ($current ? self::workingDays($entry, $today) : null),
+            ];
+            if ($event) {
+                $entry = $exit;
+            }
+        }
+
+        return $rows;
     }
 
     /** Opens a file on the circuit of its agreement (national, or PTF for a special account or direct payment). */
@@ -139,7 +186,7 @@ class ExpenditureCircuit
     }
 
     /** « Étape franchie » (01 § 7.3): the step in progress is recorded with its real date; dates never go back. */
-    public static function record(string $reference, int $projectId, string $date, string $outcome, ?string $note, int $userId): void
+    public static function record(string $reference, int $projectId, string $date, string $outcome, ?string $note, int $userId, ?array $roles = null): void
     {
         $events = ExpenditureEvent::query()->where('reference', $reference)->where('project_id', $projectId)->orderBy('happened_at')->orderBy('id')->get();
         if ($events->isEmpty()) {
@@ -154,6 +201,9 @@ class ExpenditureCircuit
         }
         if (Carbon::parse($date)->lt($last->happened_at->startOfDay())) {
             throw ValidationException::withMessages(['date' => 'La date ne peut pas précéder l’étape précédente.']);
+        }
+        if ($roles !== null && array_intersect($roles, self::rolesFor($steps[$code]->actor)) === []) {
+            throw ValidationException::withMessages(['reference' => 'Seul '.$steps[$code]->actor.' enregistre le passage de cette étape.']);
         }
         if ($outcome !== 'franchie' && ! in_array($code, ['3', '4'], true)) {
             throw ValidationException::withMessages(['outcome' => 'Seuls le Contrôleur financier et l’agent comptable peuvent différer ou rejeter.']);

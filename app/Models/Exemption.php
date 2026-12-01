@@ -24,6 +24,17 @@ class Exemption extends Model
         return $this->belongsTo(Market::class);
     }
 
+    /** The administrations' visas on this single shared file, in circuit order. */
+    public function reviews(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ExemptionReview::class)->orderBy('position');
+    }
+
+    public function blockers(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ProjectBlocker::class);
+    }
+
     /** EXO-03: every required document must be present before transmission. */
     public function isComplete(): bool
     {

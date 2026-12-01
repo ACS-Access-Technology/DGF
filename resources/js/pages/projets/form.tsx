@@ -31,7 +31,10 @@ type Props = {
     sectors: Option[];
     donors: Option[];
     programmes: Named[];
+    /** « chef de projet » accounts that can be named */
     users: Named[];
+    /** DG, DSEPPP director, deputy director (DT-28) */
+    canAssignManager: boolean;
     currencies: { code: string; label: string }[];
 };
 
@@ -41,7 +44,7 @@ const digits = (value: string) => value.replace(/\D/g, '');
 // Select values are strings; ids arrive as numbers.
 const id = (value: number | null | undefined) => (value == null ? '' : String(value));
 
-export default function ProjectForm({ project, ministries, ugps, sectors, donors, programmes, users, currencies }: Props) {
+export default function ProjectForm({ project, ministries, ugps, sectors, donors, programmes, users, currencies, canAssignManager }: Props) {
     const creating = !project;
     const form = useForm({
         code: '',
@@ -157,13 +160,15 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                             options={programmes.map((item) => ({ id: item.id, label: item.name }))}
                         />
                     </Field>
-                    <Field label="Responsable DSEPPP">
-                        <Select
-                            value={form.data.responsible_user_id}
-                            onChange={(value) => form.setData('responsible_user_id', value)}
-                            options={users.map((item) => ({ id: item.id, label: item.name }))}
-                        />
-                    </Field>
+                    {canAssignManager && (
+                        <Field label="Chef de projet" error={form.errors.responsible_user_id}>
+                            <Select
+                                value={form.data.responsible_user_id}
+                                onChange={(value) => form.setData('responsible_user_id', value)}
+                                options={users.map((item) => ({ id: item.id, label: item.name }))}
+                            />
+                        </Field>
+                    )}
                     <Field label="Coût total FCFA">
                         <Input
                             inputMode="numeric"
@@ -197,17 +202,7 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                             />
                         </Field>
                         <Field label="Devise">
-                            <select
-                                className="rounded-md border px-3 py-2 text-sm"
-                                value={form.data.agreement.currency_code}
-                                onChange={(event) => form.setData('agreement', { ...form.data.agreement, currency_code: event.target.value })}
-                            >
-                                {currencies.map((item) => (
-                                    <option key={item.code} value={item.code}>
-                                        {item.code} — {item.label}
-                                    </option>
-                                ))}
-                            </select>
+                            <p className="rounded-md border bg-[#F4F5F7] px-3 py-2 text-sm font-semibold dark:bg-white/5">FCFA (XOF)</p>
                         </Field>
                         <Field label="Montant d’origine" error={(form.errors as Record<string, string>)['agreement.amount_original']}>
                             <Input

@@ -1,11 +1,11 @@
 # DGF — project and programme monitoring platform (POC)
 
 Proof of concept for Côte d'Ivoire's **Direction Générale des Financements** (DGF). Main operational user: the **DSEPPP**. Prime contractor: ACS Group.
-Single functional source: `Cahier Des Charges fonctionnel et technique -DGF v2.docx` (repo root, v2.0 of 16/11/2026), referred to as the CDC. Its 156 numbered requirements are identical to v1 (kept for history); v2 adds § 2.4 success indicators, § 4.3 external rights, § 6 technical requirements and annex C open points. User guide: `docs/guide/`.
+Single functional source since 28/11/2026 (owner decision): `docs/PROJECT_BASELINE.md`. The former CDC (`Cahier Des Charges fonctionnel et technique -DGF v2.docx`), `docs/specifications/` and the analyses stay in the repo for history only and no longer define features. User guide: `docs/guide/`.
 
 ## Mandatory rules
 
-- IMPORTANT: never invent a rule, role, deadline, formula or integration that the CDC does not state. Log the question in `docs/analyse/07-questions-a-arbitrer.md`.
+- IMPORTANT: never invent a rule, role, deadline, formula or integration that `docs/PROJECT_BASELINE.md` does not state. Log the question in `docs/analyse/07-questions-a-arbitrer.md`.
 - Never present an integration (SIGOBE, SIGOMAP, LDAP, qualified signature…) as live. A simulation is labelled « simulé » or « non connecté ».
 - Demo data is fictitious and flagged `is_demo`; no real data in code, fixtures, screenshots or logs. Owner decisions (20/11 and 23/11/2026): no « démonstration », « fictif » or « POC » wording and no `DEMO` code prefix anywhere in the UI, record labels, PDFs, video or deliverable names; nothing should feel like a proof of concept (`DemoLabelsSeeder` strips leftovers).
 - IMPORTANT: no destructive database command (`migrate:fresh`, `db:wipe`) without explicit approval. Demo data is added with the idempotent `Demo*Seeder` seeders (e.g. `php artisan db:seed --class=DemoPortfolioSeeder`).
@@ -17,7 +17,7 @@ Single functional source: `Cahier Des Charges fonctionnel et technique -DGF v2.d
 - `composer run dev`: server, queue, logs and Vite.
 - Without Vite: `php artisan serve`, then `npm run build` after every front-end change.
 - Blank pages: a `public/hot` file left by another Vite project; delete it.
-- Demo sign-in: « Accès rapide » tab of the login page (`DGF_DEMO_LOGIN=true` locally only), six internal DSEPPP profiles, then a single external profile (the UGP of PRJ-01).
+- Demo sign-in: « Accès rapide » tab of the login page (`DGF_DEMO_LOGIN=true` locally only), the six profiles of the static mock-up (`docs/maquette-statique`, owner request of 01/12/2026), then the PTF and ministry contexts, which enter in one click.
 - Screens and rules follow `docs/specifications/` (two DSEPPP PDFs, priority over the CDC for screens; plan and progress in `PLAN.md`). Menu in `config/dgf.php` `menu`: six modules under « Projets » (DT-22, DT-24), tabs in `module_tabs`, no module number shown (DT-22). Seven demo projects (`DemoScopeSeeder::KEEP`), including one in maturation and one signed but not in force (`DemoStartSeeder`). Administration is for the platform administrator only (DT-21).
 - Alerts: `App\Services\Alerts` (A01 to A18, severity by overrun of the target delay); parameters [P] in `App\Models\Parameter`.
 
@@ -45,9 +45,10 @@ npx tsc --noEmit     # only the 3 known starter errors: register, reset-password
 
 ## Interface
 
+- Sign-in / landing page is frozen (owner decision 30/11/2026): keep `resources/js/pages/auth/login.tsx` and `resources/js/components/dgf/entry-canvas.tsx` as they are, with the day/night photo slideshow of the Plateau (`public/brand/slides/`, credits on screen). No redesign without an explicit request.
 - DGF logo: always the official colour file `public/brand/dgf.png`, in every theme and in the video; on a dark or orange background put it on a white plate. Never a white or monochrome version.
-- « Registre » identity: orange `#E98735` (orange text `#9C5118`), green `#27865B` reserved for states, page background white (owner decision 25/11/2026), text `#273142`. The tokens in `resources/css/app.css` are authoritative.
-- Primary button: orange background, `#273142` text (white on orange fails AA). Button radius: 15 px.
+- Visual of the static mock-up `docs/maquette-statique` (owner decision 30/11/2026, replaces the « Registre » look of 25/11): Plus Jakarta Sans everywhere (titles included), page background `#ECEEEC`, white cards with 5 px radius (`.dgf-panel`), relief icon squares (`.dgf-ico`), selected menu entry and tab in green relief (`dgf-selected`), orange page band with the green wave and actions inside it on the right. Palette unchanged: orange `#E98735` (orange text `#9C5118`), green `#27865B`, text `#273142`. The tokens in `resources/css/app.css` are authoritative. Content and features stay those of the platform.
+- Primary button: orange background, `#273142` text (white on orange fails AA, so the band titles stay ink). Button radius: 5 px (15 px only on the frozen sign-in page).
 - Reuse `resources/js/components/dgf/` (`registre.tsx`, `form.tsx`, `kpi.tsx`, `count-up.tsx`) before creating a component.
 - Every fixed colour has its `dark:` variant: every page stays legible in dark mode.
 - Confirm irreversible actions (deletion, validation, rejection). No decorative or no-op control.

@@ -16,9 +16,14 @@ class AlertController extends Controller
 {
     public function index(Request $request): Response
     {
-        $alerts = Alert::query()->with(['project:id,code,title'])->whereNotNull('severity')
-            ->whereIn('project_id', Access::for($request->user())->projects()->select('id'))
+        $access = Access::for($request->user());
+        $alerts = Alert::query()->with(['project:id,code,title', 'escalator:id,name', 'escalationAnswerer:id,name'])->whereNotNull('severity')
+            ->whereIn('project_id', $access->projects()->select('id'))
             ->latest('updated_at')->get();
+        $labels = ['alert.remind' => 'Acteur relancé', 'alert.status' => 'Statut modifié', 'alert.escalate' => 'Escaladée à la hiérarchie', 'alert.escalation' => 'Suite donnée à l’escalade'];
+        $answer = \App\Services\Alerts::canAnswerEscalation($access);
+        $history = \App\Models\AuditLog::query()->where('auditable_type', Alert::class)->whereIn('auditable_id', $alerts->pluck('id')->all() ?: [0])
+            ->with('user:id,name')->oldest()->get()->groupBy('auditable_id');
 
         return Inertia::render('alertes/index', [
             'alerts' => $alerts->map(fn (Alert $alert) => [
@@ -34,6 +39,23 @@ class AlertController extends Controller
                 'since' => $alert->created_at?->toDateString(),
                 'remindedAt' => $alert->reminded_at,
                 'closingComment' => $alert->closing_comment,
+                'category' => \App\Services\Alerts::CATEGORIES[\App\Services\Alerts::rule($alert)] ?? $alert->module,
+                'recommended' => \App\Services\Alerts::RECOMMENDED[\App\Services\Alerts::rule($alert)] ?? null,
+                'quick' => \App\Services\Alerts::quickAction($alert, $access),
+                'escalation' => $alert->escalated_at ? [
+                    'at' => $alert->escalated_at->toDateString(), 'by' => $alert->escalator?->name, 'note' => $alert->escalation_note,
+                    'answer' => $alert->escalation_answer, 'answeredBy' => $alert->escalationAnswerer?->name, 'answeredAt' => $alert->escalation_answered_at?->toDateString(),
+                ] : null,
+                'canEscalate' => ! $access->isExternal() && ! $answer && $alert->escalated_at === null,
+                'canAnswer' => $answer && $alert->escalated_at !== null && $alert->escalation_answered_at === null,
+                'history' => collect([['at' => $alert->created_at?->toDateString(), 'label' => 'Alerte ouverte à partir des données du projet']])
+                    ->merge(($history[$alert->id] ?? collect())->map(fn ($l) => [
+                        'at' => $l->created_at->toDateString(),
+                        'label' => ($l->action === 'alert.status' ? (($l->after['status'] ?? '') === 'traitee' ? 'Marquée comme traitée' : 'Prise en compte') : ($labels[$l->action] ?? $l->action)).' par '.($l->user?->name ?? 'le système')
+                            .(($l->after['note'] ?? $l->after['answer'] ?? null) ? ' : '.($l->after['note'] ?? $l->after['answer']) : ''),
+                    ]))
+                    ->when($alert->status === 'traitee' && $alert->closing_comment, fn ($h) => $h->push(['at' => $alert->updated_at->toDateString(), 'label' => $alert->closing_comment]))
+                    ->values(),
             ])->values(),
         ]);
     }
@@ -57,10 +79,35 @@ class AlertController extends Controller
         return back();
     }
 
+    /** « Escalader » (hypothesis Q35): DSEPPP officers only, with a mandatory reason. */
+    public function escalate(Request $request, Alert $alert): RedirectResponse
+    {
+        $access = Access::for($request->user());
+        abort_unless($access->projects()->whereKey($alert->project_id)->exists(), 404);
+        abort_if($access->isExternal() || \App\Services\Alerts::canAnswerEscalation($access), 403);
+        \App\Services\Alerts::escalate($alert, $request->validate(['note' => ['required', 'string', 'max:2000']])['note'], $request->user());
+
+        return back();
+    }
+
+    /** Follow-up given to an escalation by the DSEPPP management or the DG (hypothesis Q35). */
+    public function answerEscalation(Request $request, Alert $alert): RedirectResponse
+    {
+        $access = Access::for($request->user());
+        abort_unless($access->projects()->whereKey($alert->project_id)->exists(), 404);
+        abort_unless(\App\Services\Alerts::canAnswerEscalation($access), 403);
+        \App\Services\Alerts::answerEscalation($alert, $request->validate(['answer' => ['required', 'string', 'max:2000']])['answer'], $request->user());
+
+        return back();
+    }
+
     /** « Relancer »: notifies the portfolio officer and the named owner when they have an account, and keeps a trace. */
     public function remind(Request $request, Alert $alert): RedirectResponse
     {
-        abort_unless(Access::for($request->user())->projects()->whereKey($alert->project_id)->exists(), 404);
+        $access = Access::for($request->user());
+        abort_unless($access->projects()->whereKey($alert->project_id)->exists(), 404);
+        // PROJECT_BASELINE § 4: « Relancer l'acteur » is the DSEPPP / DGF action
+        abort_if($access->isExternal(), 403);
         $alert->update(['reminded_at' => now()]);
         $recipients = \App\Services\Alerts::reminderRecipients($alert);
         foreach ($recipients as $person) {

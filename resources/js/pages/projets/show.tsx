@@ -1,14 +1,19 @@
+import { confirmDialog } from '@/components/dgf/ask';
 import { AlertCard, type AlertCardData } from '@/components/dgf/alert-card';
 import { type AttentionItem, type Level, LevelBadge } from '@/components/dgf/attention';
+import { AnoAnswer } from '@/components/dgf/dashboard-focus';
+import { ExemptionReviews } from '@/components/dgf/exemption-reviews';
 import { Btn, Field, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
-import { Empty, ExecutionBar, PageHead, Section } from '@/components/dgf/registre';
+import { Empty, ExecutionBar, PageHead, Section, Tag } from '@/components/dgf/registre';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
-import { date, dueIn, money, moneyShort, pct } from '@/lib/dgf';
+import { date, dueIn, isPreSignature, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Briefcase, ClipboardCheck, FileText, Landmark, LayoutList, Target } from 'lucide-react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { ArrowLeft, Briefcase, ClipboardCheck, Gavel, Landmark, LayoutList, ListChecks, Milestone, Target } from 'lucide-react';
+import { FlashSuccess, StepTracker, type StepRowData } from '@/components/dgf/steps';
 import { FormEvent, type ReactNode, useState } from 'react';
 
 const movementKinds: Record<string, string> = { disbursement: 'Décaissement', commitment: 'Engagement' };
@@ -45,11 +50,23 @@ const stages: Record<string, string> = {
     execution: 'Exécution',
 };
 
-type TabKey = 'synthese' | 'financement' | 'execution' | 'documents' | 'cloture';
-const TAB_KEYS: TabKey[] = ['synthese', 'financement', 'execution', 'documents', 'cloture'];
+// Owner request of 28/11/2026: the sheet follows the project's life cycle, one tab per phase.
+type TabKey = 'etapes' | 'maturite' | 'demarrage' | 'execution' | 'finances' | 'marches' | 'cloture';
+const TAB_KEYS: TabKey[] = ['etapes', 'maturite', 'demarrage', 'execution', 'finances', 'marches', 'cloture'];
+// the tab opened by default is the project's current phase
+const PHASE_TAB: Record<string, TabKey> = { en_maturation: 'maturite', en_preparation: 'maturite', en_negociation: 'maturite', en_approbation: 'maturite', signe: 'demarrage', en_vigueur: 'demarrage', en_cloture: 'cloture', cloture: 'cloture' };
+type Review = { id: number; administration: string; position: number; status: string; comment: string | null; acted_at: string | null; user: { name: string } | null };
+type Exemption = { id: number; reference: string; nature: string; administration: string; amount_xof: string; status: string; submitted_on: string | null; max_days: number; reviews: Review[] };
+type RecordAno = { id: number; market: string; subject: string; authority: string; requested: string; elapsed: number; target: number; answered: boolean; answeredOn: string | null; decision: string | null; canAnswer: boolean };
+type Blocker = { id: number; kind: string; target: string | null; description: string; status: string; reporter: string | null; since: string; resolution: string | null; resolvedAt: string | null };
+const ANO_DECISION: Record<string, string> = { favorable: 'Avis favorable', reserve: 'Avis avec réserves', defavorable: 'Avis défavorable' };
+const EXEMPTION_STATUS: Record<string, string> = { constitution: 'En constitution', transmis: 'Transmis', instruction: 'En instruction', approuve: 'Approuvé', rejete: 'Rejeté' };
 type Phase = {
     key: string;
     label: string;
+    objective: string;
+    activities: string;
+    actors: string[];
     date: string | null;
     dateLabel: string | null;
     state: 'passee' | 'en_cours' | 'a_venir';
@@ -144,6 +161,7 @@ type Project = {
     validated_at: string | null;
     completion_document_id: number | null;
     lessons: string | null;
+    total_cost_xof: Num | null;
     ministry: Ref | null;
     sector: Ref | null;
     stakeholders: { id: number; name: string; role: string | null; organization: string | null; contact: string | null }[];
@@ -175,8 +193,12 @@ type Market = {
     title: string;
     stage: string;
     physical_rate: Num | null;
+    contractor: string | null;
+    local_sme: boolean;
     no_objections: { answered_on: string | null }[];
+    execution: { amount: number; consumed: number | null; physical: number | null; financial: number | null; tone: 'vert' | 'orange' | 'rouge' | null };
 };
+const MARKET_TONES = { rouge: ['danger', 'Marché en retard'], orange: ['warn', 'À surveiller'], vert: ['done', 'Dans les délais'] } as const;
 type CounterpartMonth = { month: number; need_xof: Num; budgeted_xof: Num; mobilized_xof: Num };
 type ExpenditureFile = {
     reference: string;
@@ -185,10 +207,21 @@ type ExpenditureFile = {
     status: string;
     paidOn: string | null;
     pending: { code: string; action: string; actor: string; target: number | null; elapsed: number; late: boolean } | null;
+    stages: { code: string; actor: string; action: string; documents: string | null; target: number | null; status: string; entry: string | null; exit: string | null; days: number | null }[];
 };
+const STAGE: Record<string, string> = { franchie: 'Franchie', differee: 'Différée', rejetee: 'Rejetée', en_cours: 'En cours', a_venir: 'À venir' };
 type Ptba = { year: number; planned: number; actual: number; financialRate: number | null; physical: number | null; weighted: boolean } | null;
 type Closure = { opensOn: string | null; remaining: string | null; rates: { financial: number; physical: number } };
 type Currency = { id: number; code: string; label: string };
+/** Maturation file (DT-29): seven points before signature, studies with their date, EIES sent / validated. */
+type ReadinessPoint = { key: string; label: string; status: string; responsible: string | null; date: string | null; document_id: number | null };
+type Readiness = {
+    points: ReadinessPoint[];
+    validated: number;
+    studies: { aps: string | null; apd: string | null; dao: string | null };
+    eies: { sent_on: string | null; validated_on: string | null };
+};
+type MaturityLimits = { studyYears: number | null; eiesDays: number };
 type Props = {
     project: Project;
     summary: Summary;
@@ -209,6 +242,19 @@ type Props = {
     expenditures: ExpenditureFile[];
     canRequestStatus: boolean;
     closure: Closure;
+    readiness: Readiness;
+    readinessStatuses: Record<string, string>;
+    maturityLimits: MaturityLimits;
+    exemptions: Exemption[];
+    fieldKeys: string[];
+    canReviewExemption: boolean;
+    anos: RecordAno[];
+    blockers: Blocker[];
+    steps: StepRowData[];
+    stepActors: Record<string, string>;
+    stepNotice: number;
+    canRemind: boolean;
+    canUpdateSteps: boolean;
 };
 
 const clean = (s: string | null | undefined) => (s ?? 'Non renseigné').replace(/\s*[—(]\s*(démonstration|fictif)\)?\s*$/u, '');
@@ -216,6 +262,9 @@ const late = (d: string | null | undefined) => !!d && new Date(d.slice(0, 10)) <
 const monthsTo = (d: string | null) => (d ? (new Date(d).getTime() - Date.now()) / (30.44 * 86400000) : null);
 
 export default function ProjectShow(props: Props) {
+    // the portfolio link only for profiles whose menu opens the portfolio (a UGP's « Mon projet » opens this sheet)
+    const { navigation = [] } = usePage<SharedData>().props;
+    const portfolio = navigation.some((g) => g.items.some((i) => i.key === 'projets' && i.url === '/projets'));
     const {
         project,
         summary,
@@ -236,10 +285,25 @@ export default function ProjectShow(props: Props) {
         expenditures,
         canRequestStatus,
         closure,
+        readiness,
+        readinessStatuses,
+        maturityLimits,
+        exemptions,
+        fieldKeys,
+        canReviewExemption,
+        anos,
+        blockers,
+        steps,
+        stepActors,
+        canRemind,
+        canUpdateSteps,
     } = props;
+    const lateSteps = steps.filter((st) => st.state === 'retard').length;
+    // not signed yet: the sheet shows the maturation file instead of execution figures (DT-29)
+    const maturation = isPreSignature(project.status);
     const s = summary;
     const initial = (typeof window !== 'undefined' ? window.location.hash.slice(1) : '') as TabKey;
-    const [tab, setTabState] = useState<TabKey>(TAB_KEYS.includes(initial) ? initial : 'synthese');
+    const [tab, setTabState] = useState<TabKey>(TAB_KEYS.includes(initial) ? initial : (PHASE_TAB[project.status] ?? 'execution'));
     const setTab = (key: TabKey) => {
         setTabState(key);
         window.history.replaceState(window.history.state, '', `#${key}`);
@@ -272,17 +336,19 @@ export default function ProjectShow(props: Props) {
                         <>
                             {clean(project.ministry?.label)}
                             {s.programme && <> · {clean(s.programme)}</>}
-                            {s.responsible && <> · Chargé de portefeuille : {s.responsible}</>}
+                            {s.responsible && <> · Chargé de suivi : {s.responsible}</>}
                         </>
                     }
                     actions={
                         <>
-                            <Link
-                                href="/projets"
-                                className="text-dgf-ink inline-flex h-10 items-center gap-2 rounded-full bg-white/85 px-4 text-sm font-semibold shadow-sm hover:bg-white"
-                            >
-                                <ArrowLeft className="size-4" /> Projets
-                            </Link>
+                            {portfolio && (
+                                <Link
+                                    href="/projets"
+                                    className="text-dgf-ink inline-flex h-10 items-center gap-2 rounded-full bg-white/85 px-4 text-sm font-semibold shadow-sm hover:bg-white"
+                                >
+                                    <ArrowLeft className="size-4" /> Projets
+                                </Link>
+                            )}
                             {canUpdate && (
                                 <Button asChild variant="outline">
                                     <Link href={`/projets/${project.id}/modifier`}>Modifier</Link>
@@ -315,9 +381,13 @@ export default function ProjectShow(props: Props) {
                                 size="sm"
                                 disabled={!complete}
                                 title={complete ? undefined : 'Compléter d’abord les champs manquants'}
-                                onClick={() =>
-                                    window.confirm('Valider la fiche ? Elle ne pourra plus être modifiée sans réouverture motivée.') &&
-                                    router.post(`/projets/${project.id}/valider`)
+                                onClick={async () =>
+                                    (await confirmDialog({
+                                        title: 'Valider la fiche projet ?',
+                                        message: 'Elle ne pourra plus être modifiée sans réouverture motivée.',
+                                        confirmLabel: 'Valider la fiche',
+                                        tone: 'green',
+                                    })) && router.post(`/projets/${project.id}/valider`)
                                 }
                             >
                                 Valider la fiche
@@ -326,7 +396,15 @@ export default function ProjectShow(props: Props) {
                     </div>
                 )}
 
-                <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Situation du projet">
+                {maturation && (
+                    <MaturationFacts
+                        readiness={readiness}
+                        limits={maturityLimits}
+                        cost={project.total_cost_xof}
+                        donor={project.agreements.find((a) => !a.is_counterpart)?.donor?.label ?? null}
+                    />
+                )}
+                <section className={cn('grid gap-4 md:grid-cols-2 xl:grid-cols-4', maturation && 'hidden')} aria-label="Situation du projet">
                     <Fact
                         label="Exécution physique"
                         note={
@@ -359,7 +437,7 @@ export default function ProjectShow(props: Props) {
                     </Fact>
                 </section>
 
-                <Lifecycle phases={phases} status={project.status} special={special} />
+                <Lifecycle phases={phases} status={project.status} special={special} readinessDone={readiness.validated} />
 
                 <Section title="Actions en attente" aside={s.attention ? <LevelBadge level={s.attention} /> : undefined}>
                     {s.items.length === 0 ? (
@@ -391,16 +469,29 @@ export default function ProjectShow(props: Props) {
                     value={tab}
                     onChange={setTab}
                     tabs={[
-                        { key: 'synthese', label: 'Vue d’ensemble', icon: LayoutList },
-                        { key: 'financement', label: 'Financement', icon: Landmark, count: project.agreements.length },
-                        { key: 'execution', label: 'Exécution et suivi', icon: Target },
-                        { key: 'documents', label: 'Dossier', icon: FileText, count: project.documents.length },
-                        { key: 'cloture', label: 'Clôture', icon: ClipboardCheck },
+                        { key: 'etapes', label: 'Suivi des étapes', icon: Milestone, count: lateSteps || undefined },
+                        { key: 'maturite', label: 'Maturité', icon: LayoutList },
+                        { key: 'demarrage', label: 'Démarrage', icon: ListChecks },
+                        { key: 'execution', label: 'Exécution et PTBA', icon: Target },
+                        { key: 'finances', label: 'Finances et exonérations', icon: Landmark, count: project.agreements.length },
+                        { key: 'marches', label: 'Marchés et ANO', icon: Gavel, count: markets.length },
+                        { key: 'cloture', label: 'Clôture et documents', icon: ClipboardCheck, count: project.documents.length },
                     ]}
                 />
 
                 <div role="tabpanel" className="grid gap-5">
-                    {tab === 'synthese' && (
+                    {tab === 'etapes' && (
+                        <>
+                            <FlashSuccess />
+                            <StepTracker
+                                steps={steps}
+                                phases={phases}
+                                current={Math.min(phases.findIndex((p) => p.state === 'en_cours'), 6)}
+                                options={{ actors: stepActors, statuses: { a_faire: 'À faire', en_cours: 'En cours', fait: 'Réalisée', non_applicable: 'Non applicable' }, canUpdate: canUpdateSteps, canRemind }}
+                            />
+                        </>
+                    )}
+                    {tab === 'maturite' && (
                         <>
                             <Section title="Fiche d’identité">
                                 {project.description && (
@@ -412,7 +503,7 @@ export default function ProjectShow(props: Props) {
                                     <Item label="Ministère de tutelle">{clean(project.ministry?.label)}</Item>
                                     <Item label="Secteur">{clean(project.sector?.label)}</Item>
                                     <Item label="Unité de gestion">{clean(s.ugp)}</Item>
-                                    <Item label="Chargé de portefeuille DSEPPP">{s.responsible ?? 'Non renseigné'}</Item>
+                                    <Item label="Chargé de suivi DSEPPP">{s.responsible ?? 'Non renseigné'}</Item>
                                     <Item label="Bailleurs">
                                         {[...new Set(project.agreements.filter((a) => !a.is_counterpart).map((a) => clean(a.donor?.label)))].join(
                                             ', ',
@@ -435,6 +526,15 @@ export default function ProjectShow(props: Props) {
                                     </ul>
                                 )}
                             </Section>
+                            <ReadinessChecklist
+                                projectId={project.id}
+                                readiness={readiness}
+                                statuses={readinessStatuses}
+                                limits={maturityLimits}
+                                documents={project.documents}
+                                canUpdate={canUpdate && maturation}
+                                fieldKeys={fieldKeys}
+                            />
                             <div className="grid gap-5 lg:grid-cols-2">
                                 <Section title="Synthèse PTBA">
                                     {ptba ? (
@@ -489,8 +589,9 @@ export default function ProjectShow(props: Props) {
                         </>
                     )}
 
-                    {tab === 'financement' && (
+                    {tab === 'demarrage' && (
                         <Financing
+                            subs={['conditions']}
                             project={project}
                             canUpdate={canUpdate}
                             donors={donors}
@@ -498,6 +599,56 @@ export default function ProjectShow(props: Props) {
                             counterpart={counterpart}
                             expenditures={expenditures}
                         />
+                    )}
+
+                    {tab === 'finances' && (
+                        <>
+                        <Financing
+                            subs={['conventions', 'mouvements', 'contrepartie']}
+                            project={project}
+                            canUpdate={canUpdate}
+                            donors={donors}
+                            currencies={currencies}
+                            counterpart={counterpart}
+                            expenditures={expenditures}
+                        />
+                        <Section
+                            title="Dossiers d’exonération"
+                            aside={
+                                <Link href="/exonerations" className="dgf-link">
+                                    Tous les dossiers
+                                </Link>
+                            }
+                        >
+                            {exemptions.length === 0 ? (
+                                <Empty>Aucun dossier d’exonération.</Empty>
+                            ) : (
+                                <ul className="divide-dgf-rule -my-1 divide-y text-sm">
+                                    {exemptions.map((e) => (
+                                        <li key={e.id} className="grid gap-1 py-2.5 md:grid-cols-[minmax(0,1fr)_10rem_12rem] md:items-center">
+                                            <span className="min-w-0">
+                                                <b>{e.reference}</b> · exonération {e.nature === 'douaniere' ? 'douanière' : 'fiscale'} · {e.administration}
+                                                <span className="text-dgf-muted block text-xs">
+                                                    {e.submitted_on ? `Transmis le ${date(e.submitted_on)}` : 'Non transmis'} · délai cible {e.max_days} jours
+                                                </span>
+                                            </span>
+                                            <span className="dgf-num font-semibold">{moneyShort(e.amount_xof)} FCFA</span>
+                                            {e.reviews.length > 0 && (
+                                                <span className="md:col-span-3">
+                                                    <ExemptionReviews id={e.id} reference={e.reference} reviews={e.reviews} canReview={canReviewExemption && e.status === 'instruction'} />
+                                                </span>
+                                            )}
+                                            <span className="text-xs">
+                                                <Tag tone={e.status === 'approuve' ? 'done' : e.status === 'rejete' ? 'danger' : 'progress'}>
+                                                    {EXEMPTION_STATUS[e.status] ?? e.status}
+                                                </Tag>
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Section>
+                        </>
                     )}
 
                     {tab === 'execution' && (
@@ -550,11 +701,62 @@ export default function ProjectShow(props: Props) {
                                 ))}
                                 {canUpdate && <ActivityForm projectId={project.id} />}
                             </Section>
+                            <div className="grid gap-5 lg:grid-cols-2">
+                                <LogicalFramework project={project} canUpdate={canUpdate} />
+                                <div />
+                            </div>
+                            <RisksAndRecommendations project={project} canUpdate={canUpdate} />
+                        </>
+                    )}
+
+                    {tab === 'marches' && (
+                        <>
+                            <Section title="Demandes d’ANO" aside="délai cible : 21 jours">
+                                {anos.length === 0 ? (
+                                    <Empty>Aucune demande d’ANO.</Empty>
+                                ) : (
+                                    <ul className="divide-dgf-rule -my-1 divide-y text-sm">
+                                        {anos.map((a) => {
+                                            const lateAno = !a.answered && a.elapsed > a.target;
+                                            return (
+                                                <li key={a.id} className="grid gap-2 py-2.5 lg:grid-cols-[minmax(0,1fr)_13rem_auto] lg:items-center">
+                                                    <span className="min-w-0">
+                                                        <b>{a.market}</b> · {a.subject}
+                                                        <span className="text-dgf-muted block text-xs">
+                                                            {a.authority === 'PTF' ? 'Bailleur' : 'DGMP'} · demandé le {date(a.requested)}
+                                                            {a.answeredOn && ` · répondu le ${date(a.answeredOn)}`}
+                                                        </span>
+                                                    </span>
+                                                    <span className="flex items-center gap-2">
+                                                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EFEEEA] dark:bg-white/10">
+                                                            <span
+                                                                className={cn('block h-full rounded-full', a.answered ? 'bg-[#27865B]' : lateAno ? 'bg-[#B42318]' : 'bg-[#E98735]')}
+                                                                style={{ width: `${Math.min(a.elapsed / a.target, 1) * 100}%` }}
+                                                            />
+                                                        </span>
+                                                        <span className={cn('dgf-num text-xs font-semibold', lateAno ? 'text-dgf-danger' : 'text-dgf-muted')}>
+                                                            {a.elapsed} j / {a.target} j
+                                                        </span>
+                                                    </span>
+                                                    {a.answered ? (
+                                                        <Tag tone="done">{ANO_DECISION[a.decision ?? ''] ?? 'Répondu'}</Tag>
+                                                    ) : a.canAnswer ? (
+                                                        <AnoAnswer id={a.id} />
+                                                    ) : (
+                                                        <Tag tone={lateAno ? 'danger' : 'warn'}>{lateAno ? 'En retard' : 'En attente'}</Tag>
+                                                    )}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                )}
+                            </Section>
+                            <BlockerList blockers={blockers} />
                             <Section
                                 title="Marchés du projet"
                                 aside={
-                                    <Link href="/marches" className="dgf-link">
-                                        Passation et ANO
+                                    <Link href="/projets/marches/execution" className="dgf-link">
+                                        Suivi de l’exécution
                                     </Link>
                                 }
                             >
@@ -565,19 +767,28 @@ export default function ProjectShow(props: Props) {
                                         {markets.map((m) => {
                                             const pending = m.no_objections.filter((a) => !a.answered_on);
                                             return (
-                                                <li key={m.id} className="grid gap-1 py-2.5 md:grid-cols-[minmax(0,1fr)_12rem_14rem]">
+                                                <li key={m.id} className="grid gap-1 py-2.5 md:grid-cols-[minmax(0,1fr)_16rem_14rem]">
                                                     <span className="min-w-0">
                                                         <b>{m.reference}</b> · {m.title}
+                                                        <span className="text-dgf-muted block text-xs">
+                                                            {m.contractor ?? 'Entreprise non désignée'}
+                                                            {m.local_sme && ' · PME locale'} · <span title={money(m.execution.amount)}>{moneyShort(m.execution.amount)} FCFA</span>
+                                                        </span>
                                                     </span>
-                                                    <span className="text-dgf-muted text-xs">{stages[m.stage] ?? m.stage}</span>
-                                                    <span
-                                                        className={cn(
-                                                            'text-xs',
-                                                            pending.length ? 'text-dgf-orange-ink font-semibold' : 'text-dgf-muted',
+                                                    <span className="text-dgf-muted text-xs">
+                                                        {m.stage === 'execution' || m.execution.consumed !== null ? (
+                                                            <>
+                                                                Physique <b className="text-dgf-ink">{pct(m.execution.physical)}</b> · financier{' '}
+                                                                <b className="text-dgf-ink">{pct(m.execution.financial)}</b> · délai écoulé{' '}
+                                                                <b className="text-dgf-ink">{pct(m.execution.consumed)}</b>
+                                                            </>
+                                                        ) : (
+                                                            (stages[m.stage] ?? m.stage)
                                                         )}
-                                                    >
-                                                        {pending.length ? `${pending.length} ANO en attente` : 'Aucun ANO en attente'}
-                                                        {m.physical_rate !== null && ` · ${pct(m.physical_rate)} réalisés`}
+                                                    </span>
+                                                    <span className="flex flex-wrap items-start gap-1.5 text-xs">
+                                                        {m.execution.tone && <Tag tone={MARKET_TONES[m.execution.tone][0]}>{MARKET_TONES[m.execution.tone][1]}</Tag>}
+                                                        {pending.length > 0 && <span className="text-dgf-orange-ink font-semibold">{pending.length} ANO en attente</span>}
                                                     </span>
                                                 </li>
                                             );
@@ -585,15 +796,10 @@ export default function ProjectShow(props: Props) {
                                     </ul>
                                 )}
                             </Section>
-                            <div className="grid gap-5 lg:grid-cols-2">
-                                <LogicalFramework project={project} canUpdate={canUpdate} />
-                                <div />
-                            </div>
-                            <RisksAndRecommendations project={project} canUpdate={canUpdate} />
                         </>
                     )}
 
-                    {tab === 'documents' && (
+                    {tab === 'cloture' && (
                         <div className="grid gap-5 lg:grid-cols-2">
                             <Section title="Documents du projet" aside="versions conservées">
                                 {project.documents.length === 0 && <Empty>Aucun document.</Empty>}
@@ -625,7 +831,7 @@ export default function ProjectShow(props: Props) {
                                 {canUpdate && <DocumentForm projectId={project.id} categories={categories} />}
                             </Section>
                             <div className="grid content-start gap-5">
-                                {project.status === 'en_maturation' && (
+                                {maturation && (
                                     <Section
                                         title="Maturité du projet"
                                         aside={
@@ -732,6 +938,291 @@ export default function ProjectShow(props: Props) {
     );
 }
 
+const STUDIES = [
+    ['aps', 'APS'],
+    ['apd', 'APD'],
+    ['dao', 'DAO'],
+] as const;
+const olderThan = (d: string, years: number) => {
+    const limit = new Date(d);
+    limit.setFullYear(limit.getFullYear() + years);
+    return limit < new Date();
+};
+const daysSince = (d: string) => Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
+const READINESS_TONE: Record<string, string> = {
+    valide: 'bg-dgf-green-soft text-dgf-green-ink dark:bg-[#27865B]/20',
+    en_cours: 'bg-dgf-orange-soft text-dgf-orange-ink dark:bg-[#E98735]/20',
+    a_faire: 'bg-[#F1EFEA] text-dgf-muted dark:bg-white/10',
+};
+
+/** The four cards of a project in maturation: progress, studies, EIES, planned cost and target donor (DT-29). */
+function MaturationFacts({
+    readiness,
+    limits,
+    cost,
+    donor,
+}: {
+    readiness: Readiness;
+    limits: MaturityLimits;
+    cost: Num | null;
+    donor: string | null;
+}) {
+    const oldStudy =
+        limits.studyYears !== null && STUDIES.some(([k]) => readiness.studies[k] && olderThan(readiness.studies[k]!, limits.studyYears!));
+    const { sent_on: sent, validated_on: validated } = readiness.eies;
+    const waiting = sent && !validated ? daysSince(sent) : null;
+    return (
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Maturité du projet">
+            <Fact label="Avancement de la maturation" note="points validés avant la signature">
+                <p className="dgf-num text-dgf-ink font-serif text-2xl font-bold">{readiness.validated} / 7</p>
+                <span className="mt-2 block h-2 overflow-hidden rounded-full bg-[#F1EFEA] dark:bg-white/10" aria-hidden>
+                    <span className="bg-dgf-green block h-full rounded-full" style={{ width: `${(readiness.validated / 7) * 100}%` }} />
+                </span>
+            </Fact>
+            <Fact
+                label="Études"
+                alert={oldStudy}
+                note={oldStudy ? `Une étude a plus de ${limits.studyYears} ans : à actualiser` : 'date de chaque étude'}
+            >
+                <ul className="grid gap-0.5 text-sm">
+                    {STUDIES.map(([k, label]) => {
+                        const d = readiness.studies[k];
+                        const old = !!d && limits.studyYears !== null && olderThan(d, limits.studyYears);
+                        return (
+                            <li key={k} className="flex justify-between gap-2">
+                                <span className="font-semibold">{label}</span>
+                                <span className={cn(old ? 'text-dgf-danger font-semibold' : d ? 'text-dgf-ink' : 'text-dgf-muted')}>
+                                    {d ? date(d) : 'Non réalisée'}
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </Fact>
+            <Fact
+                label="Étude d’impact (EIES)"
+                alert={waiting !== null && waiting > limits.eiesDays}
+                note={
+                    waiting !== null
+                        ? `en attente depuis ${waiting} j (alerte au-delà de ${limits.eiesDays} j)`
+                        : sent
+                          ? `envoyée le ${date(sent)}`
+                          : 'à envoyer pour validation'
+                }
+            >
+                <p className={cn('text-lg font-bold', validated ? 'text-dgf-green-ink' : sent ? 'text-dgf-orange-ink' : 'text-dgf-muted')}>
+                    {validated ? `Validée le ${date(validated)}` : sent ? `Envoyée le ${date(sent)}` : 'Non envoyée'}
+                </p>
+            </Fact>
+            <Fact label="Coût prévu et bailleur visé" note={donor ? clean(donor) : 'Bailleur non renseigné'}>
+                <p className="dgf-num text-dgf-ink font-serif text-2xl font-bold">{cost ? `${moneyShort(cost)} FCFA` : 'Non renseigné'}</p>
+            </Fact>
+        </section>
+    );
+}
+
+/** The seven points to validate before signature: owner, date, status and document of each (DT-29). */
+function ReadinessChecklist({
+    projectId,
+    readiness,
+    statuses,
+    limits,
+    documents,
+    canUpdate,
+    fieldKeys,
+}: {
+    projectId: number;
+    readiness: Readiness;
+    statuses: Record<string, string>;
+    limits: MaturityLimits;
+    documents: Doc[];
+    canUpdate: boolean;
+    fieldKeys: string[];
+}) {
+    const editable = (key: string) => canUpdate || fieldKeys.includes(key);
+    return (
+        <Section title="Avant la signature : 7 points à valider" aside={`${readiness.validated} / 7 validés`}>
+            <div className="overflow-x-auto">
+                <table className="w-full min-w-[900px] text-sm">
+                    <thead>
+                        <tr className="border-dgf-line text-dgf-muted border-b text-left text-[0.68rem] uppercase">
+                            <th className="py-1.5 pr-3 font-semibold">Point</th>
+                            <th className="py-1.5 pr-3 font-semibold">Qui s’en occupe</th>
+                            <th className="py-1.5 pr-3 font-semibold">Date</th>
+                            <th className="py-1.5 pr-3 font-semibold">Où ça en est</th>
+                            <th className="py-1.5 pr-3 font-semibold">Document</th>
+                            {(canUpdate || fieldKeys.length > 0) && <th className="py-1.5" />}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-dgf-rule divide-y">
+                        {readiness.points.map((p) => (
+                            <ReadinessRow
+                                key={p.key}
+                                projectId={projectId}
+                                point={p}
+                                statuses={statuses}
+                                documents={documents}
+                                canUpdate={editable(p.key)}
+                            />
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            {canUpdate && <StudiesForm projectId={projectId} readiness={readiness} limits={limits} />}
+        </Section>
+    );
+}
+
+function ReadinessRow({
+    projectId,
+    point,
+    statuses,
+    documents,
+    canUpdate,
+}: {
+    projectId: number;
+    point: ReadinessPoint;
+    statuses: Record<string, string>;
+    documents: Doc[];
+    canUpdate: boolean;
+}) {
+    const form = useForm({
+        key: point.key,
+        status: point.status,
+        responsible: point.responsible ?? '',
+        date: point.date ?? '',
+        document_id: point.document_id ? String(point.document_id) : '',
+    });
+    const doc = documents.find((d) => d.id === point.document_id);
+    if (!canUpdate) {
+        return (
+            <tr>
+                <td className="py-2 pr-3 font-medium">{point.label}</td>
+                <td className="text-dgf-muted py-2 pr-3">{point.responsible ?? 'Non renseigné'}</td>
+                <td className="py-2 pr-3 whitespace-nowrap">{date(point.date)}</td>
+                <td className="py-2 pr-3">
+                    <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', READINESS_TONE[point.status])}>
+                        {statuses[point.status]}
+                    </span>
+                </td>
+                <td className="py-2 pr-3">
+                    {doc ? (
+                        <Link href={`/documents/${doc.id}`} className="dgf-link">
+                            {doc.title}
+                        </Link>
+                    ) : (
+                        <span className="text-dgf-muted">Aucun</span>
+                    )}
+                </td>
+            </tr>
+        );
+    }
+    const field = 'border-dgf-line w-full rounded-md border bg-white px-2 py-1 text-sm dark:bg-transparent';
+    return (
+        <tr>
+            <td className="py-2 pr-3 font-medium">{point.label}</td>
+            <td className="py-2 pr-3">
+                <input
+                    className={field}
+                    aria-label={`Qui s’en occupe : ${point.label}`}
+                    placeholder="Fonction – structure (nom)"
+                    value={form.data.responsible}
+                    onChange={(e) => form.setData('responsible', e.target.value)}
+                />
+            </td>
+            <td className="py-2 pr-3">
+                <input
+                    type="date"
+                    className={field}
+                    aria-label={`Date : ${point.label}`}
+                    value={form.data.date}
+                    onChange={(e) => form.setData('date', e.target.value)}
+                />
+            </td>
+            <td className="py-2 pr-3">
+                <select
+                    className={cn(field, READINESS_TONE[form.data.status])}
+                    aria-label={`Où ça en est : ${point.label}`}
+                    value={form.data.status}
+                    onChange={(e) => form.setData('status', e.target.value)}
+                >
+                    {Object.entries(statuses).map(([k, l]) => (
+                        <option key={k} value={k}>
+                            {l}
+                        </option>
+                    ))}
+                </select>
+            </td>
+            <td className="py-2 pr-3">
+                <select
+                    className={field}
+                    aria-label={`Document : ${point.label}`}
+                    value={form.data.document_id}
+                    onChange={(e) => form.setData('document_id', e.target.value)}
+                >
+                    <option value="">Aucun</option>
+                    {documents.map((d) => (
+                        <option key={d.id} value={d.id}>
+                            {d.title}
+                        </option>
+                    ))}
+                </select>
+            </td>
+            <td className="py-2 text-right">
+                <Btn
+                    variant="secondary"
+                    className="h-8 px-3 text-xs"
+                    busy={form.processing}
+                    disabled={!form.isDirty}
+                    onClick={() => form.post(`/projets/${projectId}/maturite`, { preserveScroll: true })}
+                >
+                    Enregistrer
+                </Btn>
+                {Object.values(form.errors)[0] && <p className="text-dgf-danger mt-1 text-xs">{Object.values(form.errors)[0]}</p>}
+            </td>
+        </tr>
+    );
+}
+
+/** Dates of the studies and of the EIES: they feed the cards and alerts A14 (study over [P] 3 years) and A19 (EIES waiting over [P] 90 days). */
+function StudiesForm({ projectId, readiness, limits }: { projectId: number; readiness: Readiness; limits: MaturityLimits }) {
+    const form = useForm({
+        aps: readiness.studies.aps ?? '',
+        apd: readiness.studies.apd ?? '',
+        dao: readiness.studies.dao ?? '',
+        eies_sent_on: readiness.eies.sent_on ?? '',
+        eies_validated_on: readiness.eies.validated_on ?? '',
+    });
+    const fields = [
+        ['aps', 'Étude APS'],
+        ['apd', 'Étude APD'],
+        ['dao', 'DAO'],
+        ['eies_sent_on', 'EIES envoyée le'],
+        ['eies_validated_on', 'EIES validée le'],
+    ] as const;
+    return (
+        <form
+            className="border-dgf-rule mt-4 grid gap-3 border-t pt-4 md:grid-cols-[repeat(5,minmax(0,1fr))_auto] md:items-end"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post(`/projets/${projectId}/maturite/etudes`, { preserveScroll: true });
+            }}
+        >
+            {fields.map(([k, label]) => (
+                <Field key={k} label={label} error={form.errors[k]}>
+                    {(id) => <TextInput id={id} type="date" value={form.data[k]} onChange={(e) => form.setData(k, e.target.value)} />}
+                </Field>
+            ))}
+            <Btn type="submit" busy={form.processing} disabled={!form.isDirty}>
+                Enregistrer les dates
+            </Btn>
+            <p className="text-dgf-muted text-xs md:col-span-6">
+                Alerte si une étude a plus de {limits.studyYears ?? '—'} ans ou si l’EIES attend sa validation depuis plus de {limits.eiesDays} jours.
+            </p>
+        </form>
+    );
+}
+
 const HISTORY: Record<string, string> = {
     'project.create': 'Création de la fiche',
     'project.update': 'Modification de la fiche',
@@ -739,18 +1230,30 @@ const HISTORY: Record<string, string> = {
     'project.validate': 'Validation de la fiche',
     'project.reopen': 'Réouverture de la fiche',
     'project.maturity': 'Mise à jour de la maturité',
+    'project.studies': 'Dates des études et de l’EIES',
     'closure.report': 'Rapport d’achèvement rattaché',
 };
 
 /** Lifecycle phases in full with their key date; current in solid orange, past in green, future in grey (01 § 4.2). */
-function Lifecycle({ phases, status, special }: { phases: Phase[]; status: string; special: StatusRequest | undefined }) {
+function Lifecycle({
+    phases,
+    status,
+    special,
+    readinessDone,
+}: {
+    phases: Phase[];
+    status: string;
+    special: StatusRequest | undefined;
+    readinessDone: number;
+}) {
     const current = phases.find((p) => p.state === 'en_cours');
     return (
         <section className="dgf-panel p-5" aria-label="Cycle de vie">
-            <ol className="grid grid-cols-5 gap-1.5">
-                {phases.map((p) => (
+            <ol className="grid grid-cols-7 gap-1.5">
+                {phases.map((p, i) => (
                     <li
                         key={p.key}
+                        title={`${p.objective}. ${p.activities}.`}
                         className={cn(
                             'rounded-xl px-3 py-2.5 text-center',
                             p.state === 'passee' && 'bg-dgf-green-soft text-dgf-green-ink dark:bg-[#27865B]/20',
@@ -758,7 +1261,9 @@ function Lifecycle({ phases, status, special }: { phases: Phase[]; status: strin
                             p.state === 'a_venir' && 'text-dgf-muted bg-[#F1EFEA] dark:bg-white/10',
                         )}
                     >
-                        <span className="block text-sm font-bold">{p.label}</span>
+                        <span className="block text-sm font-bold">
+                            {i + 1}. {p.label}
+                        </span>
                         <span className="block text-[0.7rem]">
                             {p.date ? `${p.dateLabel} ${date(p.date)}` : p.dateLabel ? `${p.dateLabel} non saisie` : ' '}
                         </span>
@@ -784,6 +1289,29 @@ function Lifecycle({ phases, status, special }: { phases: Phase[]; status: strin
                         Pour passer à la phase suivante : <b className="text-dgf-ink">{current.missing.join(' · ')}</b>
                     </p>
                 )
+            )}
+            {current && (
+                <dl className="mt-3 grid gap-1 text-sm">
+                    <div>
+                        <dt className="text-dgf-muted inline">Objectif : </dt>
+                        <dd className="text-dgf-ink inline font-semibold">{current.objective}</dd>
+                    </div>
+                    <div>
+                        <dt className="text-dgf-muted inline">Activités : </dt>
+                        <dd className="text-dgf-ink inline">{current.activities}</dd>
+                    </div>
+                    {current.actors.length > 0 && (
+                        <div>
+                            <dt className="text-dgf-muted inline">Acteurs : </dt>
+                            <dd className="text-dgf-ink inline">{current.actors.join(' · ')}</dd>
+                        </div>
+                    )}
+                </dl>
+            )}
+            {isPreSignature(status) && (
+                <p className="text-dgf-muted mt-3 text-sm">
+                    Pour passer à Signé, les 7 points doivent être validés <b className="text-dgf-ink">({readinessDone} / 7)</b>.
+                </p>
             )}
             {special && <p className="text-dgf-muted mt-1 text-xs">Motif : {special.reason}</p>}
         </section>
@@ -818,29 +1346,11 @@ function StatusBlock({
             ) : (
                 <p className="text-dgf-muted text-sm">Fiche en attente de validation.</p>
             )}
-            {plain.length > 0 && (canUpdate || canValidate) && (
-                <form
-                    className="mt-3 flex flex-wrap items-center gap-2"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        router.post(`/projets/${project.id}/statut`, { status: new FormData(event.currentTarget).get('status') });
-                    }}
-                >
-                    <label htmlFor="status" className="text-dgf-muted text-sm">
-                        Passer à
-                    </label>
-                    <select id="status" name="status" className="rounded-md border px-3 py-2 text-sm dark:bg-transparent">
-                        {plain.map((s: string) => (
-                            <option key={s} value={s}>
-                                {statuses[s]}
-                            </option>
-                        ))}
-                    </select>
-                    <Button type="submit" variant="outline">
-                        Changer de phase
-                    </Button>
-                </form>
-            )}
+            {/* Q38: the status is computed from the recorded activities, never chosen by hand */}
+            <p className="text-dgf-muted mt-3 text-sm">
+                Statut actuel : <b className="text-dgf-ink">{statuses[project.status] ?? project.status}</b>
+                {plain.length > 0 && <> · passe à « {statuses[plain[0]]} » dès que les activités de l’étape en cours sont réalisées</>}.
+            </p>
             {canRequest && !['cloture'].includes(project.status) && (
                 <div className="mt-3 flex flex-wrap gap-2">
                     {(['suspension', 'prorogation'] as const).map((k) => (
@@ -930,6 +1440,7 @@ type FinTab = 'conventions' | 'conditions' | 'mouvements' | 'contrepartie';
 
 /** Financing tab with its four sub-tabs (01 § 5.4). */
 function Financing({
+    subs,
     project,
     canUpdate,
     donors,
@@ -937,6 +1448,7 @@ function Financing({
     counterpart,
     expenditures,
 }: {
+    subs: FinTab[];
     project: Project;
     canUpdate: boolean;
     donors: Ref[];
@@ -944,12 +1456,12 @@ function Financing({
     counterpart: CounterpartMonth[];
     expenditures: ExpenditureFile[];
 }) {
-    const [sub, setSub] = useState<FinTab>('conventions');
+    const [sub, setSub] = useState<FinTab>(subs[0]);
     const conditions = project.agreements.flatMap((a) => a.conditions.map((c) => ({ ...c, agreement: a.reference })));
     const satisfied = conditions.filter((c) => ['satisfaite', 'levee', 'non_applicable'].includes(c.status)).length;
     return (
         <>
-            <div role="tablist" aria-label="Sous-onglets du financement" className="border-dgf-line flex gap-1 overflow-x-auto border-b">
+            <div role="tablist" aria-label="Sous-onglets du financement" className={cn('border-dgf-line flex gap-1 overflow-x-auto border-b', subs.length < 2 && 'hidden')}>
                 {(
                     [
                         ['conventions', 'Conventions'],
@@ -957,7 +1469,7 @@ function Financing({
                         ['mouvements', 'Engagements et décaissements'],
                         ['contrepartie', 'Contrepartie'],
                     ] as [FinTab, string][]
-                ).map(([k, l]) => (
+                ).filter(([k]) => subs.includes(k)).map(([k, l]) => (
                     <button
                         key={k}
                         type="button"
@@ -1095,17 +1607,57 @@ function Financing({
                         ) : (
                             <ul className="divide-dgf-rule -my-1 divide-y text-sm">
                                 {expenditures.map((f) => (
-                                    <li key={f.reference} className="flex flex-wrap justify-between gap-2 py-2">
-                                        <span>
-                                            <b>{f.reference}</b> · {f.object} · {moneyShort(f.amount)} FCFA
+                                    <li key={f.reference} className="grid gap-2 py-3">
+                                        <span className="flex flex-wrap justify-between gap-2">
+                                            <span>
+                                                <b>{f.reference}</b> · {f.object} · {moneyShort(f.amount)} FCFA
+                                            </span>
+                                            <span className={cn('text-xs font-semibold', f.pending?.late ? 'text-dgf-danger' : 'text-dgf-muted')}>
+                                                {f.status === 'paye'
+                                                    ? `Payé le ${date(f.paidOn)}`
+                                                    : f.status === 'rejete'
+                                                      ? 'Rejeté'
+                                                      : `Étape ${f.pending?.code} · ${f.pending?.actor} · ${f.pending?.elapsed} j${f.pending?.target ? ` / ${f.pending?.target} j` : ''}`}
+                                            </span>
                                         </span>
-                                        <span className={cn('text-xs font-semibold', f.pending?.late ? 'text-dgf-danger' : 'text-dgf-muted')}>
-                                            {f.status === 'paye'
-                                                ? `Payé le ${date(f.paidOn)}`
-                                                : f.status === 'rejete'
-                                                  ? 'Rejeté'
-                                                  : `Étape ${f.pending?.code} · ${f.pending?.actor} · ${f.pending?.elapsed} j${f.pending?.target ? ` / ${f.pending?.target} j` : ''}`}
-                                        </span>
+                                        {/* the circuit, step by step: who holds it, since when, for how long against the target */}
+                                        <ol className="grid gap-1.5 sm:grid-cols-3 xl:grid-cols-6" aria-label={`Circuit du dossier ${f.reference}`}>
+                                            {f.stages.map((st) => {
+                                                const over = st.target !== null && st.days !== null && st.days > st.target;
+                                                return (
+                                                    <li
+                                                        key={st.code}
+                                                        title={[st.action, st.documents && `Pièces : ${st.documents}`].filter(Boolean).join(' — ')}
+                                                        className={cn(
+                                                            'rounded-xl p-2 text-[0.7rem] ring-1',
+                                                            st.status === 'franchie'
+                                                                ? 'bg-[#EAF5EE] ring-[#CFE6D9] dark:bg-[#27865B]/15'
+                                                                : st.status === 'en_cours'
+                                                                  ? over
+                                                                      ? 'bg-[#FDECEA] ring-[#F5C2BD] dark:bg-[#B42318]/20'
+                                                                      : 'bg-[#FFF1E5] ring-[#F2D3B4] dark:bg-[#E98735]/15'
+                                                                  : st.status === 'a_venir'
+                                                                    ? 'bg-white ring-[#EFEEEA] dark:bg-white/5 dark:ring-white/10'
+                                                                    : 'bg-[#FDECEA] ring-[#F5C2BD]',
+                                                        )}
+                                                    >
+                                                        <b className="text-dgf-ink block">
+                                                            {st.code}. {st.actor}
+                                                        </b>
+                                                        <span className="text-dgf-muted block">
+                                                            {STAGE[st.status] ?? st.status}
+                                                            {st.days !== null && ` · ${st.days} j${st.target ? ` / ${st.target} j` : ''}`}
+                                                        </span>
+                                                        {st.entry && (
+                                                            <span className="text-dgf-muted block">
+                                                                {date(st.entry)}
+                                                                {st.exit ? ` → ${date(st.exit)}` : ' → …'}
+                                                            </span>
+                                                        )}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ol>
                                     </li>
                                 ))}
                             </ul>
@@ -1326,18 +1878,9 @@ function AgreementForm({ projectId, donors, currencies }: { projectId: number; d
                 onChange={(event) => form.setData('reference', event.target.value)}
                 aria-label="Référence"
             />
-            <select
-                className="rounded-md border px-2 py-1 text-sm dark:bg-transparent"
-                value={form.data.currency_code}
-                onChange={(event) => form.setData('currency_code', event.target.value)}
-                aria-label="Devise"
-            >
-                {currencies.map((item) => (
-                    <option key={item.code} value={item.code}>
-                        {item.code}
-                    </option>
-                ))}
-            </select>
+            <span className="rounded-md border bg-[#F4F5F7] px-2 py-1 text-sm font-semibold dark:bg-white/5" aria-label="Devise">
+                FCFA
+            </span>
             <Input
                 placeholder="Montant"
                 value={form.data.amount_original}
@@ -1616,5 +2159,31 @@ function Movements({ rows }: { rows: Movement[] }) {
                 </button>
             )}
         </div>
+    );
+}
+
+/** Blockers raised by the UGP on this record, open or lifted (PROJECT_BASELINE § 8). */
+function BlockerList({ blockers }: { blockers: Blocker[] }) {
+    if (blockers.length === 0) return null;
+    return (
+        <Section title="Blocages signalés" aside={`${blockers.filter((b) => b.status === 'ouvert').length} ouvert(s)`}>
+            <ul className="divide-dgf-rule -my-1 divide-y text-sm">
+                {blockers.map((b) => (
+                    <li key={b.id} className="grid gap-1 py-2.5 md:grid-cols-[minmax(0,1fr)_10rem]">
+                        <span className="min-w-0">
+                            <b>{b.kind}</b>
+                            {b.target && ` · ${b.target}`}
+                            <span className="text-dgf-muted block text-xs">
+                                {b.description} · signalé par {b.reporter ?? 'l’UGP'} le {date(b.since)}
+                                {b.resolution && ` · ${b.resolution}`}
+                            </span>
+                        </span>
+                        <span>
+                            <Tag tone={b.status === 'ouvert' ? 'danger' : 'done'}>{b.status === 'ouvert' ? 'Ouvert' : `Levé le ${date(b.resolvedAt)}`}</Tag>
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </Section>
     );
 }

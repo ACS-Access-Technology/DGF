@@ -15,7 +15,12 @@ class Mission extends Model
 
     protected function casts(): array
     {
-        return ['starts_on' => 'date', 'ends_on' => 'date', 'budget_xof' => 'decimal:2', 'actual_cost_xof' => 'decimal:2', 'is_demo' => 'boolean'];
+        return ['starts_on' => 'date', 'ends_on' => 'date', 'budget_xof' => 'decimal:2', 'actual_cost_xof' => 'decimal:2', 'is_demo' => 'boolean', 'dseppp_associated' => 'boolean', 'photos' => 'array'];
+    }
+
+    public function market(): BelongsTo
+    {
+        return $this->belongsTo(Market::class);
     }
 
     public function projects(): BelongsToMany
