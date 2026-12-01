@@ -33,6 +33,15 @@ class Steps
         };
     }
 
+    /**
+     * Owner request of 01/12/2026: a step already validated or past can no longer be modified. Locked when the activity
+     * is done / not applicable (a passed phase's activities are validated) or carries a completion date.
+     */
+    public static function isLocked(ProjectStep $step): bool
+    {
+        return ! $step->isOpen() || $step->done_on !== null;
+    }
+
     /** Creates the activities of the seven steps for a project that has none yet (the list of the owner's note). */
     public static function ensure(Project $project): void
     {
@@ -85,6 +94,8 @@ class Steps
 
         return [
             'canAct' => $access ? self::canAct($step, $access) : false,
+            // owner request of 01/12/2026: a step already validated or past is read-only
+            'locked' => self::isLocked($step),
             'proof' => $proof ? ['id' => $proof->id, 'title' => $proof->title, 'versionId' => $proof->versions->sortByDesc('id')->first()?->id] : null,
             'id' => $step->id, 'phase' => $step->phase, 'label' => $step->label, 'actor' => $step->actor, 'actorLabel' => $actor,
             'responsible' => $step->responsible, 'dueOn' => $step->due_on?->toDateString(), 'doneOn' => $step->done_on?->toDateString(),
@@ -132,7 +143,7 @@ class Steps
      */
     public static function canAct(ProjectStep $step, Access $access): bool
     {
-        if (! $step->isOpen() || ! $access->projects()->whereKey($step->project_id)->exists()) {
+        if (! $step->isOpen() || self::isLocked($step) || ! $access->projects()->whereKey($step->project_id)->exists()) {
             return false;
         }
 

@@ -1,9 +1,7 @@
-import { LevelBadge, type Level } from '@/components/dgf/attention';
-import { StatusPill } from '@/components/dgf/registre';
 import { date, dueIn, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { CalendarClock } from 'lucide-react';
+import { CircleCheck, Hourglass, TriangleAlert } from 'lucide-react';
 
 export type ProjectRow = {
     id: number;
@@ -17,61 +15,76 @@ export type ProjectRow = {
     rate: string | null;
     physical: number | null;
     deadline: string | null;
-    attention: Level | null;
+    attention: 'critique' | 'haute' | 'moyenne' | 'info' | null;
     reasons: string[];
     deadlineStatus: 'depassee' | 'anticipation' | 'annee' | 'lointaine' | 'aucune';
+    donors?: string[];
+    elapsed?: number | null;
+    note?: string | null;
 };
 
-/** One project at a glance: status, the two execution rates, envelope and next disbursement deadline. */
+/** Project card of the static mock-up: title and donors, elapsed time against money disbursed, then a verdict. */
 export function ProjectCard({ row }: { row: ProjectRow }) {
-    const late = row.deadlineStatus === 'depassee';
-    const soon = row.deadlineStatus === 'anticipation';
+    const elapsed = row.elapsed ?? null;
+    const paid = row.rate === null ? null : Number(row.rate);
+    const gap = elapsed !== null && paid !== null ? elapsed - paid : null;
+    const late = row.deadlineStatus === 'depassee' || row.attention === 'critique' || (gap !== null && gap >= 15);
+    const soon = !late && (row.deadlineStatus === 'anticipation' || row.attention === 'haute' || row.attention === 'moyenne' || (gap !== null && gap >= 5));
+    const tone = late ? 'text-[#C2560F]' : soon ? 'text-[#9C5118]' : 'text-[#1F6E4A]';
+    const bar = late ? 'bg-[#C2560F]' : soon ? 'bg-[#F3B27A]' : 'bg-[#27865B]';
+    const Icon = late ? TriangleAlert : soon ? Hourglass : CircleCheck;
+    const verdict = row.note ?? row.reasons[0] ?? (late ? 'Décaissement en retard' : soon ? 'À surveiller' : 'Au rythme prévu');
+
     return (
-        <Link href={`/projets/${row.id}`} className="dgf-panel group flex min-w-0 flex-col gap-4 p-5 transition hover:-translate-y-0.5 hover:border-[#F2C9A2] hover:shadow-[0_14px_30px_-20px_rgba(201,104,30,0.7)]">
-            <div className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-dgf-muted">{row.code}</span>
-                    <StatusPill status={row.status} />
-                </span>
-                {row.attention && <LevelBadge level={row.attention} />}
+        <Link href={`/projets/${row.id}`} className="group block rounded-[5px] border border-[#DFE2E7] bg-white px-[18px] py-4 hover:border-[#C5CAD2] hover:bg-[#FCFCFD] dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/[0.07]">
+            <div className="flex items-start gap-2.5">
+                <p className="min-w-0 flex-1 text-[14.5px] leading-snug font-bold text-dgf-ink group-hover:text-[#9C5118]">
+                    {row.title}
+                    <small className="mt-0.5 block text-[12.5px] font-normal text-[#5F6B7C]">
+                        {[row.sector, `${moneyShort(row.envelope)} FCFA`].filter(Boolean).join(' · ')}
+                    </small>
+                </p>
+                {row.donors && row.donors.length > 0 && (
+                    <span className="flex max-w-[46%] flex-wrap justify-end gap-1">
+                        {row.donors.slice(0, 2).map((donor) => (
+                            <span key={donor} className="rounded-[3px] bg-[#FFF1E5] px-1.5 py-0.5 text-[0.68rem] font-bold text-[#9C5118] dark:bg-[#3B2614] dark:text-[#FFB36B]">
+                                {donor}
+                            </span>
+                        ))}
+                    </span>
+                )}
             </div>
-            <div className="min-w-0">
-                <h3 className="line-clamp-2 text-[1.02rem] leading-snug font-bold text-dgf-ink group-hover:text-dgf-orange-ink">{row.title}</h3>
-                <p className="mt-1 truncate text-xs text-dgf-muted">{[row.sector, row.ministry].filter(Boolean).join(' · ')}</p>
+            <div className="mt-3.5 grid grid-cols-[96px_minmax(0,1fr)_44px] items-center gap-x-2.5 gap-y-1.5 text-[12.5px] text-[#5F6B7C]">
+                <span>Temps écoulé</span>
+                <Bar value={elapsed} color="bg-[#9AA39E]" />
+                <strong className="dgf-num text-right text-[13px] text-dgf-ink">{elapsed === null ? '—' : pct(elapsed, 0)}</strong>
+                <span>Décaissé</span>
+                <Bar value={paid} color={bar} />
+                <strong className="dgf-num text-right text-[13px] text-dgf-ink">{paid === null ? '—' : pct(paid, 0)}</strong>
             </div>
-            <div className="grid gap-2.5">
-                <Rate label="Exécution financière" value={row.rate === null ? null : Number(row.rate)} color="bg-[#E98735]" />
-                <Rate label="Exécution physique" value={row.physical} color="bg-[#27865B]" />
-            </div>
-            <dl className="mt-auto grid grid-cols-2 gap-3 border-t border-[#F1EFEA] pt-3 text-xs dark:border-white/10">
-                <div>
-                    <dt className="text-dgf-muted">Financement</dt>
-                    <dd className="dgf-num mt-0.5 text-sm font-bold text-dgf-ink">{moneyShort(row.envelope)} FCFA</dd>
-                </div>
-                <div className="text-right">
-                    <dt className="inline-flex items-center gap-1 text-dgf-muted">
-                        <CalendarClock className="size-3.5" aria-hidden /> Limite de décaissement
-                    </dt>
-                    <dd className={cn('dgf-num mt-0.5 text-sm font-bold', late ? 'text-dgf-danger' : soon ? 'text-dgf-orange-ink' : 'text-dgf-ink')}>
-                        {row.deadline ? date(row.deadline) : '—'}
-                        {row.deadline && <span className="block text-xs font-semibold">{dueIn(row.deadline)}</span>}
-                    </dd>
-                </div>
-            </dl>
+            <p className={cn('mt-3 flex items-center gap-2 border-t border-[#EFEEEA] pt-2.5 text-[13px] font-semibold dark:border-white/10', tone)}>
+                <Icon className="size-3.5 shrink-0" aria-hidden />
+                <span className="min-w-0 truncate">{verdict}</span>
+                <span className="ml-auto shrink-0 text-[12px] font-medium text-[#5F6B7C]">{row.deadline ? `limite ${date(row.deadline)}` : dueIn(row.deadline)}</span>
+            </p>
         </Link>
     );
 }
 
-function Rate({ label, value, color }: { label: string; value: number | null; color: string }) {
+export function ProjectGrid({ rows }: { rows: ProjectRow[] }) {
     return (
-        <div>
-            <div className="mb-1 flex justify-between text-xs">
-                <span className="text-dgf-muted">{label}</span>
-                <span className="dgf-num font-bold text-dgf-ink">{value === null ? '—' : pct(value, 1)}</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#F1EFEA] dark:bg-white/10" aria-hidden>
-                <span className={cn('block h-full rounded-full', color)} style={{ width: `${Math.min(value ?? 0, 100)}%` }} />
-            </div>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+            {rows.map((row) => (
+                <ProjectCard key={row.id} row={row} />
+            ))}
         </div>
+    );
+}
+
+function Bar({ value, color }: { value: number | null; color: string }) {
+    return (
+        <span className="block h-[9px] overflow-hidden rounded-full bg-[#ECEEF0] dark:bg-white/10" aria-hidden>
+            <span className={cn('block h-full rounded-full', color)} style={{ width: `${Math.min(Math.max(value ?? 0, 0), 100)}%` }} />
+        </span>
     );
 }

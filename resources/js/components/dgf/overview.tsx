@@ -42,7 +42,6 @@ export type Overview = {
         remainingShare: string | null;
         agreements: number;
     };
-    calendar: { id: number; code: string; title: string; sector: string | null; envelope: string; donors: string[]; elapsed: number | null; disbursed: number | null; deadline: string | null; state: string; note: string }[];
     donors: { donor: string; projects: number; agreements: number; amount: string; disbursed: string; rate: string | null; blocked: number }[];
 };
 
@@ -93,7 +92,7 @@ export function DecisionsCard({ tabs, canDecide }: { tabs: Overview['decisions']
                     </button>
                 ))}
             </div>
-            {current && <p className="text-dgf-muted mt-3 text-sm">{current.intro}</p>}
+            {current?.intro && <p className="text-dgf-muted mt-3 text-sm">{current.intro}</p>}
             {current && current.rows.length === 0 ? (
                 <div className="mt-3">
                     <Empty>Rien à traiter dans cet onglet.</Empty>
@@ -159,7 +158,7 @@ export function StateCard({ states, markers }: { states: Overview['states']; mar
     const late = states.retard + states.critique;
     const total = states.delais + states.surveiller + late;
     const parts = [
-        { key: 'delais', label: 'Dans les délais', note: 'Aucune alerte en retard', value: states.delais, color: '#27865B' },
+        { key: 'delais', label: 'Dans les délais', note: 'Aucune alerte de gravité moyenne ou haute', value: states.delais, color: '#27865B' },
         { key: 'surveiller', label: 'À surveiller', note: 'Échéance proche ou écart modéré', value: states.surveiller, color: '#F6C193' },
         { key: 'retard', label: 'En retard', note: states.critique ? `dont ${states.critique} en retard critique` : 'Au moins un délai dépassé', value: late, color: '#E98735' },
     ];
@@ -265,51 +264,6 @@ export function SituationTiles({ s, asOf }: { s: Overview['situation']; asOf: st
                 </Kpi>
             </div>
         </section>
-    );
-}
-
-/** « L'argent suit-il le calendrier ? »: time elapsed against money disbursed, project by project. */
-export function CalendarCard({ rows }: { rows: Overview['calendar'] }) {
-    return (
-        <Section title="Mes projets : l’argent suit-il le calendrier ?" aside={`${rows.length} projet(s) en vigueur`}>
-            {rows.length === 0 ? (
-                <Empty>Aucun projet en vigueur sur votre périmètre.</Empty>
-            ) : (
-                <ul className="-my-1 grid gap-x-8 divide-y divide-[#EFEEEA] md:grid-cols-2 md:divide-y-0 dark:divide-white/10">
-                    {rows.map((r) => {
-                        const behind = r.elapsed !== null && r.disbursed !== null && r.elapsed - r.disbursed > 15;
-                        return (
-                            <li key={r.id} className="py-3 md:border-b md:border-[#EFEEEA] dark:md:border-white/10">
-                                <Link href={`/projets/${r.id}`} className="text-dgf-ink font-bold hover:text-[#9C5118]">
-                                    {r.title}
-                                </Link>
-                                <span className="text-dgf-muted block text-xs">
-                                    {[r.sector, `${moneyShort(r.envelope)} FCFA`, r.donors.join(', ')].filter(Boolean).join(' · ')}
-                                </span>
-                                <div className="mt-2 grid gap-1.5 text-xs">
-                                    {[
-                                        { label: 'Temps écoulé', value: r.elapsed, color: '#9AA39E' },
-                                        { label: 'Décaissé', value: r.disbursed, color: behind ? '#E98735' : '#27865B' },
-                                    ].map((b) => (
-                                        <div key={b.label} className="grid grid-cols-[6.5rem_minmax(0,1fr)_3rem] items-center gap-2">
-                                            <span className="text-dgf-muted">{b.label}</span>
-                                            <span className="h-2 overflow-hidden rounded-full bg-[#E6E9E7] dark:bg-white/10">
-                                                <span className="block h-full rounded-full" style={{ width: `${Math.min(b.value ?? 0, 100)}%`, background: b.color }} />
-                                            </span>
-                                            <b className="dgf-num text-dgf-ink text-right">{b.value === null ? '—' : `${Math.round(b.value)} %`}</b>
-                                        </div>
-                                    ))}
-                                </div>
-                                <p className={cn('mt-1.5 text-xs font-semibold', behind ? 'text-[#C2560F]' : 'text-dgf-green-ink')}>
-                                    {r.note}
-                                    {r.deadline && <span className="text-dgf-muted font-normal"> · limite {date(r.deadline)}</span>}
-                                </p>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
-        </Section>
     );
 }
 

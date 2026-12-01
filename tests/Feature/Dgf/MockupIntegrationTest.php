@@ -3,15 +3,22 @@
 namespace Tests\Feature\Dgf;
 
 use App\Models\Alert;
+use App\Models\Document;
 use App\Models\ExpenditureStep;
+use App\Models\FinancingAgreement;
 use App\Models\Parameter;
 use App\Models\Project;
+use App\Models\ReferentialItem;
 use App\Models\StatusRequest;
 use App\Models\User;
 use App\Services\Alerts;
+use App\Services\ExpenditureCircuit;
+use App\Services\ProjectRules;
 use App\Support\Access;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -97,9 +104,9 @@ class MockupIntegrationTest extends TestCase
 
     public function test_the_platform_keeps_one_currency_the_fcfa(): void
     {
-        $this->assertSame(0, \App\Models\FinancingAgreement::query()->where('currency_code', '!=', 'XOF')->count());
+        $this->assertSame(0, FinancingAgreement::query()->where('currency_code', '!=', 'XOF')->count());
         $project = Project::query()->where('code', 'PRJ-02')->firstOrFail();
-        $donor = \App\Models\ReferentialItem::query()->where('type', 'bailleur')->value('id');
+        $donor = ReferentialItem::query()->where('type', 'bailleur')->value('id');
         $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/conventions", ['donor_id' => $donor, 'reference' => 'CONV-EUR', 'currency_code' => 'EUR', 'amount_original' => '1000'])
             ->assertSessionHasErrors('currency_code');
     }
@@ -107,7 +114,7 @@ class MockupIntegrationTest extends TestCase
     public function test_the_expenditure_circuit_step_is_recorded_by_its_actor_only(): void
     {
         $project = Project::query()->where('code', 'PRJ-01')->firstOrFail();
-        \App\Services\ExpenditureCircuit::open($project->id, 'DEP-TEST-1', 'Décompte de test', '1000000', 'national', now()->subDays(3)->toDateString(), User::query()->firstOrFail()->id);
+        ExpenditureCircuit::open($project->id, 'DEP-TEST-1', 'Décompte de test', '1000000', 'national', now()->subDays(3)->toDateString(), User::query()->firstOrFail()->id);
         // step 1 is the programme manager's (a spending agent): the DSEPPP officer cannot record it, the spending agent can
         $this->as('chef.projet@dgf.demo')->post('/projets/financement/dossiers/etape', ['project_id' => $project->id, 'reference' => 'DEP-TEST-1', 'date' => now()->toDateString(), 'outcome' => 'franchie'])
             ->assertSessionHasErrors('reference');
@@ -120,28 +127,30 @@ class MockupIntegrationTest extends TestCase
 
     public function test_a_closure_item_is_done_only_with_its_supporting_document(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('local');
+        Storage::fake('local');
         $project = Project::query()->where('code', 'PRJ-10')->firstOrFail();
-        \App\Services\ProjectRules::ensureClosureChecks($project);
+        ProjectRules::ensureClosureChecks($project);
         $check = $project->closureChecks()->whereNull('validated_at')->firstOrFail();
         $this->as('directeur@dgf.demo')->post("/cloture/{$check->id}", ['index' => 0, 'done' => true])->assertSessionHasErrors('file');
         $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/cloture", ['component' => $check->component])->assertStatus(422);
 
-        $this->as('directeur@dgf.demo')->post("/cloture/{$check->id}", ['index' => 0, 'file' => \Illuminate\Http\UploadedFile::fake()->create('pv.pdf', 20, 'application/pdf')])->assertSessionHasNoErrors();
+        $this->as('directeur@dgf.demo')->post("/cloture/{$check->id}", ['index' => 0, 'file' => UploadedFile::fake()->create('pv.pdf', 20, 'application/pdf')])->assertSessionHasNoErrors();
         $item = $check->fresh()->checklist[0];
         $this->assertTrue($item['done']);
-        $this->assertNotNull(\App\Models\Document::query()->find($item['document_id']));
+        $this->assertNotNull(Document::query()->find($item['document_id']));
     }
 
     public function test_every_profile_gets_the_mockup_dashboard(): void
     {
         foreach (['dg@dgf.demo', 'directeur@dgf.demo', 'chef.projet@dgf.demo', 'ptf@dgf.demo', 'ministere@dgf.demo'] as $email) {
             $this->as($email)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
-                ->has('overview.decisions')->has('overview.states')->has('overview.situation')->has('overview.calendar')->has('overview.donors'));
+                ->has('overview.decisions')->has('overview.states')->has('overview.situation')->has('overview.donors'));
         }
-        // realistic sample data: at most one late project, the prorogation waits for its opinion
+        // realistic sample data: at most one late project, the prorogation waits for its opinion, majority in good standing
         $this->as('directeur@dgf.demo')->get('/dashboard')->assertInertia(fn (Assert $page) => $page
             ->where('overview.situation.late', fn ($late) => $late <= 1)
+            // owner request of 01/12/2026: the majority of projects are in good standing (on time or to watch)
+            ->where('overview.states', fn ($states) => ($states['delais'] + $states['surveiller']) > ($states['retard'] + $states['critique']))
             ->where('overview.decisions', fn ($tabs) => count(collect($tabs)->firstWhere('key', 'prorogations')['rows'] ?? []) === 1));
     }
 

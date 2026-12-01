@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\FinancingAgreement;
 use App\Models\Project;
 use App\Support\Money;
+use Illuminate\Support\Carbon;
 
 /**
  * Per-project portfolio figures shared by the dashboard and the Projects module, in FCFA:
@@ -51,6 +52,7 @@ class Portfolio
             'counterpartEnvelope' => $cpEnvelope,
             'counterpartDisbursed' => $cpDisbursed,
             'rate' => Money::percent($disbursed, $envelope),
+            'elapsed' => self::elapsed($project, $today),
             // Unweighted mean of activity rates, shown as indicative: the CDC weighting for indicator 6 is not specified.
             'physical' => $rates && $rates->count() ? round($rates->avg(), 1) : null,
             'deadline' => $deadline?->toDateString(),
@@ -66,6 +68,21 @@ class Portfolio
             'highRisks' => $project->risks->where('severity', 'haute')->count(),
             'remaining' => Money::sub($envelope, $disbursed),
         ];
+    }
+
+    /** Share of the project calendar already elapsed, 0 to 100. Null when the dates are missing. */
+    public static function elapsed(Project $project, string $today): ?float
+    {
+        if ($project->starts_on === null || $project->ends_on === null) {
+            return null;
+        }
+        $total = $project->starts_on->diffInDays($project->ends_on, true);
+        if ($total <= 0) {
+            return null;
+        }
+        $done = $project->starts_on->diffInDays(Carbon::parse($today), false);
+
+        return round(min(100, max(0, $done / $total * 100)), 1);
     }
 
     public static function ceiling(FinancingAgreement $agreement): string

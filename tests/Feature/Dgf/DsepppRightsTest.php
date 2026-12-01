@@ -6,6 +6,7 @@ use App\Models\Document;
 use App\Models\Project;
 use App\Models\ReferentialItem;
 use App\Models\User;
+use App\Support\Access;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -49,6 +50,35 @@ class DsepppRightsTest extends TestCase
         $this->as('sous.directeur@dgf.demo')->get('/projets/creer')->assertOk();
         // DT-28: the DG may create a project to assign its manager
         $this->as('dg@dgf.demo')->get('/projets/creer')->assertOk();
+    }
+
+    /** Owner request of 01/12/2026: « Directeur DSEPPP » profile, all-zones view of the static mock-up (Mariam Diabaté). */
+    public function test_the_directeur_dseppp_profile_has_global_scope_and_all_zones(): void
+    {
+        $user = User::query()->where('email', 'directeur.dseppp@dgf.demo')->firstOrFail();
+        $access = Access::for($user);
+
+        // complete profile of the static mock-up's « Responsable DSEPPP », new distinct role
+        $this->assertTrue($access->hasRole('directeur_dseppp'));
+        $this->assertSame('Directeur DSEPPP', config('dgf.roles.directeur_dseppp.name'));
+        $this->assertTrue($access->requiresTwoFactor());
+        $this->assertTrue($access->seesAllProjects());
+        $this->assertFalse($access->isExternal());
+
+        // global scope: every project; cartography opens, all administrative zones are exposed
+        $this->assertSame(Project::query()->count(), $access->projects()->count());
+        $this->assertTrue($access->allows('cartographie', 'L'));
+        $this->assertTrue($access->allows('projets', 'M'));
+        $this->assertTrue($access->allows('indicateurs', 'L'));
+        $zones = ReferentialItem::query()->where('type', 'zone')->get()->filter(fn ($z) => isset($z->meta['lat'], $z->meta['lng']))->count();
+        $this->as('directeur.dseppp@dgf.demo')->get('/cartographie')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('cartographie/index')
+                ->where('projects', fn ($p) => count($p) === Project::query()->count())
+                ->where('zones', fn ($z) => count($z) === $zones));
+
+        // dashboard: same composition for every profile, directions can decide
+        $this->as('directeur.dseppp@dgf.demo')->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('profile', 'directeur')->where('totals.projects', Project::query()->count()));
     }
 
     public function test_the_dseppp_uploads_edits_and_deletes_a_file_of_the_ged(): void

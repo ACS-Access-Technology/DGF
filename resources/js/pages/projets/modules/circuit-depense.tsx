@@ -107,10 +107,23 @@ export default function CircuitDepense({ files, counters, steps, projects, canOp
             {files.length === 0 ? (
                 <Empty>Aucun dossier de dépense suivi dans votre périmètre.</Empty>
             ) : (
-                <div className="grid gap-4">
-                    {files.map((f) => (
-                        <FileCard key={`${f.project.id}-${f.reference}`} file={f} canAct={f.canRecord} />
-                    ))}
+                <div className="grid gap-4 lg:grid-cols-2">
+                    {(['national', 'ptf'] as const).map((circuit) => {
+                        const list = files.filter((f) => f.circuit === circuit);
+                        return (
+                            <section key={circuit} className={cn('grid content-start gap-3 rounded-[6px] p-3 ring-1', circuit === 'national' ? 'bg-[#FFF6EC] ring-[#F2D3B4] dark:bg-white/5 dark:ring-white/10' : 'bg-[#F3F8F5] ring-[#CFE6D9] dark:bg-white/5 dark:ring-white/10')}>
+                                <header>
+                                    <h2 className="text-dgf-ink text-sm font-bold">{CIRCUIT_INFO[circuit].title}</h2>
+                                    <p className="text-dgf-muted text-xs">{circuit === 'national' ? 'Payé par l’État, via l’agent comptable.' : 'Payé par le bailleur : compte spécial ou paiement direct.'}</p>
+                                </header>
+                                {list.length === 0 ? (
+                                    <p className="text-dgf-muted text-sm">Aucun dossier sur ce circuit.</p>
+                                ) : (
+                                    list.map((f) => <FileCard key={`${f.project.id}-${f.reference}`} file={f} canAct={f.canRecord} />)
+                                )}
+                            </section>
+                        );
+                    })}
                 </div>
             )}
         </ModulePage>

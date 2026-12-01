@@ -3,9 +3,9 @@ import { ModulePage } from '@/components/dgf/module-page';
 import { Empty, StatusPill } from '@/components/dgf/registre';
 import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { AlertTriangle, Check, CheckCircle2, CircleDashed, Clock, FileSignature, Hourglass, MinusCircle, PenLine, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 
 type Condition = {
     id: number;
@@ -218,13 +218,29 @@ function DelayGauge({ delay, target, effective }: { delay: number | null; target
 
 function ConditionTile({ condition: c, canUpdate }: { condition: Condition; canUpdate: boolean }) {
     const met = isMet(c.status);
+    const locked = c.status === 'satisfaite' || c.status === 'levee';
     const Icon = met ? (c.status === 'non_applicable' ? MinusCircle : CheckCircle2) : c.late ? AlertTriangle : normal(c.status) === 'en_cours' ? PenLine : CircleDashed;
+    const form = useForm<{ status: string; satisfied_on: string | null; responsible: string | null; due_on: string | null; proof: File | null }>({
+        status: normal(c.status),
+        satisfied_on: c.satisfiedOn,
+        responsible: c.responsible,
+        due_on: c.dueOn,
+        proof: null,
+    });
     const update = (status: string) =>
         router.post(
             `/conditions/${c.id}`,
             { status, satisfied_on: status === 'satisfaite' ? new Date().toISOString().slice(0, 10) : null, responsible: c.responsible, due_on: c.dueOn },
             { preserveScroll: true },
         );
+    const saveLocked = (e: FormEvent) => {
+        e.preventDefault();
+        form.transform((data) => ({
+            ...data,
+            satisfied_on: data.status === 'satisfaite' ? data.satisfied_on || new Date().toISOString().slice(0, 10) : null,
+        }));
+        form.post(`/conditions/${c.id}`, { preserveScroll: true, forceFormData: true });
+    };
     return (
         <li
             className={cn(
@@ -248,19 +264,54 @@ function ConditionTile({ condition: c, canUpdate }: { condition: Condition; canU
                 <span className={cn('text-xs font-semibold', met ? 'text-dgf-green-ink' : c.late ? 'text-dgf-danger' : 'text-dgf-muted')}>
                     {c.satisfiedOn ? `Levée le ${date(c.satisfiedOn)}` : c.dueOn ? `${c.late ? 'Échue le' : 'Échéance'} ${date(c.dueOn)}` : 'Selon convention'}
                 </span>
-                <select
-                    aria-label={`Statut de la condition ${c.category ?? ''} : ${c.title}`}
-                    disabled={!canUpdate}
-                    value={normal(c.status)}
-                    onChange={(e) => update(e.target.value)}
-                    className="border-dgf-line rounded-lg border bg-white px-2 py-1 text-xs dark:bg-transparent"
-                >
-                    {['a_faire', 'en_cours', 'satisfaite', 'non_applicable'].map((s) => (
-                        <option key={s} value={s}>
-                            {STATUS[s]}
-                        </option>
-                    ))}
-                </select>
+                {locked ? (
+                    <form onSubmit={saveLocked} className="grid w-full gap-1.5">
+                        <p className="text-dgf-muted text-[0.68rem]">Statut satisfait. Un justificatif est obligatoire pour le modifier.</p>
+                        <select
+                            aria-label={`Statut de la condition ${c.category ?? ''} : ${c.title}`}
+                            disabled={!canUpdate}
+                            value={form.data.status}
+                            onChange={(e) => form.setData('status', e.target.value)}
+                            className="border-dgf-line rounded-lg border bg-white px-2 py-1 text-xs dark:bg-transparent"
+                        >
+                            {['a_faire', 'en_cours', 'satisfaite', 'non_applicable'].map((s) => (
+                                <option key={s} value={s}>
+                                    {STATUS[s]}
+                                </option>
+                            ))}
+                        </select>
+                        {form.data.status !== 'satisfaite' && (
+                            <label className="text-dgf-ink text-[0.68rem] font-semibold">
+                                Document justificatif
+                                <input
+                                    type="file"
+                                    required
+                                    disabled={!canUpdate}
+                                    onChange={(e) => form.setData('proof', e.target.files?.[0] ?? null)}
+                                    className="mt-1 block w-full text-xs font-normal"
+                                />
+                            </label>
+                        )}
+                        {form.errors.proof && <p className="text-dgf-danger text-[0.68rem]">{form.errors.proof}</p>}
+                        <button type="submit" disabled={!canUpdate || form.processing} className="bg-dgf-orange text-dgf-ink rounded-[5px] px-2 py-1 text-xs font-semibold disabled:opacity-50">
+                            Enregistrer
+                        </button>
+                    </form>
+                ) : (
+                    <select
+                        aria-label={`Statut de la condition ${c.category ?? ''} : ${c.title}`}
+                        disabled={!canUpdate}
+                        value={normal(c.status)}
+                        onChange={(e) => update(e.target.value)}
+                        className="border-dgf-line rounded-lg border bg-white px-2 py-1 text-xs dark:bg-transparent"
+                    >
+                        {['a_faire', 'en_cours', 'satisfaite', 'non_applicable'].map((s) => (
+                            <option key={s} value={s}>
+                                {STATUS[s]}
+                            </option>
+                        ))}
+                    </select>
+                )}
             </div>
         </li>
     );

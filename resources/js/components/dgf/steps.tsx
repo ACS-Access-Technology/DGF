@@ -3,7 +3,7 @@ import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { AlertTriangle, CalendarClock, Check, CheckCircle2, ChevronDown, CircleDashed, Clock, FileCheck2, MinusCircle, Paperclip, Pencil, Send } from 'lucide-react';
+import { AlertTriangle, CalendarClock, Check, CheckCircle2, ChevronDown, CircleDashed, Clock, FileCheck2, Lock, MinusCircle, Paperclip, Pencil, Send } from 'lucide-react';
 import { useState } from 'react';
 
 export type StepRowData = {
@@ -22,6 +22,8 @@ export type StepRowData = {
     days: number | null;
     /** the signed-in account is the actor of the activity (or the DSEPPP in its place) and may declare it done */
     canAct?: boolean;
+    /** the step is already validated or past: it can no longer be modified (owner request of 01/12/2026) */
+    locked?: boolean;
     proof?: { id: number; title: string; versionId: number | null } | null;
     project?: { id: number; code: string; title: string };
 };
@@ -72,6 +74,7 @@ export function StepRow({ step, options, showProject = false }: { step: StepRowD
     const [editing, setEditing] = useState(false);
     const [declaring, setDeclaring] = useState(false);
     const [busy, setBusy] = useState(false);
+    const locked = step.locked === true;
     const Icon = STATUS_ICON[step.status as keyof typeof STATUS_ICON] ?? CircleDashed;
     const remind = () => router.post(`/etapes/${step.id}/relance`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 
@@ -131,31 +134,39 @@ export function StepRow({ step, options, showProject = false }: { step: StepRowD
                     )}
                 </div>
                 <div className="flex gap-1.5">
-                    {step.canAct && (
-                        <Btn variant="primary" icon={FileCheck2} onClick={() => setDeclaring((v) => !v)} aria-expanded={declaring} className="h-9 px-3">
-                            {declaring ? 'Fermer' : 'Déclarer réalisée'}
-                        </Btn>
-                    )}
-                    {options.canRemind && step.state !== 'fait' && (
-                        <Btn
-                            variant={step.state === 'retard' || step.state === 'proche' ? 'primary' : 'secondary'}
-                            icon={Send}
-                            busy={busy}
-                            onClick={remind}
-                            className="h-9 px-3"
-                        >
-                            Relancer
-                        </Btn>
-                    )}
-                    {options.canUpdate && (
-                        <Btn variant="ghost" icon={Pencil} onClick={() => setEditing((v) => !v)} aria-expanded={editing} className="h-9 px-3">
-                            {editing ? 'Fermer' : 'Mettre à jour'}
-                        </Btn>
+                    {locked ? (
+                        <span className="text-dgf-muted inline-flex items-center gap-1.5 text-xs font-semibold" title="Étape déjà validée ou passée : plus de modification possible">
+                            <Lock className="size-3.5" aria-hidden /> Étape verrouillée
+                        </span>
+                    ) : (
+                        <>
+                            {step.canAct && (
+                                <Btn variant="primary" icon={FileCheck2} onClick={() => setDeclaring((v) => !v)} aria-expanded={declaring} className="h-9 px-3">
+                                    {declaring ? 'Fermer' : 'Déclarer réalisée'}
+                                </Btn>
+                            )}
+                            {options.canRemind && step.state !== 'fait' && (
+                                <Btn
+                                    variant={step.state === 'retard' || step.state === 'proche' ? 'primary' : 'secondary'}
+                                    icon={Send}
+                                    busy={busy}
+                                    onClick={remind}
+                                    className="h-9 px-3"
+                                >
+                                    Relancer
+                                </Btn>
+                            )}
+                            {options.canUpdate && (
+                                <Btn variant="ghost" icon={Pencil} onClick={() => setEditing((v) => !v)} aria-expanded={editing} className="h-9 px-3">
+                                    {editing ? 'Fermer' : 'Mettre à jour'}
+                                </Btn>
+                            )}
+                        </>
                     )}
                 </div>
             </div>
-            {declaring && <DeclareForm step={step} onDone={() => setDeclaring(false)} />}
-            {editing && <StepForm step={step} options={options} onDone={() => setEditing(false)} />}
+            {declaring && !locked && <DeclareForm step={step} onDone={() => setDeclaring(false)} />}
+            {editing && !locked && <StepForm step={step} options={options} onDone={() => setEditing(false)} />}
         </li>
     );
 }

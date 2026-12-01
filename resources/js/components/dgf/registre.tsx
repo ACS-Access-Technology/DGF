@@ -1,3 +1,4 @@
+import markup from '@/components/dgf/globe-markup.svg?raw';
 import { money, moneyShort, pct, statusLabel, statusTone } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { type LucideIcon } from 'lucide-react';
@@ -6,32 +7,29 @@ import { type ReactNode } from 'react';
 /* ------------------------------------------------------------------ Page frame */
 
 /**
- * Page header shared by every module, as in the static mock-up: orange band with the DGF green wave, the title on
- * the left, the page actions inside the band on the right, a faint globe watermark.
+ * Page header of the static mock-up (entete-page): title on the left, actions on the right, and the spinning
+ * globe between them (dgf.css .globe: 96 px, 9 px from the top, 250 px from the right, not clickable).
  */
 export function PageHead({
     eyebrow,
     title,
     meta,
     actions,
+    globe,
     icon: Icon,
 }: {
     eyebrow?: string;
     title: string;
     meta?: ReactNode;
     actions?: ReactNode;
+    /** replaces the still globe (e.g. GlobeAction: the globe turns and carries a call to action) */
+    globe?: ReactNode;
     icon?: LucideIcon;
 }) {
     return (
         <div className="dgf-hero relative overflow-hidden rounded-[6px] text-[#273142] shadow-[0_1px_2px_rgba(23,30,42,0.08),0_10px_24px_-14px_rgba(201,104,30,0.6)]">
-            <img
-                src="/brand/filigrane-globe.svg"
-                alt=""
-                aria-hidden
-                className="pointer-events-none absolute top-1/2 right-[24%] hidden h-[150%] -translate-y-1/2 opacity-60 brightness-0 invert md:block"
-            />
-            <div className="relative flex flex-col gap-4 px-6 pt-5 pb-9 md:flex-row md:items-center md:justify-between md:px-7">
-                <div className="flex min-w-0 items-center gap-4">
+            <div className="relative z-[1] flex flex-col gap-4 px-6 pt-5 pb-9 md:flex-row md:items-center md:gap-4 md:px-7">
+                <div className="flex min-w-0 flex-1 items-center gap-4">
                     {Icon && (
                         <span aria-hidden className="hidden size-11 shrink-0 items-center justify-center rounded-[5px] bg-white/30 text-white ring-1 ring-white/40 sm:flex">
                             <Icon className="size-5" />
@@ -48,7 +46,10 @@ export function PageHead({
                         {meta && <div className="mt-0.5 text-sm font-medium break-words text-white [text-shadow:0_1px_2px_rgba(110,45,0,0.45)]">{meta}</div>}
                     </div>
                 </div>
-                {actions && <div className="relative flex flex-wrap items-center gap-2 md:justify-end">{actions}</div>}
+                <span aria-hidden className="pointer-events-none mx-auto size-20 shrink-0 max-[640px]:hidden md:mx-0 md:ml-auto [&_svg]:size-full">
+                    {globe ?? <span dangerouslySetInnerHTML={{ __html: markup }} />}
+                </span>
+                {actions && <div className="flex shrink-0 flex-wrap items-center gap-3 md:justify-end">{actions}</div>}
             </div>
             {/* green ground with a white thread */}
             <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-5 w-full" aria-hidden focusable="false">

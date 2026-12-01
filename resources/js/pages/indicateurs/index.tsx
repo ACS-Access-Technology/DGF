@@ -4,7 +4,7 @@ import { Empty, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Download, FileText, Gauge } from 'lucide-react';
 import { type ReactNode } from 'react';
 
@@ -24,7 +24,7 @@ const FULL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 /** « novembre 2026 » or « année 2026 ». */
 const periodLabel = (p: string) => (p.length === 4 ? `année ${p}` : `${FULL[Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`);
 
-export default function Indicators({ period, asOf, portfolio: P, heatmap, monthly }: Props) {
+export default function Indicators({ period, asOf, portfolio: P, monthly }: Props) {
     const yearly = period.length === 4;
     const go = (next: string) => router.get('/indicateurs', { period: next }, { preserveScroll: true });
     const label = periodLabel(period);
@@ -174,58 +174,6 @@ export default function Indicators({ period, asOf, portfolio: P, heatmap, monthl
                     </Card>
                 </div>
 
-                <Card title={`Par projet · ${label}`} hint="rouge < 25 % · orange < 50 % · clair < 75 % · vert ≥ 75 % (délai : vert ≤ 90 j)">
-                    {heatmap.length === 0 ? (
-                        <Empty>Aucun projet dans votre périmètre.</Empty>
-                    ) : (
-                        <div className="-mx-5 overflow-x-auto px-5">
-                            <table className="w-full min-w-[720px] border-separate border-spacing-1 text-sm">
-                                <thead>
-                                    <tr className="text-dgf-muted text-left text-[0.66rem] tracking-wide uppercase">
-                                        <th className="px-2 py-1">Projet</th>
-                                        {HEAT.map((h) => (
-                                            <th key={h.code} className="px-2 py-1 text-center">
-                                                <span className="block font-mono">{h.code}</span>
-                                                <span className="font-normal normal-case">{h.label}</span>
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {heatmap.map((r) => (
-                                        <tr key={r.id}>
-                                            <td className="max-w-72 rounded-xl bg-white px-2 py-1.5 ring-1 ring-[#EFEEEA]">
-                                                <Link href={`/projets/${r.id}`} className="block hover:text-[#9C5118]">
-                                                    <span className="font-mono text-xs font-bold">{r.code}</span>
-                                                    <span className="text-dgf-muted block truncate text-xs" title={r.title}>
-                                                        {r.title}
-                                                    </span>
-                                                </Link>
-                                            </td>
-                                            {HEAT.map((h) => (
-                                                <td
-                                                    key={h.code}
-                                                    className={cn(
-                                                        'dgf-num rounded-xl px-2 py-1.5 text-center text-xs font-bold',
-                                                        heat(h.code, r.values[h.code]),
-                                                    )}
-                                                >
-                                                    {r.values[h.code] === null
-                                                        ? '—'
-                                                        : h.unit === 'j'
-                                                          ? `${r.values[h.code]} j`
-                                                          : Number(r.values[h.code]) > 999
-                                                            ? '> 999 %'
-                                                            : pct(r.values[h.code])}
-                                                </td>
-                                            ))}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Card>
             </div>
         </AppLayout>
     );
@@ -394,27 +342,6 @@ function Curve({ months }: { months: Month[] }) {
         </svg>
     );
 }
-
-const HEAT = [
-    { code: 'IND-01', label: 'Décaiss. période', unit: '%' },
-    { code: 'IND-03', label: 'Décaiss. cumulé', unit: '%' },
-    { code: 'IND-06', label: 'Exéc. physique PTBA', unit: '%' },
-    { code: 'IND-07', label: 'Recommandations', unit: '%' },
-    { code: 'IND-08', label: 'Cadre logique', unit: '%' },
-    { code: 'IND-09', label: 'Mise en vigueur', unit: 'j' },
-];
-const heat = (code: string, v: string | null) => {
-    if (v === null) return 'bg-[#F4F3F0] text-dgf-muted';
-    const n = Number(v);
-    if (code === 'IND-09') return n > 180 ? 'bg-[#F7C9C3] text-[#7A1A12]' : n > 90 ? 'bg-[#FBD9B0] text-[#6B3A0E]' : 'bg-[#CFE9DA] text-[#1F4E35]';
-    return n < 25
-        ? 'bg-[#F7C9C3] text-[#7A1A12]'
-        : n < 50
-          ? 'bg-[#FBD9B0] text-[#6B3A0E]'
-          : n < 75
-            ? 'bg-[#FFEBDA] text-[#6B3A0E]'
-            : 'bg-[#CFE9DA] text-[#1F4E35]';
-};
 
 function Card({ title, hint, aside, children }: { title: string; hint?: string; aside?: ReactNode; children: ReactNode }) {
     return (

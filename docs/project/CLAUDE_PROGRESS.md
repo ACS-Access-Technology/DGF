@@ -1,5 +1,17 @@
 # Point de reprise — Claude Code
 
+## 01/12/2026 — KPI temps réel, textes du tableau de bord, rôle Directeur DSEPPP, étapes verrouillées, carte OSM, dates POC
+
+- **KPI en temps réel** : les mutations de modèles marquent le moteur d'alertes « périmé » (`Alerts::markStale`, écouteurs `eloquent.saved/deleted: *`, `Alert` et `JobRun` ignorés) ; le middleware `app/Http/Middleware/RefreshAlerts.php` (premier du groupe `web`) recalcule `Alerts::ensureFresh()` paresseusement à la première requête GET/HEAD après changement ; `Alerts::refresh()` efface le drapeau. `App\Services\Alerts::refresh()` retiré du `DashboardController`. Reset du cache en `tests/TestCase::setUp`. `Alerts::refresh()` explicite conservé dans `App\Services\Blockers`.
+- **Tableau de bord** : bloc « Mes projets : l'argent suit-il le calendrier ? » retiré (`CalendarCard`, `Overview::calendar`, prop `overview.calendar`, test `MockupIntegrationTest` adapté). Mention « Aucune alerte en retard » retirée (état « Dans les délais » : « Aucune alerte de gravité moyenne ou haute »). Intro de l'onglet « Prorogations à décider » supprimée (`Overview`, rendu conditionnel du bloc `intro`). **Globe** : `components/dgf/globe.tsx` `GlobeAction`, `PageHead` accepte `globe`, le globe tourne 360° (`@keyframes dgf-globe-turn`, `prefers-reduced-motion` respecté), bouton « Voir les 10 indicateurs » déplacé sur le globe. Tous les textes KPI ancrés (formules, tooltips, libellés).
+- **Majorité des projets en bonne situation** : données de démo déjà réalistes (≤ 1 projet en retard, PRJ-09 ; `DemoRealismSeeder`, `DemoStepsSeeder`) ; test `MockupIntegrationTest` vérifie majorité « dans les délais/à surveiller ».
+- **Rôle `directeur_dseppp` « Directeur DSEPPP »** (`config/dgf.php`, profil complet de la maquette, portée globale `global_roles`, toutes les zones administratives, 2FA, mêmes droits que « Responsable DSEPPP », tableau de bord `directeur`, contexte `dseppp`, accès rapide `directeur.dseppp@dgf.demo`, seed `DgfSeeder`). Non externe. Test `DsepppRightsTest`.
+- **Étapes verrouillées** (`app/Services/Steps::isLocked`, contrôleur + UI `StepRow`, test `StepFollowUpTest`) : une étape déjà validée (réalisée / non applicable / datée) ou passée ne peut plus être modifiée (`updateStep`, `completeStep`, `remindStep` → 422 ; `canAct` faux ; chip « Étape verrouillée »).
+- **Cartographie** : fond OpenStreetMap par défaut (`ProjectMap`, « Sans fond » reste pour hors-ligne).
+- **Cohérence des dates POC** : `DemoStepsSeeder` ancre les dates des étapes passées sur la timeline réelle (pas d'inversion, phase ≤ 3 ≤ signature, phase ≥ 4 ≥ mise en vigueur, ordre monotone, jamais futur). `PR-J0015` n'existe pas dans les seeders.
+- Vérifications : 120 tests verts (1 517 assertions), `npm run build` OK, `npx tsc --noEmit` limité aux 3 erreurs starter connues.
+
+
 ## 01/12/2026 — hiérarchie du menu, preuves d'étape, dépendances (fusionné dans `dev`)
 
 - Menu latéral : les groupes « Gestion des projets », « Gestion des partenaires », « Documentation » (et « Pilotage ») deviennent des titres de section assumés — bandeau clair, petites capitales, barre d'accent propre à chaque groupe — nettement distincts des liens-onglets en dessous (icône, casse de phrase, survol et actif vert). (`components/app-sidebar.tsx`)

@@ -1,6 +1,7 @@
 import { DashboardFocus, type Focus } from '@/components/dgf/dashboard-focus';
-import { CalendarCard, DecisionsCard, DonorsCard, type Overview, SituationTiles, StateCard } from '@/components/dgf/overview';
-import { type ProjectRow } from '@/components/dgf/project-card';
+import { DecisionsCard, DonorsCard, type Overview, SituationTiles, StateCard } from '@/components/dgf/overview';
+import { ProjectGrid, type ProjectRow } from '@/components/dgf/project-card';
+import { GlobeAction } from '@/components/dgf/globe';
 import { Empty, MonthlyColumns, PageHead, Section } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { dueIn, moneyShort } from '@/lib/dgf';
@@ -45,6 +46,11 @@ const TITLE: Record<Profile, string> = {
 };
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+function byAttention(a: ProjectRow, b: ProjectRow): number {
+    const rank = (row: ProjectRow) => (row.deadlineStatus === 'depassee' || row.attention === 'critique' ? 0 : row.attention === 'haute' || row.deadlineStatus === 'anticipation' ? 1 : 2);
+    return rank(a) - rank(b) || a.code.localeCompare(b.code);
+}
 const DECIDERS: Profile[] = ['dg', 'directeur', 'sous_directeur'];
 
 /**
@@ -66,11 +72,6 @@ export default function Dashboard({ profile, asOf, totals, monthly, deadlines, f
                     }
                     actions={
                         <>
-                            {canIndicators && (
-                                <Link href="/indicateurs" className="dgf-btn inline-flex h-10 items-center gap-2 bg-white px-4 text-sm font-semibold text-[#273142]">
-                                    <TrendingUp className="size-4" /> Voir les 10 indicateurs
-                                </Link>
-                            )}
                             {profile === 'ugp' ? (
                                 <Link href="/reporting" className="dgf-btn inline-flex h-10 items-center gap-2 bg-[#27865B] px-4 text-sm font-bold text-white">
                                     <PenLine className="size-4" /> Saisir l’avancement du mois
@@ -82,6 +83,11 @@ export default function Dashboard({ profile, asOf, totals, monthly, deadlines, f
                             )}
                         </>
                     }
+                    globe={
+                        canIndicators ? (
+                            <GlobeAction href="/indicateurs" label="Voir les 10 indicateurs" short="Indicateurs" icon={<TrendingUp className="size-4 text-[#27865B]" />} />
+                        ) : undefined
+                    }
                 />
 
                 <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -91,9 +97,22 @@ export default function Dashboard({ profile, asOf, totals, monthly, deadlines, f
 
                 <SituationTiles s={overview.situation} asOf={asOf} />
 
-                <DashboardFocus profile={profile} focus={focus} />
+                <Section
+                    title={profile === 'chef_projet' || profile === 'ugp' ? 'Mes projets' : 'Projets du portefeuille'}
+                    aside={
+                        <Link href="/projets" className="dgf-link">
+                            Les {portfolio.length} projets
+                        </Link>
+                    }
+                >
+                    {portfolio.length === 0 ? (
+                        <Empty>Aucun projet dans votre périmètre.</Empty>
+                    ) : (
+                        <ProjectGrid rows={portfolio.slice().sort(byAttention).slice(0, 4)} />
+                    )}
+                </Section>
 
-                <CalendarCard rows={overview.calendar} />
+                <DashboardFocus profile={profile} focus={focus} />
 
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                     <Section title="Décaissements par mois" aside="12 derniers mois, en FCFA">

@@ -336,3 +336,22 @@ Profil responsable : Tous (tickets) ; traitement : techniciens. Dépendances : A
 | Demande du 30/11/2026 — FCFA seule devise, données réalistes (`DemoRealismSeeder`) | Livré | `MockupIntegrationTest::test_the_platform_keeps_one_currency_the_fcfa` |
 | Demande du 30/11/2026 — statuts calculés (cycle de vie, circuit, clôture), Q38 | Livré | `StartupAndActorsTest`, `MockupIntegrationTest` (circuit, clôture) |
 | Demande du 30/11/2026 — carte, rapports, liste des projets et onglet Bailleurs de la maquette | Livré | `MockupIntegrationTest::test_the_project_list_shows_the_state_and_the_partners_list_the_donors` |
+
+## Demandes propriétaire du 01/12/2026 (session KPI / tableau de bord / rôle Directeur DSEPPP)
+
+| Demande | Réalisation | Test |
+|---|---|---|
+| KPI à jour en temps réel par rapport aux projets | `Alerts::markStale` sur `eloquent.saved/deleted: *` + middleware `RefreshAlerts` (recalcul paresseux à la 1re requête GET/HEAD après changement) ; `Alerts::STALE_KEY`, `Alerts::ensureFresh()`, `Alerts::refresh()` efface le drapeau ; `Alerts::refresh()` retiré du `DashboardController`. | `SpecificationRulesTest`, `StepFollowUpTest`, `tests/TestCase::setUp` |
+| Textes du tableau de bord justifiés / ancrés (formules, tooltips, login) | `app/Services/Overview`, `components/dgf/overview.tsx`, `resources/js/pages/dashboard.tsx`, `resources/js/pages/auth/login.tsx`, `components/dgf/entry-canvas.tsx`. | `MockupIntegrationTest`, `AttentionTest` |
+| Supprimer le bloc « Mes projets : l'argent suit-il le calendrier ? » | `CalendarCard`, `Overview::calendar`, prop `overview.calendar`, `calendar()` supprimés. | `MockupIntegrationTest` |
+| Supprimer « Aucune alerte en retard » partout | état « Dans les délais » : « Aucune alerte de gravité moyenne ou haute ». | `MockupIntegrationTest` |
+| Supprimer la description de l'onglet « Prorogation à décider » / « prorogation à décider » | `intro` vide + rendu conditionnel `current?.intro`. | `MockupIntegrationTest` |
+| « Voir les indicateurs » sur le globe ; globe rotatif 360° | `components/dgf/globe.tsx` `GlobeAction`, `PageHead` `globe`, `@keyframes dgf-globe-turn`, `prefers-reduced-motion`. | build + tsc |
+| Majorité des projets en bonne situation | données de démo (≤ 1 retard PRJ-09) + `DemoStepsSeeder` ordonné. | `MockupIntegrationTest` (majorité « dans les délais/à surveiller ») |
+| Rôle « Directeur DSEPPP » (nouveau profil complet, maquette `vues/responsable/*`, Mariam Diabaté), vue de toutes les zones | `config/dgf.php` `roles.directeur_dseppp`, `matrix`, `global_roles`, `contexts.dseppp`, `DashboardController` profil `directeur`, `DgfSeeder` `directeur.dseppp@dgf.demo`, accès rapide, cartographie toutes zones. | `DsepppRightsTest`, `StartupAndActorsTest`, `ProfileJourneyTest` |
+| Étape déjà validée ou passée : plus de modification dans « Suivi des étapes » | `Steps::isLocked`, `updateStep`/`completeStep`/`remindStep` 422, `canAct`, `StepRow` chip « Étape verrouillée ». | `StepFollowUpTest` |
+| Cartographie : fond OpenStreetMap par défaut | `ProjectMap` `fond='osm'`. | build + tsc |
+| Toutes les dates du POC logiques et cohérentes | `DemoStepsSeeder` ancrage + ordre monotone + bornes signature/mise en vigueur. | `StepFollowUpTest`, `MockupIntegrationTest`, probe seed fraîche |
+
+---
+

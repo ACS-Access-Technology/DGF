@@ -151,7 +151,9 @@ return [
         // DT-28: the platform administrator is a technical supervisor (users, rights, referentials, parameters, audit, jobs), no business module.
         'admin' => ['name' => 'Administrateur', 'two_factor' => true],
         'dg' => ['name' => 'Direction générale', 'two_factor' => true],
-        'directeur' => ['name' => 'Responsable DSEPPP', 'two_factor' => true],
+        'directeur' => ['name' => 'Directeur DSEPPP', 'two_factor' => true],
+        // Owner request of 01/12/2026: Directeur DSEPPP profile of the static mock-up (Mariam Diabaté), global scope, all zones.
+        'directeur_dseppp' => ['name' => 'Directeur DSEPPP', 'two_factor' => true],
         'sous_directeur' => ['name' => 'Sous-directeur / Chef de service', 'two_factor' => true],
         'chef_projet' => ['name' => 'Chargé de suivi', 'two_factor' => false],
         'suivi_evaluation' => ['name' => 'Chargé de suivi-évaluation', 'two_factor' => false],
@@ -199,7 +201,7 @@ return [
     // PROJECT_BASELINE § 2: the four contexts of the login selector and the roles each one gathers. The context only picks which
     // of the account's own assignments apply; it never grants a right (Access::assignments).
     'contexts' => [
-        'dseppp' => ['label' => 'DSEPPP / DGF', 'roles' => ['dg', 'directeur', 'sous_directeur', 'chef_projet', 'suivi_evaluation', 'superviseur', 'archiviste', 'assistant', 'acteur_depense']],
+        'dseppp' => ['label' => 'DSEPPP / DGF', 'roles' => ['dg', 'directeur', 'directeur_dseppp', 'sous_directeur', 'chef_projet', 'suivi_evaluation', 'superviseur', 'archiviste', 'assistant', 'acteur_depense']],
         'ugp' => ['label' => 'UGP', 'roles' => ['ugp']],
         'ptf' => ['label' => 'PTF / Bailleur', 'roles' => ['ptf']],
         'ministere' => ['label' => 'Ministère technique', 'roles' => ['ministere']],
@@ -216,6 +218,8 @@ return [
         'dg' => ['ged' => 'L', 'courriers' => 'LV', 'projets' => 'CL', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'L', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
         // Owner decision of 26/11/2026 (DT-23): the DSEPPP creates projects and manages GED files (upload, edit, soft delete).
         'directeur' => ['ged' => 'CLMSV', 'courriers' => 'LV', 'projets' => 'CLMV', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
+        // Owner request of 01/12/2026: Directeur DSEPPP profile, same rights as « Responsable DSEPPP », global scope, all administrative zones.
+        'directeur_dseppp' => ['ged' => 'CLMSV', 'courriers' => 'LV', 'projets' => 'CLMV', 'indicateurs' => 'L', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'LV', 'informatique' => 'C'],
         'sous_directeur' => ['ged' => 'CLMSV', 'courriers' => 'LMV', 'projets' => 'CLMV', 'indicateurs' => 'L', 'marches' => 'LV', 'exonerations' => 'LV', 'missions' => 'LV', 'reunions' => 'LM', 'cartographie' => 'L', 'rapports' => 'CLMV', 'informatique' => 'C'],
         'chef_projet' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'L', 'marches' => 'CLM', 'exonerations' => 'CLM', 'missions' => 'CLM', 'reunions' => 'CLM', 'cartographie' => 'LM', 'rapports' => 'CLM', 'informatique' => 'C'],
         'suivi_evaluation' => ['ged' => 'CLM', 'courriers' => 'L', 'projets' => 'CLM', 'indicateurs' => 'CLM', 'marches' => 'L', 'exonerations' => 'L', 'missions' => 'CLM', 'reunions' => 'CLM', 'cartographie' => 'LM', 'rapports' => 'CLM', 'informatique' => 'C'],
@@ -237,7 +241,7 @@ return [
         'prestataire' => ['ged' => 'CL', 'courriers' => 'CL', 'projets' => 'L', 'marches' => 'L'],
     ],
 
-    'global_roles' => ['admin', 'dg', 'directeur', 'superviseur', 'archiviste', 'assistant'],
+    'global_roles' => ['admin', 'dg', 'directeur', 'directeur_dseppp', 'superviseur', 'archiviste', 'assistant'],
 
     'referential_types' => [
         'bailleur' => 'Bailleurs',

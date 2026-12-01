@@ -61,7 +61,8 @@ export function ProjectMap({ projects, zones }: { projects: MapProject[]; zones:
     const [measure, setMeasure] = useState<Measure>('nombre');
     const [tones, setTones] = useState<Record<Tone, boolean>>({ vert: true, orange: true, rouge: true });
     const [donor, setDonor] = useState('');
-    const [fond, setFond] = useState<keyof typeof FONDS>('aucun');
+    // owner request of 01/12/2026: OpenStreetMap is the default background; « Sans fond » stays available offline
+    const [fond, setFond] = useState<keyof typeof FONDS>('osm');
     const [features, setFeatures] = useState<Feature[]>([]);
     const [selected, setSelected] = useState<string | null>(null);
 
