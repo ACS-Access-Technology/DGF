@@ -40,7 +40,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         return Inertia::render('auth/two-factor-challenge', [
-            'demoCode' => $user->is_demo && config('app.debug') ? Totp::current($user->two_factor_secret) : null,
+            'demoCode' => $user->is_demo && (config('app.debug') || config('dgf.demo_2fa_hint')) ? Totp::current($user->two_factor_secret) : null,
         ]);
     }
 
