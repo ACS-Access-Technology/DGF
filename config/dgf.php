@@ -5,6 +5,8 @@ return [
     'structure' => 'Direction du Suivi et de l’Évaluation des Performances et des Projets et Programmes',
     'demo_password' => env('DEMO_PASSWORD', 'Demo-DGF-2026!'),
     'demo_login' => (bool) env('DGF_DEMO_LOGIN', false),
+    // Test environment only: shows the current 2FA code of fictitious accounts on the challenge screen without APP_DEBUG.
+    'demo_2fa_hint' => (bool) env('DGF_DEMO_2FA_HINT', false),
 
     'statuses' => [
         'en_maturation' => 'En maturation',
