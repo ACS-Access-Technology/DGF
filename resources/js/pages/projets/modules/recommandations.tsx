@@ -46,7 +46,7 @@ export default function Recommandations({ rows, rate, canUpdate }: { rows: Row[]
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Recommandations', href: '/recommandations' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead icon={Users} title="Recommandations" meta="Recommandations des missions PTF et DSEPPP, audits et comités : porteur nommé, échéance, statut et preuve" />
                 <ModuleTabs module="partenaires" />
                 <div className="grid gap-4 sm:grid-cols-3">

@@ -49,36 +49,42 @@ type Props = {
     canOpen: boolean;
 };
 
-const CIRCUIT = { national: 'Circuit national', ptf: 'Circuit PTF' };
+const CIRCUIT = { national: 'Circuit national', ptf: 'Circuit du bailleur' };
 
 /** What each circuit covers, from table 5.2.2 of the report (01 § 7.1 and 7.2). */
 const CIRCUIT_INFO = {
     national: {
         title: 'Circuit national',
-        when: 'Pour les dépenses payées sur les ressources de l’État (budget national, contrepartie) par l’agent comptable du projet.',
-        how: 'Le mandat part du responsable du programme, le coordonnateur certifie le service fait, le Contrôleur financier vise, diffère ou rejette, puis l’agent comptable prend en charge et paie. En cas de visa différé, le coordonnateur lève les observations et renvoie le dossier au Contrôleur financier.',
-        total: 'Délais cumulés : 20 jours ouvrables hors visa différé.',
+        payer: 'Payé par l’État',
+        when: 'Dépenses sur les ressources de l’État (budget national, contrepartie), payées par l’agent comptable du projet.',
+        note: 'Visa différé : le coordonnateur lève les observations et renvoie le dossier au Contrôleur financier (étape 3a).',
     },
     ptf: {
-        title: 'Circuit PTF (compte spécial ou paiement direct)',
-        when: 'Pour les dépenses payées par le bailleur, sur le compte spécial du projet ou directement au prestataire.',
-        how: 'Le coordonnateur transmet le dossier au ministère technique, qui saisit la DGF ; la DGF contrôle la demande et l’envoie au bailleur, qui paie et adresse un avis de décaissement ; la DGF émet l’ordre puis le titre de recettes, et l’agent comptable du projet régularise.',
-        total: 'Les délais des étapes 5, 7, 9, 10 et 12 restent à fixer par la DSEPPP : aucune alerte n’est levée sur ces étapes en attendant.',
+        title: 'Circuit du bailleur',
+        payer: 'Payé par le bailleur',
+        when: 'Dépenses payées par le bailleur, sur le compte spécial du projet ou directement au prestataire.',
+        note: 'Le bailleur paie, puis la DGF régularise en recettes : ordre de recettes, titre transmis à la PGDP, prise en charge par l’agent comptable.',
     },
 } as const;
+/** Target of a circuit: the sum of its steps' delays, the deferral branch (3a) aside; and the steps still without a delay. */
+const targetOf = (list: Step[]) => {
+    const main = list.filter((st) => st.code !== '3a');
+    return { days: main.reduce((t, st) => t + (st.target_days ?? 0), 0), missing: main.filter((st) => st.target_days === null).map((st) => st.code) };
+};
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
 /** Exécuter: expenditure files on the real circuit of the report, 12 steps in working days (01 § 7). */
 export default function CircuitDepense({ files, counters, steps, projects, canOpen }: Props) {
     const [opening, setOpening] = useState(false);
-    const averageNote = counters.averageDays === null ? 'aucun dossier payé' : `${counters.averageDays} j ouvrables en moyenne (cible 20 j)`;
+    const nationalTarget = targetOf(steps.national).days;
+    const averageNote = counters.averageDays === null ? 'aucun dossier payé' : `jours ouvrables en moyenne, cible du circuit national : ${nationalTarget} j`;
 
     return (
         <ModulePage
             module="financement"
             title="Circuit de la dépense"
             tab="Circuit de la dépense"
-            meta="Chaque dossier suit les étapes du circuit national ou du circuit PTF, avec l’acteur qui le détient et son délai en jours ouvrables"
+            meta="Chaque dossier de dépense suit un des deux circuits, étape par étape : qui le détient, depuis quand, et en combien de jours ouvrables"
             actions={
                 canOpen && (
                     <Btn icon={Plus} onClick={() => setOpening(true)}>
@@ -107,17 +113,17 @@ export default function CircuitDepense({ files, counters, steps, projects, canOp
             {files.length === 0 ? (
                 <Empty>Aucun dossier de dépense suivi dans votre périmètre.</Empty>
             ) : (
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid min-w-0 items-start gap-6 min-[1600px]:grid-cols-2">
                     {(['national', 'ptf'] as const).map((circuit) => {
                         const list = files.filter((f) => f.circuit === circuit);
                         return (
-                            <section key={circuit} className={cn('grid content-start gap-3 rounded-[6px] p-3 ring-1', circuit === 'national' ? 'bg-[#FFF6EC] ring-[#F2D3B4] dark:bg-white/5 dark:ring-white/10' : 'bg-[#F3F8F5] ring-[#CFE6D9] dark:bg-white/5 dark:ring-white/10')}>
-                                <header>
-                                    <h2 className="text-dgf-ink text-sm font-bold">{CIRCUIT_INFO[circuit].title}</h2>
-                                    <p className="text-dgf-muted text-xs">{circuit === 'national' ? 'Payé par l’État, via l’agent comptable.' : 'Payé par le bailleur : compte spécial ou paiement direct.'}</p>
-                                </header>
+                            <section key={circuit} aria-labelledby={`files-${circuit}`} className="grid min-w-0 gap-3">
+                                <h2 id={`files-${circuit}`} className="dgf-eyebrow">
+                                    {circuit === 'national' ? 'Dossiers du circuit national, payés par l’État' : 'Dossiers du circuit du bailleur, payés par le bailleur'}
+                                    <span className="text-dgf-muted text-sm font-semibold">({list.length})</span>
+                                </h2>
                                 {list.length === 0 ? (
-                                    <p className="text-dgf-muted text-sm">Aucun dossier sur ce circuit.</p>
+                                    <Empty>Aucun dossier sur ce circuit.</Empty>
                                 ) : (
                                     list.map((f) => <FileCard key={`${f.project.id}-${f.reference}`} file={f} canAct={f.canRecord} />)
                                 )}
@@ -141,10 +147,10 @@ function FileCard({ file: f, canAct }: { file: File; canAct: boolean }) {
     const canDefer = f.pending && ['3', '4'].includes(f.pending.code);
 
     return (
-        <section className={cn('dgf-panel p-5', f.pending?.late && 'ring-dgf-danger/40 ring-1')}>
+        <section className={cn('dgf-panel min-w-0 overflow-hidden p-5', f.pending?.late && 'ring-dgf-danger/40 ring-1')}>
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-dgf-ink text-sm font-semibold">
+                    <p className="text-dgf-ink text-sm font-semibold break-words">
                         {f.reference} · {f.object}
                     </p>
                     <p className="text-dgf-muted text-xs">
@@ -183,7 +189,7 @@ function FileCard({ file: f, canAct }: { file: File; canAct: boolean }) {
             <Stepper file={f} />
             {canAct && f.pending && (
                 <form
-                    className="border-dgf-rule mt-4 grid gap-2 border-t pt-3 md:grid-cols-[10rem_13rem_minmax(0,1fr)_auto] md:items-end"
+                    className="border-dgf-rule mt-4 grid min-w-0 gap-2 border-t pt-3 sm:grid-cols-2"
                     onSubmit={(e) => {
                         e.preventDefault();
                         form.post('/projets/financement/dossiers/etape', { preserveScroll: true, onSuccess: () => form.reset('note') });
@@ -313,47 +319,45 @@ function OpenFile({ projects, onClose }: { projects: Props['projects']; onClose:
     );
 }
 
-/** The two circuits, step by step: who acts, what they do, within which delay and with which documents. */
+/** The two circuits, step by step, each on one line: who acts, what they do, in how many working days. */
 function CircuitGuide({ steps }: { steps: Props['steps'] }) {
-    const [open, setOpen] = useState<'national' | 'ptf' | null>(null);
     return (
         <section className="dgf-panel">
-            <header className="border-b border-[#F1EFEA] px-5 py-3.5 dark:border-white/10">
-                <h2 className="dgf-eyebrow text-dgf-ink">Comment fonctionnent les circuits</h2>
+            <header className="border-b border-[#EFEEEA] px-6 py-4 dark:border-white/10">
+                <h2 className="dgf-eyebrow">Les deux circuits de paiement</h2>
+                <p className="text-dgf-muted mt-1 text-sm">Un dossier suit un seul circuit, choisi à son ouverture selon qui paie. Délais en jours ouvrables, réglés dans l’administration.</p>
             </header>
-            <div className="grid gap-4 p-5 lg:grid-cols-2">
-                {(['national', 'ptf'] as const).map((c) => (
-                    <div key={c} className="border-dgf-line rounded-2xl border p-4">
-                        <p className="text-dgf-ink font-semibold">{CIRCUIT_INFO[c].title}</p>
-                        <p className="text-dgf-muted mt-1 text-sm">{CIRCUIT_INFO[c].when}</p>
-                        <p className="mt-2 text-sm">{CIRCUIT_INFO[c].how}</p>
-                        <p className="text-dgf-orange-ink mt-2 text-xs font-semibold">{CIRCUIT_INFO[c].total}</p>
-                        <button
-                            type="button"
-                            aria-expanded={open === c}
-                            onClick={() => setOpen(open === c ? null : c)}
-                            className="dgf-link mt-3 text-xs"
-                        >
-                            {open === c ? 'Masquer les étapes' : `Voir les ${steps[c].length} étapes`}
-                        </button>
-                        {open === c && (
-                            <ol className="divide-dgf-rule border-dgf-rule mt-3 divide-y border-t">
-                                {steps[c].map((st) => (
-                                    <li key={st.code} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2 py-2 text-sm">
-                                        <span className="text-dgf-orange-ink font-mono text-xs font-bold">Étape {st.code}</span>
-                                        <span className="min-w-0">
-                                            <b>{st.actor}</b> · {st.name}
-                                            <span className="text-dgf-muted block text-xs">
-                                                {st.target_days ? `${st.target_days} j ouvrables` : 'Délai en attente de validation DSEPPP'}
-                                                {st.documents && ` · pièces : ${st.documents}`}
-                                            </span>
-                                        </span>
+            <div className="grid min-w-0 gap-6 px-6 py-5 min-[1600px]:grid-cols-2 min-[1600px]:gap-10">
+                {(['national', 'ptf'] as const).map((c) => {
+                    const main = steps[c].filter((st) => st.code !== '3a');
+                    const target = targetOf(steps[c]);
+                    return (
+                        <div key={c} className="min-w-0">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                                <p className="text-dgf-ink font-bold">
+                                    {CIRCUIT_INFO[c].title} <span className={cn('ml-1 text-xs font-semibold', c === 'national' ? 'text-[#9C5118]' : 'text-[#1F6E4A]')}>{CIRCUIT_INFO[c].payer}</span>
+                                </p>
+                                <p className="text-dgf-muted text-xs">
+                                    Cible : <b className="text-dgf-ink">{target.days} j ouvrables</b>
+                                    {target.missing.length > 0 && ` · délai à fixer pour l’étape ${target.missing.join(', ')} (aucune alerte en attendant)`}
+                                </p>
+                            </div>
+                            <p className="text-dgf-muted mt-0.5 text-xs">{CIRCUIT_INFO[c].when}</p>
+                            <ol className="mt-3 grid min-w-0" style={{ gridTemplateColumns: `repeat(${main.length}, minmax(0, 1fr))` }} aria-label={CIRCUIT_INFO[c].title}>
+                                {main.map((st, i) => (
+                                    <li key={st.code} className="relative min-w-0 px-1 text-center" title={st.documents ? `Pièces : ${st.documents}` : undefined}>
+                                        {i < main.length - 1 && <span aria-hidden className="absolute top-[13px] left-1/2 h-0.5 w-full bg-[#DFE2E7] dark:bg-white/15" />}
+                                        <span className={cn('relative mx-auto flex size-7 items-center justify-center rounded-full text-xs font-bold text-white', c === 'national' ? 'bg-[#E98735] text-[#273142]' : 'bg-[#27865B]')}>{st.code}</span>
+                                        <span className="text-dgf-ink mt-1.5 block text-[0.75rem] leading-tight font-semibold break-words">{st.actor}</span>
+                                        <span className="text-dgf-muted mt-0.5 line-clamp-3 block text-[0.7rem] leading-tight">{st.name}</span>
+                                        <span className={cn('mt-1 block text-[0.7rem] font-semibold', st.target_days ? 'text-dgf-ink' : 'text-[#9C5118]')}>{st.target_days ? `${st.target_days} j` : 'délai à fixer'}</span>
                                     </li>
                                 ))}
                             </ol>
-                        )}
-                    </div>
-                ))}
+                            <p className="text-dgf-muted mt-2 text-xs">{CIRCUIT_INFO[c].note}</p>
+                        </div>
+                    );
+                })}
             </div>
         </section>
     );
@@ -371,14 +375,14 @@ function Stepper({ file: f }: { file: File }) {
     const over = (x: Stage) => x.target !== null && x.days !== null && x.days > x.target;
 
     return (
-        <div className="mt-4">
+        <div className="mt-4 min-w-0">
             <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="text-dgf-muted font-semibold">
                     {passed} étape{passed > 1 ? 's' : ''} franchie{passed > 1 ? 's' : ''} sur {f.stages.length} · {f.totalDays} j ouvrables depuis
                     l’ouverture
                 </span>
             </div>
-            <ol className="flex gap-0 overflow-x-auto pb-1" aria-label={`Étapes du dossier ${f.reference}`}>
+            <ol className="grid w-full min-w-0 pb-1" style={{ gridTemplateColumns: `repeat(${f.stages.length}, minmax(0, 1fr))` }} aria-label={`Étapes du dossier ${f.reference}`}>
                 {f.stages.map((x, i) => {
                     const late = x.status === 'en_cours' && over(x);
                     const tone =
@@ -392,7 +396,7 @@ function Stepper({ file: f }: { file: File }) {
                                 ? 'bg-white text-dgf-muted border-[#D6D3CC] dark:bg-transparent'
                                 : 'bg-[#FDECEA] text-[#B42318] border-[#B42318]';
                     return (
-                        <li key={x.code} className="relative min-w-[9.5rem] flex-1">
+                        <li key={x.code} className="relative min-w-0">
                             {/* connector to the next step: green once this step is passed */}
                             {i < f.stages.length - 1 && (
                                 <span
@@ -409,8 +413,8 @@ function Stepper({ file: f }: { file: File }) {
                                 aria-pressed={selected === i}
                                 aria-label={`Étape ${x.code}, ${x.actor} : ${STAGE_LABEL[x.status]}`}
                                 className={cn(
-                                    'relative flex w-full flex-col items-center gap-1 rounded-xl px-1.5 pt-0 pb-2 text-center transition-colors',
-                                    selected === i ? 'bg-dgf-orange-wash dark:bg-white/5' : 'hover:bg-[#F6F5F2] dark:hover:bg-white/5',
+                                    'relative flex w-full flex-col items-center gap-1 rounded-[5px] px-1 pt-0 pb-2 text-center transition-colors',
+                                    selected === i ? 'bg-[#F3F5F3] ring-1 ring-[#DFE2E7] dark:bg-white/5 dark:ring-white/10' : 'hover:bg-[#F7F8F7] dark:hover:bg-white/5',
                                 )}
                             >
                                 <span className={cn('flex size-8 items-center justify-center rounded-full border-2 text-xs font-bold', tone)}>
@@ -422,7 +426,7 @@ function Stepper({ file: f }: { file: File }) {
                                         x.code
                                     )}
                                 </span>
-                                <span className="text-dgf-ink line-clamp-2 text-[0.72rem] leading-tight font-semibold">{x.actor}</span>
+                                <span className="text-dgf-ink text-[0.72rem] leading-tight font-semibold break-words">{x.actor}</span>
                                 <span className="text-dgf-muted line-clamp-2 text-[0.68rem] leading-tight">{x.action}</span>
                                 <span
                                     className={cn(
@@ -442,10 +446,11 @@ function Stepper({ file: f }: { file: File }) {
                 })}
             </ol>
             {st && (
-                <div className="border-dgf-line mt-2 grid gap-3 rounded-2xl border bg-[#FCFBF9] p-4 text-sm md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] dark:border-white/10 dark:bg-white/5">
+                <div className="mt-2 grid min-w-0 gap-3 rounded-[5px] border border-[#DFE2E7] bg-[#F7F8F7] p-4 text-sm md:grid-cols-[minmax(0,1fr)_22rem] dark:border-white/10 dark:bg-white/5">
                     <div className="min-w-0">
-                        <p className="text-dgf-orange-ink text-[0.7rem] font-bold tracking-wide uppercase">
-                            Étape {st.code} · {STAGE_LABEL[st.status]}
+                        <p className="text-dgf-orange-ink text-xs font-bold">
+                            Étape {st.code}
+                            {st.code === '3a' && ' (visa différé)'} · {STAGE_LABEL[st.status]}
                         </p>
                         <p className="text-dgf-ink mt-1 flex items-center gap-1.5 font-semibold">
                             <User className="size-4 shrink-0" aria-hidden /> {st.actor}

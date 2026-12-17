@@ -14,7 +14,6 @@ import {
     FolderOpen,
     FolderTree,
     LayoutGrid,
-    Link2,
     List,
     Lock,
     Pencil,
@@ -51,7 +50,6 @@ type Props = {
         total: number;
         validated: number;
         archived: number;
-        shared: number;
         byCategory: Record<string, number>;
         byProject: Record<string, number>;
     };
@@ -79,11 +77,11 @@ export default function Documents({ documents, filters, categories, projects, ca
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Documents', href: '/documents' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={FolderOpen}
                     title="Documentation des projets et de la DSEPPP"
-                    meta="Plan de classement normé, versions V1 → VF, partage temporisé."
+                    meta="Plan de classement normé, versions V1 → VF."
                     actions={
                         canCreate && (
                             <Btn variant="green" icon={CloudUpload} onClick={() => setUpload((v) => !v)}>
@@ -103,7 +101,6 @@ export default function Documents({ documents, filters, categories, projects, ca
                         tone="green"
                     />
                     <StatTile icon={Archive} label="Archivés" value={stats.archived} note="intermédiaire ou définitif" tone="ink" />
-                    <StatTile icon={Link2} label="Partages actifs" value={stats.shared} note="liens internes à durée limitée" />
                 </div>
 
                 {upload && canCreate && <UploadPanel categories={categories} projects={projects} onClose={() => setUpload(false)} />}

@@ -35,4 +35,9 @@ class MonthlyReport extends Model
     {
         return $this->hasMany(ProjectBlocker::class);
     }
+
+    public function recipients(): HasMany
+    {
+        return $this->hasMany(MonthlyReportRecipient::class);
+    }
 }

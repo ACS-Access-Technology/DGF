@@ -8,7 +8,6 @@ use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class Ged
@@ -108,16 +107,5 @@ class Ged
         });
 
         return 'V'.(($numbers->max() ?: 0) + 1);
-    }
-
-    public static function share(Document $document, int $days): string
-    {
-        $token = Str::random(40);
-        $document->update([
-            'share_token' => $token,
-            'share_until' => now()->addDays($days),
-        ]);
-
-        return $token;
     }
 }

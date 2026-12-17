@@ -22,7 +22,7 @@ Ordre : 01 Maturité, 02 Mise en vigueur et conditions préalables, 03 Circuit d
 
 ## Refaire la vidéo
 
-Prérequis : plateforme lancée sur http://127.0.0.1:8000 avec l'accès rapide (`DGF_DEMO_LOGIN=true`, en local seulement), Google Chrome installé, `playwright-core` (`npm i playwright-core` dans `source/`). Aucun service en ligne. Pour la voix : Python 3 avec `piper-tts`, `imageio-ffmpeg`, `numpy` et le modèle de voix (voir `DGF_Voiceover_FR.md`).
+Prérequis : plateforme lancée sur http://127.0.0.1:8010 avec l'accès rapide (`DGF_DEMO_LOGIN=true`, en local seulement), Google Chrome installé, `playwright-core` (`npm i playwright-core` dans `source/`). Aucun service en ligne. Pour la voix : Python 3 avec `piper-tts`, `imageio-ffmpeg`, `numpy` et le modèle de voix (voir `DGF_Voiceover_FR.md`).
 
 ```bash
 cd docs/demo-video/source

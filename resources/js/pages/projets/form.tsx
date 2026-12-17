@@ -108,11 +108,14 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                 { title: creating ? 'Création' : 'Modification', href: '#' },
             ]}
         >
-            <form onSubmit={submit} className="mx-auto grid max-w-3xl gap-4 p-4">
-                <h1 className="text-xl font-semibold">{creating ? 'Nouvelle fiche projet' : `Modifier ${project.code}`}</h1>
-                <p className="text-dgf-muted text-sm">Un projet est rattaché à un seul ministère et à au moins une convention.</p>
+            <form onSubmit={submit} className="mx-auto grid w-full max-w-[1400px] gap-3 px-4 py-3 md:px-5 md:py-4 min-[1600px]:grid-cols-2">
+                <header className="grid min-w-0 gap-1 min-[1600px]:col-span-2">
+                    <p className="dgf-eyebrow">Fiche projet</p>
+                    <h1 className="text-dgf-ink text-2xl font-bold tracking-[-0.02em]">{creating ? 'Nouvelle fiche projet' : `Modifier ${project.code}`}</h1>
+                    <p className="text-dgf-muted text-sm">Un projet est rattaché à un seul ministère et à au moins une convention. Les champs marqués se valident à l’enregistrement.</p>
+                </header>
                 {errors.length > 0 && (
-                    <div role="alert" className="bg-dgf-danger-soft text-dgf-danger rounded-xl p-3 text-sm">
+                    <div role="alert" className="bg-dgf-danger-soft text-dgf-danger min-[1600px]:col-span-2 rounded-[5px] p-3 text-sm">
                         <b>Enregistrement impossible :</b>
                         <ul className="mt-1 list-disc pl-5">
                             {[...new Set(errors)].map((message) => (
@@ -121,6 +124,8 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                         </ul>
                     </div>
                 )}
+                <section className="dgf-panel grid min-w-0 gap-3 p-4">
+                    <h2 className="text-dgf-ink text-base font-bold">Identité</h2>
                 {creating && (
                     <Field label="Code" error={form.errors.code}>
                         <Input value={form.data.code} onChange={(event) => form.setData('code', event.target.value)} required />
@@ -143,6 +148,9 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                         onChange={(event) => form.setData('objectives', event.target.value)}
                     />
                 </Field>
+                </section>
+                <section className="dgf-panel grid min-w-0 gap-3 p-4">
+                    <h2 className="text-dgf-ink text-base font-bold">Rattachement, coût et calendrier</h2>
                 <div className="grid gap-3 md:grid-cols-2">
                     <Field label="Ministère de tutelle" error={form.errors.ministry_id}>
                         <Select value={form.data.ministry_id} onChange={(value) => form.setData('ministry_id', value)} options={ministries} />
@@ -184,9 +192,11 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                         <Input type="date" value={form.data.ends_on} onChange={(event) => form.setData('ends_on', event.target.value)} />
                     </Field>
                 </div>
+                </section>
                 {creating && (
-                    <fieldset className="grid gap-3 rounded-lg border bg-white p-4">
-                        <legend className="px-1 text-sm font-semibold">Convention initiale</legend>
+                    <section className="dgf-panel grid min-w-0 gap-3 p-4 min-[1600px]:col-span-2">
+                        <h2 className="text-dgf-ink text-base font-bold break-words">Convention initiale</h2>
+                        <div className="grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-4">
                         <Field label="Bailleur" error={(form.errors as Record<string, string>)['agreement.donor_id']}>
                             <Select
                                 value={form.data.agreement.donor_id}
@@ -216,7 +226,8 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                                 required
                             />
                         </Field>
-                        <div className="grid gap-3 md:grid-cols-2">
+                        </div>
+                        <div className="grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-4">
                             <Field label="Signature">
                                 <Input
                                     type="date"
@@ -248,9 +259,9 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
                                 />
                             </Field>
                         </div>
-                    </fieldset>
+                    </section>
                 )}
-                <Button disabled={form.processing}>Enregistrer</Button>
+                <Button disabled={form.processing} className="h-11 justify-self-start rounded-[5px] bg-[#E98735] px-5 font-bold text-[#273142] hover:bg-[#d6782c] min-[1600px]:col-span-2">Enregistrer</Button>
             </form>
         </AppLayout>
     );
@@ -258,8 +269,8 @@ export default function ProjectForm({ project, ministries, ugps, sectors, donors
 
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
     return (
-        <label className="grid gap-1 text-sm">
-            <Label>{label}</Label>
+        <label className="grid gap-1.5 text-sm">
+            <Label className="text-[0.78rem] font-semibold text-[#4A5363]">{label}</Label>
             {children}
             <InputError message={error} />
         </label>
@@ -276,7 +287,7 @@ function Select({
     options: { id: number; label: string }[];
 }) {
     return (
-        <select className="rounded-md border px-3 py-2 text-sm" value={value} onChange={(event) => onChange(event.target.value)}>
+        <select className="h-10 w-full rounded-xl border border-[#E3E1DC] bg-[#FAF9F6] px-3 text-sm text-dgf-ink outline-none transition-[border-color,box-shadow] focus:border-dgf-orange focus:bg-white focus:ring-4 focus:ring-dgf-orange/15" value={value} onChange={(event) => onChange(event.target.value)}>
             <option value="">—</option>
             {options.map((option) => (
                 <option key={option.id} value={option.id}>

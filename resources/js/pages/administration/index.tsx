@@ -51,7 +51,7 @@ export default function Admin(props: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Administration', href: '/administration' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={ShieldCheck}
                     title="Administration"
@@ -429,7 +429,7 @@ function CircuitsTab({ steps, canManage }: { steps: CircuitStep[]; canManage: bo
             {(['national', 'ptf'] as const).map((c) => {
                 const rows = steps.filter((s) => s.circuit === c);
                 // the deferral branch (3a) runs only when a visa is deferred: it stays out of the target of the circuit
-                const target = rows.filter((s) => !/[a-z]$/.test(s.code)).reduce((sum, s) => sum + (s.target_days ?? 0), 0);
+                const target = rows.filter((s) => s.code !== '3a').reduce((sum, s) => sum + (s.target_days ?? 0), 0);
                 const missing = rows.filter((s) => s.target_days === null).length;
                 return (
                     <Section key={c} title={CIRCUITS[c]} aside={`cible : ${target} jours ouvrés${missing ? ` · ${missing} étape(s) sans délai` : ''}`}>

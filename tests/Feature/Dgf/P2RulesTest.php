@@ -8,6 +8,7 @@ use App\Models\Meeting;
 use App\Models\Mission;
 use App\Models\NoObjection;
 use App\Models\User;
+use App\Support\Access;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -103,7 +104,10 @@ class P2RulesTest extends TestCase
 
     public function test_markets_follow_the_project_scope(): void
     {
-        $this->as('ugp@dgf.demo')->get('/marches')->assertForbidden(); // the UGP has no right on procurement in the matrix
+        $ugp = User::query()->where('email', 'ugp@dgf.demo')->firstOrFail();
+        $this->as('ugp@dgf.demo')->get('/marches')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('marches/index')
+            ->where('markets', fn ($markets) => collect($markets)->pluck('project.id')->diff(Access::for($ugp)->projects()->pluck('id'))->isEmpty()));
         $this->as('chef.projet@dgf.demo')->get('/marches')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('marches/index')
             ->where('markets', fn ($markets) => collect($markets)->pluck('project.id')->diff(\App\Support\Access::for(User::query()->where('email', 'chef.projet@dgf.demo')->firstOrFail())->projects()->pluck('id'))->isEmpty()));

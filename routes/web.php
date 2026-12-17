@@ -43,6 +43,7 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::post('projets/import', [ProjectController::class, 'importProjects'])->name('projects.import');
         // Merged project modules (declared before projets/{project} so the segment is not read as a project id).
         Route::get('projets/etapes', [ProjectModuleController::class, 'steps'])->name('modules.steps');
+        Route::get('projets/timeline', [\App\Http\Controllers\TimelineController::class, 'index'])->name('modules.timeline');
         Route::post('etapes/{step}', [ProjectModuleController::class, 'updateStep'])->name('modules.steps.update');
         Route::post('etapes/{step}/relance', [ProjectModuleController::class, 'remindStep'])->name('modules.steps.remind');
         Route::post('etapes/{step}/realisation', [ProjectModuleController::class, 'completeStep'])->name('modules.steps.complete');
@@ -65,6 +66,9 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::get('projets/echeances', [ProjectModuleController::class, 'deadlines'])->name('modules.deadlines');
         Route::get('projets/echeances/cloture', [ProjectModuleController::class, 'closure'])->name('modules.closure');
         Route::post('cloture/{check}', [ProjectModuleController::class, 'updateClosureItem'])->name('modules.closure.item');
+        Route::post('projets/{project}/negociation', [ProjectModuleController::class, 'updateNegotiation'])->name('modules.negotiation.update');
+        Route::post('projets/{project}/demandes-decaissement', [ProjectModuleController::class, 'storeDrawdownRequest'])->name('modules.drawdowns.store');
+        Route::post('demandes-decaissement/{drawdown}', [ProjectModuleController::class, 'transitionDrawdownRequest'])->name('modules.drawdowns.transition');
         Route::post('projets/{project}/maturite', [ProjectModuleController::class, 'updateMaturity'])->name('modules.maturity.update');
         Route::post('projets/{project}/maturite/etudes', [ProjectModuleController::class, 'updateStudies'])->name('modules.maturity.studies');
         Route::post('conditions/{condition}', [ProjectModuleController::class, 'updateCondition'])->name('modules.conditions.update');
@@ -74,6 +78,11 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::get('partenaires/bailleurs', [\App\Http\Controllers\PartnerController::class, 'donors'])->name('partners.donors');
         Route::get('reporting', [\App\Http\Controllers\ReportingController::class, 'index'])->name('reporting.index');
         Route::post('reporting/mensuel', [\App\Http\Controllers\ReportingController::class, 'submit'])->name('reporting.submit');
+        Route::post('reporting/declarations', [\App\Http\Controllers\DeclarationController::class, 'store'])->name('reporting.declarations.store');
+        Route::post('reporting/declarations/{declaration}', [\App\Http\Controllers\DeclarationController::class, 'transition'])->name('reporting.declarations.transition');
+        Route::get('reporting/evaluation', [\App\Http\Controllers\CadreEvaluationController::class, 'index'])->name('reporting.evaluation');
+        Route::post('reporting/evaluation', [\App\Http\Controllers\CadreEvaluationController::class, 'store'])->name('reporting.evaluation.store');
+        Route::post('reporting/evaluation/{evaluation}/reponse', [\App\Http\Controllers\CadreEvaluationController::class, 'respond'])->name('reporting.evaluation.respond');
         Route::get('reporting/{format}', [\App\Http\Controllers\ReportingController::class, 'export'])->name('reporting.export');
         Route::post('recommandations/{recommendation}/suivi', [ProjectModuleController::class, 'updateRecommendation'])->name('modules.recommendations.update');
         Route::post('projets', [ProjectController::class, 'store'])->name('projects.store');
@@ -100,11 +109,9 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
     Route::middleware('module:ged,L')->group(function () {
         Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
         Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
-        Route::get('documents/partage/{token}', [DocumentController::class, 'shared'])->name('documents.shared');
         Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
         Route::put('documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
         Route::post('documents/{document}/versions', [DocumentController::class, 'version'])->name('documents.versions.store');
-        Route::post('documents/{document}/partage', [DocumentController::class, 'share'])->name('documents.share');
         Route::get('versions/{version}/fichier', [DocumentController::class, 'file'])->name('documents.file');
         Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
         Route::post('documents/{document}/restaurer', [DocumentController::class, 'restore'])->name('documents.restore');
@@ -164,8 +171,10 @@ Route::middleware(['auth', 'twofactor'])->group(function () {
         Route::post('marches/{market}/ano', [MarketController::class, 'requestAno'])->name('markets.ano');
         Route::post('ano/{ano}/reponse', [MarketController::class, 'answerAno'])->name('ano.answer');
     });
+    // The screen is a tab of « Projets »: every profile that reads projects opens it.
+    // Creating, editing and visas stay on the exemption rights (C, M, V).
+    Route::get('exonerations', [ExemptionController::class, 'index'])->middleware('module:projets,L')->name('exemptions.index');
     Route::middleware('module:exonerations,L')->group(function () {
-        Route::get('exonerations', [ExemptionController::class, 'index'])->name('exemptions.index');
         Route::post('exonerations', [ExemptionController::class, 'store'])->name('exemptions.store');
         Route::post('exonerations/{exemption}/piece', [ExemptionController::class, 'toggle'])->name('exemptions.toggle');
         Route::post('exonerations/{exemption}/transmettre', [ExemptionController::class, 'transmit'])->name('exemptions.transmit');

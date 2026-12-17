@@ -50,6 +50,11 @@ class InteractiveScreensTest extends TestCase
         $other = Project::query()->where('code', 'PRJ-02')->firstOrFail();
         $this->as('ugp@dgf.demo')->post('/exonerations', ['project_id' => $other->id, 'nature' => 'fiscale', 'administration' => 'DGI', 'amount_xof' => '1'])->assertNotFound();
         $this->as('ptf@dgf.demo')->post('/exonerations', ['project_id' => $project->id, 'nature' => 'fiscale', 'administration' => 'DGI', 'amount_xof' => '1'])->assertForbidden();
+        // the screens are tabs of « Projets »: every profile that reads projects opens them, without gaining the right to write
+        foreach (['ptf@dgf.demo', 'ministere@dgf.demo', 'depense@dgf.demo', 'dgmp@dgf.demo', 'assistant@dgf.demo'] as $email) {
+            $this->as($email)->get('/exonerations')->assertOk();
+            $this->as($email)->get('/exonerations/contrepartie')->assertOk();
+        }
     }
 
     public function test_the_dseppp_reminds_the_actors_of_a_project_short_of_counterpart(): void

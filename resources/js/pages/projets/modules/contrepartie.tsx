@@ -70,7 +70,7 @@ export default function Contrepartie({ year, rows, totals, projects, canUpdate, 
                 </label>
             }
         >
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Counter label="Besoin de l’année" value={`${moneyShort(totals.need)} FCFA`} />
                 <Counter
                     label="Inscrit au budget"
@@ -81,11 +81,6 @@ export default function Contrepartie({ year, rows, totals, projects, canUpdate, 
                     label="Mobilisé"
                     value={`${moneyShort(totals.mobilized)} FCFA`}
                     note={`taux de mobilisation ${rate(totals.mobilizationRate, 'inscrit')}`}
-                />
-                <Counter
-                    label="Taux d’inscription"
-                    value={totals.registrationRate === null ? 'Non calculable' : pct(totals.registrationRate)}
-                    tone="orange"
                 />
                 <Counter label="Projets en écart" value={totals.inGap} tone={totals.inGap ? 'danger' : 'green'} />
             </div>

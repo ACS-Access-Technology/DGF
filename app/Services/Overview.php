@@ -31,17 +31,31 @@ class Overview
         $envelope = $rows->reduce(fn ($c, $r) => Money::add($c, $r['envelope']), '0');
         $disbursed = $rows->reduce(fn ($c, $r) => Money::add($c, $r['disbursed']), '0');
 
-        $conditions = PrecedentCondition::query()->whereHas('agreement', fn ($q) => $q->whereIn('project_id', $ids));
+        $conditions = PrecedentCondition::query()->with('agreement:id,project_id')->whereHas('agreement', fn ($q) => $q->whereIn('project_id', $ids))->get()
+            ->unique(fn (PrecedentCondition $c) => ($c->agreement?->project_id ?? 0).'|'.$c->category.'|'.$c->title);
         $active = $rows->whereIn('status', ['en_vigueur', 'en_execution', 'proroge', 'suspendu', 'en_cloture']);
         $month = $today->copy()->subMonthNoOverflow()->format('Y-m');
 
         return [
             'states' => $counts,
+            'portfolios' => $rows->groupBy(fn ($r) => $r['sector'] ?: 'Sans secteur')->map(function ($group, $name) {
+                $states = $group->map(fn ($r) => self::state($r));
+
+                return [
+                    'name' => $name,
+                    'total' => $group->count(),
+                    'delais' => $states->filter(fn ($s) => $s === 'delais')->count(),
+                    'surveiller' => $states->filter(fn ($s) => $s === 'surveiller')->count(),
+                    'retard' => $states->filter(fn ($s) => in_array($s, ['retard', 'critique'], true))->count(),
+                ];
+            })->sortByDesc('total')->values(),
             'decisions' => self::decisions($ids, $access, $today),
             'markers' => [
-                'alerts' => Alert::query()->whereIn('project_id', $ids)->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->count(),
-                'conditionsDone' => (clone $conditions)->where('status', 'satisfaite')->count(),
-                'conditionsTotal' => (clone $conditions)->where('status', '!=', 'non_applicable')->count(),
+                'alerts' => Alerts::published(
+                    Alert::query()->whereIn('project_id', $ids)->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->get(),
+                )->count(),
+                'conditionsDone' => $conditions->where('status', 'satisfaite')->count(),
+                'conditionsTotal' => $conditions->where('status', '!=', 'non_applicable')->count(),
                 'reportsReceived' => MonthlyReport::query()->whereIn('project_id', $active->pluck('id')->all() ?: [0])->where('period', $month)->count(),
                 'reportsExpected' => $active->count(),
                 'reportsMonth' => $month,
@@ -84,15 +98,9 @@ class Overview
             'action' => $action,
             'note' => $a->escalated_at ? 'Escaladée le '.$a->escalated_at->format('d/m/Y') : ($a->reminded_at ? 'Relancé le '.$a->reminded_at->format('d/m/Y') : 'Jamais relancé'),
         ];
-        $answer = Alerts::canAnswerEscalation($access);
         $internal = ! $access->isExternal();
+        // no « Escalades reçues » tab on the dashboard (owner request of 02/12/2026): escalations are handled in the alert centre
         $tabs = [];
-
-        $escalated = $alerts->filter(fn ($a) => $a->escalated_at && ! $a->escalation_answered_at);
-        if ($answer || $escalated->isNotEmpty()) {
-            $tabs[] = ['key' => 'escalades', 'label' => 'Escalades reçues', 'intro' => 'Alertes que l’équipe vous a escaladées : donnez-leur une suite, elle est inscrite à l’historique.',
-                'rows' => $escalated->map(fn ($a) => $row($a, ['label' => $answer ? 'Traiter l’escalade' : 'Voir l’escalade', 'href' => '/alertes', 'primary' => $answer]))->values()->all()];
-        }
 
         $requests = StatusRequest::query()->with('project:id,code,title')->whereIn('project_id', $ids)->where('kind', 'prorogation')->whereNull('decision')->get();
         if ($requests->isNotEmpty()) {
@@ -108,14 +116,15 @@ class Overview
                 ])->values()->all()];
         }
 
-        $open = $alerts->reject(fn ($a) => $a->escalated_at && ! $a->escalation_answered_at)->sortBy(fn ($a) => [Attention::LEVELS[$a->severity === 'information' ? 'info' : $a->severity] ?? 9, $a->action_due_on?->timestamp ?? PHP_INT_MAX]);
+        $open = $alerts->sortBy(fn ($a) => [Attention::LEVELS[$a->severity === 'information' ? 'info' : $a->severity] ?? 9, $a->action_due_on?->timestamp ?? PHP_INT_MAX]);
         $blocked = $open->whereIn('severity', ['critique', 'haute']);
         $watch = $open->whereIn('severity', ['moyenne', 'information']);
         $act = fn (Alert $a) => $internal ? ['label' => 'Relancer l’acteur', 'href' => '/alertes', 'primary' => false] : ['label' => 'Traiter', 'href' => "/projets/{$a->project_id}", 'primary' => true];
+        $sameFact = fn (Alert $a) => $a->project_id.'|'.$a->subject.'|'.$a->message;
         $tabs[] = ['key' => 'bloques', 'label' => 'Bloqués', 'intro' => $blocked->isEmpty() ? 'Aucun dossier bloqué sur votre périmètre.' : 'Dossiers en retard sur leur délai, les plus urgents d’abord.',
-            'rows' => $blocked->map(fn ($a) => $row($a, $act($a)))->values()->all()];
+            'rows' => $blocked->unique($sameFact)->map(fn ($a) => $row($a, $act($a)))->values()->all()];
         $tabs[] = ['key' => 'surveiller', 'label' => 'À surveiller', 'intro' => 'Rien n’est encore en retard : ces dossiers le seront si personne n’agit avant l’échéance.',
-            'rows' => $watch->map(fn ($a) => $row($a, ['label' => 'Voir le dossier', 'href' => "/projets/{$a->project_id}", 'primary' => false]))->values()->all()];
+            'rows' => $watch->unique($sameFact)->map(fn ($a) => $row($a, ['label' => 'Voir le dossier', 'href' => "/projets/{$a->project_id}", 'primary' => false]))->values()->all()];
 
         return $tabs;
     }

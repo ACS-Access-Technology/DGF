@@ -42,6 +42,14 @@ class Steps
         return ! $step->isOpen() || $step->done_on !== null;
     }
 
+    /** A step that follows the project's current phase stays closed until that phase is validated. */
+    public static function isGated(ProjectStep $step): bool
+    {
+        $project = $step->project;
+
+        return $project !== null && (int) $step->phase > ProjectRules::phaseIndex($project);
+    }
+
     /** Creates the activities of the seven steps for a project that has none yet (the list of the owner's note). */
     public static function ensure(Project $project): void
     {
@@ -93,7 +101,9 @@ class Steps
         $proof = $step->document_id ? Document::query()->with('versions')->find($step->document_id) : null;
 
         return [
-            'canAct' => $access ? self::canAct($step, $access) : false,
+            'canAct' => $access && ! self::isGated($step) ? self::canAct($step, $access) : false,
+            // a later step stays closed until the project has reached it (the previous step is not validated yet)
+            'gated' => self::isGated($step),
             // owner request of 01/12/2026: a step already validated or past is read-only
             'locked' => self::isLocked($step),
             'proof' => $proof ? ['id' => $proof->id, 'title' => $proof->title, 'versionId' => $proof->versions->sortByDesc('id')->first()?->id] : null,

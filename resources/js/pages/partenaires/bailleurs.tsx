@@ -22,7 +22,7 @@ export default function Bailleurs({ rows }: { rows: Row[] }) {
     const projects = new Set(rows.flatMap((r) => r.financings.map((f) => f.projectId))).size;
     return (
         <AppLayout breadcrumbs={[{ title: 'Partenaires', href: '/partenaires' }, { title: 'Bailleurs', href: '/partenaires/bailleurs' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead icon={Handshake} title="Projets par bailleur" meta={`${rows.length} bailleur(s) financent les ${projects} projet(s) de votre périmètre · montants en FCFA`} />
                 <ModuleTabs module="partenaires" />
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -35,7 +35,7 @@ export default function Bailleurs({ rows }: { rows: Row[] }) {
                     {rows.length === 0 ? (
                         <Empty>Aucun financement sur votre périmètre.</Empty>
                     ) : (
-                        <div className="-mx-6 -my-5 overflow-x-auto">
+                        <div className="-mx-4 -my-3 overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead className="text-dgf-muted text-left text-xs">
                                     <tr className="border-b border-[#EFEEEA] dark:border-white/10">

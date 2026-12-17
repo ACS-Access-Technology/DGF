@@ -126,7 +126,11 @@ export default function Cloture({
                                         </p>
                                         <ul className="mt-2 grid gap-1">
                                             {c.checklist.map((item, i) => (
-                                                <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
+                                                <li
+                                                    key={i}
+                                                    // done items (document attached) are greyed out: only what is still missing stands out (owner request of 02/12/2026)
+                                                    className={cn('flex flex-wrap items-center gap-2 rounded-[5px] px-1.5 py-1 text-sm', item.done && 'bg-[#F1F2F4] text-[#8A938D] dark:bg-white/5 dark:text-white/40')}
+                                                >
                                                     {/* Q38: an item is done once its supporting document is filed, never ticked by hand */}
                                                     <span
                                                         aria-label={item.done ? 'Pièce déposée' : 'Pièce attendue'}

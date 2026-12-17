@@ -1,5 +1,108 @@
 # Point de reprise — Claude Code
 
+## 02/12/2026 — circuits, timeline, statuts calculés, PRJ-01 retiré (non commité)
+
+- PRJ-01 « Désenclavement des pistes rurales du Nord » retiré (suppression logique via `DemoScopeSeeder::KEEP`) ; compte UGP (Hervé Kouamé), acteur de la dépense et DGMP rattachés à PRJ-02, ministère à PRJ-14, dossier d'exonération EXO-2026-0007 déplacé sur PRJ-02. 28 tests échouent car ils utilisent PRJ-01 ou attendent l'ancienne quantité d'alertes : à reprendre par opencode.
+- Données : 10 projets sur 11 dans les délais, PRJ-09 seul en retard (`DemoRealismSeeder::onSchedule`, `stepCalendar`) ; plus de PTBA avant la mise en vigueur (`DemoYearsSeeder`).
+- Préparation et démarrage : statuts calculés (point de maturité validé par date + justificatif ; condition levée par sa date ou non applicable).
+- Circuits de la dépense sans défilement horizontal, cibles calculées ; timeline : barre du projet depuis la première étape, reste à courir et fin prévue marqués ; KPI de la fiche et du portefeuille avec la même barre (`MeterBar`) ; alertes : « Relance envoyée le … », « Prendre en compte » retiré ; Suivi des étapes limité aux 10 plus urgentes par onglet ; badge « DEV » retiré.
+
+## 01/12/2026 — mise en vigueur, décaissements, dix alertes
+
+- L’onglet Mise en vigueur de la fiche plantait (`children is not defined`) : le panneau Financement affiche maintenant le contenu qu’on lui passe. Un cofinancement ne recopie plus les six conditions : une ligne par catégorie.
+- Le graphique « Décaissements par mois » occupe la hauteur de sa carte, au même niveau que les prochaines échéances.
+- Le badge, le tableau de bord et le centre d’alertes publient au plus dix alertes ouvertes, une par cas. La liste est de nouveau une colonne de cartes complètes ; le compte d’un filtre est celui des cartes affichées.
+- Dossiers d’exonération : chaque visa tient sur une ligne, la date n’est plus coupée. Les cartes passent à deux colonnes au plus.
+
+## 01/12/2026 — grands écrans, montants, étapes
+
+- La carte « décision » et l’état du portefeuille ont la même hauteur dès qu’elles sont côte à côte ; l’onglet vide s’agrandit pour la remplir. À partir de 1600 px, le centre d’alertes passe sur deux colonnes. Le centre d’alertes passe sur deux colonnes et utilise la largeur de la page. Les onglets passent à la ligne au lieu d’être coupés, y compris « Mise en vigueur ».
+- Un montant complet s’écrit avec un point de milliers : 1.522.544.433.
+- Une étape postérieure à la phase en cours est grisée et refusée (422) tant que cette phase n’est pas validée.
+
+## 01/12/2026 — carte décision du tableau de bord
+
+- La carte « décision vous attend » ne s’étire plus à la hauteur des anneaux du portefeuille. Elle s’arrête au contenu, le grand aplat blanc sous l’unique ligne disparaît.
+
+## 01/12/2026 — un projet, une région
+
+- Un projet qui intervient dans plusieurs zones n’est plus compté une fois par zone. La carte et la répartition géographique le placent dans sa première zone localisée. Le total des régions est donc le nombre de projets affichés, et la somme des montants régionaux rejoint le total du portefeuille.
+
+## 01/12/2026 — bailleurs, bouton DRF, carte plus fournie
+
+- Le bailleur n’a plus la section Gestion des partenaires (partenaires, reporting, évaluation). Il suit les activités et les dépenses de ses projets. L’évaluation des cadres est réservée aux comptes internes de la DGF.
+- Finances : le bouton « Demande de décaissement adressée à la DGF » est à droite des sous-onglets. Le formulaire s’ouvre dessous.
+- La carte réaffiche six projets supplémentaires (PRJ-04, 05, 07, 13, 14, 16) pour remplir davantage de régions. Les tranches suivent les montants de ces projets.
+
+## 01/12/2026 — carte flottante, marchés UGP, DRF
+
+- Cartographie : panneau repliable « Carte des projets » sur la carte (découpage, couleur, états, portefeuille, bailleur, bilan), encart de survol, barre d’outils (tableau, fonds, plein écran, impression), volet de détail. Fonds : sans fond, OpenStreetMap, OpenTopoMap. Pas d’imagerie satellite.
+- L’UGP a l’entrée « Passation des marchés et ANO », en lecture, limitée à son projet.
+- Finances : bouton « Demande de décaissement ». La DRF joint la lettre, le plan et les formulaires. La DGF valide, puis « Débloquer les fonds et les envoyer à l’UGP » enregistre le décaissement. La demande seule n’en crée pas.
+
+## 01/12/2026 — cartographie, portefeuille et couleurs
+
+- Le filtre Portefeuille propose Afrique, Europe, Asie et Amériques, selon le continent du bailleur. Il réduit les projets et la liste des bailleurs.
+- « Colorer les zones selon » reprend les cinq teintes et les tranches de la maquette (`#feedde` à `#a63603`). Sans fond, l’aplat est plein ; avec un fond, il reste le même dégradé, plus transparent. La légende indique les bornes et « Aucun projet ».
+
+## 01/12/2026 — répétitions des cofinancements
+
+- Mise en vigueur, échéances, tableau de bord et alertes n’affichent plus le même projet une fois par convention recopiée. Une condition préalable n’ouvre qu’une alerte A01 par projet. Le compteur de conditions du tableau de bord compte chaque condition une fois.
+- Préparation : la ligne des études ne répète plus les sept points, et le statut n’est plus écrit au-dessus de la liste qui le porte déjà. Contrepartie : le taux d’inscription n’est plus une tuile en plus de la note du montant inscrit.
+
+## 01/12/2026 — écrans larges et fiche projet
+
+- À partir de 1 600 px (moniteur, écran de présentation), les pages occupent la largeur et les écarts entre cartes passent à 8 px. En dessous, la colonne de 1 400 px ne change pas.
+- Création de projet : « Convention initiale » est un titre dans la carte, plus une légende qui débordait. Identité et rattachement sont côte à côte, la convention sur toute la largeur.
+
+## 01/12/2026 — bande Indicateurs, note finale, membres d’UGP
+
+- Les filtres de période, l’export et le PDF des indicateurs sont sous la bande orange, qui ne coupe plus le titre.
+- L’évaluation des cadres a une note finale saisie (même barème). Les membres de l’UGP du projet (compte et personnes de la fiche) se cochangent. La finalisation exige la note et au moins un membre.
+
+## 01/12/2026 — destinataires, années, déclarations, évaluation, timeline
+
+- Le rapport mensuel UGP exige un destinataire principal choisi parmi les comptes liés au projet (`ReportRecipients`). Les copies sont distinguées. L’envoi notifie et conserve l’historique.
+- Indicateurs : boutons 2025 et 2026, bandeau « Données simulées », comparaison IND-01 / IND-06 / décaissé. `DemoYearsSeeder` ajoute PTBA, taux physiques, rapports et un petit décaissement sous plafond, hors mois courant.
+- « Goulots d’étranglement » retiré de l’écran Marchés. Le délai moyen des ANO reste dans la liste des avis.
+- Déclarations : brouillon, soumission, vérification, renvoi. Pas de validation automatique.
+- Reporting → Évaluation des cadres : critères et barème dans `config/dgf.php`, brouillon ou finalisation avec pièce, recommandations dans le registre existant, réponse UGP.
+- Gestion des projets → Timeline : Gantt du périmètre (projet, étapes, activités), filtres, échelles mois / trimestre / année.
+
+## 01/12/2026 — bailleurs, BID
+
+- La BID est nommée « Banque islamique de développement ». S’y ajoutent la Banque africaine de développement, la Banque mondiale, l’AFD et la BOAD.
+- Chaque nouveau financement est une convention du projet, en FCFA, avec le même calendrier que la convention principale. Le décaissement reste sous le plafond ; un projet signé ou en maturation n’a pas de décaissement. `DemoDonorsSeeder`, idempotent.
+
+## 01/12/2026 — indicateurs cliquables, bailleurs, justificatifs, négociation, demandes UGP
+
+- Les trois états du tableau de bord ouvrent `/projets` filtré (Dans les délais, À surveiller, En retard). Le filtre se retire. Chaque bailleur de « Projets par bailleur » se déplie sur les mêmes conventions que le module Partenaires.
+- « Avant la signature » : colonnes Statut et Responsable. Chaque point a son bouton Importer. Valider un point sans pièce est refusé côté serveur (`updateMaturity`).
+- Bandes colorées à gauche retirées des alertes et des courriers. L’en-tête gagne du padding. Le formulaire de fiche est regroupé (identité, rattachement, convention) sans changer les champs.
+- Onglet « Démarrage » renommé « Mise en vigueur ». L’activité « Échanges techniques » n’est plus créée ni affichée. Nouvel onglet « Évaluation et négociation » (cinq sujets, historique sur la fiche, même convention).
+- Exécution : les tirages sont les mouvements déjà enregistrés. L’UGP envoie une « Demande de décaissement » à la DGF (`disbursement_requests`) ; elle ne peut pas enregistrer un mouvement. Une demande ne crée pas de décaissement. Chaque changement de statut exige une pièce.
+
+## 01/12/2026 — espacements, reporting UGP, cadre logique
+
+- Les pages et les cartes sont resserrées (écart 12 px, en-tête et cartes moins hauts).
+- Reporting UGP : les montants décimaux ne bloquent plus l’envoi (« Saisir l’avancement du mois » ouvre `#saisie`). L’erreur s’affiche si l’envoi est refusé.
+- Le cadre logique n’est plus affiché (fiche, indicateurs, tableau de bord, rapports). IND-08 reste calculé en base, hors écran.
+
+## 01/12/2026 — tableau de bord et circuit de la dépense
+
+- Le bloc « Projets du portefeuille » (cartes des projets) est retiré de tous les tableaux de bord. L’état par secteur du Directeur DSEPPP reste.
+- Circuit de la dépense : les deux colonnes ne se chevauchent plus. Chaque dossier fait défiler ses étapes dans la carte (`min-w-0`, étapes en largeur fixe).
+
+## 01/12/2026 — en-tête, zones, circuits, conditions, exonérations
+
+- Le globe de `PageHead` est dans la rangée, à gauche des boutons : il ne recouvre plus « Exporter » ni « Rapport harmonisé ».
+- Cartographie : tableau « Projets par zone » sous la carte (districts, régions, sous-préfectures).
+- Le libellé du rôle `directeur` est « Directeur DSEPPP ».
+- Une condition déjà satisfaite (`satisfaite` ou `levee`) ne change de statut qu’avec un justificatif versé en GED (`updateCondition`).
+- Circuit de la dépense : national (orange, État) et PTF (vert, bailleur) côte à côte, étapes affichées.
+- Exonérations : chaque pièce indique son ressort ; une direction ne coche pas une pièce qui n’est pas la sienne (l’UGP constitue le dossier). Les visas hors DSEPPP sont nommés.
+- Indicateurs : carte « Par projet » retirée. Marchés : l’étape actuelle est écrite sur chaque ligne. Suivi d’exécution : graphique « Avancement physique / délai consommé » retiré.
+
 ## 01/12/2026 — KPI temps réel, textes du tableau de bord, rôle Directeur DSEPPP, étapes verrouillées, carte OSM, dates POC
 
 - **KPI en temps réel** : les mutations de modèles marquent le moteur d'alertes « périmé » (`Alerts::markStale`, écouteurs `eloquent.saved/deleted: *`, `Alert` et `JobRun` ignorés) ; le middleware `app/Http/Middleware/RefreshAlerts.php` (premier du groupe `web`) recalcule `Alerts::ensureFresh()` paresseusement à la première requête GET/HEAD après changement ; `Alerts::refresh()` efface le drapeau. `App\Services\Alerts::refresh()` retiré du `DashboardController`. Reset du cache en `tests/TestCase::setUp`. `Alerts::refresh()` explicite conservé dans `App\Services\Blockers`.

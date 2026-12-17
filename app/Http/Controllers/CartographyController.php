@@ -21,9 +21,21 @@ class CartographyController extends Controller
     {
         $today = now()->toDateString();
         $projects = Access::for($request->user())->projects()
-            ->with(['sector:id,label', 'ministry:id,label', 'programme:id,name', 'agreements.donor:id,label', 'agreements.amendments', 'agreements.disbursements'])
+            ->with(['sector:id,label', 'ministry:id,label', 'programme:id,name', 'agreements.donor:id,code,label', 'agreements.amendments', 'agreements.disbursements'])
             ->get();
         $zones = ReferentialItem::query()->where('type', 'zone')->get(['id', 'code', 'label', 'meta']);
+        // captured before the portfolio reload, which does not select the donor code
+        $continentOf = $projects->mapWithKeys(function (Project $p) {
+            $continents = [];
+            foreach ($p->agreements->where('is_counterpart', false) as $a) {
+                $continent = config('dgf.donor_continents.'.$a->donor?->code);
+                if ($continent) {
+                    $continents[$continent] = $continent;
+                }
+            }
+
+            return [$p->id => array_values($continents)];
+        });
         // state of each project, as on the dashboard and the project list (Q39)
         $states = \App\Services\Attention::rows($projects->load(\App\Services\Portfolio::WITH), $today)->mapWithKeys(fn ($r) => [$r['id'] => \App\Services\Overview::state($r)]);
 
@@ -31,7 +43,7 @@ class CartographyController extends Controller
             'zones' => $zones->filter(fn ($z) => isset($z->meta['lat'], $z->meta['lng']))->map(fn ($z) => [
                 'id' => $z->id, 'code' => $z->code, 'label' => $z->label, 'level' => $z->meta['niveau'] ?? 'région', 'lat' => $z->meta['lat'], 'lng' => $z->meta['lng'],
             ])->values(),
-            'projects' => $projects->map(function (Project $p) use ($today, $states) {
+            'projects' => $projects->map(function (Project $p) use ($today, $states, $continentOf) {
                 $envelope = '0';
                 $disbursed = '0';
                 foreach ($p->agreements->where('is_counterpart', false) as $a) {
@@ -44,6 +56,7 @@ class CartographyController extends Controller
                     'id' => $p->id, 'code' => $p->code, 'title' => $p->title, 'status' => $p->status,
                     'sector' => $p->sector?->label, 'ministry' => $p->ministry?->label, 'programme' => $p->programme?->name,
                     'donors' => $p->agreements->where('is_counterpart', false)->pluck('donor.label')->filter()->unique()->values(),
+                    'continents' => $continentOf[$p->id] ?? [],
                     'zones' => $p->zone_ids ?? [], 'startYear' => $p->starts_on?->year,
                     'envelope' => (float) $envelope, 'disbursed' => (float) $disbursed,
                     'state' => $states[$p->id] ?? 'delais',

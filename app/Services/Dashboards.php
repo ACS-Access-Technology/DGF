@@ -31,9 +31,9 @@ class Dashboards
         $zones = \App\Models\ReferentialItem::query()->where('type', 'zone')->pluck('label', 'id');
 
         return [
-            'indicators' => Indicator::query()->whereIn('code', array_keys(array_diff_key($values, ['context' => 1])))->orderBy('code')->get(['code', 'label', 'unit'])
+            'indicators' => Indicator::query()->whereIn('code', array_keys(array_diff_key($values, ['context' => 1])))->where('code', '!=', 'IND-08')->orderBy('code')->get(['code', 'label', 'unit'])
                 ->map(fn ($i) => ['code' => $i->code, 'label' => $i->label, 'unit' => $i->unit, 'value' => $values[$i->code]])->all(),
-            'regions' => $rows->flatMap(fn ($r) => collect($r['zones'])->map(fn ($z) => ['zone' => $zones[$z] ?? null, 'envelope' => $r['envelope']]))
+            'regions' => $rows->map(fn ($r) => ['zone' => $zones[$r['zones'][0] ?? null] ?? null, 'envelope' => $r['envelope']])
                 ->filter(fn ($z) => $z['zone'])->groupBy('zone')
                 ->map(fn ($g, $zone) => ['zone' => $zone, 'projects' => $g->count(), 'envelope' => $g->reduce(fn ($c, $x) => Money::add($c, $x['envelope']), '0')])
                 ->sortByDesc('projects')->values()->take(8)->all(),

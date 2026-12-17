@@ -12,7 +12,7 @@ export function ModuleTabs({ module }: { module: string }) {
     return (
         <nav
             aria-label="Parties du module"
-            className="flex gap-1.5 overflow-x-auto"
+            className="flex gap-1.5 overflow-x-auto min-[1600px]:flex-wrap min-[1600px]:overflow-visible"
         >
             {tabs.map((tab) => {
                 const active = tab.url === current;

@@ -73,9 +73,10 @@ class HandleInertiaRequests extends Middleware
             },
             // Open alerts of the user's scope, by severity (shown on hover of the counter).
             'alertCounts' => fn () => $user && \App\Support\Access::for($user)->allows('projets', 'L')
-                ? \App\Models\Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')
-                    ->whereIn('project_id', \App\Support\Access::for($user)->projects()->select('id'))
-                    ->selectRaw('severity, count(*) as n')->groupBy('severity')->pluck('n', 'severity')
+                ? \App\Services\Alerts::published(
+                    \App\Models\Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')
+                        ->whereIn('project_id', \App\Support\Access::for($user)->projects()->select('id'))->get(),
+                )->countBy('severity')
                 : [],
         ];
     }

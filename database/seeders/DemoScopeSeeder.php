@@ -19,7 +19,11 @@ class DemoScopeSeeder extends Seeder
      * plus Hospitals (signed, not in force) and Solar plants (maturation), added on 26/11/2026 (DemoStartSeeder).
      * Owner request of 28/11/2026: a few projects, one per life-cycle phase; Education (PRJ-03) is soft-deleted.
      */
-    public const KEEP = ['PRJ-01', 'PRJ-02', 'PRJ-06', 'PRJ-10', 'PRJ-09', 'PRJ-12'];
+    // PRJ-01 « Désenclavement des pistes rurales du Nord » removed (owner request of 02/12/2026): soft-deleted below, its accounts moved to PRJ-02
+    public const KEEP = ['PRJ-02', 'PRJ-06', 'PRJ-10', 'PRJ-09', 'PRJ-12'];
+
+    /** Restored so the map has enough regions to show the five amount classes (owner request of 01/12/2026). */
+    public const MAP = ['PRJ-04', 'PRJ-05', 'PRJ-07', 'PRJ-13', 'PRJ-14', 'PRJ-16'];
 
     /** The donor and ministry hats of the profile picker: a named person, a function, one scope (owner request of 28/11/2026). */
     private const HATS = [
@@ -32,16 +36,17 @@ class DemoScopeSeeder extends Seeder
         if (Project::query()->whereIn('code', self::KEEP)->count() !== count(self::KEEP)) {
             return; // portfolio not seeded: nothing to narrow
         }
-        Project::query()->whereNotIn('code', self::KEEP)->get()->each->delete();
+        Project::onlyTrashed()->whereIn('code', self::MAP)->get()->each->restore();
+        Project::query()->whereNotIn('code', [...self::KEEP, ...self::MAP])->get()->each->delete();
 
         $ids = Project::query()->whereIn('code', self::KEEP)->pluck('id', 'code');
         $scopes = [
-            'chef.projet@dgf.demo' => ['chef_projet', ['PRJ-01', 'PRJ-02', 'PRJ-06']],
+            'chef.projet@dgf.demo' => ['chef_projet', ['PRJ-02', 'PRJ-06']],
             'sous.directeur@dgf.demo' => ['sous_directeur', self::KEEP],
-            'suivi@dgf.demo' => ['suivi_evaluation', ['PRJ-01', 'PRJ-06', 'PRJ-10']],
-            'ugp@dgf.demo' => ['ugp', ['PRJ-01']],
-            'depense@dgf.demo' => ['acteur_depense', ['PRJ-01']],
-            'dgmp@dgf.demo' => ['dgmp', ['PRJ-01']],
+            'suivi@dgf.demo' => ['suivi_evaluation', ['PRJ-02', 'PRJ-06', 'PRJ-10']],
+            'ugp@dgf.demo' => ['ugp', ['PRJ-02']],
+            'depense@dgf.demo' => ['acteur_depense', ['PRJ-02']],
+            'dgmp@dgf.demo' => ['dgmp', ['PRJ-02']],
         ];
         foreach ($scopes as $email => [$role, $codes]) {
             $user = User::query()->where('email', $email)->first();
@@ -58,8 +63,8 @@ class DemoScopeSeeder extends Seeder
             $ptf->assignments()->firstOrCreate(['role_code' => 'ptf', 'scope_type' => 'donor', 'scope_id' => $donor]);
             $ptf->assignments()->where('scope_id', '!=', $donor)->delete();
         }
-        // The technical ministry follows the projects it supervises (Ministry of Equipment: the rural roads of PRJ-01).
-        $ministry = Project::query()->where('code', 'PRJ-01')->value('ministry_id');
+        // The technical ministry follows the projects it supervises (Ministry of Equipment: the bridges of PRJ-14).
+        $ministry = Project::query()->where('code', 'PRJ-14')->value('ministry_id');
         $minister = User::query()->where('email', 'ministere@dgf.demo')->first();
         if ($minister && $ministry) {
             $minister->assignments()->firstOrCreate(['role_code' => 'ministere', 'scope_type' => 'ministry', 'scope_id' => $ministry]);

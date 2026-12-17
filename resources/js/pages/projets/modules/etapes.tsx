@@ -12,6 +12,8 @@ type ProjectLine = { id: number; code: string; title: string; status: string; cu
 type Lane = 'retard' | 'proche' | 'a_venir' | 'sans';
 
 /** Suivi des étapes: every project against the seven steps, then the open activities to remind, most urgent first. */
+const LIMIT = 10;
+
 export default function Etapes({
     phases,
     actors,
@@ -31,10 +33,18 @@ export default function Etapes({
     canUpdate: boolean;
     canRemind: boolean;
 }) {
-    const count = (s: Lane) => open.filter((r) => r.state === s).length;
+    // the 10 most urgent of each tab (owner request of 02/12/2026): a short list to act on, not the whole programme
+    const count = (s: Lane) => Math.min(open.filter((r) => r.state === s).length, LIMIT);
     const [lane, setLane] = useState<Lane>(count('retard') ? 'retard' : 'proche');
     const [actor, setActor] = useState('');
-    const rows = useMemo(() => open.filter((r) => r.state === lane && (!actor || (r.actor ?? '') === actor)), [open, lane, actor]);
+    const rows = useMemo(
+        () =>
+            open
+                .filter((r) => r.state === lane && (!actor || (r.actor ?? '') === actor))
+                .sort((a, b) => (a.dueOn ?? '9999').localeCompare(b.dueOn ?? '9999'))
+                .slice(0, LIMIT),
+        [open, lane, actor],
+    );
     const all = projects.flatMap((p) => p.cells);
     const total = all.reduce((n, c) => n + c.total, 0);
     const done = all.reduce((n, c) => n + c.done, 0);
@@ -102,7 +112,7 @@ export default function Etapes({
                 )}
             </Section>
 
-            <Section title="Activités à suivre et à relancer" aside="Les activités des étapes en cours ou déjà datées, les plus urgentes d’abord">
+            <Section title="Activités à suivre et à relancer" aside="Les 10 activités les plus urgentes de chaque onglet">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <Tabs<Lane>
                         label="Urgence"

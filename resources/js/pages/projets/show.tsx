@@ -1,10 +1,10 @@
-import { confirmDialog } from '@/components/dgf/ask';
+import { confirmDialog, promptDialog } from '@/components/dgf/ask';
 import { AlertCard, type AlertCardData } from '@/components/dgf/alert-card';
 import { type AttentionItem, type Level, LevelBadge } from '@/components/dgf/attention';
 import { AnoAnswer } from '@/components/dgf/dashboard-focus';
 import { ExemptionReviews } from '@/components/dgf/exemption-reviews';
 import { Btn, Field, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
-import { Empty, ExecutionBar, PageHead, Section, Tag } from '@/components/dgf/registre';
+import { Empty, MeterBar, PageHead, Section, Tag } from '@/components/dgf/registre';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
@@ -12,7 +12,7 @@ import { date, dueIn, isPreSignature, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { type SharedData } from '@/types';
-import { ArrowLeft, Briefcase, ClipboardCheck, Gavel, Landmark, LayoutList, ListChecks, Milestone, Target } from 'lucide-react';
+import { ArrowLeft, Briefcase, ClipboardCheck, Gavel, HandCoins, Landmark, LayoutList, ListChecks, Milestone, Target, ChevronDown } from 'lucide-react';
 import { FlashSuccess, StepTracker, type StepRowData } from '@/components/dgf/steps';
 import { FormEvent, type ReactNode, useState } from 'react';
 
@@ -51,8 +51,8 @@ const stages: Record<string, string> = {
 };
 
 // Owner request of 28/11/2026: the sheet follows the project's life cycle, one tab per phase.
-type TabKey = 'etapes' | 'maturite' | 'demarrage' | 'execution' | 'finances' | 'marches' | 'cloture';
-const TAB_KEYS: TabKey[] = ['etapes', 'maturite', 'demarrage', 'execution', 'finances', 'marches', 'cloture'];
+type TabKey = 'etapes' | 'maturite' | 'negociation' | 'demarrage' | 'execution' | 'finances' | 'marches' | 'cloture';
+const TAB_KEYS: TabKey[] = ['etapes', 'maturite', 'negociation', 'demarrage', 'execution', 'finances', 'marches', 'cloture'];
 // the tab opened by default is the project's current phase
 const PHASE_TAB: Record<string, TabKey> = { en_maturation: 'maturite', en_preparation: 'maturite', en_negociation: 'maturite', en_approbation: 'maturite', signe: 'demarrage', en_vigueur: 'demarrage', en_cloture: 'cloture', cloture: 'cloture' };
 type Review = { id: number; administration: string; position: number; status: string; comment: string | null; acted_at: string | null; user: { name: string } | null };
@@ -173,6 +173,39 @@ type Project = {
     closure_checks: ClosureCheck[];
     documents: Doc[];
     comments: Comment[];
+    maturity?: {
+        negotiation?: Negotiation;
+        negotiation_history?: { status?: string; by?: string; at?: string; comment?: string }[];
+    } | null;
+};
+type Negotiation = {
+    agreement_id?: number;
+    rate_kind?: string;
+    rate?: string;
+    maturity_years?: string;
+    grace_years?: string;
+    fees?: string;
+    currency?: string;
+    hedge?: string;
+    counterpart?: string;
+    status?: string;
+    comment?: string;
+    document_id?: number;
+    by?: string;
+    at?: string;
+};
+type DrawdownRequest = {
+    id: number;
+    financing_agreement_id: number | null;
+    amount_original: string;
+    currency_code: string;
+    purpose: string;
+    period: string | null;
+    comment: string | null;
+    status: string;
+    created_at: string;
+    attachments: { piece: string; label: string; document_id: number }[] | null;
+    requester: { id: number; name: string } | null;
 };
 type StatusRequest = {
     id: number;
@@ -255,11 +288,223 @@ type Props = {
     stepNotice: number;
     canRemind: boolean;
     canUpdateSteps: boolean;
+    canNegotiate: boolean;
+    canRequestDrawdown: boolean;
+    canReviewDrawdown: boolean;
+    drawdownRequests: DrawdownRequest[];
 };
 
 const clean = (s: string | null | undefined) => (s ?? 'Non renseigné').replace(/\s*[—(]\s*(démonstration|fictif)\)?\s*$/u, '');
 const late = (d: string | null | undefined) => !!d && new Date(d.slice(0, 10)) < new Date(new Date().toDateString());
 const monthsTo = (d: string | null) => (d ? (new Date(d).getTime() - Date.now()) / (30.44 * 86400000) : null);
+
+const DRAWDOWN_STATUS: Record<string, string> = {
+    brouillon: 'Brouillon',
+    soumise: 'Soumise à la DGF',
+    examen: 'En cours d’examen',
+    complement: 'Informations complémentaires demandées',
+    a_corriger: 'À corriger par l’UGP',
+    validee: 'DRF validée par la DGF',
+    rejetee: 'Rejetée',
+    envoyee: 'Fonds envoyés à l’UGP',
+    transmise: 'Tirage officiel transmis au bailleur',
+    reponse: 'Réponse du bailleur reçue',
+    decaisse: 'Décaissement confirmé',
+};
+
+function DrawdownTable({ project }: { project: Project }) {
+    const rows = project.agreements
+        .flatMap((a) => a.disbursements.map((d) => ({ ...d, donor: a.donor?.label, reference: a.reference })))
+        .sort((x, y) => (y.happened_on ?? '').localeCompare(x.happened_on ?? ''));
+    // the 5 most recent stay visible, the others unfold on demand (owner request of 02/12/2026)
+    const [all, setAll] = useState(false);
+    if (rows.length === 0) return <Empty>Aucun tirage enregistré.</Empty>;
+    const shown = all ? rows : rows.slice(0, 5);
+    return (
+        <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+                <thead>
+                    <tr className="border-dgf-line text-dgf-muted border-b text-left text-[0.68rem] uppercase">
+                        <th className="py-1.5 pr-3 font-semibold">Convention</th>
+                        <th className="py-1.5 pr-3 font-semibold">Bailleur</th>
+                        <th className="py-1.5 pr-3 font-semibold">Nature</th>
+                        <th className="py-1.5 pr-3 font-semibold">Date</th>
+                        <th className="py-1.5 text-right font-semibold">Montant</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-dgf-rule divide-y">
+                    {shown.map((d) => (
+                        <tr key={d.id}>
+                            <td className="py-1.5 pr-3">{d.reference}</td>
+                            <td className="py-1.5 pr-3">{clean(d.donor)}</td>
+                            <td className="py-1.5 pr-3">{movementKinds[d.kind] ?? d.kind}</td>
+                            <td className="py-1.5 pr-3 whitespace-nowrap">{date(d.happened_on)}</td>
+                            <td className="dgf-num py-1.5 text-right">{money(d.amount_original)} {d.currency_code}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            {rows.length > 5 && (
+                <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="dgf-link mt-2 inline-flex items-center gap-1 text-xs font-semibold">
+                    <ChevronDown className={cn('size-3.5 transition-transform', all && 'rotate-180')} aria-hidden />
+                    {all ? 'Afficher les 5 plus récents' : `Afficher les ${rows.length - 5} autres tirages`}
+                </button>
+            )}
+        </div>
+    );
+}
+
+function DrawdownRequests({ project, requests, canRequest, canReview, open, onOpen }: { project: Project; requests: DrawdownRequest[]; canRequest: boolean; canReview: boolean; open: boolean; onOpen: (open: boolean) => void }) {
+    const form = useForm({ financing_agreement_id: '', amount_original: '', purpose: '', period: '', comment: '', lettre: null as File | null, plan: null as File | null, formulaires: null as File | null });
+    const act = async (id: number, status: 'validee' | 'complement' | 'rejetee' | 'envoyee' | 'soumise') => {
+        let comment = '';
+        if (status === 'rejetee') {
+            const note = await promptDialog({ title: 'Rejeter la DRF', confirmLabel: 'Rejeter', tone: 'danger', label: 'Motif du rejet', required: true });
+            if (note === null) return;
+            comment = note;
+        } else {
+            const titles = { validee: 'Valider la DRF ?', complement: 'Demander un complément ?', envoyee: 'Débloquer les fonds et les envoyer à l’UGP ?', soumise: 'Renvoyer la DRF ?' };
+            const ok = await confirmDialog({ title: titles[status], message: status === 'envoyee' ? 'Le montant est enregistré sur la convention et notifié à l’UGP.' : undefined, confirmLabel: 'Confirmer', tone: status === 'envoyee' ? 'green' : 'primary' });
+            if (!ok) return;
+        }
+        router.post(`/demandes-decaissement/${id}`, { status, comment }, { preserveScroll: true });
+    };
+    if (!open && requests.length === 0) return null;
+    const piece = (key: 'lettre' | 'plan' | 'formulaires', label: string) => (
+        <label className="grid gap-1 text-sm">
+            <span className="font-semibold">{label}</span>
+            <input type="file" required onChange={(e) => form.setData(key, e.target.files?.[0] ?? null)} />
+        </label>
+    );
+    return (
+        <Section title="Demandes de décaissement" aside="DRF adressée à la DGF">
+            <p className="text-dgf-muted mb-3 text-xs">L’UGP dépose la DRF avec la lettre, le plan de décaissement et les formulaires du bailleur. La DGF valide la DRF, puis débloque les fonds et les envoie à l’UGP. La demande seule n’est pas un décaissement.</p>
+            {canRequest && open && (
+                <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); form.post(`/projets/${project.id}/demandes-decaissement`, { forceFormData: true, preserveScroll: true, onSuccess: () => { form.reset(); onOpen(false); } }); }}>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Convention</span>
+                        <select className="border-dgf-line rounded-[5px] border bg-white px-2 py-1.5 dark:border-white/15 dark:bg-transparent" value={form.data.financing_agreement_id} onChange={(e) => form.setData('financing_agreement_id', e.target.value)} required>
+                            <option value="">Choisir</option>
+                            {project.agreements.filter((a) => !a.is_counterpart).map((a) => <option key={a.id} value={a.id}>{a.reference} · {clean(a.donor?.label)}</option>)}
+                        </select>
+                    </label>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Montant</span>
+                        <input className="border-dgf-line rounded-[5px] border bg-white px-2 py-1.5 dark:border-white/15 dark:bg-transparent" inputMode="decimal" value={form.data.amount_original} onChange={(e) => form.setData('amount_original', e.target.value)} required />
+                    </label>
+                    <label className="grid gap-1 text-sm sm:col-span-2"><span className="font-semibold">Objet</span>
+                        <input className="border-dgf-line rounded-[5px] border bg-white px-2 py-1.5 dark:border-white/15 dark:bg-transparent" value={form.data.purpose} onChange={(e) => form.setData('purpose', e.target.value)} required />
+                    </label>
+                    {piece('lettre', 'Lettre de demande')}
+                    {piece('plan', 'Plan de décaissement')}
+                    <div className="sm:col-span-2">{piece('formulaires', 'Formulaires du bailleur')}</div>
+                    <label className="grid gap-1 text-sm sm:col-span-2"><span className="font-semibold">Commentaire</span>
+                        <textarea className="border-dgf-line min-h-16 rounded-[5px] border bg-white px-2 py-1.5 dark:border-white/15 dark:bg-transparent" value={form.data.comment} onChange={(e) => form.setData('comment', e.target.value)} />
+                    </label>
+                    <Btn type="submit" busy={form.processing}>Déposer la DRF</Btn>
+                    <Btn type="button" variant="ghost" onClick={() => onOpen(false)}>Fermer</Btn>
+                    {Object.values(form.errors)[0] && <p className="text-dgf-danger text-xs sm:col-span-2">{Object.values(form.errors)[0]}</p>}
+                </form>
+            )}
+            {requests.length === 0 ? <Empty>Aucune demande.</Empty> : (
+                <ul className="divide-dgf-rule mt-3 divide-y text-sm">
+                    {requests.map((r) => (
+                        <li key={r.id} className="grid gap-2 py-2.5">
+                            <span>
+                                <b>{money(r.amount_original)} {r.currency_code}</b> · {r.purpose}
+                                <span className="text-dgf-muted block text-xs">{DRAWDOWN_STATUS[r.status] ?? r.status} · {r.requester?.name ?? 'UGP'} · {date(r.created_at)}{r.period ? ` · ${r.period}` : ''}</span>
+                            </span>
+                            {(r.attachments ?? []).length > 0 && (
+                                <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                                    {r.attachments!.map((a) => <a key={a.document_id} href={`/documents/${a.document_id}`} className="dgf-link">{a.label}</a>)}
+                                </span>
+                            )}
+                            {canReview && ['soumise', 'examen'].includes(r.status) && (
+                                <span className="flex flex-wrap gap-2">
+                                    <Btn type="button" onClick={() => act(r.id, 'validee')}>Valider la DRF</Btn>
+                                    <Btn type="button" variant="ghost" onClick={() => act(r.id, 'complement')}>Demander un complément</Btn>
+                                    <Btn type="button" variant="danger" onClick={() => act(r.id, 'rejetee')}>Rejeter</Btn>
+                                </span>
+                            )}
+                            {canReview && r.status === 'validee' && <Btn type="button" onClick={() => act(r.id, 'envoyee')}>Débloquer les fonds et les envoyer à l’UGP</Btn>}
+                            {canRequest && ['complement', 'a_corriger'].includes(r.status) && <Btn type="button" onClick={() => act(r.id, 'soumise')}>Renvoyer la DRF</Btn>}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Section>
+    );
+}
+
+function NegotiationPanel({ project, canNegotiate }: { project: Project; canNegotiate: boolean }) {
+    const current = project.maturity?.negotiation;
+    const form = useForm({
+        agreement_id: current?.agreement_id ? String(current.agreement_id) : '',
+        rate_kind: current?.rate_kind ?? '',
+        rate: current?.rate ?? '',
+        maturity_years: current?.maturity_years ?? '',
+        grace_years: current?.grace_years ?? '',
+        fees: current?.fees ?? '',
+        currency: current?.currency ?? '',
+        hedge: current?.hedge ?? '',
+        counterpart: current?.counterpart ?? '',
+        status: current?.status ?? 'en_cours',
+        comment: current?.comment ?? '',
+        file: null as File | null,
+    });
+    return (
+        <Section title="Négociation des conditions de financement">
+            <p className="text-dgf-muted mb-4 text-sm">La DGF négocie directement avec les bailleurs pour optimiser le coût du crédit : taux, maturité et différé, commissions, devise et risques, part de contrepartie nationale.</p>
+            <dl className="mb-4 grid gap-3 text-sm sm:grid-cols-2">
+                <Item label="Taux">{current?.rate ? `${current.rate_kind === 'variable' ? 'Variable' : 'Fixe'} · ${current.rate}` : 'Non renseigné'}</Item>
+                <Item label="Maturité et différé">{[current?.maturity_years, current?.grace_years].filter(Boolean).join(' · ') || 'Non renseigné'}</Item>
+                <Item label="Commissions et frais">{current?.fees || 'Non renseigné'}</Item>
+                <Item label="Devise et risques">{[current?.currency, current?.hedge].filter(Boolean).join(' · ') || 'Non renseigné'}</Item>
+                <Item label="Contrepartie nationale">{current?.counterpart || 'Non renseigné'}</Item>
+                <Item label="Statut">{current?.status === 'convenue' ? 'Convenue' : current?.status === 'reportee' ? 'Reportée' : current ? 'En cours' : 'Non renseigné'}</Item>
+            </dl>
+            {(project.maturity?.negotiation_history ?? []).length > 0 && (
+                <ul className="text-dgf-muted mb-4 text-xs">
+                    {project.maturity?.negotiation_history?.map((h, i) => <li key={i}>{date(h.at)} · {h.by} · {h.status}{h.comment ? ` · ${h.comment}` : ''}</li>)}
+                </ul>
+            )}
+            {canNegotiate && (
+                <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); form.post(`/projets/${project.id}/negociation`, { forceFormData: true, preserveScroll: true }); }}>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Convention</span>
+                        <select className="border-dgf-line rounded-[5px] border px-2 py-1.5" value={form.data.agreement_id} onChange={(e) => form.setData('agreement_id', e.target.value)} required>
+                            <option value="">Choisir</option>
+                            {project.agreements.map((a) => <option key={a.id} value={a.id}>{a.reference} · {clean(a.donor?.label)}</option>)}
+                        </select>
+                    </label>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Taux</span>
+                        <span className="flex gap-2">
+                            <select className="border-dgf-line rounded-[5px] border px-2 py-1.5" value={form.data.rate_kind} onChange={(e) => form.setData('rate_kind', e.target.value)}>
+                                <option value="">—</option><option value="fixe">Fixe</option><option value="variable">Variable</option>
+                            </select>
+                            <input className="border-dgf-line min-w-0 flex-1 rounded-[5px] border px-2 py-1.5" placeholder="Valeur négociée" value={form.data.rate} onChange={(e) => form.setData('rate', e.target.value)} />
+                        </span>
+                    </label>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Maturité</span><input className="border-dgf-line rounded-[5px] border px-2 py-1.5" value={form.data.maturity_years} onChange={(e) => form.setData('maturity_years', e.target.value)} /></label>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Différé</span><input className="border-dgf-line rounded-[5px] border px-2 py-1.5" value={form.data.grace_years} onChange={(e) => form.setData('grace_years', e.target.value)} /></label>
+                    <label className="grid gap-1 text-sm sm:col-span-2"><span className="font-semibold">Commissions et frais annexes</span><textarea className="border-dgf-line min-h-16 rounded-[5px] border px-2 py-1.5" value={form.data.fees} onChange={(e) => form.setData('fees', e.target.value)} /></label>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Devise</span><input className="border-dgf-line rounded-[5px] border px-2 py-1.5" value={form.data.currency} onChange={(e) => form.setData('currency', e.target.value)} /></label>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Couverture des risques</span><input className="border-dgf-line rounded-[5px] border px-2 py-1.5" value={form.data.hedge} onChange={(e) => form.setData('hedge', e.target.value)} /></label>
+                    <label className="grid gap-1 text-sm sm:col-span-2"><span className="font-semibold">Part de contrepartie nationale</span><textarea className="border-dgf-line min-h-16 rounded-[5px] border px-2 py-1.5" value={form.data.counterpart} onChange={(e) => form.setData('counterpart', e.target.value)} /></label>
+                    <label className="grid gap-1 text-sm"><span className="font-semibold">Statut</span>
+                        <select className="border-dgf-line rounded-[5px] border px-2 py-1.5" value={form.data.status} onChange={(e) => form.setData('status', e.target.value)}>
+                            <option value="en_cours">En cours</option><option value="convenue">Convenue</option><option value="reportee">Reportée</option>
+                        </select>
+                    </label>
+                    <label className="inline-flex h-10 cursor-pointer items-center justify-center self-end rounded-[5px] bg-[#E98735] px-3 text-xs font-bold text-[#273142]">
+                        {form.data.file ? form.data.file.name : 'Importer'}
+                        <input type="file" className="sr-only" onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)} />
+                    </label>
+                    <label className="grid gap-1 text-sm sm:col-span-2"><span className="font-semibold">Commentaire</span><textarea className="border-dgf-line min-h-16 rounded-[5px] border px-2 py-1.5" value={form.data.comment} onChange={(e) => form.setData('comment', e.target.value)} /></label>
+                    <Btn type="submit" busy={form.processing}>Enregistrer la négociation</Btn>
+                    {Object.values(form.errors)[0] && <p className="text-dgf-danger text-xs">{Object.values(form.errors)[0]}</p>}
+                </form>
+            )}
+        </Section>
+    );
+}
 
 export default function ProjectShow(props: Props) {
     // the portfolio link only for profiles whose menu opens the portfolio (a UGP's « Mon projet » opens this sheet)
@@ -297,6 +542,10 @@ export default function ProjectShow(props: Props) {
         stepActors,
         canRemind,
         canUpdateSteps,
+        canNegotiate,
+        canRequestDrawdown,
+        canReviewDrawdown,
+        drawdownRequests,
     } = props;
     const lateSteps = steps.filter((st) => st.state === 'retard').length;
     // not signed yet: the sheet shows the maturation file instead of execution figures (DT-29)
@@ -304,6 +553,7 @@ export default function ProjectShow(props: Props) {
     const s = summary;
     const initial = (typeof window !== 'undefined' ? window.location.hash.slice(1) : '') as TabKey;
     const [tab, setTabState] = useState<TabKey>(TAB_KEYS.includes(initial) ? initial : (PHASE_TAB[project.status] ?? 'execution'));
+    const [askDrawdown, setAskDrawdown] = useState(false);
     const setTab = (key: TabKey) => {
         setTabState(key);
         window.history.replaceState(window.history.state, '', `#${key}`);
@@ -327,7 +577,7 @@ export default function ProjectShow(props: Props) {
                 { title: project.code, href: `/projets/${project.id}` },
             ]}
         >
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Briefcase}
                     eyebrow={`${project.code} · ${statuses[project.status] ?? project.status}`}
@@ -413,19 +663,22 @@ export default function ProjectShow(props: Props) {
                                 : `Non renseigné : PTBA ${new Date().getFullYear()} non saisi`
                         }
                     >
-                        <Meter value={ptba?.physical ?? null} tone="green" />
+                        <p className="dgf-num text-dgf-ink text-2xl font-extrabold tracking-[-0.02em]">{ptba ? pct(ptba.physical, 1) : 'Non renseigné'}</p>
+                        <MeterBar value={ptba?.physical ?? null} label="Exécution physique" />
                     </Fact>
                     <Fact
                         label={`Exécution financière au ${new Date().toLocaleDateString('fr-FR')}`}
                         note={`${moneyShort(s.disbursed)} décaissés sur ${moneyShort(s.envelope)} FCFA`}
                     >
-                        <p className="dgf-num text-dgf-ink font-serif text-2xl font-bold">{s.rate === null ? 'Non calculable' : pct(s.rate)}</p>
-                        <div className="mt-2">
-                            <ExecutionBar compact ceiling={Number(s.envelope)} disbursed={Number(s.disbursed)} committed={Number(s.committed)} />
-                        </div>
+                        <p className="dgf-num text-dgf-ink text-2xl font-extrabold tracking-[-0.02em]">{s.rate === null ? 'Non calculable' : pct(s.rate)}</p>
+                        <MeterBar
+                            value={s.rate === null ? null : Number(s.rate)}
+                            extra={Number(s.envelope) > 0 ? (Number(s.committed) / Number(s.envelope)) * 100 : null}
+                            label="Exécution financière"
+                        />
                     </Fact>
                     <Fact label="Date limite de décaissement" note={s.deadline ? dueIn(s.deadline) : 'Non renseignée : saisir la convention'}>
-                        <p className={cn('dgf-num font-serif text-2xl font-bold', deadlineTone || 'text-dgf-ink')}>
+                        <p className={cn('dgf-num text-2xl font-extrabold tracking-[-0.02em]', deadlineTone || 'text-dgf-ink')}>
                             {s.deadline ? date(s.deadline) : 'Non renseignée'}
                         </p>
                     </Fact>
@@ -471,7 +724,8 @@ export default function ProjectShow(props: Props) {
                     tabs={[
                         { key: 'etapes', label: 'Suivi des étapes', icon: Milestone, count: lateSteps || undefined },
                         { key: 'maturite', label: 'Maturité', icon: LayoutList },
-                        { key: 'demarrage', label: 'Démarrage', icon: ListChecks },
+                        { key: 'negociation', label: 'Évaluation et négociation', icon: HandCoins },
+                        { key: 'demarrage', label: 'Mise en vigueur', icon: ListChecks },
                         { key: 'execution', label: 'Exécution et PTBA', icon: Target },
                         { key: 'finances', label: 'Finances et exonérations', icon: Landmark, count: project.agreements.length },
                         { key: 'marches', label: 'Marchés et ANO', icon: Gavel, count: markets.length },
@@ -589,6 +843,8 @@ export default function ProjectShow(props: Props) {
                         </>
                     )}
 
+                    {tab === 'negociation' && <NegotiationPanel project={project} canNegotiate={canNegotiate} />}
+
                     {tab === 'demarrage' && (
                         <Financing
                             subs={['conditions']}
@@ -611,7 +867,19 @@ export default function ProjectShow(props: Props) {
                             currencies={currencies}
                             counterpart={counterpart}
                             expenditures={expenditures}
-                        />
+                            ask={canRequestDrawdown ? (
+                                <Btn type="button" onClick={() => setAskDrawdown((v) => !v)}>Demande de décaissement adressée à la DGF</Btn>
+                            ) : undefined}
+                        >
+                            <DrawdownRequests
+                                project={project}
+                                requests={drawdownRequests}
+                                canRequest={canRequestDrawdown}
+                                canReview={canReviewDrawdown}
+                                open={askDrawdown}
+                                onOpen={setAskDrawdown}
+                            />
+                        </Financing>
                         <Section
                             title="Dossiers d’exonération"
                             aside={
@@ -701,10 +969,10 @@ export default function ProjectShow(props: Props) {
                                 ))}
                                 {canUpdate && <ActivityForm projectId={project.id} />}
                             </Section>
-                            <div className="grid gap-5 lg:grid-cols-2">
-                                <LogicalFramework project={project} canUpdate={canUpdate} />
-                                <div />
-                            </div>
+                            <Section title="Tirages">
+                                <p className="text-dgf-muted mb-3 text-xs">Les tirages ci-dessous sont les mouvements déjà enregistrés. Une DRF n’y figure qu’une fois les fonds envoyés par la DGF.</p>
+                                <DrawdownTable project={project} />
+                            </Section>
                             <RisksAndRecommendations project={project} canUpdate={canUpdate} />
                         </>
                     )}
@@ -1047,9 +1315,9 @@ function ReadinessChecklist({
                     <thead>
                         <tr className="border-dgf-line text-dgf-muted border-b text-left text-[0.68rem] uppercase">
                             <th className="py-1.5 pr-3 font-semibold">Point</th>
-                            <th className="py-1.5 pr-3 font-semibold">Qui s’en occupe</th>
+                            <th className="py-1.5 pr-3 font-semibold">Responsable</th>
                             <th className="py-1.5 pr-3 font-semibold">Date</th>
-                            <th className="py-1.5 pr-3 font-semibold">Où ça en est</th>
+                            <th className="py-1.5 pr-3 font-semibold">Statut</th>
                             <th className="py-1.5 pr-3 font-semibold">Document</th>
                             {(canUpdate || fieldKeys.length > 0) && <th className="py-1.5" />}
                         </tr>
@@ -1092,6 +1360,7 @@ function ReadinessRow({
         responsible: point.responsible ?? '',
         date: point.date ?? '',
         document_id: point.document_id ? String(point.document_id) : '',
+        file: null as File | null,
     });
     const doc = documents.find((d) => d.id === point.document_id);
     if (!canUpdate) {
@@ -1124,7 +1393,7 @@ function ReadinessRow({
             <td className="py-2 pr-3">
                 <input
                     className={field}
-                    aria-label={`Qui s’en occupe : ${point.label}`}
+                    aria-label={`Responsable : ${point.label}`}
                     placeholder="Fonction – structure (nom)"
                     value={form.data.responsible}
                     onChange={(e) => form.setData('responsible', e.target.value)}
@@ -1140,33 +1409,25 @@ function ReadinessRow({
                 />
             </td>
             <td className="py-2 pr-3">
-                <select
-                    className={cn(field, READINESS_TONE[form.data.status])}
-                    aria-label={`Où ça en est : ${point.label}`}
-                    value={form.data.status}
-                    onChange={(e) => form.setData('status', e.target.value)}
-                >
-                    {Object.entries(statuses).map(([k, l]) => (
-                        <option key={k} value={k}>
-                            {l}
-                        </option>
-                    ))}
-                </select>
+                {/* computed from the date and the supporting document (owner request of 02/12/2026), never chosen */}
+                <span className={cn('inline-block rounded-full px-2.5 py-1 text-xs font-semibold', READINESS_TONE[point.status])}>{statuses[point.status] ?? point.status}</span>
             </td>
             <td className="py-2 pr-3">
-                <select
-                    className={field}
-                    aria-label={`Document : ${point.label}`}
-                    value={form.data.document_id}
-                    onChange={(e) => form.setData('document_id', e.target.value)}
-                >
-                    <option value="">Aucun</option>
-                    {documents.map((d) => (
-                        <option key={d.id} value={d.id}>
-                            {d.title}
-                        </option>
-                    ))}
-                </select>
+                <div className="flex flex-col items-start gap-1">
+                    {doc && !form.data.file && (
+                        <Link href={`/documents/${doc.id}`} className="dgf-link text-xs">{doc.title}</Link>
+                    )}
+                    {form.data.file && <span className="text-dgf-ink text-xs font-medium">{form.data.file.name}</span>}
+                    <label className="inline-flex h-8 cursor-pointer items-center rounded-[5px] bg-[#E98735] px-3 text-xs font-bold text-[#273142] hover:bg-[#d6782c]">
+                        Importer
+                        <input
+                            type="file"
+                            className="sr-only"
+                            aria-label={`Importer : ${point.label}`}
+                            onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)}
+                        />
+                    </label>
+                </div>
             </td>
             <td className="py-2 text-right">
                 <Btn
@@ -1174,7 +1435,7 @@ function ReadinessRow({
                     className="h-8 px-3 text-xs"
                     busy={form.processing}
                     disabled={!form.isDirty}
-                    onClick={() => form.post(`/projets/${projectId}/maturite`, { preserveScroll: true })}
+                    onClick={() => form.post(`/projets/${projectId}/maturite`, { preserveScroll: true, forceFormData: true })}
                 >
                     Enregistrer
                 </Btn>
@@ -1198,7 +1459,7 @@ function StudiesForm({ projectId, readiness, limits }: { projectId: number; read
         ['apd', 'Étude APD'],
         ['dao', 'DAO'],
         ['eies_sent_on', 'EIES envoyée le'],
-        ['eies_validated_on', 'EIES validée le'],
+        ['eies_validated_on', 'EIES validée par l’ANDE le'],
     ] as const;
     return (
         <form
@@ -1447,6 +1708,8 @@ function Financing({
     currencies,
     counterpart,
     expenditures,
+    ask,
+    children,
 }: {
     subs: FinTab[];
     project: Project;
@@ -1455,13 +1718,27 @@ function Financing({
     currencies: Currency[];
     counterpart: CounterpartMonth[];
     expenditures: ExpenditureFile[];
+    ask?: ReactNode;
+    children?: ReactNode;
 }) {
     const [sub, setSub] = useState<FinTab>(subs[0]);
-    const conditions = project.agreements.flatMap((a) => a.conditions.map((c) => ({ ...c, agreement: a.reference })));
-    const satisfied = conditions.filter((c) => ['satisfaite', 'levee', 'non_applicable'].includes(c.status)).length;
+    // A cofinancing agreement copies the same six conditions. One row per category and title, from the main agreement.
+    const met = (s: string) => ['satisfaite', 'levee', 'non_applicable'].includes(s);
+    const byKey = new Map<string, (typeof project.agreements)[number]['conditions'][number] & { agreement: string }>();
+    for (const a of [...project.agreements].sort(
+        (a, b) => Number(a.is_counterpart) - Number(b.is_counterpart) || String(a.signed_on ?? '').localeCompare(String(b.signed_on ?? '')),
+    )) {
+        for (const c of a.conditions) {
+            const key = `${c.category ?? ''}|${c.title}`;
+            const prev = byKey.get(key);
+            if (!prev || (met(c.status) && !met(prev.status))) byKey.set(key, { ...c, agreement: a.reference });
+        }
+    }
+    const uniqueConditions = [...byKey.values()].sort((a, b) => Number(a.category ?? 99) - Number(b.category ?? 99));
+    const satisfied = uniqueConditions.filter((c) => ['satisfaite', 'levee', 'non_applicable'].includes(c.status)).length;
     return (
         <>
-            <div role="tablist" aria-label="Sous-onglets du financement" className={cn('border-dgf-line flex gap-1 overflow-x-auto border-b', subs.length < 2 && 'hidden')}>
+            <div role="tablist" aria-label="Sous-onglets du financement" className={cn('border-dgf-line flex items-center gap-1 overflow-x-auto border-b', subs.length < 2 && 'hidden')}>
                 {(
                     [
                         ['conventions', 'Conventions'],
@@ -1484,7 +1761,9 @@ function Financing({
                         {l}
                     </button>
                 ))}
+                {ask && <div className="ml-auto shrink-0 py-1.5 pl-3">{ask}</div>}
             </div>
+            {children}
 
             {sub === 'conventions' && (
                 <Section title="Conventions de financement">
@@ -1542,21 +1821,21 @@ function Financing({
                 >
                     <p className="text-sm">
                         <b className="dgf-num">
-                            {satisfied} / {conditions.length || 6}
+                            {satisfied} / {uniqueConditions.length || 6}
                         </b>{' '}
                         conditions satisfaites
                     </p>
                     <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[#F1EFEA] dark:bg-white/10">
                         <span
                             className="bg-dgf-green block h-full rounded-full"
-                            style={{ width: `${conditions.length ? (satisfied / conditions.length) * 100 : 0}%` }}
+                            style={{ width: `${uniqueConditions.length ? (satisfied / uniqueConditions.length) * 100 : 0}%` }}
                         />
                     </span>
-                    {conditions.length === 0 ? (
+                    {uniqueConditions.length === 0 ? (
                         <p className="text-dgf-muted mt-3 text-sm">Les six conditions sont créées à la saisie de la date de signature.</p>
                     ) : (
                         <ul className="divide-dgf-rule mt-3 divide-y">
-                            {conditions.map((c) => (
+                            {uniqueConditions.map((c) => (
                                 <li key={c.id} className="grid gap-1 py-2.5 text-sm md:grid-cols-[minmax(0,1fr)_12rem_12rem]">
                                     <span>
                                         {c.category && <b>{c.category}. </b>}
@@ -1715,8 +1994,8 @@ function Financing({
 function Fact({ label, note, alert, warn, children }: { label: string; note?: ReactNode; alert?: boolean; warn?: boolean; children: ReactNode }) {
     return (
         <div className={cn('dgf-panel min-w-0 p-4', alert && 'ring-dgf-danger/40 ring-1', warn && !alert && 'ring-dgf-orange/50 ring-1')}>
-            <p className="text-dgf-muted text-[0.7rem] font-semibold tracking-wide uppercase">{label}</p>
-            <div className="mt-1.5">{children}</div>
+            <p className="text-dgf-muted text-[0.8rem] font-semibold">{label}</p>
+            <div className="mt-1">{children}</div>
             {note && (
                 <p
                     className={cn(
@@ -1960,44 +2239,6 @@ function DocumentForm({ projectId, categories }: { projectId: number; categories
     );
 }
 
-function LogicalFramework({ project, canUpdate }: { project: Project; canUpdate: boolean }) {
-    const logical = useForm({ name: '', target: '', actual: '' });
-    return (
-        <Section title="Cadre logique">
-            {project.logical_indicators.length === 0 && <Empty>Aucun indicateur de cadre logique.</Empty>}
-            <ul className="divide-dgf-rule -my-1 divide-y">
-                {project.logical_indicators.map((item) => (
-                    <li key={item.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
-                        <span className="min-w-0 break-words">{item.name}</span>
-                        <span className="dgf-num text-dgf-muted">
-                            cible {money(item.target, '')} · réalisé {money(item.actual, '')}
-                        </span>
-                    </li>
-                ))}
-            </ul>
-            {canUpdate && (
-                <form
-                    className="border-dgf-rule mt-4 flex gap-2 border-t pt-4"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        logical.post(`/projets/${project.id}/elements/logical`);
-                    }}
-                >
-                    <Input
-                        placeholder="Indicateur de cadre logique"
-                        value={logical.data.name}
-                        onChange={(event) => logical.setData('name', event.target.value)}
-                        aria-label="Indicateur de cadre logique"
-                    />
-                    <Button size="sm" variant="outline">
-                        Ajouter
-                    </Button>
-                </form>
-            )}
-        </Section>
-    );
-}
-
 function RisksAndRecommendations({ project, canUpdate }: { project: Project; canUpdate: boolean }) {
     const risk = useForm({ nature: '', severity: 'moyenne', suspension_risk: false });
     const recommendation = useForm({ source: 'DSEPPP', label: '', status: 'non_demarree' });
@@ -2039,49 +2280,6 @@ function RisksAndRecommendations({ project, canUpdate }: { project: Project; can
                         />
                         <Button size="sm" variant="outline">
                             Ajouter le risque
-                        </Button>
-                    </form>
-                )}
-            </Section>
-            <Section title="Recommandations">
-                {project.recommendations.length === 0 && <Empty>Aucune recommandation.</Empty>}
-                <ul className="divide-dgf-rule -my-1 divide-y">
-                    {project.recommendations.map((item) => {
-                        const overdue = late(item.due_on) && item.status !== 'realisee';
-                        return (
-                            <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
-                                <span className="min-w-0 break-words">
-                                    {item.label}
-                                    <span className="text-dgf-muted block text-xs">
-                                        {item.source}
-                                        {item.responsible && <> · {item.responsible}</>}
-                                    </span>
-                                </span>
-                                <span className={cn('text-xs whitespace-nowrap', overdue ? 'text-dgf-danger font-semibold' : 'text-dgf-muted')}>
-                                    {recommendationStatuses[item.status] ?? item.status}
-                                    {item.due_on && <> · {date(item.due_on)}</>}
-                                    {overdue && ' · échue'}
-                                </span>
-                            </li>
-                        );
-                    })}
-                </ul>
-                {canUpdate && (
-                    <form
-                        className="border-dgf-rule mt-4 flex gap-2 border-t pt-4"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            recommendation.post(`/projets/${project.id}/elements/recommendation`);
-                        }}
-                    >
-                        <Input
-                            placeholder="Recommandation"
-                            value={recommendation.data.label}
-                            onChange={(event) => recommendation.setData('label', event.target.value)}
-                            aria-label="Recommandation"
-                        />
-                        <Button size="sm" variant="outline">
-                            Ajouter la recommandation
                         </Button>
                     </form>
                 )}

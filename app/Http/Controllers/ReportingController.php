@@ -6,14 +6,18 @@ use App\Models\Activity;
 use App\Models\AuditLog;
 use App\Models\Exemption;
 use App\Models\Indicator;
+use App\Models\Declaration;
 use App\Models\MonthlyReport;
 use App\Models\NoObjection;
 use App\Models\Project;
+use App\Models\User;
+use App\Notifications\DgfNotice;
 use App\Services\Attention;
 use App\Services\Blockers;
 use App\Services\Ged;
 use App\Services\IndicatorCalculator;
 use App\Services\Portfolio;
+use App\Services\ReportRecipients;
 use App\Support\Access;
 use App\Support\Audit;
 use App\Support\Money;
@@ -41,9 +45,10 @@ class ReportingController extends Controller
     public function index(Request $request): Response
     {
         $access = Access::for($request->user());
+        abort_if($access->hasRole('ptf'), 403);
         $entry = $this->canReport($access);
         $projects = $entry
-            ? $access->projects()->with(['ptbas.activities', 'markets.noObjections', 'exemptions', 'monthlyReports' => fn ($q) => $q->latest('period')])->orderBy('code')->get()
+            ? $access->projects()->with(['ptbas.activities', 'markets.noObjections', 'exemptions', 'ministry', 'agreements.donor', 'monthlyReports' => fn ($q) => $q->with('recipients.user:id,name')->latest('period')])->orderBy('code')->get()
             : collect();
 
         return Inertia::render('reporting/index', [
@@ -61,7 +66,18 @@ class ReportingController extends Controller
                 ]))->values(),
                 'exemptions' => $p->exemptions->whereNotIn('status', ['approuve', 'rejete'])->map(fn (Exemption $e) => ['id' => $e->id, 'label' => "{$e->reference} · {$e->administration}"])->values(),
                 'last' => ($r = $p->monthlyReports->first()) ? ['period' => $r->period, 'submitted_at' => $r->submitted_at?->toDateString()] : null,
+                'recipients' => ReportRecipients::forProject($p)->all(),
+                'institutions' => ReportRecipients::INSTITUTIONS,
+                'withoutAccount' => ReportRecipients::WITHOUT_ACCOUNT,
+                'sent' => ($r = $p->monthlyReports->first()) ? $r->recipients->map(fn ($row) => [
+                    'name' => $row->user?->name, 'organization' => $row->organization, 'kind' => $row->kind,
+                ])->values() : [],
             ])->values(),
+            'dossiers' => Declaration::query()->whereIn('project_id', $access->projects()->select('id'))->with(['project:id,code', 'author:id,name'])->latest()->limit(30)->get(),
+            'canDeclare' => $access->hasRole('ugp') || $access->hasRole('ministere') || $access->hasRole('ptf') || (! $access->isExternal() && $access->allows('projets', 'M')),
+            'canReview' => ! $access->isExternal() && $access->allows('projets', 'M') && ! ($access->hasRole('ugp') && count($access->roleCodes()) === 1),
+            'declarationTypes' => config('dgf.declaration_types'),
+            'declareProjects' => $access->projects()->orderBy('code')->get(['id', 'code', 'title']),
             'formats' => collect(self::FORMATS)->only($this->formats($access))->all(),
             'declarations' => in_array('dseppp', $this->formats($access), true) ? $this->declarations($access) : null,
             'history' => AuditLog::query()->where('user_id', $request->user()->id)->where('action', 'report.export')->latest()->limit(10)->get(['id', 'created_at', 'after'])
@@ -91,12 +107,25 @@ class ReportingController extends Controller
             'file' => ['nullable', 'file', 'max:'.config('dgf.max_upload_kb'), 'mimes:'.implode(',', config('dgf.allowed_mimes'))],
         ]);
         $project = $access->projects()->whereKey($data['project_id'])->firstOrFail();
+        $chosen = $request->validate([
+            'recipients' => ['required', 'array', 'min:1'],
+            'recipients.*.user_id' => ['nullable', 'required_without:recipients.*.institution', 'integer', 'distinct'],
+            // an institution without account is recorded on the report, always in copy: the principal recipient is a person who receives it
+            'recipients.*.institution' => ['nullable', Rule::in(ReportRecipients::WITHOUT_ACCOUNT), 'distinct'],
+            'recipients.*.kind' => ['required', Rule::in(['principal', 'copie'])],
+        ]);
+        $allowed = ReportRecipients::forProject($project)->keyBy('id');
+        $institutions = collect($chosen['recipients'])->filter(fn ($row) => empty($row['user_id']) && ! empty($row['institution']))->map(fn ($row) => [...$row, 'kind' => 'copie']);
+        $recipients = collect($chosen['recipients'])->filter(fn ($row) => ! empty($row['user_id']) && $allowed->has($row['user_id']));
+        if ($recipients->count() + $institutions->count() !== count($chosen['recipients']) || $recipients->where('kind', 'principal')->isEmpty()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['recipients' => 'Choisissez un destinataire principal parmi les comptes liés à ce projet.']);
+        }
         $ano = ($data['blocker_kind'] ?? null) === 'ano'
             ? NoObjection::query()->whereKey($data['blocker_target'])->whereNull('answered_on')->whereHas('market', fn ($q) => $q->where('project_id', $project->id))->firstOrFail()
             : null;
         $exemption = ($data['blocker_kind'] ?? null) === 'exoneration' ? $project->exemptions()->whereKey($data['blocker_target'])->firstOrFail() : null;
 
-        $report = DB::transaction(function () use ($data, $project, $request) {
+        $report = DB::transaction(function () use ($data, $project, $request, $recipients, $allowed, $institutions) {
             $activities = Activity::query()->with('ptba')->whereIn('id', collect($data['activities'] ?? [])->pluck('id'))->get()->keyBy('id');
             foreach ($data['activities'] ?? [] as $row) {
                 $activity = $activities->get($row['id']);
@@ -116,10 +145,27 @@ class ReportingController extends Controller
                 'difficulties' => $data['difficulties'] ?? null, 'submitted_by' => $request->user()->id, 'submitted_at' => now(), 'is_demo' => (bool) $project->is_demo,
                 ...($document ? ['document_id' => $document->id] : []),
             ]);
-            Audit::write('report.monthly', $report, null, ['period' => $data['period'], 'activities' => count($data['activities'] ?? [])]);
+            $report->recipients()->delete();
+            foreach ($recipients as $row) {
+                $person = $allowed[$row['user_id']];
+                $report->recipients()->create(['user_id' => $person['id'], 'kind' => $row['kind'], 'organization' => $person['organization'], 'institution' => $person['institution']]);
+            }
+            foreach ($institutions as $row) {
+                $report->recipients()->create(['user_id' => null, 'kind' => 'copie', 'organization' => ReportRecipients::INSTITUTIONS[$row['institution']], 'institution' => $row['institution']]);
+            }
+            Audit::write('report.monthly', $report, null, ['period' => $data['period'], 'activities' => count($data['activities'] ?? []), 'recipients' => $recipients->pluck('user_id')->all(), 'institutions' => $institutions->pluck('institution')->values()->all()]);
 
             return $report;
         });
+
+        foreach ($recipients as $row) {
+            $person = User::query()->find($row['user_id']);
+            $person?->notify(new DgfNotice(
+                $row['kind'] === 'principal' ? 'Rapport mensuel à traiter' : 'Rapport mensuel en copie',
+                "{$project->code} · {$data['period']} · ".($row['kind'] === 'principal' ? 'destinataire principal' : 'copie').'.',
+                "/projets/{$project->id}",
+            ));
+        }
 
         if ($ano || $exemption) {
             Blockers::report($project, $ano ? 'ano' : 'exoneration', $ano, $exemption, $data['blocker_description'], $request->user(), $report->id, $report->document_id);
@@ -132,6 +178,7 @@ class ReportingController extends Controller
     public function export(Request $request, string $format): StreamedResponse|\Illuminate\Http\Response
     {
         $access = Access::for($request->user());
+        abort_if($access->hasRole('ptf'), 403);
         abort_unless(in_array($format, $this->formats($access), true), 404);
         $type = in_array($request->query('type'), ['csv', 'apercu'], true) ? $request->query('type') : 'pdf';
         $projects = $access->projects()->with(Portfolio::WITH)->orderBy('code')->get();
@@ -230,7 +277,7 @@ class ReportingController extends Controller
         [$start, $end] = IndicatorCalculator::bounds(now()->format('Y-m'));
         $values = IndicatorCalculator::consolidated($projects, $rows->keyBy('id'), $start, $end);
 
-        return Indicator::query()->whereIn('code', array_keys(array_diff_key($values, ['context' => 1])))->orderBy('code')->get(['code', 'label', 'unit'])
+        return Indicator::query()->whereIn('code', array_keys(array_diff_key($values, ['context' => 1])))->where('code', '!=', 'IND-08')->orderBy('code')->get(['code', 'label', 'unit'])
             ->map(fn ($i) => ['code' => $i->code, 'label' => $i->label, 'value' => match (true) {
                 $values[$i->code] === null => 'Méthode à préciser ou donnée absente',
                 $i->unit === 'devise' => number_format((float) $values[$i->code], 0, ',', ' ').' FCFA',

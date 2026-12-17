@@ -26,7 +26,7 @@ class DemoBaselineSeeder extends Seeder
         }
 
         $this->fieldFormalities($projects);
-        $this->sharedExemption($projects['PRJ-01']);
+        $this->sharedExemption($projects['PRJ-02']);
 
         Exemption::query()->where('status', 'instruction')->get()->each(fn (Exemption $e) => Exemptions::ensureReviews($e));
         Recommendation::query()->whereNull('reference')->get()->each(fn (Recommendation $r) => $r->forceFill(['reference' => Recommendation::referenceFor($r)])->saveQuietly());
@@ -37,7 +37,7 @@ class DemoBaselineSeeder extends Seeder
     /** Projects past signature without a maturity record: the seven points validated before signature, PRJ-01 compensations still under way. */
     private function fieldFormalities($projects): void
     {
-        foreach (['PRJ-01', 'PRJ-02', 'PRJ-06', 'PRJ-10'] as $code) {
+        foreach (['PRJ-02', 'PRJ-06', 'PRJ-10'] as $code) {
             $project = $projects[$code];
             if (! empty($project->maturity['points'])) {
                 continue;
@@ -56,7 +56,7 @@ class DemoBaselineSeeder extends Seeder
     /** A customs exemption for the asphalt plant of lot 1, under instruction for 19 days: MEFB and DGI have signed, DGD has not. */
     private function sharedExemption(Project $project): void
     {
-        $market = Market::query()->where('project_id', $project->id)->where('reference', 'MP-001')->first();
+        $market = Market::query()->where('project_id', $project->id)->orderBy('id')->first();
         $exemption = Exemption::query()->firstOrCreate(['reference' => 'EXO-2026-0007'], [
             'project_id' => $project->id, 'market_id' => $market?->id, 'nature' => 'douaniere', 'administration' => 'DGD',
             'amount_xof' => '385000000', 'taxes_xof' => '69300000', 'status' => 'instruction', 'submitted_on' => now()->subDays(19)->toDateString(), 'max_days' => 30,
@@ -64,6 +64,9 @@ class DemoBaselineSeeder extends Seeder
             'checklist' => collect(['Demande signée du coordonnateur', 'Copie de l’accord de financement', 'Marché approuvé', 'Liste quantitative des biens', 'Factures pro forma'])
                 ->map(fn ($label) => ['label' => $label, 'done' => true])->all(),
         ]);
+        if ($exemption->project_id !== $project->id) {
+            $exemption->update(['project_id' => $project->id, 'market_id' => $market?->id]); // the file follows its project (PRJ-01 removed)
+        }
         Exemptions::ensureReviews($exemption);
         foreach (['MEFB' => 17, 'DGI' => 12] as $administration => $daysAgo) {
             $exemption->reviews()->where('administration', $administration)->where('status', 'en_attente')

@@ -10,12 +10,15 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
+// Signing in is never blocked by a session still open: it is closed first, so the account chosen is the one opened
+// (a stale session used to send the user back to the previous account).
+Route::post('login', [AuthenticatedSessionController::class, 'store']);
+Route::post('connexion-directe', [AuthenticatedSessionController::class, 'enter'])->name('login.enter');
+
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
-    Route::post('connexion-directe', [AuthenticatedSessionController::class, 'enter'])->name('login.enter');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

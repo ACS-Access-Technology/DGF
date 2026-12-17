@@ -31,28 +31,39 @@ type AlertRow = {
 
 const ORDER: Record<Level, number> = { critique: 0, haute: 1, moyenne: 2, info: 3 };
 
-export default function Alerts({ alerts }: { alerts: AlertRow[] }) {
+function collapse(rows: AlertRow[]): AlertRow[] {
+    const seen = new Set<string>();
+    return rows.filter((a) => {
+        const key = `${a.project?.id ?? 0}|${a.subject}|${a.message}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+}
+
+export default function Alerts({ alerts: source }: { alerts: AlertRow[] }) {
+    const alerts = collapse(source);
     const [tab, setTab] = useState<'ouvertes' | 'escalades' | 'traitee'>('ouvertes');
     const [level, setLevel] = useState<Level | null>(null);
     const [category, setCategory] = useState<string>('');
     const open = alerts.filter((a) => a.status !== 'traitee');
     const categories = [...new Set(alerts.map((a) => a.category).filter(Boolean))] as string[];
+    const pool = open.filter((a) => !category || a.category === category);
     // severity first, then the oldest
     // escalations still waiting for the hierarchy's follow-up (hypothesis Q35)
-    const escalated = open.filter((a) => a.escalation && !a.escalation.answer);
-    const shown = (tab === 'ouvertes' ? open : tab === 'escalades' ? escalated : alerts.filter((a) => a.status === 'traitee'))
+    const escalated = pool.filter((a) => a.escalation && !a.escalation.answer);
+    const shown = (tab === 'ouvertes' ? pool : tab === 'escalades' ? escalated : alerts.filter((a) => a.status === 'traitee' && (!category || a.category === category)))
         .filter((a) => !level || a.level === level)
-        .filter((a) => !category || a.category === category)
         .sort((a, b) => ORDER[a.level] - ORDER[b.level] || String(a.since).localeCompare(String(b.since)));
-    const count = (l: Level) => open.filter((a) => a.level === l).length;
+    const count = (l: Level) => pool.filter((a) => a.level === l).length;
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Centre d’alertes', href: '/alertes' }]}>
-            <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={BellRing}
                     title="Centre d’alertes"
-                    meta={`${open.length} alerte${open.length > 1 ? 's' : ''} ouverte${open.length > 1 ? 's' : ''} : ${count('critique')} critique(s), ${count('haute')} haute(s), ${count('moyenne')} moyenne(s), ${count('info')} information(s)`}
+                    meta={`${pool.length} alerte${pool.length > 1 ? 's' : ''} ouverte${pool.length > 1 ? 's' : ''} : ${count('critique')} critique(s), ${count('haute')} haute(s), ${count('moyenne')} moyenne(s), ${count('info')} information(s)`}
                 />
                 {/* severity filter: one tinted tile per level, its colour scaled to the gravity, the count in large type */}
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Filtrer par gravité">
@@ -70,7 +81,6 @@ export default function Alerts({ alerts }: { alerts: AlertRow[] }) {
                                     on ? LEVEL[l].chip : LEVEL[l].card,
                                 )}
                             >
-                                <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1.5', on ? 'bg-white/50' : LEVEL[l].bar)} />
                                 <span aria-hidden className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', on ? 'bg-white/25' : LEVEL[l].badge)}>
                                     {on ? <Check className="size-5" /> : <Icon className="size-5" />}
                                 </span>
@@ -91,7 +101,7 @@ export default function Alerts({ alerts }: { alerts: AlertRow[] }) {
                         value={tab}
                         onChange={setTab}
                         tabs={[
-                            { key: 'ouvertes', label: 'Ouvertes', count: open.length },
+                            { key: 'ouvertes', label: 'Ouvertes', count: pool.length },
                             { key: 'escalades', label: 'Escalades en attente', count: escalated.length },
                             { key: 'traitee', label: 'Traitées', count: alerts.length - open.length },
                         ]}
@@ -108,7 +118,7 @@ export default function Alerts({ alerts }: { alerts: AlertRow[] }) {
                         </SelectInput>
                     </label>
                 </div>
-                <div className="flex min-w-0 flex-col gap-3">
+                <div className="flex flex-col gap-3">
                     {shown.length === 0 ? (
                         <Empty>
                             {tab === 'ouvertes' ? 'Aucune alerte ouverte : les échéances de votre périmètre sont tenues.' : tab === 'escalades' ? 'Aucune escalade en attente de suite.' : 'Aucune alerte traitée.'}

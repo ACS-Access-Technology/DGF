@@ -6,7 +6,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { Bell, LogOut, Moon, Sun, TriangleAlert } from 'lucide-react';
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
-    const { unreadNotifications, alertCounts = {}, announcement, environment, context, contexts = {}, activeContext } = usePage<SharedData>().props;
+    const { unreadNotifications, alertCounts = {}, announcement, context, contexts = {}, activeContext } = usePage<SharedData>().props;
     const unreadAlerts = Object.values(alertCounts).reduce((n, v) => n + (v ?? 0), 0);
     const breakdown = `Alertes ouvertes : ${alertCounts.critique ?? 0} critique(s), ${alertCounts.haute ?? 0} haute(s), ${alertCounts.moyenne ?? 0} moyenne(s), ${alertCounts.information ?? 0} information(s)`;
     const { appearance, updateAppearance } = useAppearance();
@@ -19,20 +19,12 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                     <strong className="font-semibold">{announcement.title}.</strong> {announcement.body}
                 </div>
             )}
-            <div className="flex h-14 items-center gap-2 px-3 md:gap-3 md:px-5">
+            <div className="flex h-14 items-center gap-3 px-4 md:gap-4 md:px-7">
                 <SidebarTrigger className="-ml-1 text-dgf-muted hover:text-dgf-ink" />
                 <span aria-hidden className="hidden h-5 w-px bg-dgf-line md:block" />
                 <div className="min-w-0 flex-1">
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
-                {environment && (
-                    <span
-                        className="hidden rounded-sm border border-dashed border-dgf-orange px-1.5 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-dgf-orange-ink sm:inline"
-                        title="Environnement hors production"
-                    >
-                        {environment}
-                    </span>
-                )}
                 {context && (
                     <span
                         className="border-dgf-orange-soft bg-dgf-orange-wash text-dgf-orange-ink hidden max-w-[22rem] truncate rounded-full border px-3 py-1 text-xs font-semibold md:inline dark:border-white/15 dark:bg-white/5 dark:text-[#F6B47A]"

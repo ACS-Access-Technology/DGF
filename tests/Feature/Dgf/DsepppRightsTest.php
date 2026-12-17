@@ -78,7 +78,9 @@ class DsepppRightsTest extends TestCase
 
         // dashboard: same composition for every profile, directions can decide
         $this->as('directeur.dseppp@dgf.demo')->get('/dashboard')->assertInertia(fn (Assert $page) => $page
-            ->where('profile', 'directeur')->where('totals.projects', Project::query()->count()));
+            ->where('profile', 'directeur')->where('totals.projects', Project::query()->count())
+            ->where('overview.portfolios', fn ($rows) => collect($rows)->sum('total') === Project::query()->count()
+                && collect($rows)->every(fn ($r) => $r['delais'] + $r['surveiller'] + $r['retard'] === $r['total'])));
     }
 
     public function test_the_dseppp_uploads_edits_and_deletes_a_file_of_the_ged(): void

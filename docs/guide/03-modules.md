@@ -68,7 +68,7 @@ Onglets : Financier, Opérationnel, Forage, Référentiel, **Réussite du projet
 - **Plan de passation (PPM-01)** : « Ajouter un marché au plan de passation » : projet, référence, objet, procédure nationale ou PTF, mode, montant estimé, dates prévues de chaque étape.
 - Avancement étape par étape (DAO, publication, ouverture, évaluation, attribution, approbation, notification, exécution) avec date réelle (PPM-03).
 - **ANO (PPM-04)** : la demande est émise par l'équipe projet ; **la réponse est donnée par l'autorité concernée** : la DGMP pour les ANO nationaux, le PTF pour les siens. Un validateur interne peut transcrire une réponse reçue hors plateforme. Chaque ANO est chronométré ; au-delà de la cible (21 jours par défaut), il passe « en retard » et génère une alerte.
-- Goulots d'étranglement : écart moyen réel − prévu par étape, délai moyen de réponse par autorité (PPM-05).
+- Délai moyen de réponse aux ANO, par autorité, dans la liste des avis.
 - **Exécution et blocages (PPM-06, 07)** : titulaire, montant du marché, avancement physique, blocage et mesure corrective.
 - **Non livré** : échange avec SIGOMAP (PPM-08, « S »), paramétrage des procédures PTF par bailleur (PPM-02).
 

@@ -38,6 +38,7 @@ class AuthenticatedSessionController extends Controller
         abort_unless($user, 404);
         $this->checkContext($user, $data['context'] ?? null);
 
+        $this->closePreviousSession($request);
         Auth::login($user);
         $request->session()->regenerate();
         $this->openContext($request, $user, $data['context'] ?? null);
@@ -54,6 +55,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        $this->closePreviousSession($request);
         $request->authenticate();
         $context = $request->input('context');
         try {
@@ -72,6 +74,17 @@ class AuthenticatedSessionController extends Controller
         }
 
         return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    /** A session still open (another account) is closed before a new sign-in: the account chosen is the one opened. */
+    private function closePreviousSession(Request $request): void
+    {
+        if (Auth::guard('web')->check()) {
+            Audit::write('auth.logout', Auth::guard('web')->user(), null, ['reason' => 'changement de compte']);
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
     }
 
     /** An account with several contexts switches between them; the context must be one the account holds. */

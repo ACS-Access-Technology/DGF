@@ -50,7 +50,6 @@ class DocumentController extends Controller
                 'total' => $scoped()->count(),
                 'validated' => $scoped()->whereNotNull('validated_at')->count(),
                 'archived' => $scoped()->where('archive_state', '!=', 'courant')->count(),
-                'shared' => $scoped()->whereNotNull('share_token')->where('share_until', '>=', now())->count(),
                 'byCategory' => $scoped()->selectRaw('category, count(*) as n')->groupBy('category')->pluck('n', 'category'),
                 'byProject' => $scoped()->selectRaw('project_id, count(*) as n')->groupBy('project_id')->pluck('n', 'project_id'),
             ],
@@ -124,30 +123,6 @@ class DocumentController extends Controller
         Audit::write('document.version', $document, null, ['version' => $request->input('version_label')]);
 
         return back();
-    }
-
-    public function share(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorizeDocument($request, $document);
-        abort_unless(Access::for($request->user())->allows('ged', 'M') || Access::for($request->user())->allows('ged', 'L'), 403);
-        $days = (int) $request->validate(['days' => ['required', 'integer', 'min:1', 'max:90']])['days'];
-        $token = Ged::share($document, $days);
-
-        return back()->with('share_url', url('/documents/partage/'.$token));
-    }
-
-    public function shared(Request $request, string $token): Response
-    {
-        $document = Document::query()->where('share_token', $token)->where('share_until', '>=', now())->firstOrFail();
-        $this->authorizeDocument($request, $document);
-        $document->load('versions');
-
-        return Inertia::render('documents/show', [
-            'document' => $document,
-            'canUpdate' => false,
-            'canRestore' => false,
-            'previewable' => $this->previewable($document->versions()->latest()->first()),
-        ]);
     }
 
     public function file(Request $request, DocumentVersion $version): StreamedResponse

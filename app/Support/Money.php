@@ -32,7 +32,7 @@ class Money
         $scaled = BigDecimal::of($amount)->toScale(2, RoundingMode::HALF_UP);
         $negative = $scaled->isNegative();
         [$whole, $fraction] = array_pad(explode('.', (string) $scaled->abs()), 2, '00');
-        $whole = preg_replace('/\B(?=(\d{3})+(?!\d))/', ' ', $whole) ?: '0';
+        $whole = preg_replace('/\B(?=(\d{3})+(?!\d))/', '.', $whole) ?: '0';
 
         return ($negative ? '-' : '').$whole.','.$fraction.($currency === '' ? '' : ' '.$currency);
     }

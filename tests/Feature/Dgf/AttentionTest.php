@@ -77,12 +77,13 @@ class AttentionTest extends TestCase
         $projects = Project::query()->get();
 
         // a few projects at different phases (28/11/2026): maturation, signed, three in execution, one closing
-        $this->assertSame(collect(DemoScopeSeeder::KEEP)->sort()->values()->all(), $projects->pluck('code')->sort()->values()->all());
-        $this->assertSame(['en_cloture', 'en_execution', 'en_maturation', 'signe'], $projects->pluck('status')->unique()->sort()->values()->all());
+        $shown = collect([...DemoScopeSeeder::KEEP, ...DemoScopeSeeder::MAP])->sort()->values()->all();
+        $this->assertSame($shown, $projects->pluck('code')->sort()->values()->all());
+        $this->assertSame(['en_cloture', 'en_execution', 'en_maturation', 'en_vigueur', 'signe'], $projects->pluck('status')->unique()->sort()->values()->all());
         $this->assertTrue(Project::onlyTrashed()->exists());
         // Idempotent: a second run changes nothing.
         $this->seed(DemoScopeSeeder::class);
-        $this->assertSame(count(DemoScopeSeeder::KEEP), Project::query()->count());
+        $this->assertSame(count(DemoScopeSeeder::KEEP) + count(DemoScopeSeeder::MAP), Project::query()->count());
     }
 
     public function test_projects_hold_six_modules_and_administration_is_reserved_to_the_administrator(): void
@@ -92,15 +93,15 @@ class AttentionTest extends TestCase
         $this->as('directeur@dgf.demo')->get('/dashboard')->assertInertia(fn (Assert $page) => $page
             ->where('navigation', fn ($groups) => collect($groups)->map(fn ($g) => [$g['group'], $g['collapsible'], collect($g['items'])->pluck('title')->all()])->all() === [
                 ['Pilotage', false, ['Tableau de bord', 'Alertes']],
-                ['Gestion des projets', true, ['Cartographie', 'Projets', 'Indicateurs', 'Passation des marchés et ANO']],
-                ['Gestion des partenaires', true, ['Partenaires', 'Reporting']],
+                ['Gestion des projets', true, ['Cartographie', 'Projets', 'Timeline', 'Indicateurs', 'Passation des marchés et ANO']],
+                ['Gestion des partenaires', true, ['Partenaires', 'Reporting', 'Évaluation des cadres']],
                 ['Documentation', false, ['GED']],
             ]));
         // « Projets » opens every project management screen as a tab
         $this->as('directeur@dgf.demo')->get('/projets')->assertInertia(fn (Assert $page) => $page
-            ->where('moduleTabs.projets', fn ($tabs) => collect($tabs)->pluck('url')->all() === ['/projets', '/projets/etapes', '/projets/preparation', '/projets/financement', '/exonerations', '/projets/echeances']));
+            ->where('moduleTabs.projets', fn ($tabs) => collect($tabs)->pluck('url')->all() === ['/projets', '/projets/timeline', '/projets/etapes', '/projets/preparation', '/projets/financement', '/exonerations', '/projets/echeances']));
         // each destination opens its page
-        foreach (['/dashboard', '/alertes', '/cartographie', '/projets', '/indicateurs', '/marches', '/partenaires', '/reporting', '/documents', '/projets/preparation', '/projets/financement', '/exonerations', '/projets/echeances'] as $url) {
+        foreach (['/dashboard', '/alertes', '/cartographie', '/projets', '/projets/timeline', '/indicateurs', '/marches', '/partenaires', '/reporting', '/reporting/evaluation', '/documents', '/projets/preparation', '/projets/financement', '/exonerations', '/projets/echeances'] as $url) {
             $this->as('directeur@dgf.demo')->get($url)->assertOk();
         }
         // the printable report downloads as a PDF file (01/12/2026, AD-31)

@@ -1,15 +1,15 @@
-import { CountUp } from '@/components/dgf/count-up';
 import { btnLink } from '@/components/dgf/form';
 import { ProjectGrid, type ProjectRow } from '@/components/dgf/project-card';
 import { ModuleTabs } from '@/components/dgf/module-tabs';
-import { Empty, ExecutionBar, PageHead } from '@/components/dgf/registre';
+import { Empty, MeterBar, PageHead } from '@/components/dgf/registre';
+import { Counter } from '@/components/dgf/module-page';
 import AppLayout from '@/layouts/app-layout';
 import { date, moneyShort, pct, statusLabel } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { Briefcase, Download, FileSpreadsheet, Grid2X2, Plus, Table2, Upload } from 'lucide-react';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 
 type ImportResult = { created: string[]; errors: string[] };
 type ListRow = ProjectRow & { state: 'critique' | 'retard' | 'surveiller' | 'delais'; donors: string[]; next: { date: string; label: string } | null };
@@ -37,7 +37,7 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
     const [importing, setImporting] = useState(false);
     return (
         <AppLayout breadcrumbs={[{ title: 'Projets', href: '/projets' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Briefcase}
                     title="Portefeuille des projets"
@@ -45,33 +45,16 @@ export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
                 />
                 <ModuleTabs module="projets" />
 
-                {/* Financing ribbon: one coloured band, not four cards (projects not yet closed) */}
-                <section
-                    aria-label="Chiffres clés du portefeuille"
-                    className="dgf-panel grid grid-cols-[auto_minmax(0,1fr)] gap-6 overflow-hidden p-5"
-                >
-                    <div className="flex items-center gap-5">
-                        <Ring value={s.financial === null ? null : Number(s.financial)} color="#E98735" label="Exécution financière" />
-                        <Ring value={s.physical} color="#27865B" label="Exécution physique" sub="moyenne indicative" />
-                    </div>
-                    <div className="grid min-w-0 gap-3">
-                        <div className="grid grid-cols-4 gap-3">
-                            <Figure label="Financements" value={moneyShort(s.envelope)} />
-                            <Figure label="Engagé" value={moneyShort(s.committed)} />
-                            <Figure label="Décaissé" value={moneyShort(s.disbursed)} tone="green" />
-                            <Figure label="Reste à décaisser" value={moneyShort(s.remaining)} />
-                        </div>
-                        <ExecutionBar ceiling={Number(s.envelope)} disbursed={Number(s.disbursed)} committed={Number(s.committed)} />
-                        <div className="flex flex-wrap gap-2 text-xs">
-                            <Chip>{s.projects} projets</Chip>
-                            <Chip>{s.preparation} en préparation</Chip>
-                            <Chip>{s.execution} en vigueur ou en exécution</Chip>
-                            <Chip tone="alert">{s.risk} suspendus ou à risque</Chip>
-                            {Number(s.counterpart) > 0 && (
-                                <Chip tone="green">Conventions de contrepartie de l’État : {moneyShort(s.counterpart)} FCFA</Chip>
-                            )}
-                        </div>
-                    </div>
+                {/* key figures of the portfolio, the same tiles and bars as the project sheet (projects not yet closed) */}
+                <section aria-label="Chiffres clés du portefeuille" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <Counter label="Exécution financière" value={pct(s.financial, 1)} note={`${moneyShort(s.disbursed)} décaissés sur ${moneyShort(s.envelope)} FCFA`}>
+                        <MeterBar value={s.financial === null ? null : Number(s.financial)} extra={Number(s.envelope) > 0 ? (Number(s.committed) / Number(s.envelope)) * 100 : null} label="Exécution financière" />
+                    </Counter>
+                    <Counter label="Exécution physique" value={pct(s.physical, 1)} note="moyenne des activités, indicative">
+                        <MeterBar value={s.physical} label="Exécution physique" />
+                    </Counter>
+                    <Counter label="Financements" value={`${moneyShort(s.envelope)} FCFA`} note={`${moneyShort(s.committed)} engagés par contrat`} />
+                    <Counter label="Reste à décaisser" value={`${moneyShort(s.remaining)} FCFA`} note={`${s.projects} projets · ${s.execution} en vigueur ou en exécution · ${s.preparation} en préparation · ${s.risk} suspendu(s) ou à risque`} tone={s.risk ? 'orange' : 'ink'} />
                 </section>
 
                 {/* actions sit with the list they act on, not in the header band */}
@@ -114,11 +97,30 @@ const FILTERS = [
     { key: 'delais', label: 'Dans les délais' },
 ] as const;
 
+function etatFromUrl(url: string): (typeof FILTERS)[number]['key'] {
+    const value = new URL(url, 'http://localhost').searchParams.get('etat');
+    return FILTERS.some((f) => f.key === value) ? (value as (typeof FILTERS)[number]['key']) : 'tous';
+}
+
 /** Cards of the static mock-up, with the dense register kept one click away. */
 function ProjectBrowser({ rows }: { rows: ListRow[] }) {
+    const { url } = usePage();
     const [view, setView] = useState<'cartes' | 'tableau'>('cartes');
+    const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>(etatFromUrl(url));
+    const match = (r: ListRow) => filter === 'tous' || (filter === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === filter);
+    const shown = rows.filter(match);
+    const count = (k: (typeof FILTERS)[number]['key']) => rows.filter((r) => k === 'tous' || (k === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === k)).length;
     return (
         <div className="flex flex-col gap-3">
+            <div role="tablist" aria-label="Filtrer par état" className="flex flex-wrap items-center gap-1.5">
+                {FILTERS.map((f) => (
+                    <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)} className={cn('inline-flex items-center gap-2 rounded-[3px] px-3 py-1.5 text-[0.82rem] font-semibold ring-1 ring-inset', filter === f.key ? 'dgf-selected ring-transparent' : 'bg-white text-[#5F6B7C] ring-[#DFE2E7] hover:text-[#1F6E4A] dark:bg-white/5 dark:text-white/80 dark:ring-white/10')}>
+                        {f.label}
+                        <b className={cn('rounded-[3px] px-1.5 text-[0.72rem]', filter === f.key ? 'bg-white/25' : 'bg-[#F1F2F4] text-[#273142] dark:bg-white/10 dark:text-white')}>{count(f.key)}</b>
+                    </button>
+                ))}
+                {filter !== 'tous' && <button type="button" onClick={() => setFilter('tous')} className="text-dgf-muted text-xs font-semibold underline">Retirer le filtre</button>}
+            </div>
             <div className="flex justify-end gap-1" role="group" aria-label="Présentation">
                 <button type="button" aria-pressed={view === 'cartes'} onClick={() => setView('cartes')} className={cn('inline-flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-xs font-semibold', view === 'cartes' ? 'bg-[#273142] text-white' : 'bg-white text-[#5F6B7C] ring-1 ring-[#DFE2E7]')}>
                     <Grid2X2 className="size-3.5" /> Cartes
@@ -127,39 +129,18 @@ function ProjectBrowser({ rows }: { rows: ListRow[] }) {
                     <Table2 className="size-3.5" /> Tableau
                 </button>
             </div>
-            {view === 'cartes' ? <ProjectGrid rows={rows} /> : <ProjectTable rows={rows} />}
+            {shown.length === 0 ? <Empty>Aucun projet pour ce filtre.</Empty> : view === 'cartes' ? <ProjectGrid rows={shown} /> : <ProjectTable rows={shown} />}
         </div>
     );
 }
 
 /** List of the static mock-up: state of each project, its next deadline and what is disbursed, filtered by state. */
 function ProjectTable({ rows }: { rows: ListRow[] }) {
-    const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('tous');
     const order = { critique: 0, retard: 1, surveiller: 2, delais: 3 };
-    const match = (r: ListRow) => filter === 'tous' || (filter === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === filter);
-    const count = (k: (typeof FILTERS)[number]['key']) => rows.filter((r) => k === 'tous' || (k === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === k)).length;
-    const shown = rows.filter(match).sort((a, b) => order[a.state] - order[b.state] || a.code.localeCompare(b.code));
+    const shown = rows.slice().sort((a, b) => order[a.state] - order[b.state] || a.code.localeCompare(b.code));
     return (
         <section className="dgf-panel px-6 py-5">
-            <div role="tablist" aria-label="Filtrer par état" className="flex flex-wrap gap-1.5">
-                {FILTERS.map((f) => (
-                    <button
-                        key={f.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={filter === f.key}
-                        onClick={() => setFilter(f.key)}
-                        className={cn(
-                            'inline-flex items-center gap-2 rounded-[3px] px-3 py-1.5 text-[0.82rem] font-semibold ring-1 ring-inset',
-                            filter === f.key ? 'dgf-selected ring-transparent' : 'bg-white text-[#5F6B7C] ring-[#DFE2E7] hover:text-[#1F6E4A] dark:bg-white/5 dark:text-white/80 dark:ring-white/10',
-                        )}
-                    >
-                        {f.label}
-                        <b className={cn('rounded-[3px] px-1.5 text-[0.72rem]', filter === f.key ? 'bg-white/25' : 'bg-[#F1F2F4] text-[#273142] dark:bg-white/10 dark:text-white')}>{count(f.key)}</b>
-                    </button>
-                ))}
-            </div>
-            <div className="-mx-6 mt-4 overflow-x-auto">
+            <div className="-mx-6 overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead className="text-dgf-muted text-left text-xs">
                         <tr className="border-y border-[#EFEEEA] dark:border-white/10">
@@ -272,69 +253,5 @@ function ImportPanel({ result }: { result: ImportResult | null }) {
                 </div>
             )}
         </section>
-    );
-}
-
-function Ring({ value, color, label, sub }: { value: number | null; color: string; label: string; sub?: string }) {
-    const r = 34;
-    const c = 2 * Math.PI * r;
-    const v = value === null ? 0 : Math.min(value, 100) / 100;
-    return (
-        <figure className="flex flex-col items-center gap-1.5 text-center">
-            <svg viewBox="0 0 84 84" className="size-24" role="img" aria-label={`${label} : ${pct(value, 1)}`}>
-                <circle cx="42" cy="42" r={r} fill="none" className="stroke-white dark:stroke-white/10" strokeWidth="9" />
-                <circle
-                    cx="42"
-                    cy="42"
-                    r={r}
-                    fill="none"
-                    stroke={color}
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    strokeDasharray={`${v * c} ${c}`}
-                    transform="rotate(-90 42 42)"
-                />
-                <text x="42" y="47" textAnchor="middle" fontSize="16" fontWeight="700" className="fill-[#273142] dark:fill-white">
-                    {value === null ? '—' : <CountUp svg value={`${Math.round(value)}%`} />}
-                </text>
-            </svg>
-            <figcaption className="text-dgf-ink text-xs leading-tight font-semibold">
-                {label}
-                {sub && <span className="text-dgf-muted block font-normal">{sub}</span>}
-            </figcaption>
-        </figure>
-    );
-}
-
-function Figure({ label, value, tone }: { label: string; value: string; tone?: 'green' }) {
-    return (
-        <div className="min-w-0 rounded-2xl bg-white/80 px-3 py-2.5 dark:bg-white/5">
-            <p className="text-dgf-muted text-[0.68rem] font-semibold tracking-wide uppercase">{label}</p>
-            <p
-                className={cn(
-                    'dgf-num font-serif text-xl font-bold break-words',
-                    tone === 'green' ? 'text-[#1F6E4A] dark:text-[#7ED3A6]' : 'text-dgf-ink',
-                )}
-            >
-                <CountUp value={value} /> <span className="text-dgf-muted text-xs font-medium">FCFA</span>
-            </p>
-        </div>
-    );
-}
-
-function Chip({ children, tone }: { children: ReactNode; tone?: 'alert' | 'green' }) {
-    return (
-        <span
-            className={cn(
-                'rounded-full px-2.5 py-1 font-semibold',
-                tone === 'alert'
-                    ? 'bg-dgf-danger-soft text-dgf-danger'
-                    : tone === 'green'
-                      ? 'bg-dgf-green-soft text-dgf-green-ink dark:bg-[#27865B]/20'
-                      : 'text-dgf-ink bg-white/80 dark:bg-white/10',
-            )}
-        >
-            {children}
-        </span>
     );
 }

@@ -57,7 +57,8 @@ class ProfileJourneyTest extends TestCase
 
         $project = $own->ptba->project_id;
         $month = now()->format('Y-m');
-        $this->as('ugp@dgf.demo')->post('/reporting/mensuel', ['project_id' => $project, 'period' => $month, 'activities' => [['id' => $own->id, 'physical_rate' => 62.5, 'actual_amount' => 150000000]]])
+        $to = ['recipients' => [['user_id' => \App\Models\User::query()->where('email', 'directeur@dgf.demo')->value('id'), 'kind' => 'principal']]];
+        $this->as('ugp@dgf.demo')->post('/reporting/mensuel', ['project_id' => $project, 'period' => $month, 'activities' => [['id' => $own->id, 'physical_rate' => 62.5, 'actual_amount' => 150000000]], ...$to])
             ->assertSessionHasNoErrors()->assertRedirect();
         $this->assertTrue(\App\Models\MonthlyReport::query()->where('project_id', $project)->where('period', $month)->exists());
         $this->assertSame('62.50', $own->fresh()->physical_rate);
@@ -65,7 +66,7 @@ class ProfileJourneyTest extends TestCase
 
         // another project's activity, a rate above 100 %, a non-UGP profile: refused
         $other = $this->activity('PRJ-02');
-        $this->as('ugp@dgf.demo')->post('/reporting/mensuel', ['project_id' => $project, 'period' => $month, 'activities' => [['id' => $other->id, 'physical_rate' => 10]]])->assertNotFound();
+        $this->as('ugp@dgf.demo')->post('/reporting/mensuel', ['project_id' => $project, 'period' => $month, 'activities' => [['id' => $other->id, 'physical_rate' => 10]], ...$to])->assertNotFound();
         $this->as('ugp@dgf.demo')->post('/reporting/mensuel', ['project_id' => $other->ptba->project_id, 'period' => $month])->assertNotFound();
         $this->as('ugp@dgf.demo')->post('/reporting/mensuel', ['project_id' => $project, 'period' => $month, 'activities' => [['id' => $own->id, 'physical_rate' => 120]]])->assertSessionHasErrors('activities.0.physical_rate');
         $this->as('ptf@dgf.demo')->post('/reporting/mensuel', ['project_id' => $project, 'period' => $month])->assertForbidden();
@@ -73,14 +74,13 @@ class ProfileJourneyTest extends TestCase
 
     public function test_exports_follow_the_scope_of_the_profile(): void
     {
-        $csv = $this->as('ptf@dgf.demo')->get('/reporting/bailleur?type=csv')->assertOk()->streamedContent();
-        $this->assertStringContainsString('PRJ-01', $csv);
-        $this->assertStringNotContainsString('PRJ-02', $csv);
+        // the donor follows activities and expenditures on the projects; it does not open the partner-management section
+        $this->as('ptf@dgf.demo')->get('/reporting/bailleur?type=csv')->assertForbidden();
+        $this->as('ptf@dgf.demo')->get('/reporting')->assertForbidden();
+        $this->as('ptf@dgf.demo')->get('/reporting/evaluation')->assertForbidden();
         $this->as('ministere@dgf.demo')->get('/reporting/ministere')->assertOk()->assertSee('Ministère de l’Équipement')->assertDontSee('PRJ-06');
-        $this->as('ptf@dgf.demo')->get('/reporting/inconnu')->assertNotFound();
-        // each context gets its templates: the PTF its donor format, the DSEPPP the three
-        $this->as('ptf@dgf.demo')->get('/reporting/dseppp')->assertNotFound();
-        $this->as('ptf@dgf.demo')->get('/reporting')->assertInertia(fn (Assert $page) => $page->where('formats', ['bailleur' => 'Format bailleur'])->where('entry', []));
+        $this->as('ptf@dgf.demo')->get('/reporting/inconnu')->assertForbidden();
+        $this->as('ptf@dgf.demo')->get('/reporting/dseppp')->assertForbidden();
         $this->as('directeur@dgf.demo')->get('/reporting')->assertInertia(fn (Assert $page) => $page->where('formats', fn ($f) => collect($f)->keys()->all() === ['dseppp', 'bailleur', 'ministere']));
         // the preview is not logged, the download is
         $this->as('directeur@dgf.demo')->get('/reporting/dseppp?type=apercu')->assertOk()->assertSee('Modèle provisoire');
@@ -89,8 +89,9 @@ class ProfileJourneyTest extends TestCase
 
     public function test_the_partners_directory_lists_the_actors_of_the_scope(): void
     {
-        $this->as('ptf@dgf.demo')->get('/partenaires')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('actors', fn ($actors) => collect($actors)->where('category', 'PTF / Bailleur')->pluck('label')->all() === ['Banque Atlantique de Développement']));
+        $this->as('ptf@dgf.demo')->get('/partenaires')->assertForbidden();
+        $menu = collect(\App\Support\Access::for(User::query()->where('email', 'ptf@dgf.demo')->firstOrFail())->navigation())->flatMap(fn ($g) => $g['items'])->pluck('key');
+        $this->assertFalse($menu->contains('partenaires') || $menu->contains('reporting') || $menu->contains('evaluation'));
         // a blocker raised on the donor's pending ANO makes it an action waiting for the donor
         $ano = \App\Models\NoObjection::query()->whereNull('answered_on')->where('authority', 'PTF')->whereHas('market.project', fn ($q) => $q->where('code', 'PRJ-01'))->firstOrFail();
         \App\Services\Blockers::report($ano->market->project, 'ano', $ano, null, 'Attribution du contrôle suspendue à cet avis.', User::query()->where('email', 'ugp@dgf.demo')->firstOrFail());
@@ -124,7 +125,7 @@ class ProfileJourneyTest extends TestCase
     public function test_the_ministry_updates_its_field_follow_up_only_and_only_the_dseppp_reminds(): void
     {
         $project = Project::query()->where('code', 'PRJ-01')->firstOrFail();
-        $this->as('ministere@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => 'terrains', 'status' => 'valide', 'date' => now()->toDateString()])->assertRedirect();
+        $this->as('ministere@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => 'terrains', 'status' => 'valide', 'date' => now()->toDateString(), 'file' => \Illuminate\Http\UploadedFile::fake()->create('preuve.pdf', 20, 'application/pdf')])->assertRedirect();
         $this->assertSame('valide', $project->fresh()->maturity['points']['terrains']['status']);
         $this->as('ministere@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => 'plan', 'status' => 'valide'])->assertSessionHasErrors('key');
         $this->as('ptf@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => 'eies', 'status' => 'valide'])->assertSessionHasErrors('key');

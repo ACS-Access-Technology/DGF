@@ -124,6 +124,21 @@ class SpecificationRulesTest extends TestCase
         $this->assertStringContainsString('réalisés pour', Alert::query()->where('code', 'like', 'A08-%')->firstOrFail()->message);
     }
 
+    public function test_the_alert_centre_publishes_at_most_ten_different_cases(): void
+    {
+        $this->as('directeur@dgf.demo')->get('/alertes')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('alertes/index')
+            ->where('alerts', function ($alerts) {
+                $rows = collect($alerts);
+                $subjects = $rows->pluck('subject')->unique();
+
+                return $rows->count() <= 10 && $rows->count() === $subjects->count() && $rows->count() >= 4;
+            })
+            ->where('alertCounts', function ($counts) {
+                return collect($counts)->sum() <= 10;
+            }));
+    }
+
     public function test_closing_an_alert_by_hand_requires_a_comment(): void
     {
         $alert = Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->firstOrFail();
