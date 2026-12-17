@@ -84,6 +84,24 @@ class Alerts
     }
 
     /**
+     * The centre and the badge show at most ten open alerts, one per case (rule), the sharpest of each.
+     * The engine still records every cause; the published set is what the screens count.
+     */
+    public static function published(iterable $alerts, int $limit = 10): \Illuminate\Support\Collection
+    {
+        $rank = ['critique' => 0, 'haute' => 1, 'moyenne' => 2, 'information' => 3];
+        $groups = collect($alerts)
+            ->filter(fn (Alert $alert) => in_array($alert->status, ['nouvelle', 'prise_en_compte'], true) && $alert->severity)
+            ->groupBy(fn (Alert $alert) => self::rule($alert))
+            ->sortBy(fn ($group) => $group->min(fn (Alert $alert) => $rank[$alert->severity] ?? 9));
+
+        return $groups
+            ->map(fn ($group) => $group->sortBy(fn (Alert $alert) => $rank[$alert->severity] ?? 9)->first())
+            ->take($limit)
+            ->values();
+    }
+
+    /**
      * The quick action of the profile (PROJECT_BASELINE § 4), offered only when the context can carry it out:
      * the UGP updates through its monthly report or the record, the PTF answers its ANO, the ministry updates the field follow-up.
      */
@@ -248,17 +266,22 @@ class Alerts
         $main = $project->agreements->where('is_counterpart', false)->sortBy('signed_on')->first();
         $outflows = $project->agreements->flatMap->disbursements->where('kind', 'disbursement');
 
-        foreach ($project->agreements as $agreement) {
-            // A01: precedent condition overdue; target = signature (or creation) to due date.
+        $seenConditions = [];
+        foreach ($project->agreements->sortBy([['is_counterpart', 'asc'], ['signed_on', 'asc']]) as $agreement) {
+            // A01: one alert per condition of the project. A cofinancing copies the same six, so it must not open a second one.
             foreach ($agreement->conditions as $c) {
-                if (! $c->due_on || in_array($c->status, ['satisfaite', 'levee', 'non_applicable'], true) || $c->due_on->gte($today)) {
+                $identity = ($c->category ?? 'x').'|'.$c->title;
+                if (isset($seenConditions[$identity]) || ! $c->due_on || in_array($c->status, ['satisfaite', 'levee', 'non_applicable'], true) || $c->due_on->gte($today)) {
+                    $seenConditions[$identity] = true;
+
                     continue;
                 }
+                $seenConditions[$identity] = true;
                 $start = $agreement->signed_on ?? $c->created_at;
                 $target = max(1, $start->diffInDays($c->due_on));
                 $late = $c->due_on->diffInDays($today);
                 $sev = self::severity($target + $late, $target);
-                self::open('A01', "condition-{$c->id}", $project, 'Condition préalable en retard',
+                self::open('A01', 'condition-p'.$project->id.'-c'.($c->category ?? $identity), $project, 'Condition préalable en retard',
                     ($c->category ? "Condition {$c->category} – " : '')."{$c->title} : échéance dépassée de {$late} j.", $sev, $c->responsible ?: $coordinator, $c->due_on);
             }
         }
@@ -277,10 +300,13 @@ class Alerts
             $months = Parameter::number('premier_decaissement_mois');
             if ($months && $main->effective_on && $outflows->isEmpty() && $main->effective_on->copy()->addMonths((int) $months)->lte($today)) {
                 $elapsed = (int) $main->effective_on->diffInMonths($today);
-                $open = $project->agreements->flatMap->conditions->whereNotIn('status', ['satisfaite', 'levee', 'non_applicable'])->count();
+                $pool = $main->conditions->isNotEmpty()
+                    ? $main->conditions
+                    : $project->agreements->flatMap->conditions->unique(fn ($c) => $c->category.'|'.$c->title);
+                $open = $pool->whereNotIn('status', ['satisfaite', 'levee', 'non_applicable'])->count();
                 $critical = $elapsed >= (Parameter::number('premier_decaissement_critique_mois') ?? 12);
                 self::open('A03', 'premier-decaissement', $project, 'Premier décaissement non intervenu',
-                    "Aucun décaissement {$elapsed} mois après la mise en vigueur. Conditions restantes : {$open} / 6.", $critical ? 'critique' : 'haute', $coordinator, null);
+                    "Aucun décaissement {$elapsed} mois après la mise en vigueur. Conditions restantes : {$open} / ".max($pool->count(), 6).'.', $critical ? 'critique' : 'haute', $coordinator, null);
             }
         }
 

@@ -39,12 +39,15 @@ export const statusTone = (status: string): 'neutral' | 'progress' | 'active' | 
         }) as const
     )[status as ProjectStatus] ?? 'neutral';
 
-const nf0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-/** Full amount, no decimals: « 12 450 000 FCFA ». Intl uses a narrow no-break space as thousands separator. */
-export const money = (value: number | string | null | undefined, currency = 'FCFA') =>
-    value === null || value === undefined || value === '' ? '—' : `${nf0.format(Number(value))} ${currency}`;
+/** Full amount, no decimals: « 1.522.544.433 FCFA ». The dot groups the thousands. */
+export const money = (value: number | string | null | undefined, currency = 'FCFA') => {
+    if (value === null || value === undefined || value === '') return '—';
+    const n = Number(value);
+    const body = Math.trunc(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return `${n < 0 ? '-' : ''}${body} ${currency}`;
+};
 
 /** Compact amount for headline figures: « 12,4 Md », « 845,0 M ». */
 export const moneyShort = (value: number | string | null | undefined) => {
@@ -53,7 +56,8 @@ export const moneyShort = (value: number | string | null | undefined) => {
     const abs = Math.abs(n);
     if (abs >= 1e9) return `${nf1.format(n / 1e9)} Md`;
     if (abs >= 1e6) return `${nf1.format(n / 1e6)} M`;
-    return nf0.format(n);
+    const body = Math.trunc(abs).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return `${n < 0 ? '-' : ''}${body}`;
 };
 
 export const pct = (value: number | string | null | undefined, digits = 1) =>

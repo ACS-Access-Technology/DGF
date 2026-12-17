@@ -30,6 +30,7 @@ class PartnerController extends Controller
     /** « Partenaires › Bailleurs » (static mock-up): the projects and financings of each donor of the scope, with disbursement and blocked files. */
     public function donors(Request $request): Response
     {
+        abort_if(Access::for($request->user())->hasRole('ptf'), 403);
         $projects = Access::for($request->user())->projects()->with(\App\Services\Portfolio::WITH)->orderBy('code')->get();
 
         return Inertia::render('partenaires/bailleurs', ['rows' => \App\Services\Overview::donors($projects, $projects->pluck('id')->all() ?: [0])]);
@@ -37,6 +38,7 @@ class PartnerController extends Controller
 
     public function __invoke(Request $request): Response
     {
+        abort_if(Access::for($request->user())->hasRole('ptf'), 403);
         $projects = Access::for($request->user())->projects()
             ->with(['ministry:id,label', 'ugp:id,label', 'agreements.donor:id,label', 'agreements.conditions', 'stakeholders'])
             ->orderBy('code')->get();

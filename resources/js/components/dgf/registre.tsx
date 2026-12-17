@@ -28,7 +28,7 @@ export function PageHead({
 }) {
     return (
         <div className="dgf-hero relative overflow-hidden rounded-[6px] text-[#273142] shadow-[0_1px_2px_rgba(23,30,42,0.08),0_10px_24px_-14px_rgba(201,104,30,0.6)]">
-            <div className="relative z-[1] flex flex-col gap-4 px-6 pt-5 pb-9 md:flex-row md:items-center md:gap-4 md:px-7">
+            <div className="relative z-[1] flex flex-col gap-3 px-5 pt-3 pb-7 md:flex-row md:items-center md:px-6">
                 <div className="flex min-w-0 flex-1 items-center gap-4">
                     {Icon && (
                         <span aria-hidden className="hidden size-11 shrink-0 items-center justify-center rounded-[5px] bg-white/30 text-white ring-1 ring-white/40 sm:flex">
@@ -46,8 +46,8 @@ export function PageHead({
                         {meta && <div className="mt-0.5 text-sm font-medium break-words text-white [text-shadow:0_1px_2px_rgba(110,45,0,0.45)]">{meta}</div>}
                     </div>
                 </div>
-                <span aria-hidden className="pointer-events-none mx-auto size-20 shrink-0 max-[640px]:hidden md:mx-0 md:ml-auto [&_svg]:size-full">
-                    {globe ?? <span dangerouslySetInnerHTML={{ __html: markup }} />}
+                <span aria-hidden className="pointer-events-none mx-auto size-20 shrink-0 overflow-hidden max-[640px]:hidden md:mx-0 [&_svg]:size-full">
+                    {globe ?? <span className="block size-full" dangerouslySetInnerHTML={{ __html: markup }} />}
                 </span>
                 {actions && <div className="flex shrink-0 flex-wrap items-center gap-3 md:justify-end">{actions}</div>}
             </div>
@@ -60,20 +60,44 @@ export function PageHead({
     );
 }
 
-export function Section({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
+/** KPI progress bar (owner request of 02/12/2026): what is done in green, what is committed on top in light green. */
+export function MeterBar({ value, extra, label }: { value: number | null; extra?: number | null; label: string }) {
+    const done = Math.min(Math.max(value ?? 0, 0), 100);
+    const more = Math.min(Math.max((extra ?? 0) - done, 0), 100 - done);
     return (
-        <section className={cn('dgf-panel flex min-w-0 flex-col', className)}>
-            <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#EFEEEA] px-6 py-4 dark:border-white/10">
+        <div className="mt-2.5">
+            <div className="flex h-2 overflow-hidden rounded-full bg-[#E6E9E7] dark:bg-white/10" role="img" aria-label={`${label} : ${value === null ? 'non calculable' : `${Math.round(done)} %`}`}>
+                <span className="h-full bg-[#27865B]" style={{ width: `${done}%` }} />
+                {more > 0 && <span className="h-full bg-[#9CCFB4] dark:bg-[#27865B]/50" style={{ width: `${more}%` }} />}
+            </div>
+            {extra !== undefined && (
+                <p className="text-dgf-muted mt-1.5 flex gap-4 text-[0.7rem]">
+                    <span className="inline-flex items-center gap-1.5">
+                        <i className="size-2 rounded-full bg-[#27865B]" /> décaissé
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <i className="size-2 rounded-full bg-[#9CCFB4]" /> engagé
+                    </span>
+                </p>
+            )}
+        </div>
+    );
+}
+
+export function Section({ title, aside, children, className, id, fill = false }: { title: string; aside?: ReactNode; children: ReactNode; className?: string; id?: string; fill?: boolean }) {
+    return (
+        <section id={id} className={cn('dgf-panel flex min-w-0 flex-col', className)}>
+            <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#EFEEEA] px-4 py-2.5 dark:border-white/10">
                 <h2 className="dgf-eyebrow text-dgf-ink">{title}</h2>
                 {aside && <div className="text-dgf-muted text-xs">{aside}</div>}
             </header>
-            <div className="min-w-0 flex-1 px-6 py-5">{children}</div>
+            <div className={cn('min-w-0 px-4 py-3', fill && 'flex min-h-0 flex-1 flex-col')}>{children}</div>
         </section>
     );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-    return <p className="border-dgf-stone text-dgf-muted rounded border border-dashed px-4 py-6 text-center text-sm">{children}</p>;
+export function Empty({ children, className }: { children: ReactNode; className?: string }) {
+    return <p className={cn('border-dgf-stone text-dgf-muted rounded border border-dashed px-4 py-6 text-center text-sm', className)}>{children}</p>;
 }
 
 /* ------------------------------------------------------------------ Status */
@@ -184,8 +208,8 @@ export function MonthlyColumns({ points }: { points: { period: string; label: st
     const max = Math.max(...points.map((p) => p.value), 1);
     const last = points.length - 1;
     return (
-        <div>
-            <div className="flex h-36 items-end gap-1" role="img" aria-label="Décaissements mensuels en contre-valeur FCFA">
+        <div className="flex h-full min-h-36 flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 items-end gap-1" role="img" aria-label="Décaissements mensuels en contre-valeur FCFA">
                 {points.map((p, i) => (
                     <div key={p.period} className="group relative flex h-full flex-1 flex-col justify-end">
                         <div

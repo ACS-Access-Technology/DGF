@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\ProjectStep;
 use App\Models\User;
 use App\Services\Alerts;
+use App\Services\ProjectRules;
 use App\Services\Steps;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -105,6 +106,25 @@ class StepFollowUpTest extends TestCase
 
         // an open step can still be updated
         $this->as('directeur@dgf.demo')->post("/etapes/{$open->id}", ['due_on' => now()->addDays(9)->toDateString()])->assertSessionHasNoErrors();
+    }
+
+    /** A step after the current phase stays closed until the previous one is validated. */
+    public function test_a_later_step_stays_closed_until_the_current_phase_is_validated(): void
+    {
+        $project = Project::query()->where('code', 'PRJ-01')->firstOrFail();
+        $later = $project->steps()->where('phase', '>', ProjectRules::phaseIndex($project))->whereNotIn('status', ['fait', 'non_applicable'])->firstOrFail();
+
+        $this->assertTrue(Steps::isGated($later));
+        $this->as('directeur@dgf.demo')->post("/etapes/{$later->id}", ['due_on' => now()->addDays(4)->toDateString()])->assertStatus(422);
+        $this->as('directeur@dgf.demo')->post("/etapes/{$later->id}/relance")->assertStatus(422);
+        $this->as('directeur@dgf.demo')->post("/etapes/{$later->id}/realisation", [
+            'done_on' => now()->toDateString(),
+            'file' => UploadedFile::fake()->create('preuve.pdf', 8, 'application/pdf'),
+        ])->assertStatus(422);
+
+        $this->as('directeur@dgf.demo')->get("/projets/{$project->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('steps', fn ($steps) => collect($steps)->contains(fn ($s) => $s['id'] === $later->id && $s['gated'] === true)
+                && collect($steps)->contains(fn ($s) => $s['phase'] === ProjectRules::phaseIndex($project) && $s['gated'] === false)));
     }
 
     public function test_the_portfolio_follow_up_lists_late_activities_first_and_only_editors_update(): void

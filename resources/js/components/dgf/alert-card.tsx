@@ -6,7 +6,7 @@ import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Check, ChevronsUp, Eye, MessageSquareReply, Send, User } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, ChevronsUp, MessageSquareReply, Send, User } from 'lucide-react';
 import { useState } from 'react';
 
 export type AlertCardData = {
@@ -37,7 +37,8 @@ export type AlertCardData = {
  * One alert with the six elements of the specification (01 § 5.2): severity, short title, figured sentence,
  * who must act, action due date, and the actions « Voir le dossier », « Relancer », « Marquer comme traitée » (comment required).
  */
-export function AlertCard({ a, canAct = true }: { a: AlertCardData; canAct?: boolean }) {
+export function AlertCard({ a, canAct = true, foldable = false }: { a: AlertCardData; canAct?: boolean; foldable?: boolean }) {
+    const [open, setOpen] = useState(!foldable);
     const [closing, setClosing] = useState(false);
     const [comment, setComment] = useState('');
     const [busy, setBusy] = useState(false);
@@ -77,11 +78,28 @@ export function AlertCard({ a, canAct = true }: { a: AlertCardData; canAct?: boo
 
     return (
         <article
-            className={cn('relative overflow-hidden rounded-2xl border pl-4', done ? 'border-dgf-line bg-white opacity-70 dark:bg-white/[0.03]' : LEVEL[a.level].card)}
+            className={cn('relative overflow-hidden rounded-2xl border', done ? 'border-dgf-line bg-white opacity-70 dark:bg-white/[0.03]' : LEVEL[a.level].card)}
             title={a.module ?? undefined}
         >
-            <span aria-hidden className={cn('absolute inset-y-0 left-0 w-2', LEVEL[a.level].bar)} />
-            <div className="grid gap-2 p-4 pl-2">
+            {foldable && !open ? (
+                <button type="button" onClick={() => setOpen(true)} aria-expanded={false} className="flex w-full items-start gap-2 p-3 text-left">
+                    <LevelBadge level={a.level} />
+                    <span className="min-w-0 flex-1">
+                        <span className="text-dgf-ink line-clamp-2 block text-sm leading-snug font-bold">{a.title}</span>
+                        <span className="text-dgf-muted mt-1 block truncate text-xs">
+                            {a.project ? `${a.project.code} · ` : ''}
+                            {done ? 'Traitée' : a.actionDue ? (overdue ? `En retard depuis le ${date(a.actionDue)}` : `Avant le ${date(a.actionDue)}`) : (a.responsible ?? 'À traiter')}
+                        </span>
+                    </span>
+                    <ChevronDown className="text-dgf-muted mt-0.5 size-4 shrink-0" aria-hidden />
+                </button>
+            ) : null}
+            {(!foldable || open) && <div className="grid gap-2 p-3">
+                {foldable && (
+                    <button type="button" onClick={() => setOpen(false)} aria-expanded className="text-dgf-muted -mt-1 inline-flex items-center gap-1 justify-self-end text-xs font-semibold">
+                        Replier <ChevronDown className="size-3.5 rotate-180" aria-hidden />
+                    </button>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                     <LevelBadge level={a.level} />
                     <h3 className="text-dgf-ink text-base font-bold">{a.title}</h3>
@@ -161,17 +179,17 @@ export function AlertCard({ a, canAct = true }: { a: AlertCardData; canAct?: boo
                         )}
                         {a.alertId && (
                             <>
-                                {canRemind && (
-                                    <Btn
-                                        variant="secondary"
-                                        icon={Send}
-                                        className="h-8 px-3 text-xs"
-                                        disabled={busy}
-                                        onClick={() => post(`/alertes/${a.alertId}/relance`, {})}
-                                    >
-                                        Relancer l’acteur
-                                    </Btn>
-                                )}
+                                {canRemind &&
+                                    (a.remindedAt ? (
+                                        // the reminder went out: say so where the button was (owner request of 02/12/2026)
+                                        <span role="status" className="inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-[#EAF5EE] px-3 text-xs font-semibold text-[#1F6E4A] dark:bg-[#27865B]/20 dark:text-[#6FDC9F]">
+                                            <Check className="size-4" aria-hidden /> Relance envoyée le {date(a.remindedAt)}
+                                        </span>
+                                    ) : (
+                                        <Btn variant="secondary" icon={Send} className="h-8 px-3 text-xs" disabled={busy} onClick={() => post(`/alertes/${a.alertId}/relance`, {})}>
+                                            Relancer l’acteur
+                                        </Btn>
+                                    ))}
                                 {a.canEscalate && (
                                     <Btn variant="secondary" icon={ChevronsUp} className="h-8 px-3 text-xs" disabled={busy} onClick={escalate}>
                                         Escalader
@@ -182,17 +200,6 @@ export function AlertCard({ a, canAct = true }: { a: AlertCardData; canAct?: boo
                                         Donner suite
                                     </Btn>
                                 )}
-                                {a.status === 'nouvelle' && (
-                                    <Btn
-                                        variant="secondary"
-                                        icon={Eye}
-                                        className="h-8 px-3 text-xs"
-                                        disabled={busy}
-                                        onClick={() => post(`/alertes/${a.alertId}`, { status: 'prise_en_compte' })}
-                                    >
-                                        Prendre en compte
-                                    </Btn>
-                                )}
                                 <Btn variant="green" icon={Check} className="h-8 px-3 text-xs" onClick={() => setClosing(true)}>
                                     Marquer comme traitée
                                 </Btn>
@@ -200,7 +207,7 @@ export function AlertCard({ a, canAct = true }: { a: AlertCardData; canAct?: boo
                         )}
                     </div>
                 )}
-            </div>
+            </div>}
             <Dialog open={closing} onOpenChange={(v) => !busy && setClosing(v)}>
                 <DialogContent className="rounded-3xl sm:max-w-lg">
                     <DialogHeader className="text-left">

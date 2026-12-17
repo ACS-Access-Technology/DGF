@@ -20,14 +20,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class IndicatorController extends Controller
 {
-    /** The ten common indicators of the Assinie workshop. IND-06 uses a weighting to validate (Q10); IND-10 has no method yet (Q11) and shows no value. */
-    private const SHOWN = ['IND-01', 'IND-02', 'IND-03', 'IND-04', 'IND-05', 'IND-06', 'IND-07', 'IND-08', 'IND-09', 'IND-10'];
+    /** The ten common indicators of the Assinie workshop. IND-06 uses a weighting to validate (Q10); IND-10 is the share of the execution period consumed (Q11, method chosen on 02/12/2026). */
+    private const SHOWN = ['IND-01', 'IND-02', 'IND-03', 'IND-04', 'IND-05', 'IND-06', 'IND-07', 'IND-09', 'IND-10'];
 
     public function index(Request $request): Response|StreamedResponse|\Illuminate\Http\Response
     {
         // a month « YYYY-MM » or a whole year « YYYY »
         $query = (string) $request->query('period');
-        $period = preg_match('/^\d{4}(-(0[1-9]|1[0-2]))?$/', $query) ? $query : now()->format('Y-m');
+        // the whole current year by default (owner request of 02/12/2026), a month on request
+        $period = preg_match('/^\d{4}(-(0[1-9]|1[0-2]))?$/', $query) ? $query : now()->format('Y');
         [$start, $end] = IndicatorCalculator::bounds($period);
         $projects = Access::for($request->user())->projects()->with(Portfolio::WITH)->orderBy('code')->get();
         $today = min($end, now())->toDateString();
@@ -52,10 +53,21 @@ class IndicatorController extends Controller
             ]);
         }
 
+        $portfolio = IndicatorCalculator::consolidated($projects, $rows, $start, $end);
+        $compare = null;
+        if (in_array($period, ['2025', '2026'], true)) {
+            $other = $period === '2025' ? '2026' : '2025';
+            [$otherStart, $otherEnd] = IndicatorCalculator::bounds($other);
+            $otherPortfolio = IndicatorCalculator::consolidated($projects, $rows, $otherStart, $otherEnd);
+            $compare = ['period' => $other, 'disbursed' => $otherPortfolio['context']['disbursedPeriod'], 'IND-01' => $otherPortfolio['IND-01'], 'IND-06' => $otherPortfolio['IND-06']];
+        }
+
         return Inertia::render('indicateurs/index', [
             'period' => $period,
             'asOf' => min($end, now())->format('d/m/Y'),
-            'portfolio' => IndicatorCalculator::consolidated($projects, $rows, $start, $end),
+            'simulated' => str_starts_with($period, '2025') || str_starts_with($period, '2026'),
+            'compare' => $compare,
+            'portfolio' => $portfolio,
             'heatmap' => $projects->map(fn (Project $p) => ['id' => $p->id, 'code' => $p->code, 'title' => $p->title, 'status' => $p->status, 'values' => $perProject[$p->id]])->values(),
             'monthly' => $this->monthly($projects, $end->copy()->min(now()->endOfMonth())),
         ]);

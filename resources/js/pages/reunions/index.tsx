@@ -44,7 +44,7 @@ export default function Meetings({ bodies, meetings, projects, can }: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Réunions', href: '/reunions' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead icon={CalendarClock} title="Instances et décisions" meta="Comités techniques et de pilotage, revues de portefeuille, journées nationales : convocations, comptes rendus et suivi des décisions." />
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatTile icon={CalendarClock} label="Réunions à venir" value={upcoming.length} note={upcoming[0] ? `prochaine le ${date(upcoming[0].starts_at)}` : 'aucune'} />

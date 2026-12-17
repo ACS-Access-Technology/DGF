@@ -53,16 +53,15 @@ const DECISION: Record<string, { label: string; tone: 'done' | 'danger' | 'warn'
     reserve: { label: 'Avec réserves', tone: 'warn' },
 };
 
-export default function Markets({ stages, markets, delays, anoStats, can }: Props) {
+export default function Markets({ stages, markets, anoStats, can }: Props) {
     const [selected, setSelected] = useState<number | null>(null);
     const keys = Object.keys(stages);
     const current = markets.find((m) => m.id === selected) ?? null;
     const anos = markets.flatMap((m) => m.anos.map((a) => ({ ...a, market: m })));
-    const maxDelay = Math.max(...Object.values(delays).map((v) => Math.abs(v ?? 0)), 1);
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Marchés et ANO', href: '/marches' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Gavel}
                     eyebrow="Passation des marchés et ANO"
@@ -101,58 +100,21 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                     />
                 </div>
 
-                <Section title="Avancement des procédures" aside="Cliquer une étape pour filtrer, un marché pour le détail">
+                <Section title="Avancement des procédures" aside="Le chiffre est le nombre de marchés arrivés à cette étape. Cliquez l’étape pour ne voir qu’eux, puis un marché pour son détail.">
                     <ProcedureCycle stages={stages} markets={markets} selected={selected} onSelect={setSelected} />
                 </Section>
 
                 {current && <MarketDetail market={current} stages={stages} can={can} onClose={() => setSelected(null)} />}
 
-                <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-                    <Section title="Goulots d’étranglement" aside="écart moyen réel − prévu, en jours">
-                        <ul className="grid gap-2.5">
-                            {keys.slice(0, -1).map((k) => {
-                                const v = delays[k];
-                                return (
-                                    <li key={k} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
-                                        <span className="text-dgf-ink leading-tight">{stages[k]}</span>
-                                        <span className="h-2.5 rounded-full bg-[#F1EFEA]">
-                                            {v !== null && (
-                                                <span
-                                                    className={cn(
-                                                        'block h-full rounded-full',
-                                                        v > 10
-                                                            ? 'bg-gradient-to-r from-[#F97066] to-[#B42318]'
-                                                            : v > 0
-                                                              ? 'bg-gradient-to-r from-[#E98735] to-[#D9772A]'
-                                                              : 'bg-dgf-green',
-                                                    )}
-                                                    style={{ width: `${(Math.abs(v) / maxDelay) * 100}%` }}
-                                                />
-                                            )}
-                                        </span>
-                                        <span
-                                            className={cn(
-                                                'dgf-num text-right text-xs font-bold',
-                                                v !== null && v > 10 ? 'text-dgf-danger' : 'text-dgf-ink',
-                                            )}
-                                        >
-                                            {v === null ? '—' : `${v > 0 ? '+' : ''}${String(v).replace('.', ',')} j`}
-                                        </span>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                        <div className="text-dgf-muted mt-4 flex flex-wrap gap-2 border-t border-[#F1EFEA] pt-3 text-xs">
-                            Délai moyen de réponse aux ANO :
+                <Section title="Avis de non-objection" aside="PTF 21 j · DGMP 5 j">
+                        <div className="text-dgf-muted mb-3 flex flex-wrap gap-2 text-xs">
+                            Délai moyen de réponse :
                             {Object.entries(anoStats.byAuthority).map(([a, v]) => (
                                 <Tag key={a} tone="neutral">
                                     {a} {String(v).replace('.', ',')} j
                                 </Tag>
                             ))}
                         </div>
-                    </Section>
-
-                    <Section title="Avis de non-objection" aside="PTF 21 j · DGMP 5 j">
                         {anos.length === 0 ? (
                             <Empty>Aucun ANO demandé.</Empty>
                         ) : (
@@ -237,7 +199,6 @@ export default function Markets({ stages, markets, delays, anoStats, can }: Prop
                             </ul>
                         )}
                     </Section>
-                </div>
             </div>
         </AppLayout>
     );
@@ -370,6 +331,10 @@ function ProcedureCycle({
                                         </span>
                                         <span className="text-dgf-muted block truncate text-[0.68rem]">
                                             {m.project.code} · {moneyShort(m.estimated)} FCFA
+                                        </span>
+                                        <span className="mt-1 inline-flex rounded-[4px] bg-[#FFF1E5] px-1.5 py-0.5 text-[0.68rem] font-bold text-[#9C5118] dark:bg-white/10 dark:text-[#FFB36B]">
+                                            Étape actuelle : {at + 1}/{keys.length} · {stages[m.stage]}
+                                            {slipping ? ' · en retard sur la date prévue' : done ? ' · procédure achevée' : ''}
                                         </span>
                                         <span className="text-dgf-muted block truncate text-[0.68rem]">Approbation : {m.approval}</span>
                                     </span>

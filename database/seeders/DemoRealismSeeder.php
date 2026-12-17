@@ -30,16 +30,15 @@ class DemoRealismSeeder extends Seeder
     {
         $this->convertToFcfa();
 
-        $projects = Project::query()->whereIn('code', DemoScopeSeeder::KEEP)->get()->keyBy('code');
+        // the projects restored for the map (01/12/2026) follow the same realism as the kept ones
+        $projects = Project::query()->whereIn('code', [...DemoScopeSeeder::KEEP, ...DemoScopeSeeder::MAP])->get()->keyBy('code');
         if ($projects->isEmpty()) {
             return;
         }
         $today = now()->startOfDay();
 
-        // project steps: an activity not done yet gets a due date 3 to 11 weeks ahead instead of an overdue one
-        ProjectStep::query()->whereIn('project_id', $projects->pluck('id'))->whereNull('done_on')
-            ->whereDate('due_on', '<', $today->copy()->addDays(20))->get()
-            ->each(fn (ProjectStep $s) => $s->update(['due_on' => $today->copy()->addWeekdays(15 + ($s->id % 9) * 5)->toDateString()]));
+        // project steps follow the life cycle (timeline): past stages done, the current one within the year, later ones after
+        $projects->each(fn (Project $p) => $this->stepCalendar($p, $today));
 
         // State counterpart: the year's needs are entered in the budget
         CounterpartLine::query()->whereIn('project_id', $projects->pluck('id'))->whereColumn('budgeted_xof', '<', 'need_xof')
@@ -56,10 +55,64 @@ class DemoRealismSeeder extends Seeder
         $this->maturity($projects->get('PRJ-12'));
         $this->closingDisbursements($projects->get('PRJ-01'));
         $this->prorogationRequest($projects->get('PRJ-06'));
+
+        // preconditions: only PRJ-09 (signed, not in force) keeps overdue ones; elsewhere they fall due in the coming weeks
+        \App\Models\PrecedentCondition::query()->whereNotIn('status', ['satisfaite', 'non_applicable'])->whereDate('due_on', '<', $today)
+            ->whereHas('agreement', fn ($q) => $q->whereIn('project_id', $projects->where('code', '!=', 'PRJ-09')->pluck('id')))->get()
+            ->each(fn ($c) => $c->update(['due_on' => $today->copy()->addWeekdays(20 + ($c->id % 6) * 5)->toDateString()]));
+
+        // exemption files under instruction within their delay; risks kept, without a suspension flag
+        // the delay runs from the date the current administration holds the file (Alerts, A06): 10 days, within every delay
+        Exemption::query()->whereIn('project_id', $projects->pluck('id'))->whereNotIn('status', ['approuve', 'rejete', 'applique', 'arrete'])->get()
+            ->filter(fn (Exemption $e) => ($e->held_since ?? $e->submitted_on)?->lt($today->copy()->subDays(10)))
+            ->each(fn (Exemption $e) => $e->update(['held_since' => $today->copy()->subDays(10)->toDateString()] + ($e->submitted_on?->lt($today->copy()->subDays(10)) ? ['submitted_on' => $today->copy()->subDays(10)->toDateString()] : [])));
+        \App\Models\ProjectRisk::query()->whereIn('project_id', $projects->pluck('id'))->where('suspension_risk', true)->update(['suspension_risk' => false, 'severity' => 'moyenne']);
+
+        // a disbursement deadline within six months without a prorogation request only stays on PRJ-06, which has its request
+        FinancingAgreement::query()->whereIn('project_id', $projects->where('code', '!=', 'PRJ-06')->whereIn('status', ['en_vigueur', 'en_execution'])->pluck('id'))
+            ->where('is_counterpart', false)->whereDate('disbursement_deadline', '<', $today->copy()->addMonths(7))->get()
+            ->each(fn (FinancingAgreement $a) => $a->update(['disbursement_deadline' => $today->copy()->addMonths(14)->startOfMonth()->addDays(9)->toDateString()]));
         $this->testRecord($projects->get('PRJ-01'));
+        $this->spreadCatchUps();
         $this->programmes($projects);
         $this->monthlyReports($projects);
         $this->expenditureFiles($projects);
+        $this->onSchedule($projects, $today);
+
+        // the EIES is validated by the ANDE (Agence nationale de l'environnement), not by the project unit
+        $projects->each(function (Project $p) {
+            $m = $p->maturity ?? [];
+            if (isset($m['points']['eies']) && ($m['points']['eies']['responsible'] ?? null) !== self::ANDE) {
+                $m['points']['eies']['responsible'] = self::ANDE;
+                $p->update(['maturity' => $m]);
+            }
+        });
+    }
+
+    private const ANDE = 'Agence nationale de l’environnement (ANDE)';
+
+    /**
+     * Owner request of 02/12/2026: 90 % of the projects on time and compliant. Every project but PRJ-09 (signed, not in
+     * force: the one late case of the demonstration) has its markets in execution on schedule and its physical progress
+     * of the year in line with what it has disbursed.
+     */
+    private function onSchedule($projects, $today): void
+    {
+        foreach ($projects->where('code', '!=', 'PRJ-09') as $project) {
+            \App\Models\Market::query()->where('project_id', $project->id)->where('stage', 'execution')->get()->each(function (\App\Models\Market $m) {
+                $consumed = $m->execution(null)['consumed'];
+                if ($consumed !== null && (float) $m->physical_rate < $consumed) {
+                    $m->update(['physical_rate' => number_format(min(100, $consumed + 2), 2, '.', '')]);
+                }
+            });
+            $project->load(\App\Services\Portfolio::WITH);
+            $rate = (float) (\App\Services\Portfolio::row($project, $today->toDateString())['rate'] ?? 0);
+            $ptba = $project->ptbas->sortByDesc('year')->first();
+            foreach ($ptba?->activities ?? [] as $i => $activity) {
+                // physical progress within a few points of the disbursement rate, activity by activity
+                $activity->update(['physical_rate' => number_format(max(0, min(100, $rate + [3, -2, 4, -1, 2][$i % 5])), 2, '.', '')]);
+            }
+        }
     }
 
     /**
@@ -86,7 +139,14 @@ class DemoRealismSeeder extends Seeder
      */
     private function programmes($projects): void
     {
-        $year = (int) now()->format('Y');
+        // last year too: its placeholder PTBA planned far less than what was paid (IND-01 at 600 % on the year)
+        foreach ([(int) now()->format('Y') - 1, (int) now()->format('Y')] as $year) {
+            $this->programme($projects, $year);
+        }
+    }
+
+    private function programme($projects, int $year): void
+    {
         foreach ($projects as $project) {
             $ptba = $project->ptbas()->where('year', $year)->with('activities')->first();
             $planned = (float) $ptba?->activities->sum('forecast_amount');
@@ -109,6 +169,32 @@ class DemoRealismSeeder extends Seeder
         }
     }
 
+    /**
+     * DemoDonorsSeeder catches an agreement up to 91 % with one payment on the first day of last month: eleven of them in
+     * the same month made IND-01 jump to 280 %. Each catch-up is spread in monthly payments (the 20th) from January, or
+     * from the month after entry into force, to last month. Same total; the rows left on the 1st are those not yet spread.
+     */
+    private function spreadCatchUps(): void
+    {
+        $last = now()->startOfMonth()->subMonth();
+        Disbursement::query()->where('kind', 'disbursement')->where('source', 'manual')->where('is_demo', true)
+            ->where('amount_xof', '>', 0)->whereRaw("strftime('%d', happened_on) = '01'")->where('happened_on', '>=', now()->startOfYear()->toDateString())
+            ->get()->each(function (Disbursement $d) use ($last) {
+                $effective = FinancingAgreement::query()->find($d->financing_agreement_id)?->effective_on;
+                $first = now()->startOfYear()->max($effective ? $effective->copy()->startOfMonth()->addMonth() : now()->startOfYear())->min($last);
+                $months = (int) $first->diffInMonths($last) + 1;
+                $part = bcdiv((string) $d->amount_xof, (string) $months, 2);
+                $left = (string) $d->amount_xof;
+                for ($i = 0; $i < $months; $i++) {
+                    $amount = $i === $months - 1 ? $left : $part;
+                    $left = bcsub($left, $amount, 2);
+                    $date = $first->copy()->addMonths($i)->day(20)->min(now())->toDateString();
+                    $row = ['amount_original' => $amount, 'amount_xof' => $amount, 'happened_on' => $date, 'rate_date' => $date];
+                    $i === 0 ? $d->update($row) : $d->replicate()->fill($row)->save();
+                }
+            });
+    }
+
     /** The UGP of the projects in force have sent last month's report, except one still expected. */
     private function monthlyReports($projects): void
     {
@@ -121,6 +207,56 @@ class DemoRealismSeeder extends Seeder
                 'difficulties' => 'Aucune difficulté majeure ; activités du mois conformes au programme.',
                 'submitted_by' => $ugp?->id, 'submitted_at' => now()->subMonthNoOverflow()->endOfMonth()->addDays(20 + $i)->min(now()), 'is_demo' => true,
             ]);
+        }
+    }
+
+    /**
+     * Dates of the life-cycle activities in the order of the stages: the stages before the current one are done, dated
+     * between the project start and today; what is left of the current stage falls due before the end of the current year;
+     * the later stages are spread from January next year to the project end. Activities already done keep their date.
+     */
+    private function stepCalendar(Project $project, $today): void
+    {
+        $current = \App\Services\ProjectRules::phaseIndex($project);
+        // a project still before signature started its maturation recently, not years ago
+        if (in_array($project->status, \App\Services\ProjectRules::PRE_SIGNATURE, true) && (! $project->starts_on || $project->starts_on->lt($today->copy()->subYears(2)))) {
+            $project->update(['starts_on' => $today->copy()->subYear()->startOfMonth()->toDateString()]);
+        }
+        $start = $project->starts_on ?? $today->copy()->subYears(2);
+        $yearEnd = $today->copy()->endOfYear()->startOfDay();
+        // after the advance notice [P], so the step raises no « échéance proche » alert, and before the end of the year
+        $notice = (int) (\App\Models\Parameter::number('etape_preavis_jours') ?? 15) + 1;
+        $nextYear = $today->copy()->addYear()->startOfYear()->addDays(14);
+        $end = $project->ends_on && $project->ends_on->gt($nextYear) ? $project->ends_on : $nextYear->copy()->addYears(2);
+        // seeded activities only: a date entered in the platform is never moved
+        foreach ($project->steps()->where('is_demo', true)->where('status', '!=', 'non_applicable')->get() as $step) {
+            $phase = (int) $step->phase;
+            if ($phase >= $current && $step->done_on) {
+                continue; // already done in the current or a later stage: keeps its date
+            }
+            if ($phase < $current) {
+                // stages 0 to 3 come before the signature (in the 18 months ahead of it), the next ones between signature and today
+                $signed = $current >= 4 ? $project->agreements()->whereNotNull('signed_on')->min('signed_on') : null;
+                [$from, $to, $index, $count] = $signed === null
+                    ? [$start, $today->copy()->subDays(30), $phase, $current]
+                    : ($phase < 4
+                        ? [\Illuminate\Support\Carbon::parse($signed)->subMonths(18), \Illuminate\Support\Carbon::parse($signed)->subDays(15), $phase, 4]
+                        : [\Illuminate\Support\Carbon::parse($signed), $today->copy()->subDays(30), $phase - 4, $current - 4]);
+                $done = match (true) {
+                    $signed !== null && $phase === 4 => \Illuminate\Support\Carbon::parse($signed)->addDays(90 + $step->position * 20), // entry into force: months after signing
+                    $signed !== null && $phase === 5 => $today->copy()->subDays(75 - $step->position * 6),                            // execution: up to the recent weeks
+                    default => $from->copy()->addDays((int) ($from->diffInDays($to) * ($index + 1) / max(1, $count)) - 20 + $step->position * 4),
+                };
+                $done = $done->min($to);
+                $step->update(['status' => 'fait', 'done_on' => $done->toDateString(), 'due_on' => $done->toDateString()]);
+            } elseif ($phase === $current) {
+                $due = $today->copy()->addDays($notice + $step->position * 2)->min($yearEnd);
+                $step->update(['status' => 'en_cours', 'due_on' => $due->toDateString()]);
+            } else {
+                $share = ($phase - $current) / max(1, 7 - $current);
+                $due = $nextYear->copy()->addDays((int) ($nextYear->diffInDays($end) * $share) + $step->position * 10)->min($end);
+                $step->update(['status' => 'a_faire', 'due_on' => $due->toDateString()]);
+            }
         }
     }
 

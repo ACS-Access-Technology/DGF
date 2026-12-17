@@ -49,7 +49,7 @@ return [
             'actors' => []],
         ['key' => 'evaluation', 'label' => 'Évaluation et négociation', 'objective' => 'Vérifier la viabilité du projet et mobiliser le financement',
             'activities' => 'Missions d’évaluation du bailleur, échanges techniques, négociation des conditions de financement',
-            'steps' => [['Missions d’évaluation du bailleur', 'bailleur'], ['Échanges techniques', 'ministere'], ['Négociation des conditions de financement', 'dgf']],
+            'steps' => [['Missions d’évaluation du bailleur', 'bailleur'], ['Négociation des conditions de financement', 'dgf']],
             'actors' => ['Bailleur : évalue le projet']],
         ['key' => 'signature', 'label' => 'Approbation et signature', 'objective' => 'Rendre le financement effectif',
             'activities' => 'Approbation par les instances nationales et le bailleur, signature de l’accord de financement, ratification si nécessaire',
@@ -98,12 +98,14 @@ return [
             ['key' => 'projets', 'label' => 'Projets', 'url' => '/projets', 'right' => 'projets', 'match' => ['/projets', '/exonerations'],
                 'as' => ['ugp' => 'Mon projet', 'ministere' => 'Projets du secteur', 'acteur_depense' => 'Dossiers à viser'],
                 'to' => ['acteur_depense' => '/projets/financement'], 'own_project' => ['ugp']],
+            ['key' => 'timeline', 'label' => 'Timeline', 'url' => '/projets/timeline', 'right' => 'projets'],
             ['key' => 'indicateurs', 'label' => 'Indicateurs', 'url' => '/indicateurs', 'right' => 'indicateurs'],
             ['key' => 'marches', 'label' => 'Passation des marchés et ANO', 'url' => '/marches', 'right' => 'marches', 'match' => ['/marches', '/projets/marches']],
         ]],
         ['group' => 'Gestion des partenaires', 'key' => 'gestion_partenaires', 'collapsible' => true, 'items' => [
-            ['key' => 'partenaires', 'label' => 'Partenaires', 'url' => '/partenaires', 'right' => 'projets', 'match' => ['/partenaires', '/recommandations'], 'hide' => ['ugp', 'ministere', 'acteur_depense']],
-            ['key' => 'reporting', 'label' => 'Reporting', 'url' => '/reporting', 'right' => 'projets', 'hide' => ['acteur_depense']],
+            ['key' => 'partenaires', 'label' => 'Partenaires', 'url' => '/partenaires', 'right' => 'projets', 'match' => ['/partenaires', '/recommandations'], 'hide' => ['ugp', 'ministere', 'acteur_depense', 'ptf']],
+            ['key' => 'reporting', 'label' => 'Reporting', 'url' => '/reporting', 'right' => 'projets', 'hide' => ['acteur_depense', 'ptf']],
+            ['key' => 'evaluation', 'label' => 'Évaluation des cadres', 'url' => '/reporting/evaluation', 'right' => 'projets', 'hide' => ['ugp', 'ministere', 'acteur_depense', 'ptf', 'dgmp', 'prestataire']],
         ]],
         ['group' => 'Documentation', 'key' => 'documentation', 'collapsible' => false, 'items' => [
             ['key' => 'ged', 'label' => 'GED', 'url' => '/documents', 'right' => 'ged'],
@@ -115,6 +117,7 @@ return [
         // « Projets »: the portfolio and every project management screen, one click away (owner request of 28/11/2026)
         'projets' => [
             ['label' => 'Portefeuille', 'url' => '/projets'],
+            ['label' => 'Timeline', 'url' => '/projets/timeline'],
             ['label' => 'Suivi des étapes', 'url' => '/projets/etapes'],
             ['label' => 'Préparation et démarrage', 'url' => '/projets/preparation'],
             ['label' => 'Circuit de la dépense', 'url' => '/projets/financement'],
@@ -229,7 +232,7 @@ return [
         // UGP: project sheet, PTBA and execution, documents, initiation of exemption files.
         // Courriers « CL »: owner decision of 24/11/2026, the UGP send their mail to the DGF through the platform (registered as incoming, see CorrespondenceController::store).
         // Cartographie « L » for UGP, ministry and PTF: owner request of 28/11/2026 (map of their own scope, under « Projets »).
-        'ugp' => ['ged' => 'CLM', 'courriers' => 'CL', 'projets' => 'CLM', 'exonerations' => 'CL', 'cartographie' => 'L'],
+        'ugp' => ['ged' => 'CLM', 'courriers' => 'CL', 'projets' => 'CLM', 'marches' => 'L', 'exonerations' => 'CL', 'cartographie' => 'L'],
         // Expenditure actor: supporting documents; fills the expenditure circuit steps (checked by role in ExpenditureController).
         'acteur_depense' => ['ged' => 'L', 'projets' => 'L'],
         // DGMP: fills or validates procurement steps and national ANO.
@@ -288,5 +291,52 @@ return [
             'transmission' => ['label' => 'Transmission de document', 'body' => "Objet : transmission de [document]\n\nMadame, Monsieur,\n\nNous avons l’honneur de vous transmettre, pour [suite à donner], le document cité en objet.\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
             'relance' => ['label' => 'Relance', 'body' => "Objet : relance — [objet initial]\n\nMadame, Monsieur,\n\nSauf erreur de notre part, notre courrier [référence] du [date] est resté sans suite. Nous vous saurions gré de bien vouloir [action attendue].\n\nVeuillez agréer, Madame, Monsieur, l’expression de notre considération distinguée."],
         ],
+    ],
+
+    // Évaluation des cadres: the list and the scale live here so an administrator can extend them without a code change in the form.
+    'cadre_scale' => [
+        'insuffisant' => 'Insuffisant',
+        'ameliorer' => 'À améliorer',
+        'satisfaisant' => 'Satisfaisant',
+        'tres_satisfaisant' => 'Très satisfaisant',
+    ],
+    'cadre_criteria' => [
+        'delais' => 'Respect des délais d’exécution',
+        'physique' => 'Avancement physique',
+        'financier' => 'Exécution financière et décaissements',
+        'reporting' => 'Qualité et complétude du reporting',
+        'ponctualite' => 'Ponctualité des rapports',
+        'passation' => 'Planification et passation des marchés',
+        'ano' => 'Gestion des ANO',
+        'pieces' => 'Qualité des pièces justificatives',
+        'risques' => 'Gestion des risques et des difficultés',
+        'procedures' => 'Respect des procédures et du financement',
+        'coordination' => 'Coordination avec la DGF et les parties prenantes',
+        'recommandations' => 'Suite donnée aux recommandations',
+        'pilotage' => 'Qualité du pilotage et du suivi',
+        'resolution' => 'Identification et résolution des problèmes',
+    ],
+    // Map portfolios (owner request of 01/12/2026): a donor's continent, not an administrative zone of Côte d'Ivoire.
+    // Headquarters used as the hypothesis; see docs/analyse/07-questions-a-arbitrer.md.
+    'donor_continents' => [
+        'BID' => 'Asie',
+        'BAD' => 'Afrique',
+        'BM' => 'Amériques',
+        'AFD' => 'Europe',
+        'BOAD' => 'Afrique',
+        'BAD-FICT' => 'Afrique',
+        'FIDS-FICT' => 'Europe',
+        'AFC-FICT' => 'Europe',
+        'BCI-FICT' => 'Amériques',
+        'FSR-FICT' => 'Afrique',
+        'FND' => 'Afrique',
+    ],
+
+    'declaration_types' => [
+        'avancement' => 'Avancement physique',
+        'financiere' => 'Situation financière',
+        'marche' => 'Passation et ANO',
+        'difficulte' => 'Difficulté de mise en œuvre',
+        'cloture' => 'Clôture',
     ],
 ];

@@ -66,7 +66,9 @@ class DashboardController extends Controller
             'monthly' => $this->monthly($projects, now()),
             'deadlines' => $this->deadlines($projects),
             // same definition as the menu badge (HandleInertiaRequests::alertCounts): open = new or acknowledged
-            'alertCount' => Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->count(),
+            'alertCount' => \App\Services\Alerts::published(
+                Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->get(),
+            )->count(),
             'focus' => $this->focus($profile, $projects, $rows, $access),
             'portfolio' => $rows->sortBy('code')->map(fn ($r) => [
                 ...collect($r)->except(['items', 'zones'])->all(),
@@ -134,6 +136,6 @@ class DashboardController extends Controller
             }
         }
 
-        return collect($items)->sortBy('date')->values()->take(8)->all();
+        return collect($items)->unique(fn ($item) => $item['projectId'].'|'.$item['kind'].'|'.$item['date'])->sortBy('date')->values()->take(8)->all();
     }
 }

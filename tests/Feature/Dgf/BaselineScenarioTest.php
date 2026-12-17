@@ -70,6 +70,7 @@ class BaselineScenarioTest extends TestCase
             ->where('portfolio', fn ($rows) => collect($rows)->pluck('code')->all() === ['PRJ-01']));
         $this->post('/reporting/mensuel', [
             'project_id' => $project->id, 'period' => now()->format('Y-m'),
+            'recipients' => [['user_id' => User::query()->where('email', 'directeur@dgf.demo')->value('id'), 'kind' => 'principal']],
             'activities' => [['id' => $activity->id, 'physical_rate' => 88, 'actual_amount' => 2000000000]],
             'difficulties' => 'Saison des pluies : chantier ralenti sur le lot 1.',
             'blocker_kind' => 'ano', 'blocker_target' => $ano->id, 'blocker_description' => 'Sans ANO sur l’évaluation, le marché de contrôle ne peut pas être attribué.',

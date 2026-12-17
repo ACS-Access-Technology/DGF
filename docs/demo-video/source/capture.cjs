@@ -1,11 +1,11 @@
 // Captures the still states of the running POC used by the demo video (1920 × 1080, full-page when the camera scrolls).
 // usage: node capture.cjs <out-dir> [only-shot-name]
-// Requires the POC served on http://127.0.0.1:8000 with DGF_DEMO_LOGIN=true (local only) and playwright-core.
+// Requires the POC served on http://127.0.0.1:8010 with DGF_DEMO_LOGIN=true (local only) and playwright-core.
 const { chromium } = require('playwright-core');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = 'http://127.0.0.1:8000';
+const BASE = 'http://127.0.0.1:8010';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const [out, only] = process.argv.slice(2);
 

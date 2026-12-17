@@ -41,7 +41,7 @@ export default function MailShow(props: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Courriers', href: '/courriers' }, { title: mail.number, href: `/courriers/${mail.id}` }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Dir}
                     eyebrow={`${mail.number} · ${{ entrant: 'Registre arrivée', sortant: 'Registre départ', interne: 'Note interne' }[mail.direction] ?? mail.direction}`}

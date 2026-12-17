@@ -1,13 +1,12 @@
 import { DashboardFocus, type Focus } from '@/components/dgf/dashboard-focus';
 import { DecisionsCard, DonorsCard, type Overview, SituationTiles, StateCard } from '@/components/dgf/overview';
-import { ProjectGrid, type ProjectRow } from '@/components/dgf/project-card';
-import { GlobeAction } from '@/components/dgf/globe';
+import type { ProjectRow } from '@/components/dgf/project-card';
 import { Empty, MonthlyColumns, PageHead, Section } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { dueIn, moneyShort } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, LayoutDashboard, PenLine, TrendingUp } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, PenLine } from 'lucide-react';
 
 type Profile = 'dg' | 'directeur' | 'sous_directeur' | 'chef_projet' | 'suivi' | 'superviseur' | 'ugp' | 'ptf' | 'ministere' | 'externe' | 'standard';
 type Props = {
@@ -47,10 +46,6 @@ const TITLE: Record<Profile, string> = {
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
-function byAttention(a: ProjectRow, b: ProjectRow): number {
-    const rank = (row: ProjectRow) => (row.deadlineStatus === 'depassee' || row.attention === 'critique' ? 0 : row.attention === 'haute' || row.deadlineStatus === 'anticipation' ? 1 : 2);
-    return rank(a) - rank(b) || a.code.localeCompare(b.code);
-}
 const DECIDERS: Profile[] = ['dg', 'directeur', 'sous_directeur'];
 
 /**
@@ -58,10 +53,10 @@ const DECIDERS: Profile[] = ['dg', 'directeur', 'sous_directeur'];
  * for the user, the state of the projects, the overall situation, the ten indicators and the profile's own blocks,
  * whether money follows the calendar, disbursements by month, next deadlines and projects by donor.
  */
-export default function Dashboard({ profile, asOf, totals, monthly, deadlines, focus, portfolio, overview, canIndicators }: Props) {
+export default function Dashboard({ profile, asOf, totals, monthly, deadlines, focus, portfolio, overview }: Props) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Tableau de bord', href: '/dashboard' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={LayoutDashboard}
                     title={TITLE[profile]}
@@ -73,7 +68,7 @@ export default function Dashboard({ profile, asOf, totals, monthly, deadlines, f
                     actions={
                         <>
                             {profile === 'ugp' ? (
-                                <Link href="/reporting" className="dgf-btn inline-flex h-10 items-center gap-2 bg-[#27865B] px-4 text-sm font-bold text-white">
+                                <Link href="/reporting#saisie" className="dgf-btn inline-flex h-10 items-center gap-2 bg-[#27865B] px-4 text-sm font-bold text-white">
                                     <PenLine className="size-4" /> Saisir l’avancement du mois
                                 </Link>
                             ) : (
@@ -83,39 +78,19 @@ export default function Dashboard({ profile, asOf, totals, monthly, deadlines, f
                             )}
                         </>
                     }
-                    globe={
-                        canIndicators ? (
-                            <GlobeAction href="/indicateurs" label="Voir les 10 indicateurs" short="Indicateurs" icon={<TrendingUp className="size-4 text-[#27865B]" />} />
-                        ) : undefined
-                    }
                 />
 
-                <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     <DecisionsCard tabs={overview.decisions} canDecide={DECIDERS.includes(profile)} />
-                    <StateCard states={overview.states} markers={overview.markers} />
+                    <StateCard states={overview.states} markers={overview.markers} portfolios={profile === 'directeur' ? overview.portfolios : undefined} />
                 </div>
 
                 <SituationTiles s={overview.situation} asOf={asOf} />
 
-                <Section
-                    title={profile === 'chef_projet' || profile === 'ugp' ? 'Mes projets' : 'Projets du portefeuille'}
-                    aside={
-                        <Link href="/projets" className="dgf-link">
-                            Les {portfolio.length} projets
-                        </Link>
-                    }
-                >
-                    {portfolio.length === 0 ? (
-                        <Empty>Aucun projet dans votre périmètre.</Empty>
-                    ) : (
-                        <ProjectGrid rows={portfolio.slice().sort(byAttention).slice(0, 4)} />
-                    )}
-                </Section>
-
                 <DashboardFocus profile={profile} focus={focus} />
 
-                <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                    <Section title="Décaissements par mois" aside="12 derniers mois, en FCFA">
+                <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                    <Section title="Décaissements par mois" aside="12 derniers mois, en FCFA" fill className="h-full">
                         <MonthlyColumns points={monthly} />
                     </Section>
                     <Section title="Prochaines échéances">

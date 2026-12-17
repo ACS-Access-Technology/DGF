@@ -19,7 +19,19 @@ const REVIEW: Record<string, string> = { en_attente: 'En attente', vise: 'Visé'
  * The administrations' visas on the single shared exemption file (PROJECT_BASELINE § 5 C), in circuit order.
  * A profile holding « V » on exemptions records each administration's visa; all visas approve the file, a rejection closes it.
  */
-export function ExemptionReviews({ id, reference, reviews, canReview }: { id: number; reference: string; reviews: Review[]; canReview: boolean }) {
+export function ExemptionReviews({
+    id,
+    reference,
+    reviews,
+    canReview,
+    direction = 'DGF',
+}: {
+    id: number;
+    reference: string;
+    reviews: Review[];
+    canReview: boolean;
+    direction?: string;
+}) {
     const act = async (administration: string, status: string) => {
         const comment =
             status === 'vise'
@@ -39,12 +51,12 @@ export function ExemptionReviews({ id, reference, reviews, canReview }: { id: nu
             <p className="text-dgf-muted mb-1.5 text-xs font-semibold">
                 Visas des administrations · {given}/{reviews.length}
             </p>
-            <ol className="grid gap-1.5 sm:grid-cols-5" aria-label={`Visas sur le dossier ${reference}`}>
+            <ol className="grid gap-1.5" aria-label={`Visas sur le dossier ${reference}`}>
                 {reviews.map((r) => (
                     <li
                         key={r.administration}
                         className={cn(
-                            'rounded-xl p-2 text-xs ring-1',
+                            'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 rounded-xl px-3 py-2 text-xs ring-1',
                             r.status === 'vise'
                                 ? 'bg-[#EAF5EE] ring-[#CFE6D9] dark:bg-[#27865B]/15 dark:ring-white/10'
                                 : r.status === 'rejete'
@@ -52,18 +64,21 @@ export function ExemptionReviews({ id, reference, reviews, canReview }: { id: nu
                                   : 'bg-[#FFF8F1] ring-[#F2D3B4] dark:bg-white/5 dark:ring-white/10',
                         )}
                     >
-                        <b className="text-dgf-ink block">
+                        <b className="text-dgf-ink min-w-0">
                             {r.position}. {r.administration}
                         </b>
-                        <span className="text-dgf-muted block">
+                        <span className="text-dgf-muted dgf-num whitespace-nowrap text-right">
                             {REVIEW[r.status] ?? r.status}
                             {r.acted_at && ` le ${date(r.acted_at)}`}
                         </span>
-                        {r.comment && <span className="text-dgf-muted block italic">{r.comment}</span>}
+                        {canReview && r.administration !== direction && r.status !== 'vise' && (
+                            <span className="col-span-2 font-semibold text-[#9C5118]">Visa à enregistrer pour {r.administration}</span>
+                        )}
+                        {r.comment && <span className="text-dgf-muted col-span-2 italic">{r.comment}</span>}
                         {canReview && r.status !== 'vise' && (
-                            <span className="mt-1.5 flex flex-wrap gap-1">
+                            <span className="col-span-2 mt-0.5 flex flex-wrap gap-1">
                                 <Btn variant="green" className="h-6 px-2 text-[0.7rem]" onClick={() => act(r.administration, 'vise')}>
-                                    Viser
+                                    {r.administration === direction ? 'Viser' : `Viser pour ${r.administration}`}
                                 </Btn>
                                 <Btn variant="secondary" className="h-6 px-2 text-[0.7rem]" onClick={() => act(r.administration, 'complement')}>
                                     Complément

@@ -46,7 +46,7 @@ class DgfSeeder extends Seeder
             'ministere' => ['MEF' => 'Ministère fictif de l’Équipement', 'MHH' => 'Ministère fictif de l’Hydraulique'],
             'secteur' => ['ROUTE' => 'Routes (démonstration)', 'EAU' => 'Eau (démonstration)'],
             'ugp' => ['UGP-NORD' => 'UGP fictive Route du Nord', 'UGP-SUD' => 'UGP fictive Eau du Sud'],
-            'bailleur' => ['BID' => 'Banque fictive de démonstration', 'FND' => 'Fonds fictif de démonstration'],
+            'bailleur' => ['BID' => 'Banque islamique de développement', 'FND' => 'Fonds de développement'],
             'devise' => ['XOF' => 'Franc CFA', 'EUR' => 'Euro', 'USD' => 'Dollar'],
             'type_courrier' => ['NOTE' => 'Note', 'LTR' => 'Lettre'],
             'type_financement' => ['DON' => 'Don', 'PRET' => 'Prêt'],
@@ -302,7 +302,7 @@ class DgfSeeder extends Seeder
             ['IND-07', 'Mise en œuvre des recommandations des PTF', 'Opérationnel', '(Recommandations mises en œuvre / formulées) × 100', '%', true],
             ['IND-08', 'Réalisation des indicateurs du cadre logique', 'Opérationnel', 'Indicateurs réalisés / ensemble des indicateurs', '%', true],
             ['IND-09', 'Délai de mise en vigueur', 'Opérationnel', 'Date de mise en vigueur – date de signature', 'jours', true],
-            ['IND-10', 'Durée du projet', 'Opérationnel', 'Méthode à préciser', '—', false],
+            ['IND-10', 'Durée du projet', 'Opérationnel', '(Date − date de mise en vigueur) / (date limite de décaissement − date de mise en vigueur) × 100', '%', true],
         ];
         foreach ($rows as [$code, $label, $dimension, $formula, $unit, $calculable]) {
             Indicator::query()->create([

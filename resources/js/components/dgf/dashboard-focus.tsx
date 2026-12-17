@@ -51,7 +51,7 @@ function indicatorValue(unit: string, value: string | null) {
 function DsepppFocus({ focus }: { focus: Focus }) {
     return (
         <>
-            <Section title="Les dix indicateurs communs" aside={<Link href="/indicateurs" className="dgf-link">Détail et historique</Link>}>
+            <Section title="Indicateurs communs" aside={<Link href="/indicateurs" className="dgf-link">Détail et historique</Link>}>
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                     {focus.indicators!.map((i) => (
                         <li key={i.code} className="rounded-[5px] bg-[#F4F5F7] px-3.5 py-3 dark:bg-white/5">
@@ -63,7 +63,7 @@ function DsepppFocus({ focus }: { focus: Focus }) {
                     ))}
                 </ul>
             </Section>
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid gap-3 lg:grid-cols-2">
                 <Section title="Actions administratives en attente">
                     <ul className="divide-dgf-rule -my-1 divide-y text-sm">
                         {focus.pending!.map((p) => (
@@ -161,7 +161,7 @@ function UgpFocus({ focus }: { focus: Focus }) {
     return (
         <>
             {focus.reportDue!.length > 0 && (
-                <Link href="/reporting" className="flex items-center justify-between gap-4 rounded-[5px] border border-[#F3B27A] bg-[#FFF4E8] p-5 dark:border-white/10 dark:bg-[#E98735]/15">
+                <Link href="/reporting#saisie" className="flex items-center justify-between gap-4 rounded-[5px] border border-[#F3B27A] bg-[#FFF4E8] p-4 dark:border-white/10 dark:bg-[#E98735]/15">
                     <span>
                         <span className="text-dgf-ink block font-serif text-xl font-bold">Rapport du mois à envoyer</span>
                         <span className="text-dgf-muted text-sm">Aucun rapport mensuel envoyé ce mois-ci pour {focus.reportDue!.join(', ')}.</span>
@@ -169,7 +169,7 @@ function UgpFocus({ focus }: { focus: Focus }) {
                     <ArrowRight className="text-dgf-orange-ink size-5 shrink-0" />
                 </Link>
             )}
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid gap-3 lg:grid-cols-2">
                 <Section title="Conditions préalables en attente" aside={`${focus.conditions!.length}`}>
                     {focus.conditions!.length === 0 ? (
                         <Empty>Toutes les conditions préalables sont satisfaites.</Empty>
@@ -300,7 +300,7 @@ function MinistryFocus({ focus }: { focus: Focus }) {
                     ))}
                 </ul>
             </Section>
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid gap-3 lg:grid-cols-2">
                 <Section title="Blocages appelant une action" aside={`${focus.blockers!.length}`}>
                     {focus.blockers!.length === 0 ? (
                         <Empty>Aucun blocage signalé.</Empty>

@@ -20,7 +20,7 @@ class ProjectRules
         'note_conceptuelle' => 'Note conceptuelle',
         'etudes' => 'Études faites (APS, APD, DAO)',
         'etudes_recentes' => 'Études récentes (moins de 3 ans)',
-        'eies' => 'EIES validée',
+        'eies' => 'EIES validée par l’ANDE',
         'terrains' => 'Terrains libérés et indemnisations prévues',
         'populations' => 'Besoins des populations recueillis',
         'plan' => 'Projet inscrit au ministère du Plan',

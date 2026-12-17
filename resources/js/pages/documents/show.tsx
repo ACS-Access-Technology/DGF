@@ -4,9 +4,8 @@ import { PageHead, Section } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { type SharedData } from '@/types';
-import { router, useForm, usePage } from '@inertiajs/react';
-import { BadgeCheck, Check, Copy, Download, FileText, History, Link2, Pencil, Trash2, Upload } from 'lucide-react';
+import { router, useForm } from '@inertiajs/react';
+import { BadgeCheck, Download, FileText, History, Pencil, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 
 type Version = { id: number; version_label: string; original_name: string; mime: string | null; size: number; hash: string; created_at: string };
@@ -35,13 +34,10 @@ type Props = {
 const kb = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 
 export default function DocumentShow({ document: d, canUpdate, canRestore: canDelete, categories, previewable }: Props) {
-    const { flash } = usePage<SharedData & { flash?: { share_url?: string | null } }>().props;
     const version = useForm({
         version_label: d.versions.some((v) => v.version_label === 'VF') ? `V${d.versions.length + 1}` : 'VF',
         file: null as File | null,
     });
-    const share = useForm({ days: 7 });
-    const [copied, setCopied] = useState(false);
     const [editing, setEditing] = useState(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('modifier'));
     const details = useForm({ title: d.title, category: d.category, keywords: d.keywords ?? '', confidentiality: d.confidentiality ?? '' });
     const remove = async () =>
@@ -61,7 +57,7 @@ export default function DocumentShow({ document: d, canUpdate, canRestore: canDe
                 { title: d.title, href: `/documents/${d.id}` },
             ]}
         >
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={FileText}
                     eyebrow={`GED · ${d.category.replace(/_/g, ' ')}`}
@@ -231,17 +227,18 @@ export default function DocumentShow({ document: d, canUpdate, canRestore: canDe
                                         });
                                     }}
                                 >
-                                    <div className="grid grid-cols-[90px_1fr] gap-2">
+                                    <div className="grid min-w-0 gap-2">
                                         <TextInput
                                             aria-label="Libellé de version"
                                             value={version.data.version_label}
                                             onChange={(e) => version.setData('version_label', e.target.value)}
+                                            className="max-w-24"
                                         />
                                         <input
                                             aria-label="Fichier de la nouvelle version"
                                             type="file"
                                             onChange={(e) => version.setData('file', e.target.files?.[0] ?? null)}
-                                            className="file:bg-dgf-orange-soft text-xs file:mr-2 file:rounded-[5px] file:border-0 file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]"
+                                            className="block w-full min-w-0 max-w-full"
                                         />
                                     </div>
                                     {version.errors.file && <p className="text-dgf-danger text-xs">{version.errors.file}</p>}
@@ -252,52 +249,6 @@ export default function DocumentShow({ document: d, canUpdate, canRestore: canDe
                             )}
                         </Section>
 
-                        <Section title="Partage interne" aside="lien à durée limitée">
-                            <form
-                                className="grid grid-cols-[1fr_auto] items-end gap-2"
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    share.post(`/documents/${d.id}/partage`, { preserveScroll: true });
-                                }}
-                            >
-                                <Field label="Validité (jours, 1 à 90)" error={share.errors.days}>
-                                    {(id) => (
-                                        <TextInput
-                                            id={id}
-                                            type="number"
-                                            min={1}
-                                            max={90}
-                                            value={share.data.days}
-                                            onChange={(e) => share.setData('days', Number(e.target.value))}
-                                        />
-                                    )}
-                                </Field>
-                                <Btn type="submit" variant="green" icon={Link2} busy={share.processing}>
-                                    Générer
-                                </Btn>
-                            </form>
-                            {flash?.share_url && (
-                                <div className="bg-dgf-green-soft mt-3 flex items-center gap-2 rounded-xl border border-[#CFE6D9] p-2">
-                                    <code className="text-dgf-green-ink min-w-0 flex-1 truncate text-xs">{flash.share_url}</code>
-                                    <button
-                                        type="button"
-                                        aria-label="Copier le lien"
-                                        onClick={() => {
-                                            navigator.clipboard?.writeText(flash.share_url ?? '');
-                                            setCopied(true);
-                                        }}
-                                        className="text-dgf-green-ink bg-white p-2 shadow-sm"
-                                    >
-                                        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-                                    </button>
-                                </div>
-                            )}
-                            {d.share_until && (
-                                <p className="text-dgf-muted mt-2 text-xs">
-                                    Lien actif jusqu’au {date(d.share_until)}. Accès soumis aux habilitations du destinataire.
-                                </p>
-                            )}
-                        </Section>
                     </div>
                 </div>
             </div>

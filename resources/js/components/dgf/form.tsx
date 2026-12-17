@@ -57,7 +57,7 @@ export const btnLink = (variant: Variant = 'primary') => cn('dgf-btn inline-flex
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { key: T; label: string; icon?: LucideIcon; count?: number }[]; value: T; onChange: (key: T) => void; label: string }) {
     return (
-        <div role="tablist" aria-label={label} className="flex gap-1.5 overflow-x-auto">
+        <div role="tablist" aria-label={label} className="flex gap-1.5 overflow-x-auto min-[1600px]:flex-wrap min-[1600px]:overflow-visible">
             {tabs.map(({ key, label: text, icon: Icon, count }) => (
                 <button
                     key={key}

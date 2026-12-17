@@ -6,6 +6,7 @@ import { ModulePage } from '@/components/dgf/module-page';
 import { Empty, Section, Tag } from '@/components/dgf/registre';
 import { date, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
+import { type SharedData } from '@/types';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { CheckSquare, Clock, Landmark, Plus, ReceiptText, Send, Square, TriangleAlert, Wallet } from 'lucide-react';
 import { useState } from 'react';
@@ -50,6 +51,14 @@ type Props = {
     options: Options;
 };
 
+const PIECE_OWNER: Record<string, string> = {
+    'Demande signée du coordonnateur': 'UGP',
+    'Copie de l’accord de financement': 'DGF',
+    'Marché approuvé': 'PGDP',
+    'Liste quantitative des biens': 'DGI',
+    'Factures pro forma': 'DGD',
+};
+
 const STATUS: Record<Exemption['status'], { label: string; tone: 'neutral' | 'warn' | 'done' | 'danger' }> = {
     constitution: { label: 'Dossier en constitution', tone: 'neutral' },
     instruction: { label: 'En instruction', tone: 'warn' },
@@ -66,7 +75,9 @@ const delayTone = (e: Exemption) => (!exceeded(e) ? 'bg-dgf-green' : e.decided_o
 type Filter = 'tous' | Exemption['status'];
 
 export default function Exemptions({ exemptions, delays, year, counterpart, can, options }: Props) {
-    const errors = usePage().props.errors as Record<string, string>;
+    const page = usePage<SharedData>();
+    const errors = page.props.errors as Record<string, string>;
+    const direction = page.props.activeContext === 'ugp' ? 'UGP' : page.props.activeContext === 'dseppp' ? 'DGF' : null;
     const [creating, setCreating] = useState(false);
     const [filter, setFilter] = useState<Filter>('tous');
     const shown = exemptions.filter((e) => filter === 'tous' || e.status === filter);
@@ -140,7 +151,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can,
                     ))}
                 </div>
                 {shown.length === 0 && <Empty>Aucun dossier pour ce filtre.</Empty>}
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-4 xl:grid-cols-2">
                     {shown.map((e) => {
                         const done = e.checklist.filter((c) => c.done).length;
                         return (
@@ -171,32 +182,44 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can,
                                         </span>
                                     </div>
                                     <ul className="grid gap-1">
-                                        {e.checklist.map((c, i) => (
-                                            <li key={i}>
-                                                <button
-                                                    type="button"
-                                                    disabled={!can.update || e.status !== 'constitution'}
-                                                    onClick={() => router.post(`/exonerations/${e.id}/piece`, { index: i }, { preserveScroll: true })}
-                                                    className="enabled:hover:bg-dgf-orange-wash flex w-full items-center gap-2 px-1 py-0.5 text-left text-sm disabled:cursor-default"
-                                                >
-                                                    {c.done ? (
-                                                        <CheckSquare className="text-dgf-green size-4 shrink-0" />
-                                                    ) : (
-                                                        <Square className="size-4 shrink-0 text-[#D6D3CC]" />
-                                                    )}
-                                                    <span className={cn(c.done ? 'text-dgf-ink' : 'text-dgf-muted')}>{c.label}</span>
-                                                </button>
-                                            </li>
-                                        ))}
+                                        {e.checklist.map((c, i) => {
+                                            const owner = PIECE_OWNER[c.label] ?? 'UGP';
+                                            const assembling = direction === 'UGP';
+                                            const foreign = !assembling && owner !== direction;
+                                            const canTick = can.update && e.status === 'constitution' && (assembling || owner === direction);
+                                            return (
+                                                <li key={i}>
+                                                    <button
+                                                        type="button"
+                                                        disabled={!canTick}
+                                                        onClick={() => router.post(`/exonerations/${e.id}/piece`, { index: i }, { preserveScroll: true })}
+                                                        className="enabled:hover:bg-dgf-orange-wash flex w-full items-center gap-2 px-1 py-0.5 text-left text-sm disabled:cursor-default"
+                                                    >
+                                                        {c.done ? (
+                                                            <CheckSquare className="text-dgf-green size-4 shrink-0" />
+                                                        ) : (
+                                                            <Square className="size-4 shrink-0 text-[#D6D3CC]" />
+                                                        )}
+                                                        <span className="min-w-0">
+                                                            <span className={cn('block', c.done ? 'text-dgf-ink' : 'text-dgf-muted')}>{c.label}</span>
+                                                            <span className={cn('block text-[0.68rem]', foreign ? 'text-[#9C5118]' : 'text-dgf-green-ink')}>
+                                                                Ressort : {owner}
+                                                                {foreign ? ' — hors de la direction connectée' : assembling && owner !== 'UGP' ? ' — l’UGP constitue la pièce, le visa reste à l’administration' : ''}
+                                                            </span>
+                                                        </span>
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
                                     </ul>
                                 </div>
                                 {e.submitted_on && (
                                     <div>
-                                        <div className="text-dgf-muted mb-1 flex justify-between gap-2 text-xs">
-                                            <span>Transmis le {date(e.submitted_on)}</span>
+                                        <div className="text-dgf-muted mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
+                                            <span className="whitespace-nowrap">Transmis le {date(e.submitted_on)}</span>
                                             <span
                                                 className={cn(
-                                                    'font-bold',
+                                                    'dgf-num font-bold whitespace-nowrap',
                                                     exceeded(e)
                                                         ? e.decided_on
                                                             ? 'text-[#9C5118] dark:text-[#FFB36B]'
@@ -222,6 +245,7 @@ export default function Exemptions({ exemptions, delays, year, counterpart, can,
                                         id={e.id}
                                         reference={e.reference}
                                         reviews={e.reviews}
+                                        direction={direction ?? ''}
                                         canReview={can.validate && e.status === 'instruction'}
                                     />
                                 )}

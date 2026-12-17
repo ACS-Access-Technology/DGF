@@ -231,6 +231,16 @@
         @apply rounded-[5px] border border-[#dfe2e7] bg-white shadow-[0_1px_2px_rgba(23,30,42,0.08),0_6px_16px_-8px_rgba(23,30,42,0.18)];
     }
 
+    /* A fieldset legend is min-content and spills out of a narrow card. Keep every title inside. */
+    fieldset {
+        min-width: 0;
+        max-width: 100%;
+    }
+    fieldset > legend {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
     /* Icon square of the mock-up: green relief (orange for a delay), white icon. */
     .dgf-ico {
         @apply inline-flex shrink-0 items-center justify-center rounded-[3px] text-white;
@@ -352,6 +362,39 @@
     }
 }
 
+/* File picker: one orange button, large enough to see, on every screen. Unlayered so it wins over file: utilities. */
+input[type='file']::file-selector-button {
+    height: 2.5rem;
+    margin-right: 0.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 5px;
+    background: #e98735;
+    color: #273142;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+input[type='file']::file-selector-button:hover {
+    background: #d6782c;
+}
+/* Labels that hide the native control and show their own text (Importer, Joindre la pièce…). */
+label:has(> input[type='file'].sr-only):not(.min-h-56) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 5px;
+    background: #e98735;
+    color: #273142;
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(23, 30, 42, 0.12), 0 8px 16px -10px rgba(201, 104, 30, 0.85);
+}
+
 /* Buttons: the mock-up's 5 px radius everywhere. Unlayered so it wins over per-component utilities.
    Checkboxes, switches and radios keep their own shape. */
 button:not([role='checkbox']):not([role='switch']):not([role='radio']),
@@ -375,6 +418,22 @@ input[type='button'],
 .dgf-entry [role='button'],
 .dgf-entry .dgf-btn {
     border-radius: 15px;
+}
+
+/* PC monitors and the presentation screen (from 1600px). A laptop stays on the 1400px column.
+   The page uses the width, and the gaps between cards shrink. */
+@media (min-width: 1600px) {
+    .max-w-\[1400px\] {
+        max-width: none;
+    }
+    .max-w-\[1400px\].gap-3,
+    .max-w-\[1400px\] .gap-3 {
+        gap: 0.5rem;
+    }
+    .max-w-\[1400px\] .gap-4,
+    .max-w-\[1400px\] .gap-5 {
+        gap: 0.65rem;
+    }
 }
 
 /* ---------------------------------------------------------------- Dark mode (toggle on the entry screen and in

@@ -63,4 +63,4 @@ npx tsc --noEmit     # only the 3 known starter errors: register, reset-password
 
 ## Git
 
-- ACS standard: `feature/*` or `fix/*` → `dev` → `preprod` → `main`, no direct commit to `preprod` or `main`. `DEV` / `PRÉPROD` marker outside production. Remote: `ACS-Access-Technology/DGF` (private).
+- ACS standard: `feature/*` or `fix/*` → `dev` → `preprod` → `main`, no direct commit to `preprod` or `main`. No environment badge in the header (owner request of 02/12/2026: the dotted « DEV » marker is removed). Remote: `ACS-Access-Technology/DGF` (private).

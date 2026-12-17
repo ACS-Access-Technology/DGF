@@ -37,19 +37,6 @@ export default function Maturite({
     rows: Row[];
     editable: string[];
 }) {
-    // the date follows the status: today when a point is validated, the previous date otherwise
-    const update = (row: Row, p: Point, status: string) =>
-        router.post(
-            `/projets/${row.id}/maturite`,
-            {
-                key: p.key,
-                status,
-                responsible: p.responsible,
-                date: status === 'valide' ? new Date().toISOString().slice(0, 10) : p.date,
-                document_id: p.document_id,
-            },
-            { preserveScroll: true },
-        );
     return (
         <ModulePage
             module="preparation"
@@ -88,14 +75,6 @@ export default function Maturite({
                                     <span className="dgf-num text-sm font-bold">{row.validated} / 7</span>
                                 </span>
                             </div>
-                            <p className="text-dgf-muted mt-1 text-xs">
-                                Études : APS {date(row.studies.aps)} · APD {date(row.studies.apd)} · DAO {date(row.studies.dao)} · EIES{' '}
-                                {row.eies.validated_on
-                                    ? `validée le ${date(row.eies.validated_on)}`
-                                    : row.eies.sent_on
-                                      ? `envoyée le ${date(row.eies.sent_on)}, non validée`
-                                      : 'non envoyée'}
-                            </p>
                             {row.outdated && (
                                 <p className="text-dgf-danger mt-1 text-xs font-semibold">
                                     Étude la plus ancienne du {date(row.oldest)} : à actualiser avant la signature.
@@ -105,27 +84,12 @@ export default function Maturite({
                                 {row.points.map((p) => (
                                     <li key={p.key} className={cn('rounded-xl border p-2.5 text-sm', TONE[p.status])}>
                                         <span className="text-dgf-ink block font-medium">{p.label}</span>
-                                        <span className="block text-xs font-semibold">
-                                            {statuses[p.status]}
-                                            {p.date && ` · ${date(p.date)}`}
-                                        </span>
+                                        {p.date && <span className="block text-xs font-semibold">{date(p.date)}</span>}
                                         <span className="text-dgf-muted block truncate text-xs" title={p.responsible ?? undefined}>
                                             {p.responsible ?? 'Responsable non renseigné'}
                                         </span>
-                                        {editable.includes(p.key) && (
-                                            <select
-                                                aria-label={`Statut : ${p.label}`}
-                                                value={p.status}
-                                                onChange={(e) => update(row, p, e.target.value)}
-                                                className="border-dgf-line mt-1.5 w-full rounded-lg border bg-white px-2 py-1 text-xs dark:bg-white/5"
-                                            >
-                                                {Object.entries(statuses).map(([k, l]) => (
-                                                    <option key={k} value={k}>
-                                                        {l}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        )}
+                                        {/* computed from the date and the supporting document entered on the project sheet */}
+                                        <span className="mt-1.5 block text-xs font-semibold">{statuses[p.status] ?? p.status}</span>
                                     </li>
                                 ))}
                             </ul>

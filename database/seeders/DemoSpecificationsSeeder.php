@@ -33,6 +33,9 @@ class DemoSpecificationsSeeder extends Seeder
         // Named project coordinators (mandatory field of the identity sheet, 01 § 3.1).
         $coordinators = ['PRJ-01' => 'Ibrahim Touré', 'PRJ-02' => 'Aminata Ouattara', 'PRJ-06' => 'Mariam Traoré', 'PRJ-10' => 'Sékou Diabaté'];
         foreach ($coordinators as $code => $name) {
+            if (! isset($p[$code])) {
+                continue; // project removed from the portfolio
+            }
             $p[$code]->stakeholders()->firstOrCreate(['role' => 'Coordonnateur du projet'], ['name' => $name, 'organization' => $p[$code]->ugp?->label, 'contact' => 'coordination@ugp.ci']);
         }
 
@@ -57,7 +60,7 @@ class DemoSpecificationsSeeder extends Seeder
             ['PRJ-06', 'DEP-2026-005', 'Décompte n° 3 adduction d’eau', '298000000', 'national', [[null, 22, 'ouvert'], ['1', 19, 'franchie'], ['2', 17, 'franchie'], ['3', 13, 'franchie'], ['3b', 12, 'franchie'], ['4', 2, 'franchie']]],
         ];
         foreach ($files as [$code, $reference, $object, $amount, $circuit, $events]) {
-            if (ExpenditureEvent::query()->where('reference', $reference)->exists()) {
+            if (! isset($p[$code]) || ExpenditureEvent::query()->where('reference', $reference)->exists()) {
                 continue;
             }
             $steps = ExpenditureCircuit::steps($circuit);

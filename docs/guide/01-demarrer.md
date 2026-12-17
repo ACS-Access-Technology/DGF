@@ -6,7 +6,7 @@
 composer run dev        # serveur Laravel, file d'attente, journaux et Vite
 ```
 
-Ouvrir ensuite http://127.0.0.1:8000. Sans Vite : `npm run build` puis `php artisan serve`.
+Ouvrir ensuite http://127.0.0.1:8010. Sans Vite : `npm run build` puis `php artisan serve`.
 
 Page blanche : un fichier `public/hot` pointe vers un serveur Vite arrêté. Le supprimer, ou relancer `composer run dev`.
 

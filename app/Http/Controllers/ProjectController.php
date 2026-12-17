@@ -117,13 +117,17 @@ class ProjectController extends Controller
             'steps' => (function () use ($project, $access) {
                 \App\Services\Steps::ensure($project);
 
-                return $project->steps()->get()->map(fn ($s) => \App\Services\Steps::row($s, null, $access))->values();
+                return $project->steps()->where('label', '!=', 'Échanges techniques')->get()->map(fn ($s) => \App\Services\Steps::row($s, null, $access))->values();
             })(),
             'stepActors' => collect(config('dgf.step_actors'))->map(fn ($a) => $a['label']),
             'stepNotice' => \App\Services\Steps::notice(),
             'canRemind' => ! $access->isExternal(),
             // follow-up stays open on a validated sheet: it records progress, not the validated data
             'canUpdateSteps' => ! $access->isExternal() && $access->allows('projets', 'M'),
+            'canNegotiate' => $access->allows('projets', 'M') && ! ($access->hasRole('ugp') && count($access->roleCodes()) === 1),
+            'canRequestDrawdown' => $access->hasRole('ugp') && count($access->roleCodes()) === 1 && $access->allows('projets', 'M'),
+            'canReviewDrawdown' => $access->allows('projets', 'M') && ! ($access->hasRole('ugp') && count($access->roleCodes()) === 1),
+            'drawdownRequests' => \App\Models\DisbursementRequest::query()->where('project_id', $project->id)->with('requester:id,name')->latest()->get(),
             'closure' => [
                 'opensOn' => ProjectRules::closureOpensOn($project)?->toDateString(),
                 'remaining' => ($o = ProjectRules::closureOpensOn($project)) && $o->isFuture() ? ProjectRules::remaining($o) : null,
@@ -311,6 +315,8 @@ class ProjectController extends Controller
     {
         $this->guardEdit($request, $agreement->project);
         abort_if($request->boolean('source_locked'), 403);
+        $access = Access::for($request->user());
+        abort_if($access->hasRole('ugp') && count($access->roleCodes()) === 1, 403);
         $data = $request->validate([
             'kind' => ['required', Rule::in(['commitment', 'disbursement'])],
             'method' => ['nullable', Rule::in(['paiement_direct', 'avance', 'remboursement'])],

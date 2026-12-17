@@ -42,10 +42,29 @@ type Request = {
 };
 
 const TONE = { vert: 'bg-dgf-green-soft text-dgf-green-ink', orange: 'bg-dgf-orange-soft text-dgf-orange-ink', rouge: 'bg-dgf-danger-soft text-dgf-danger' };
+
+/** Cofinancing copies the same disbursement deadline: one line per project and date. */
+function groupByProjectDeadline(rows: Row[]) {
+    const order: string[] = [];
+    const map = new Map<string, { key: string; project: Row['project']; deadline: string; tone: Row['tone']; lines: Row[] }>();
+    for (const row of rows) {
+        const key = `${row.project.id}|${row.deadline}`;
+        const group = map.get(key);
+        if (!group) {
+            order.push(key);
+            map.set(key, { key, project: row.project, deadline: row.deadline, tone: row.tone, lines: [row] });
+            continue;
+        }
+        if (row.tone === 'rouge' || (row.tone === 'orange' && group.tone === 'vert')) group.tone = row.tone;
+        group.lines.push(row);
+    }
+    return order.map((key) => map.get(key)!);
+}
 const KIND = { suspension: 'Suspension', prorogation: 'Prorogation', annulation: 'Annulation' };
 
 /** Exécuter: disbursement deadlines (green > 12 months, orange 6 to 12, red < 6) and status requests to validate (01 § 4.3, A09 to A11). */
 export default function Echeances({ rows, requests }: { rows: Row[]; requests: Request[] }) {
+    const groups = groupByProjectDeadline(rows);
     const pending = requests.filter((r) => r.decision === null);
     const decide = async (r: Request, approve: boolean) => {
         const what = `la ${KIND[r.kind].toLowerCase()} de ${r.project.code}`;
@@ -73,37 +92,49 @@ export default function Echeances({ rows, requests }: { rows: Row[]; requests: R
     return (
         <ModulePage module="echeances" title="Échéances et clôture" tab="Échéances et prorogations" meta="Dates limites de décaissement, reste à décaisser et demandes de suspension ou de prorogation">
             <div className="grid gap-4 sm:grid-cols-3">
-                <Counter label="À moins de 6 mois" value={rows.filter((r) => r.tone === 'rouge').length} tone="danger" />
-                <Counter label="Entre 6 et 12 mois" value={rows.filter((r) => r.tone === 'orange').length} tone="orange" />
+                <Counter label="À moins de 6 mois" value={groups.filter((g) => g.tone === 'rouge').length} tone="danger" />
+                <Counter label="Entre 6 et 12 mois" value={groups.filter((g) => g.tone === 'orange').length} tone="orange" />
                 <Counter label="Demandes à valider" value={pending.length} tone={pending.length ? 'orange' : 'ink'} />
             </div>
             <Section title="Dates limites de décaissement">
-                {rows.length === 0 ? (
+                {groups.length === 0 ? (
                     <Empty>Aucune date limite saisie.</Empty>
                 ) : (
                     <ul className="-my-1 divide-y divide-dgf-rule">
-                        {rows.map((r) => (
-                            <li key={r.id} className="grid gap-2 py-3 text-sm md:grid-cols-[minmax(0,1fr)_12rem_14rem_8rem] md:items-center">
-                                <span className="min-w-0">
-                                    <Link href={`/projets/${r.project.id}`} className="font-semibold hover:text-dgf-orange-ink">
-                                        <span className="font-mono text-xs text-dgf-muted">{r.project.code}</span> {r.project.title}
-                                    </Link>
-                                    <span className="block text-xs text-dgf-muted">
-                                        {r.reference} · {r.donor ?? 'Bailleur non renseigné'}
-                                        {r.prorogations > 0 && ` · ${r.prorogations} prorogation(s)`}
+                        {groups.map((g) => {
+                            const worst = g.lines.reduce((a, b) => (b.remainingRate > a.remainingRate ? b : a));
+                            const same = g.lines.every((l) => l.disbursedRate === g.lines[0].disbursedRate);
+                            return (
+                                <li key={g.key} className="grid gap-2 py-3 text-sm md:grid-cols-[minmax(0,1fr)_12rem_14rem_8rem] md:items-center">
+                                    <span className="min-w-0">
+                                        <Link href={`/projets/${g.project.id}`} className="font-semibold hover:text-dgf-orange-ink">
+                                            <span className="font-mono text-xs text-dgf-muted">{g.project.code}</span> {g.project.title}
+                                        </Link>
+                                        <span className="block text-xs text-dgf-muted">
+                                            {g.lines.map((l) => `${l.reference} · ${l.donor ?? 'Bailleur non renseigné'}`).join(' ; ')}
+                                            {g.lines.some((l) => l.prorogations > 0) && ` · ${g.lines.reduce((n, l) => n + l.prorogations, 0)} prorogation(s)`}
+                                        </span>
                                     </span>
-                                </span>
-                                <span className={cn('w-fit rounded-full px-2.5 py-0.5 text-xs font-bold', TONE[r.tone])}>
-                                    {date(r.deadline)} · {dueIn(r.deadline)}
-                                </span>
-                                <span className="text-xs">
-                                    {pct(r.disbursedRate)} décaissés · <b>{pct(r.remainingRate)} restent</b>
-                                </span>
-                                <span className="h-1.5 overflow-hidden rounded-full bg-[#F1EFEA] dark:bg-white/10">
-                                    <span className="block h-full rounded-full bg-[#E98735]" style={{ width: `${Math.min(r.disbursedRate, 100)}%` }} />
-                                </span>
-                            </li>
-                        ))}
+                                    <span className={cn('w-fit rounded-full px-2.5 py-0.5 text-xs font-bold', TONE[g.tone])}>
+                                        {date(g.deadline)} · {dueIn(g.deadline)}
+                                    </span>
+                                    <span className="text-xs">
+                                        {same ? (
+                                            <>
+                                                {pct(worst.disbursedRate)} décaissés · <b>{pct(worst.remainingRate)} restent</b>
+                                            </>
+                                        ) : (
+                                            <>
+                                                {pct(worst.disbursedRate)} décaissés sur {worst.reference} · <b>{pct(worst.remainingRate)} restent</b>
+                                            </>
+                                        )}
+                                    </span>
+                                    <span className="h-1.5 overflow-hidden rounded-full bg-[#F1EFEA] dark:bg-white/10">
+                                        <span className="block h-full rounded-full bg-[#E98735]" style={{ width: `${Math.min(worst.disbursedRate, 100)}%` }} />
+                                    </span>
+                                </li>
+                            );
+                        })}
                     </ul>
                 )}
             </Section>

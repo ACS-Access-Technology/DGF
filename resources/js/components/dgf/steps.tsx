@@ -24,6 +24,8 @@ export type StepRowData = {
     canAct?: boolean;
     /** the step is already validated or past: it can no longer be modified (owner request of 01/12/2026) */
     locked?: boolean;
+    /** a later step, closed until the project reaches it */
+    gated?: boolean;
     proof?: { id: number; title: string; versionId: number | null } | null;
     project?: { id: number; code: string; title: string };
 };
@@ -74,7 +76,7 @@ export function StepRow({ step, options, showProject = false }: { step: StepRowD
     const [editing, setEditing] = useState(false);
     const [declaring, setDeclaring] = useState(false);
     const [busy, setBusy] = useState(false);
-    const locked = step.locked === true;
+    const locked = step.locked === true || step.gated === true;
     const Icon = STATUS_ICON[step.status as keyof typeof STATUS_ICON] ?? CircleDashed;
     const remind = () => router.post(`/etapes/${step.id}/relance`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 
@@ -82,6 +84,7 @@ export function StepRow({ step, options, showProject = false }: { step: StepRowD
         <li
             className={cn(
                 'rounded-2xl border px-4 py-3 transition-colors',
+                step.gated && 'opacity-60',
                 step.state === 'retard'
                     ? 'border-[#F5B4AE] bg-[#FFF8F7] dark:border-[#B42318]/50 dark:bg-[#B42318]/10'
                     : step.state === 'proche'
@@ -135,8 +138,8 @@ export function StepRow({ step, options, showProject = false }: { step: StepRowD
                 </div>
                 <div className="flex gap-1.5">
                     {locked ? (
-                        <span className="text-dgf-muted inline-flex items-center gap-1.5 text-xs font-semibold" title="Étape déjà validée ou passée : plus de modification possible">
-                            <Lock className="size-3.5" aria-hidden /> Étape verrouillée
+                        <span className="text-dgf-muted inline-flex items-center gap-1.5 text-xs font-semibold" title={step.gated ? 'Cette étape s’ouvre quand la précédente est validée' : 'Étape déjà validée ou passée : plus de modification possible'}>
+                            <Lock className="size-3.5" aria-hidden /> {step.gated ? 'Étape à venir' : 'Étape verrouillée'}
                         </span>
                     ) : (
                         <>
@@ -289,9 +292,10 @@ export function StepTracker({ steps, phases, current, options }: { steps: StepRo
             {groups.map((g) => {
                 const complete = g.items.length > 0 && g.done === g.items.length;
                 const isCurrent = g.index === current;
-                const expanded = open.includes(g.index);
+                const gated = current >= 0 && g.index > current;
+                const expanded = !gated && open.includes(g.index);
                 return (
-                    <li key={g.key} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3">
+                    <li key={g.key} className={cn('relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3', gated && 'opacity-55')}>
                         {/* rail between nodes */}
                         {g.index < groups.length - 1 && (
                             <span
@@ -315,9 +319,12 @@ export function StepTracker({ steps, phases, current, options }: { steps: StepRo
                         <section className={cn('dgf-panel min-w-0 overflow-hidden', isCurrent && 'ring-2 ring-[#E98735]/60')}>
                             <button
                                 type="button"
-                                onClick={() => toggle(g.index)}
+                                onClick={() => !gated && toggle(g.index)}
                                 aria-expanded={expanded}
-                                className="hover:bg-dgf-orange-wash/50 flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-left"
+                                aria-disabled={gated}
+                                disabled={gated}
+                                title={gated ? 'Cette étape s’ouvre quand la précédente est validée' : undefined}
+                                className="hover:bg-dgf-orange-wash/50 flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-left disabled:cursor-default disabled:hover:bg-transparent"
                             >
                                 <span className="min-w-0 flex-1">
                                     <span className="text-dgf-ink block font-semibold">

@@ -48,7 +48,7 @@ export default function Missions(props: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Missions', href: '/missions' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead icon={PlaneTakeoff} title="Missions et recommandations" meta="Ordres de mission validés électroniquement, rapports normalisés, recommandations suivies jusqu’à leur mise en œuvre." />
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatTile icon={CalendarRange} label="Missions" value={missions.length} note={`${missions.filter((m) => ['validee', 'en_cours'].includes(m.status)).length} validées ou en cours`} />

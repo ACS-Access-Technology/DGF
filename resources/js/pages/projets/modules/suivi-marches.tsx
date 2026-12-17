@@ -64,7 +64,6 @@ export default function SuiviMarches({ threshold, rows, kinds, ...can }: { thres
                 <Empty>Aucun marché en exécution dans votre périmètre.</Empty>
             ) : (
                 <>
-                    <Scatter rows={rows} />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs text-dgf-muted">Classés du plus en retard au moins en retard (écart entre délai consommé et avancement physique).</p>
                         <div role="group" aria-label="Filtrer les marchés" className="flex gap-1">
@@ -160,104 +159,6 @@ function Bar({ label, value, color, empty }: { label: string; value: number | nu
                 </span>
             )}
         </div>
-    );
-}
-
-/** Physical progress against consumed delay: the further right and low a point sits, the later the contract. */
-function Scatter({ rows }: { rows: Row[] }) {
-    const points = rows.filter((r) => r.consumed !== null && r.physical !== null);
-    if (points.length === 0) return null;
-    const W = 460;
-    const H = 330;
-    const L = 54;
-    const R = 20;
-    const T = 18;
-    const B = 46;
-    const x = (v: number) => L + (v / 100) * (W - L - R);
-    const y = (v: number) => H - B - (v / 100) * (H - T - B);
-    const ticks = [0, 25, 50, 75, 100];
-
-    return (
-        <section className="dgf-panel p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <h2 className="dgf-eyebrow text-dgf-ink">Avancement physique / délai consommé</h2>
-                    <p className="text-dgf-muted mt-1 max-w-xl text-sm">
-                        Chaque point est un marché en exécution. Au-dessus de la diagonale, les travaux avancent au moins aussi vite que le temps
-                        consommé ; en dessous, le marché prend du retard.
-                    </p>
-                </div>
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Légende">
-                    {(['vert', 'orange', 'rouge'] as const).map((t) => (
-                        <li key={t} className="flex items-center gap-1.5">
-                            <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: TONES[t].dot }} />
-                            {TONES[t].label}
-                        </li>
-                    ))}
-                    <li className="flex items-center gap-1.5">
-                        <span aria-hidden className="h-0.5 w-5 border-t-2 border-dashed border-[#27865B]" />
-                        Référence : avancement = délai
-                    </li>
-                </ul>
-            </div>
-            <div className="mt-4 overflow-x-auto">
-                <svg
-                    viewBox={`0 0 ${W} ${H}`}
-                    className="w-full min-w-[420px] max-w-3xl"
-                    role="img"
-                    aria-label={`Avancement physique en fonction du délai consommé pour ${points.length} marché(s)`}
-                >
-                    {/* late zone: below the reference diagonal */}
-                    <polygon points={`${x(0)},${y(0)} ${x(100)},${y(0)} ${x(100)},${y(100)}`} className="fill-[#B42318] opacity-[0.06]" />
-                    {ticks.map((t) => (
-                        <g key={t}>
-                            <line x1={x(t)} y1={y(0)} x2={x(t)} y2={y(100)} className="stroke-[#E8E7E3] dark:stroke-white/10" strokeWidth="1" />
-                            <line x1={x(0)} y1={y(t)} x2={x(100)} y2={y(t)} className="stroke-[#E8E7E3] dark:stroke-white/10" strokeWidth="1" />
-                            <text x={x(t)} y={H - B + 16} textAnchor="middle" fontSize="10" className="fill-[#5F6B7C] dark:fill-[#B3AA9E]">
-                                {t} %
-                            </text>
-                            <text x={L - 10} y={y(t) + 3} textAnchor="end" fontSize="10" className="fill-[#5F6B7C] dark:fill-[#B3AA9E]">
-                                {t} %
-                            </text>
-                        </g>
-                    ))}
-                    <line x1={x(0)} y1={y(0)} x2={x(100)} y2={y(100)} className="stroke-[#27865B]" strokeWidth="2" strokeDasharray="6 4" />
-                    <text x={x(66)} y={y(70)} fontSize="10" textAnchor="middle" className="fill-[#1F6E4A] dark:fill-[#6FDC9F]" transform={`rotate(-38 ${x(66)} ${y(70)})`}>
-                        Avancement attendu
-                    </text>
-                    <text x={(L + W - R) / 2} y={H - 8} textAnchor="middle" fontSize="11" fontWeight="600" className="fill-[#273142] dark:fill-[#F3EEE7]">
-                        Délai consommé
-                    </text>
-                    <text x="14" y={(T + H - B) / 2} textAnchor="middle" fontSize="11" fontWeight="600" className="fill-[#273142] dark:fill-[#F3EEE7]" transform={`rotate(-90 14 ${(T + H - B) / 2})`}>
-                        Avancement physique
-                    </text>
-                    {points.map((r) => {
-                        const px = x(r.consumed ?? 0);
-                        const py = y(r.physical ?? 0);
-                        const right = px > W * 0.68;
-                        return (
-                            <g key={r.id}>
-                                <circle cx={px} cy={py} r="6" fill={r.tone ? TONES[r.tone].dot : '#5F6B7C'} stroke="#FFFFFF" strokeWidth="2">
-                                    <title>
-                                        {r.reference} : {pct(r.physical)} réalisés pour {pct(r.consumed)} du délai
-                                    </title>
-                                </circle>
-                                <text
-                                    x={right ? px - 9 : px + 9}
-                                    y={py + 3}
-                                    textAnchor={right ? 'end' : 'start'}
-                                    fontSize="9"
-                                    fontWeight="600"
-                                    className="fill-[#273142] dark:fill-[#F3EEE7]"
-                                >
-                                    {r.reference}
-                                </text>
-                            </g>
-                        );
-                    })}
-                </svg>
-            </div>
-        </section>
     );
 }
 

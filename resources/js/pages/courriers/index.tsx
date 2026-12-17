@@ -30,8 +30,6 @@ type Props = {
 
 const clean = (s: string | null | undefined) => (s ?? '—').replace(/\s*—\s*(démonstration|fictif)$/u, '');
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const RAIL: Record<string, string> = { urgente: 'bg-[#C2410C]', haute: 'bg-[#E98735]', normale: 'bg-[#E8E7E3]' };
-
 export default function Mails(props: Props) {
     const { register, mails, dashboard: D, filters, options, canCreate, mine } = props;
     const [creating, setCreating] = useState(false);
@@ -39,7 +37,7 @@ export default function Mails(props: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Courriers', href: '/courriers' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Mail}
                     title="Registres du courrier"
@@ -157,7 +155,6 @@ function MailRow({ m, statuses }: { m: Row; statuses: Record<string, string> }) 
     return (
         <li>
             <Link href={`/courriers/${m.id}`} className="group relative grid min-w-0 gap-3 overflow-hidden rounded-2xl bg-white py-3 pr-4 pl-5 ring-1 ring-[#EFEEEA] transition hover:ring-[#E98735] md:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,13rem)_8.5rem] md:items-center">
-                <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1.5', RAIL[m.priority] ?? RAIL.normale)} />
                 <div className="min-w-0">
                     <p className="flex items-center gap-1.5 font-mono text-xs font-bold text-[#9C5118]">
                         <Dir className={cn('size-3.5', m.direction === 'sortant' ? 'text-[#27865B]' : 'text-[#E98735]')} /> {m.number}

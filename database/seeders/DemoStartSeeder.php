@@ -19,7 +19,7 @@ class DemoStartSeeder extends Seeder
 {
     /** email => [name, function, role, project codes]: the single external profile kept (owner request of 26/11/2026, DT-27). */
     public const PEOPLE = [
-        'ugp@dgf.demo' => ['Ibrahim Touré', 'Coordonnateur d’UGP – PRJ-01', 'ugp', ['PRJ-01']],
+        'ugp@dgf.demo' => ['Hervé Kouamé', 'Coordonnateur d’UGP – PRJ-02', 'ugp', ['PRJ-02']],
     ];
 
     /** email => name: the persons of the static mock-up's six profiles (owner request of 01/12/2026); suivi renamed to avoid a duplicate. */

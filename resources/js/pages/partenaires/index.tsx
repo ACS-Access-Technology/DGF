@@ -29,7 +29,7 @@ export default function Partners({ actors, categories }: { actors: Actor[]; cate
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Partenaires', href: '/partenaires' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead icon={Handshake} title="Partenaires" meta="Acteurs des projets de votre périmètre : rôle, projets, contacts et actions en attente" />
                 <ModuleTabs module="partenaires" />
                 <div className="flex flex-wrap items-center gap-3">

@@ -91,7 +91,7 @@ class StartupAndActorsTest extends TestCase
         $this->assertSame('en_approbation', $project->fresh()->status);
 
         foreach (array_keys(ProjectRules::READINESS) as $key) {
-            $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => $key, 'status' => 'valide', 'responsible' => 'Coordonnateur – UGP Électrification (Issa Koné)', 'date' => '2026-11-20'])->assertSessionHasNoErrors();
+            $this->as('directeur@dgf.demo')->post("/projets/{$project->id}/maturite", ['key' => $key, 'status' => 'valide', 'responsible' => 'Coordonnateur – UGP Électrification (Issa Koné)', 'date' => '2026-11-20', 'file' => \Illuminate\Http\UploadedFile::fake()->create('preuve.pdf', 20, 'application/pdf')])->assertSessionHasNoErrors();
         }
         $this->assertSame('signe', $project->fresh()->status);
         $this->assertDatabaseHas('audit_logs', ['action' => 'project.status', 'auditable_id' => $project->id]);
@@ -261,6 +261,7 @@ class StartupAndActorsTest extends TestCase
         $this->assertSame('Mon projet', $ugp['projets']['title']);
         $this->assertMatchesRegularExpression('#^/projets/\d+$#', $ugp['projets']['url']);
         $this->assertArrayNotHasKey('partenaires', $ugp->all());
+        $this->assertSame('Passation des marchés et ANO', $ugp['marches']['title']);
         $this->assertSame('Projets du secteur', $menu('ministere@dgf.demo')['projets']['title']);
         $this->assertSame('/projets/financement', $menu('depense@dgf.demo')['projets']['url']);
         $director = $menu('directeur@dgf.demo');

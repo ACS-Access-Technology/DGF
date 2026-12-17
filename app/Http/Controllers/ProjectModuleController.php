@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\ClosureCheck;
 use App\Models\CounterpartLine;
+use App\Models\Disbursement;
 use App\Models\FinancingAgreement;
 use App\Models\Market;
 use App\Models\MarketBlockage;
@@ -19,6 +20,7 @@ use App\Notifications\DgfNotice;
 use App\Services\ExpenditureCircuit;
 use App\Services\Ged;
 use App\Services\ProjectRules;
+use App\Services\Rates;
 use App\Services\Steps;
 use App\Support\Access;
 use App\Support\Audit;
@@ -99,6 +101,7 @@ class ProjectModuleController extends Controller
         abort_unless(! $access->isExternal() && $access->allows('projets', 'M') && $this->scope($request)->whereKey($step->project_id)->exists(), 403);
         // owner request of 01/12/2026: a step already validated or past is locked
         abort_if(Steps::isLocked($step), 422, 'Cette étape est déjà validée ou passée : elle ne peut plus être modifiée.');
+        abort_if(Steps::isGated($step), 422, 'Cette étape s’ouvre quand la précédente est validée.');
         $data = $request->validate([
             'actor' => ['nullable', 'in:'.implode(',', array_keys(config('dgf.step_actors')))],
             'responsible' => ['nullable', 'string', 'max:255'],
@@ -125,6 +128,7 @@ class ProjectModuleController extends Controller
     /** The actor (or the DSEPPP in its place) declares the activity done, the supporting document being mandatory (Q40). */
     public function completeStep(Request $request, ProjectStep $step): RedirectResponse
     {
+        abort_if(Steps::isGated($step), 422, 'Cette étape s’ouvre quand la précédente est validée.');
         abort_unless(Steps::canAct($step, Access::for($request->user())), 403);
         $data = $request->validate([
             'done_on' => ['required', 'date', 'before_or_equal:today'],
@@ -143,7 +147,7 @@ class ProjectModuleController extends Controller
         abort_if($access->isExternal(), 403);
         abort_unless($step->isOpen(), 422);
         // owner request of 01/12/2026: no reminder on a step already validated or past
-        abort_if(Steps::isLocked($step), 422);
+        abort_if(Steps::isLocked($step) || Steps::isGated($step), 422);
         $sent = Steps::remind($step);
 
         return back()->with('success', 'Relance envoyée'.($sent->isNotEmpty() ? ' à '.$sent->pluck('name')->join(', ', ' et ') : '').'.');
@@ -180,11 +184,24 @@ class ProjectModuleController extends Controller
         $data = $request->validate([
             // the ministry updates the field formalities only (ProjectRules::fieldPoints)
             'key' => ['required', 'in:'.implode(',', ProjectRules::fieldPoints(Access::for($request->user())) ?: ['-'])],
-            'status' => ['required', 'in:'.implode(',', array_keys(ProjectRules::READINESS_STATUSES))],
             'responsible' => ['nullable', 'string', 'max:255'],
-            'date' => ['nullable', 'date'],
+            'date' => ['nullable', 'date', 'before_or_equal:today'],
             'document_id' => ['nullable', Rule::exists('documents', 'id')->where('project_id', $project->id)],
+            'file' => ['nullable', 'file', 'max:20480'],
         ]);
+        if ($request->hasFile('file')) {
+            $document = Ged::store($project, $request->file('file'), $request->user(), [
+                'category' => 'Documents_projets',
+                'title' => 'Justificatif – '.($project->maturity['points'][$data['key']]['label'] ?? $data['key']),
+            ], 'V1');
+            $data['document_id'] = $document->id;
+        }
+        unset($data['file']);
+        // owner request of 02/12/2026: the status is never chosen; a point is validated by its date and its supporting document
+        $data['status'] = ! empty($data['date']) && ! empty($data['document_id']) ? 'valide' : (! empty($data['date']) || ! empty($data['responsible']) ? 'en_cours' : 'a_faire');
+        if (! empty($data['date']) && empty($data['document_id'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Un justificatif est obligatoire pour valider ce point.']);
+        }
         $m = $project->maturity ?? [];
         $m['points'][$data['key']] = collect($data)->except('key')->all();
         $project->update(['maturity' => $m]);
@@ -239,11 +256,19 @@ class ProjectModuleController extends Controller
         $projectId = $condition->agreement?->project_id;
         abort_unless($this->can($request, 'projets', 'M') && $this->scope($request)->whereKey($projectId)->exists(), 403);
         $data = $request->validate([
-            'status' => ['required', 'in:a_faire,en_cours,satisfaite,non_applicable'],
-            'satisfied_on' => ['nullable', 'required_if:status,satisfaite', 'date', 'before_or_equal:today'],
+            'satisfied_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'not_applicable' => ['nullable', 'boolean'],
             'responsible' => ['nullable', 'string', 'max:255'],
             'due_on' => ['nullable', 'date'],
         ]);
+        // owner request of 02/12/2026: the status follows the data, it is never chosen
+        $data['status'] = match (true) {
+            (bool) ($data['not_applicable'] ?? false) => 'non_applicable',
+            ! empty($data['satisfied_on']) => 'satisfaite',
+            ! empty($data['due_on']) => 'en_cours',
+            default => 'a_faire',
+        };
+        unset($data['not_applicable']);
         $locked = in_array($condition->status, ['satisfaite', 'levee'], true);
         if ($locked && $data['status'] !== 'satisfaite') {
             $request->validate(['proof' => ['required', 'file', 'max:'.config('dgf.max_upload_kb')]]);
@@ -561,6 +586,157 @@ class ProjectModuleController extends Controller
         $before = $recommendation->only(array_keys($data));
         $recommendation->update($data);
         Audit::write('recommendation.update', $recommendation, $before, $data);
+
+        return back();
+    }
+
+    /** An account that is only an UGP: it prepares the internal request and never addresses the funding partner. */
+    private function ugpOnly(Request $request): bool
+    {
+        $access = Access::for($request->user());
+
+        return $access->hasRole('ugp') && count($access->roleCodes()) === 1;
+    }
+
+    /** Negotiation of the financing conditions, recorded on the project and tied to one of its agreements. */
+    public function updateNegotiation(Request $request, Project $project): RedirectResponse
+    {
+        abort_unless($this->can($request, 'projets', 'M') && $this->scope($request)->whereKey($project->id)->exists() && ! $this->ugpOnly($request), 403);
+        $data = $request->validate([
+            'agreement_id' => ['required', Rule::exists('financing_agreements', 'id')->where('project_id', $project->id)],
+            'rate_kind' => ['nullable', Rule::in(['fixe', 'variable'])],
+            'rate' => ['nullable', 'string', 'max:80'],
+            'maturity_years' => ['nullable', 'string', 'max:40'],
+            'grace_years' => ['nullable', 'string', 'max:40'],
+            'fees' => ['nullable', 'string', 'max:2000'],
+            'currency' => ['nullable', 'string', 'max:20'],
+            'hedge' => ['nullable', 'string', 'max:2000'],
+            'counterpart' => ['nullable', 'string', 'max:2000'],
+            'status' => ['required', Rule::in(['en_cours', 'convenue', 'reportee'])],
+            'comment' => ['nullable', 'string', 'max:2000'],
+            'file' => ['nullable', 'file', 'max:20480'],
+        ]);
+        $m = $project->maturity ?? [];
+        $previous = $m['negotiation']['status'] ?? null;
+        if ($previous !== null && $previous !== $data['status'] && ! $request->hasFile('file') && empty($m['negotiation']['document_id'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Un justificatif est obligatoire pour changer le statut de la négociation.']);
+        }
+        if ($request->hasFile('file')) {
+            $document = Ged::store($project, $request->file('file'), $request->user(), [
+                'category' => 'Documents_projets',
+                'title' => 'Négociation des conditions – '.$project->code,
+            ], 'V1');
+            $data['document_id'] = $document->id;
+        }
+        unset($data['file']);
+        $entry = [...$data, 'by' => $request->user()->name, 'at' => now()->toIso8601String()];
+        $m['negotiation'] = $entry;
+        $m['negotiation_history'] = [...($m['negotiation_history'] ?? []), $entry];
+        $project->update(['maturity' => $m]);
+        Audit::write('project.negotiation', $project, ['status' => $previous], $entry);
+
+        return back();
+    }
+
+    /** Pieces of a DRF (owner request of 01/12/2026). The request itself is not a disbursement. */
+    private const DRF_PIECES = [
+        'lettre' => 'Lettre de demande',
+        'plan' => 'Plan de décaissement',
+        'formulaires' => 'Formulaires du bailleur',
+    ];
+
+    /** Internal DRF from the UGP to the DGF. Filing it never records a disbursement. */
+    public function storeDrawdownRequest(Request $request, Project $project): RedirectResponse
+    {
+        abort_unless($this->ugpOnly($request) && $this->can($request, 'projets', 'M') && $this->scope($request)->whereKey($project->id)->exists(), 403);
+        $data = $request->validate([
+            'financing_agreement_id' => ['required', Rule::exists('financing_agreements', 'id')->where('project_id', $project->id)],
+            'amount_original' => ['required', 'numeric', 'gt:0'],
+            'purpose' => ['required', 'string', 'max:255'],
+            'period' => ['nullable', 'string', 'max:40'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+            'lettre' => ['required', 'file', 'max:20480'],
+            'plan' => ['required', 'file', 'max:20480'],
+            'formulaires' => ['required', 'file', 'max:20480'],
+        ]);
+        $agreement = FinancingAgreement::query()->findOrFail($data['financing_agreement_id']);
+        $attachments = [];
+        foreach (self::DRF_PIECES as $key => $label) {
+            $document = Ged::store($project, $request->file($key), $request->user(), [
+                'category' => 'Documents_financiers',
+                'title' => 'DRF – '.$label.' – '.$project->code,
+            ], 'V1');
+            $attachments[] = ['piece' => $key, 'label' => $label, 'document_id' => $document->id];
+        }
+        $row = \App\Models\DisbursementRequest::query()->create([
+            'project_id' => $project->id,
+            'financing_agreement_id' => $agreement->id,
+            'requested_by' => $request->user()->id,
+            'document_id' => $attachments[0]['document_id'],
+            'attachments' => $attachments,
+            'amount_original' => $data['amount_original'],
+            'currency_code' => $agreement->currency_code,
+            'purpose' => $data['purpose'],
+            'period' => $data['period'] ?? null,
+            'comment' => $data['comment'] ?? null,
+            'status' => 'soumise',
+            'is_demo' => (bool) $project->is_demo,
+        ]);
+        Audit::write('drawdown.request', $row, null, ['status' => 'soumise']);
+
+        return back();
+    }
+
+    /** DGF validates the DRF, then releases the funds to the UGP. The UGP can only resubmit a returned file. */
+    public function transitionDrawdownRequest(Request $request, \App\Models\DisbursementRequest $drawdown): RedirectResponse
+    {
+        abort_unless($this->scope($request)->whereKey($drawdown->project_id)->exists(), 403);
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['soumise', 'complement', 'validee', 'rejetee', 'envoyee'])],
+            'comment' => ['required_if:status,rejetee', 'nullable', 'string', 'max:2000'],
+        ]);
+        $ugp = $this->ugpOnly($request);
+        abort_if($ugp && $data['status'] !== 'soumise', 403);
+        $allowed = $ugp
+            ? ['complement' => ['soumise'], 'a_corriger' => ['soumise']]
+            : ['soumise' => ['validee', 'complement', 'rejetee'], 'examen' => ['validee', 'complement', 'rejetee'], 'validee' => ['envoyee']];
+        abort_unless(in_array($data['status'], $allowed[$drawdown->status] ?? [], true), 422);
+        abort_unless($this->can($request, 'projets', 'M'), 403);
+        $project = Project::query()->findOrFail($drawdown->project_id);
+        $before = $drawdown->only(['status', 'comment', 'disbursement_id']);
+        $update = [
+            'status' => $data['status'],
+            'comment' => $data['comment'] ?? $drawdown->comment,
+            'decided_by' => $ugp ? $drawdown->decided_by : $request->user()->id,
+            'decided_at' => $ugp ? $drawdown->decided_at : now(),
+        ];
+        if ($data['status'] === 'envoyee') {
+            $agreement = FinancingAgreement::query()->findOrFail($drawdown->financing_agreement_id);
+            ProjectRules::assertDisbursement($agreement, (string) $drawdown->amount_original, 'disbursement');
+            $happened = now()->toDateString();
+            $rate = Rates::at($agreement->currency_code, $happened);
+            $movement = Disbursement::query()->create([
+                'financing_agreement_id' => $agreement->id,
+                'kind' => 'disbursement',
+                'method' => 'paiement_direct',
+                'amount_original' => $drawdown->amount_original,
+                'currency_code' => $agreement->currency_code,
+                'rate' => $rate['rate'],
+                'rate_date' => $rate['date'],
+                'amount_xof' => Money::convert((string) $drawdown->amount_original, $rate['rate']),
+                'happened_on' => $happened,
+                'source' => 'drf',
+                'is_demo' => (bool) $project->is_demo,
+            ]);
+            $update['disbursement_id'] = $movement->id;
+            $drawdown->requester?->notify(new DgfNotice(
+                'Fonds envoyés',
+                'La DGF a débloqué '.$drawdown->amount_original.' '.$drawdown->currency_code.' pour '.$project->code.' et les a envoyés à l’UGP.',
+                '/projets/'.$project->id.'#finances',
+            ));
+        }
+        $drawdown->update($update);
+        Audit::write('drawdown.transition', $drawdown, $before, ['status' => $data['status']]);
 
         return back();
     }

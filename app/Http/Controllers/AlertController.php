@@ -17,9 +17,11 @@ class AlertController extends Controller
     public function index(Request $request): Response
     {
         $access = Access::for($request->user());
-        $alerts = Alert::query()->with(['project:id,code,title', 'escalator:id,name', 'escalationAnswerer:id,name'])->whereNotNull('severity')
-            ->whereIn('project_id', $access->projects()->select('id'))
-            ->latest('updated_at')->get();
+        $alerts = \App\Services\Alerts::published(
+            Alert::query()->with(['project:id,code,title', 'escalator:id,name', 'escalationAnswerer:id,name'])->whereNotNull('severity')
+                ->whereIn('project_id', $access->projects()->select('id'))
+                ->latest('updated_at')->get(),
+        );
         $labels = ['alert.remind' => 'Acteur relancé', 'alert.status' => 'Statut modifié', 'alert.escalate' => 'Escaladée à la hiérarchie', 'alert.escalation' => 'Suite donnée à l’escalade'];
         $answer = \App\Services\Alerts::canAnswerEscalation($access);
         $history = \App\Models\AuditLog::query()->where('auditable_type', Alert::class)->whereIn('auditable_id', $alerts->pluck('id')->all() ?: [0])
