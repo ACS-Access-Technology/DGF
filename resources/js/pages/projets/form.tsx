@@ -44,7 +44,7 @@ const digits = (value: string) => value.replace(/\D/g, '');
 // Select values are strings; ids arrive as numbers.
 const id = (value: number | null | undefined) => (value == null ? '' : String(value));
 
-export default function ProjectForm({ project, ministries, ugps, sectors, donors, programmes, users, currencies, canAssignManager }: Props) {
+export default function ProjectForm({ project, ministries, ugps, sectors, donors, programmes, users, canAssignManager }: Props) {
     const creating = !project;
     const form = useForm({
         code: '',

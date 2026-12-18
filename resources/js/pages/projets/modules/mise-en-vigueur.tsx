@@ -3,7 +3,7 @@ import { ModulePage } from '@/components/dgf/module-page';
 import { Empty, StatusPill } from '@/components/dgf/registre';
 import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { AlertTriangle, Check, CheckCircle2, CircleDashed, Clock, FileSignature, Hourglass, MinusCircle, PenLine, ShieldCheck, Upload } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 

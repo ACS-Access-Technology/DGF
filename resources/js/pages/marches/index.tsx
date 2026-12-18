@@ -55,7 +55,6 @@ const DECISION: Record<string, { label: string; tone: 'done' | 'danger' | 'warn'
 
 export default function Markets({ stages, markets, anoStats, can }: Props) {
     const [selected, setSelected] = useState<number | null>(null);
-    const keys = Object.keys(stages);
     const current = markets.find((m) => m.id === selected) ?? null;
     const anos = markets.flatMap((m) => m.anos.map((a) => ({ ...a, market: m })));
 
