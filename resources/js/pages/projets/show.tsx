@@ -22,12 +22,6 @@ const components: Record<string, string> = {
     financier: 'Financier et comptable',
     administratif: 'Administratif et institutionnel',
 };
-const recommendationStatuses: Record<string, string> = {
-    realisee: 'Réalisée',
-    non_demarree: 'Non démarrée',
-    en_cours: 'En cours',
-    abandonnee: 'Abandonnée',
-};
 const severities: Record<string, string> = { haute: 'Haute', moyenne: 'Moyenne', faible: 'Faible' };
 const conditionStatuses: Record<string, string> = {
     a_faire: 'À faire',
@@ -1584,7 +1578,6 @@ function StatusBlock({
     project,
     transitions,
     statuses,
-    canUpdate,
     canValidate,
     canRequest,
 }: {
@@ -2128,7 +2121,7 @@ function AmendmentForm({ agreementId }: { agreementId: number }) {
     );
 }
 
-function AgreementForm({ projectId, donors, currencies }: { projectId: number; donors: Ref[]; currencies: Currency[] }) {
+function AgreementForm({ projectId, donors }: { projectId: number; donors: Ref[]; currencies: Currency[] }) {
     const form = useForm({ donor_id: '', reference: '', currency_code: 'XOF', amount_original: '', financing_type: 'pret', is_counterpart: false });
     return (
         <form
@@ -2241,7 +2234,6 @@ function DocumentForm({ projectId, categories }: { projectId: number; categories
 
 function RisksAndRecommendations({ project, canUpdate }: { project: Project; canUpdate: boolean }) {
     const risk = useForm({ nature: '', severity: 'moyenne', suspension_risk: false });
-    const recommendation = useForm({ source: 'DSEPPP', label: '', status: 'non_demarree' });
     return (
         <>
             <Section title="Risques">

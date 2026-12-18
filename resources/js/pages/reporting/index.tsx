@@ -3,7 +3,7 @@ import { Empty, PageHead, Section } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, moneyShort } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { Download, Eye, FileBarChart, FileSpreadsheet, FileText } from 'lucide-react';
 import { useState } from 'react';
 

@@ -2,7 +2,7 @@ import { Counter, ModulePage } from '@/components/dgf/module-page';
 import { Empty, StatusPill } from '@/components/dgf/registre';
 import { date } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 
 type Point = { key: string; label: string; status: string; responsible: string | null; date: string | null; document_id: number | null };
 type Row = {
