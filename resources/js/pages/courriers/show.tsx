@@ -1,5 +1,5 @@
-import { Btn, btnLink, Field, Initials, SelectInput, TextInput } from '@/components/dgf/form';
-import { DemoNotice, PageHead } from '@/components/dgf/registre';
+import { Btn, Field, FilterChip, Initials, SelectInput, TextInput, btnLink } from '@/components/dgf/form';
+import { PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, MAIL_TONE } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -41,7 +41,7 @@ export default function MailShow(props: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Courriers', href: '/courriers' }, { title: mail.number, href: `/courriers/${mail.id}` }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Dir}
                     eyebrow={`${mail.number} · ${{ entrant: 'Registre arrivée', sortant: 'Registre départ', interne: 'Note interne' }[mail.direction] ?? mail.direction}`}
@@ -54,7 +54,6 @@ export default function MailShow(props: Props) {
                         </>
                     }
                 />
-                {mail.is_demo && <DemoNotice />}
                 <Progress {...props} />
 
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -238,9 +237,9 @@ function AssignForm({ mail, users, structures }: { mail: Mail; users: User[]; st
                     {users.map((u) => {
                         const on = form.data.user_ids.includes(u.id);
                         return (
-                            <button key={u.id} type="button" aria-pressed={on} onClick={() => toggle(u.id)} className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', on ? 'bg-[#E98735] text-[#273142]' : 'bg-[#F4F3F0] text-[#3A4354] hover:bg-[#FFF1E5]')}>
+                            <FilterChip key={u.id} active={on} onClick={() => toggle(u.id)} className="h-8 px-3 text-xs">
                                 {u.name}
-                            </button>
+                            </FilterChip>
                         );
                     })}
                 </div>
@@ -304,7 +303,7 @@ function Circuit({ mail, steps, canValidate, waitingFor }: Props) {
                     <Btn variant="green" busy={act.processing}>Enregistrer la décision</Btn>
                 </form>
             )}
-            <p className="mt-3 text-[0.7rem] text-dgf-muted">Visa électronique tracé dans la plateforme. La signature par certificat d’un prestataire agréé (COU-10) n’est pas branchée.</p>
+            <p className="mt-3 text-[0.7rem] text-dgf-muted">Visa électronique tracé dans la plateforme. La signature par certificat d’un prestataire agréé n’est pas encore disponible.</p>
         </Card>
     );
 }

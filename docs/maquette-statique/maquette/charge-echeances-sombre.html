@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Échéances · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+  <link rel="stylesheet" href="dgf-sombre.css?v=2baee9153c">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Mon travail</p>
+      <a href="charge-accueil-sombre.html"><span class="icone i-house" aria-hidden="true"></span>Tableau de bord<span class="compte">7</span></a>
+      <a href="charge-projets-sombre.html"><span class="icone i-folder-kanban" aria-hidden="true"></span>Projets</a>
+      <a href="charge-conditions-sombre.html"><span class="icone i-list-checks" aria-hidden="true"></span>Conditions préalables</a>
+      <a href="charge-dossiers-sombre.html"><span class="icone i-file-text" aria-hidden="true"></span>Dossiers de dépense</a>
+      <a href="charge-echeances-sombre.html" aria-current="page"><span class="icone i-calendar-clock" aria-hidden="true"></span>Échéances</a>
+      <p class="menu-titre">Suivi</p>
+      <a href="charge-indicateurs-sombre.html"><span class="icone i-trending-up" aria-hidden="true"></span>Indicateurs</a>
+      <a href="charge-carte-sombre.html"><span class="icone i-map-pin" aria-hidden="true"></span>Carte des projets</a>
+      <a href="charge-bailleurs-sombre.html"><span class="icone i-landmark" aria-hidden="true"></span>Bailleurs</a>
+      <a href="charge-alertes-sombre.html"><span class="icone i-bell" aria-hidden="true"></span>Alertes</a>
+      <a href="charge-rapports-sombre.html"><span class="icone i-file-bar-chart" aria-hidden="true"></span>Rapports</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">AK</span>
+      <span><strong>Awa Koné</strong>Chargée de suivi</span>
+    </div>
+  </aside>
+
+  <div>
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Chargé de suivi</strong><a class="entete-bouton" href="profils-sombre.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="charge-alertes-sombre.html" data-dgf="cloche" aria-label="7 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span><span class="pastille" aria-hidden="true">7</span>
+      </a>
+    </header>
+
+    <main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-calendar-clock"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Échéances</h1><p class="sous-titre">Quelles dates limites approchent ? La prochaine échéance de chacun des 12 projets du portefeuille Afrique, les dates limites de décaissement et les prorogations. Situation au 30/11/2026.</p></div>
+    <div class="boutons"><button type="button" class="bouton"><span class="icone i-download" aria-hidden="true"></span>Exporter les échéances</button></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte fp-fiche" aria-labelledby="t-echeances">
+    <input class="onglet-radio" type="radio" name="echeances" id="fp-o1" checked>
+    <input class="onglet-radio" type="radio" name="echeances" id="fp-o2">
+    <input class="onglet-radio" type="radio" name="echeances" id="fp-o3">
+    <div class="carte-tete"><h2 id="t-echeances"><span class="ico orange" aria-hidden="true"><span class="icone i-calendar-clock"></span></span>Les échéances du portefeuille</h2><p>3 échéances dépassées, 7 dans le mois qui vient</p></div>
+    <div class="onglets">
+      <label for="fp-o1">Prochaines échéances<b>12</b></label>
+      <label for="fp-o2">Dates limites de décaissement<b>6</b></label>
+      <label for="fp-o3">Prorogations<b>2</b></label>
+    </div>
+
+    <div class="fp-panneau fp-p1">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Échéance</th><th scope="col" aria-sort="ascending">Date<span class="tri" aria-hidden="true"></span></th><th scope="col">Temps restant</th><th scope="col">Qui doit agir</th><th scope="col">État</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="charge-conditions-sombre.html">Condition préalable n° 3, compte spécial</a><small>Désenclavement des zones cacaoyères, BAD</small></th><td class="pa-critique">13/11/2026</td><td class="pa-critique">Dépassée de 11 jours ouvrés</td><td>UGP</td><td><span class="pa-etat pa-etat-r">Retard critique</span><span class="pa-sous">Escaladée le 30/11/2026</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=9#echeances">Rapport d'avancement pour la BAD</a><small>Route Man-Danané, BAD</small></th><td class="en-retard">24/11/2026</td><td class="en-retard">Dépassée de 4 jours ouvrés</td><td>UGP</td><td><span class="pa-etat pa-etat-o">En retard</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=16#decaissements">Déclaration d'octobre de l'UGP</a><small>Centres de santé du Bounkani</small></th><td class="en-retard">25/11/2026</td><td class="en-retard">Dépassée de 3 jours ouvrés</td><td>UGP</td><td><span class="pa-etat pa-etat-o">À surveiller</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=22#echeances">Revue semestrielle Banque mondiale</a><small>Filière coton de la Bagoué</small></th><td>09/12/2026</td><td>7 jours ouvrés</td><td>Vous et l'UGP</td><td><span class="pa-etat">Dans les délais</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=26#echeances">Revue semestrielle Banque mondiale</a><small>Eau potable d'Adzopé</small></th><td>09/12/2026</td><td>7 jours ouvrés</td><td>Vous et l'UGP</td><td><span class="pa-etat">Dans les délais</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=7#echeances">Revue semestrielle BOAD</a><small>Électrification rurale du Centre-Est</small></th><td>14/12/2026</td><td>10 jours ouvrés</td><td>Vous et l'UGP</td><td><span class="pa-etat">Dans les délais</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html">Mise en vigueur du prêt AFD</a><small>Eau potable des villes du Nord, AFD</small></th><td>15/12/2026</td><td>11 jours ouvrés</td><td>Trésor, UGP</td><td><span class="pa-etat pa-etat-o">À surveiller</span><span class="pa-sous">2 conditions sur 5 à lever</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=20#echeances">Revue semestrielle BOAD</a><small>Électrification du N'Zi</small></th><td>17/12/2026</td><td>13 jours ouvrés</td><td>Vous et l'UGP</td><td><span class="pa-etat">Dans les délais</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=30#echeances">Réception des pistes, lot 1</a><small>Pistes rurales de Tabou</small></th><td>22/12/2026</td><td>16 jours ouvrés</td><td>UGP</td><td><span class="pa-etat">Dans les délais</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=3#echeances">Date limite de décaissement BID</a><small>Centres de santé du Gôh, BID</small></th><td>28/12/2026</td><td>28 jours</td><td>BID</td><td><span class="pa-etat pa-etat-o">À surveiller</span><span class="pa-sous">Prorogation demandée, avis attendu</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html?p=14#echeances">Démarrage des travaux, lot 3</a><small>Pistes rurales du Worodougou</small></th><td>11/01/2027</td><td>28 jours ouvrés</td><td>UGP</td><td><span class="pa-etat">Dans les délais</span></td></tr>
+          <tr><th scope="row"><a href="charge-conditions-sombre.html">Mise en vigueur du prêt BID</a><small>Barrage agricole du Béré, BID</small></th><td>29/01/2027</td><td>42 jours ouvrés</td><td>UGP, Trésor, Justice</td><td><span class="pa-etat">Dans les délais</span><span class="pa-sous">4 conditions à lever</span></td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Une ligne par projet : sa prochaine échéance. Jours ouvrés comptés au 30/11/2026, jours fériés du 25/12 et du 01/01 exclus ; date limite de décaissement en jours calendaires, comme les bailleurs.</p>
+    </div>
+
+    <div class="fp-panneau fp-p2">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Financement</th><th scope="col" aria-sort="ascending">Date limite<span class="tri" aria-hidden="true"></span></th><th scope="col">Temps restant</th><th scope="col">Reste à décaisser</th><th scope="col">Alertes</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="charge-projets-sombre.html?b=BID">BID</a><small>Centres de santé du Gôh</small></th><td>28/12/2026</td><td class="en-retard">28 jours</td><td>41 %</td><td>Alerte des 30 jours le 30/11/2026<span class="pa-sous">90 jours le 29/09, 180 jours le 01/07/2026</span></td><td class="ch-action">Prorogation demandée le 24/11/2026<span class="pa-sous">Jusqu'au 28/06/2027, avis du responsable attendu</span></td></tr>
+          <tr><th scope="row"><a href="charge-projets-sombre.html?b=BAD">BAD</a><small>Désenclavement des zones cacaoyères</small></th><td>10/04/2027</td><td class="en-retard">131 jours</td><td>78 %</td><td>Alerte des 180 jours le 12/10/2026<span class="pa-sous">Prochaine à 90 jours, le 10/01/2027</span></td><td class="ch-action"><button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-calendar-clock" aria-hidden="true"></span>Demander une prorogation</button><span class="pa-sous">Avis du responsable, puis décision de la direction</span></td></tr>
+          <tr><th scope="row"><a href="charge-projets-sombre.html?b=BID">BID</a><small>Centres de santé du Bounkani</small></th><td>30/06/2027</td><td>212 jours</td><td>73 %</td><td>Première alerte le 01/01/2027<span class="pa-sous">À 180 jours</span></td><td class="ch-action"><span class="pa-sous">À examiner à la prochaine revue BID</span></td></tr>
+          <tr><th scope="row"><a href="charge-projets-sombre.html?b=BOAD">BOAD</a><small>Électrification du N'Zi</small></th><td>30/09/2027</td><td>304 jours</td><td>43 %</td><td>Première alerte le 03/04/2027<span class="pa-sous">À 180 jours</span></td><td class="ch-action"><span class="pa-sous">Aucune action</span></td></tr>
+          <tr><th scope="row"><a href="charge-projets-sombre.html?b=BOAD">BOAD</a><small>Électrification rurale du Centre-Est</small></th><td>31/12/2027</td><td>396 jours</td><td>37 %</td><td>Première alerte le 04/07/2027<span class="pa-sous">À 180 jours</span></td><td class="ch-action"><span class="pa-sous">Aucune action</span></td></tr>
+          <tr><th scope="row"><a href="charge-fiche-projet-sombre.html">Banque mondiale, IDA</a><small>Eau potable des villes du Nord</small></th><td>30/06/2028</td><td>578 jours</td><td>33 %</td><td>Première alerte le 02/01/2028<span class="pa-sous">À 180 jours</span></td><td class="ch-action"><span class="pa-sous">Aucune action</span></td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Les 6 dates limites les plus proches sur les 17 financements du portefeuille. Reste à décaisser : part du financement non encore décaissée, au 27/11/2026. Alertes à 180, 90 et 30 jours, réglées par l'administratrice.</p>
+    </div>
+
+    <div class="fp-panneau fp-p3">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Financement</th><th scope="col">Date limite</th><th scope="col">Nouvelle date demandée</th><th scope="col">Demandée le</th><th scope="col">Où en est la demande</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="charge-projets-sombre.html?b=BID">BID</a><small>Centres de santé du Gôh</small></th><td>28/12/2026</td><td>28/06/2027<span class="pa-sous">6 mois de plus</span></td><td>24/11/2026<span class="pa-sous">Par vous</span></td><td><span class="pa-etat pa-etat-o">Avis du responsable attendu</span><span class="pa-sous">Mariam Diabaté donne son avis, puis la Direction générale décide</span></td></tr>
+          <tr><th scope="row"><a href="charge-projets-sombre.html?b=Banque+mondiale">Banque mondiale</a><small>Eau potable d'Adzopé</small></th><td>30/06/2026</td><td>30/06/2027<span class="pa-sous">12 mois de plus</span></td><td>17/03/2026<span class="pa-sous">Par vous</span></td><td><span class="pa-etat">Accordée le 12/05/2026</span><span class="pa-sous">Par la Direction générale, puis acceptée par la Banque mondiale le 04/06/2026</span></td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Prorogations du portefeuille Afrique en 2026. Une prorogation se décide en deux temps : avis du responsable DSEPPP, puis décision de la Direction générale, avant la demande au bailleur.</p>
+    </div>
+  </section>
+
+  <p class="origine">Échéances, dates limites et prorogations fictives, reprises du jeu de données de la démonstration.</p>
+</main>
+  </div>
+</div>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 640 350" width="640" height="350">
+  <!-- Santé : centre de santé rural, enseigne à la croix verte, allée en latérite, manguiers -->
+  <rect width="640" height="400" fill="#fbefe2"/>
+  <circle cx="540" cy="92" r="38" fill="#f8d3ad"/>
+  <circle cx="540" cy="92" r="24" fill="#f09a4c"/>
+  <path d="M0 220 C 100 196, 200 206, 300 214 S 480 190, 640 206 L640 400 L0 400Z" fill="#d4e6d9"/>
+  <path d="M0 262 C 130 244, 260 254, 360 250 S 540 240, 640 252 L640 400 L0 400Z" fill="#9fcdb0"/>
+  <path d="M0 290 C 160 280, 320 286, 420 284 S 580 280, 640 288 L640 400 L0 400Z" fill="#4aa577"/>
+  <!-- Bâtiment -->
+  <rect x="168" y="210" width="300" height="96" fill="#ffffff"/>
+  <path d="M152 214 L 190 182 L 446 182 L 484 214 Z" fill="#d9772a"/>
+  <rect x="152" y="212" width="332" height="8" fill="#b9652a"/>
+  <rect x="168" y="292" width="300" height="14" fill="#e8e7e3"/>
+  <rect x="190" y="236" width="38" height="30" fill="#cfe0e3"/>
+  <rect x="244" y="236" width="38" height="30" fill="#cfe0e3"/>
+  <rect x="354" y="236" width="38" height="30" fill="#cfe0e3"/>
+  <rect x="408" y="236" width="38" height="30" fill="#cfe0e3"/>
+  <path d="M209 236 L 209 266 M 263 236 L 263 266 M 373 236 L 373 266 M 427 236 L 427 266" stroke="#ffffff" stroke-width="3"/>
+  <rect x="298" y="240" width="40" height="52" fill="#27865b"/>
+  <path d="M318 240 L 318 292" stroke="#1f6e4a" stroke-width="2"/>
+  <rect x="290" y="232" width="56" height="6" fill="#e8e7e3"/>
+  <!-- Enseigne -->
+  <rect x="294" y="146" width="48" height="36" rx="3" fill="#ffffff"/>
+  <path d="M312 152 L 324 152 L 324 160 L 332 160 L 332 170 L 324 170 L 324 178 L 312 178 L 312 170 L 304 170 L 304 160 L 312 160 Z" fill="#27865b"/>
+  <!-- Allée -->
+  <path d="M300 306 L 336 306 C 360 340, 380 370, 404 400 L 236 400 C 262 370, 284 340, 300 306 Z" fill="#cf8650"/>
+  <!-- Manguiers -->
+  <rect x="80" y="262" width="8" height="44" fill="#6e4e33"/>
+  <circle cx="84" cy="240" r="38" fill="#1f6e4a"/>
+  <circle cx="56" cy="258" r="24" fill="#17553a"/>
+  <circle cx="112" cy="256" r="24" fill="#27865b"/>
+  <rect x="546" y="268" width="8" height="40" fill="#6e4e33"/>
+  <circle cx="550" cy="248" r="34" fill="#1f6e4a"/>
+  <circle cx="576" cy="262" r="22" fill="#27865b"/>
+  <!-- Massif fleuri et herbes -->
+  <circle cx="186" cy="314" r="9" fill="#27865b"/>
+  <circle cx="200" cy="316" r="7" fill="#3a9468"/>
+  <circle cx="186" cy="312" r="3" fill="#f09a4c"/>
+  <circle cx="452" cy="314" r="9" fill="#27865b"/>
+  <circle cx="438" cy="316" r="7" fill="#3a9468"/>
+  <circle cx="452" cy="312" r="3" fill="#f09a4c"/>
+  <path d="M0 400 L0 368 C 80 360, 160 366, 214 384 L 208 400 Z" fill="#27865b"/>
+  <path d="M640 400 L640 364 C 570 356, 490 364, 432 384 L 438 400 Z" fill="#27865b"/>
+</svg>

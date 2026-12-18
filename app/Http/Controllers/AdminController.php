@@ -5,12 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\AccessRequest;
 use App\Models\Announcement;
 use App\Models\AuditLog;
-use App\Models\ExchangeRate;
-use App\Models\JobRun;
+use App\Models\ExpenditureStep;
+use App\Models\Parameter;
 use App\Models\ReferentialItem;
 use App\Models\RoleAssignment;
 use App\Models\User;
-use App\Models\WorkflowDefinition;
 use App\Support\Audit;
 use App\Support\Totp;
 use Illuminate\Http\RedirectResponse;
@@ -27,22 +26,50 @@ class AdminController extends Controller
         return Inertia::render('administration/index', [
             'users' => User::query()->with('assignments')->orderBy('name')->get(),
             'roles' => config('dgf.roles'),
-            'requests' => AccessRequest::query()->latest()->get(),
             'referentials' => ReferentialItem::query()->orderBy('type')->orderBy('label')->get(),
             'types' => config('dgf.referential_types'),
-            'rates' => ExchangeRate::query()->orderByDesc('effective_on')->get(),
             'announcement' => Announcement::query()->where('active', true)->latest()->first(),
-            'jobs' => JobRun::query()->latest()->limit(10)->get(),
-            'workflows' => WorkflowDefinition::query()->with('steps')->get(),
-            'interfaces' => [
-                ['name' => 'SIGOBE', 'status' => 'Non connecté'],
-                ['name' => 'SIGOMAP', 'status' => 'Non connecté'],
-                ['name' => 'Système de la dette', 'status' => 'Non connecté'],
-                ['name' => 'LDAP / Active Directory', 'status' => 'Non connecté'],
-                ['name' => 'SYGEPP', 'status' => 'Reprise non exécutée'],
-            ],
+            'parameters' => self::parameters(),
+            'circuitSteps' => ExpenditureStep::query()->whereIn('circuit', ['national', 'ptf'])->orderBy('circuit')->orderBy('position')->get(['id', 'circuit', 'code', 'name', 'actor', 'target_days']),
             'canManage' => \App\Support\Access::for(request()->user())->allows('administration', 'M'),
         ]);
+    }
+
+    /** Every parameter [P] with its stored value, or its proposed default when never saved. */
+    private static function parameters(): array
+    {
+        $stored = Parameter::query()->pluck('value', 'key');
+
+        return collect(Parameter::DEFAULTS)->map(fn ($d, $key) => [
+            'key' => $key, 'label' => $d[0], 'value' => $stored->has($key) ? $stored[$key] : $d[1], 'unit' => $d[2], 'group' => $d[3], 'numeric' => is_numeric($d[1]) || $d[1] === null,
+        ])->values()->all();
+    }
+
+    /** PROJECT_BASELINE § 4: delays and thresholds are set by the administrator, without development. */
+    public function updateParameter(Request $request, string $key): RedirectResponse
+    {
+        abort_unless(array_key_exists($key, Parameter::DEFAULTS), 404);
+        [$label, $default, $unit, $group] = Parameter::DEFAULTS[$key];
+        $numeric = is_numeric($default) || $default === null;
+        $data = $request->validate(['value' => $numeric ? ['nullable', 'numeric', 'min:0', 'max:100000'] : ['required', 'string', 'max:20']]);
+        $parameter = Parameter::query()->firstOrNew(['key' => $key], ['label' => $label, 'unit' => $unit, 'group' => $group]);
+        $before = $parameter->exists ? $parameter->value : $default;
+        $parameter->value = $data['value'] === null ? null : (string) $data['value'];
+        $parameter->save();
+        Audit::write('parameter.update', $parameter, ['value' => $before], ['value' => $parameter->value]);
+
+        return back();
+    }
+
+    /** PROJECT_BASELINE § 4: the target delay of each step of the expenditure circuit, in working days. */
+    public function updateCircuitStep(Request $request, ExpenditureStep $step): RedirectResponse
+    {
+        $data = $request->validate(['target_days' => ['nullable', 'integer', 'min:1', 'max:365']]);
+        $before = $step->target_days;
+        $step->update($data);
+        Audit::write('circuit.step', $step, ['target_days' => $before], $data);
+
+        return back();
     }
 
     public function storeUser(Request $request): RedirectResponse
@@ -231,17 +258,6 @@ class AdminController extends Controller
         return back();
     }
 
-    public function storeRate(Request $request): RedirectResponse
-    {
-        ExchangeRate::query()->create($request->validate([
-            // UC (BAD unit of account) has 2 letters; CDC § 3.4 lists EUR, USD, UC, DTS, JPY.
-            'currency_code' => ['required', 'string', 'regex:/^[A-Z]{2,5}$/'],
-            'rate' => ['required', 'numeric', 'gt:0'],
-            'effective_on' => ['required', 'date'],
-        ]));
-
-        return back();
-    }
 
     public function announcement(Request $request): RedirectResponse
     {

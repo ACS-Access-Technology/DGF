@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureTwoFactor;
 use App\Http\Middleware\EnsureModule;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RefreshAlerts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,7 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'module' => EnsureModule::class,
             'twofactor' => EnsureTwoFactor::class,
         ]);
+        // Behind a tunnel or a host proxy (ngrok, Render), trust it only when TRUSTED_PROXIES says so (e.g. "*"),
+        // so HTTPS links are generated for HTTPS visitors; unset = no proxy trusted.
+        if (env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        }
         $middleware->web(append: [
+            RefreshAlerts::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

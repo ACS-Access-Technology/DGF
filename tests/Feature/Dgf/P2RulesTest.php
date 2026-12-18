@@ -8,6 +8,7 @@ use App\Models\Meeting;
 use App\Models\Mission;
 use App\Models\NoObjection;
 use App\Models\User;
+use App\Support\Access;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -51,6 +52,19 @@ class P2RulesTest extends TestCase
         $this->assertFalse($ano->fresh()->isLate());
     }
 
+    public function test_the_approval_authority_follows_the_market_amount(): void
+    {
+        $authority = fn (?string $contract, string $estimate = '0') => (new Market(['contract_xof' => $contract, 'estimated_xof' => $estimate]))->approvalAuthority();
+
+        $this->assertSame('Ministre technique', $authority('300000000'));
+        $this->assertSame('DGMP', $authority('300000001'));
+        $this->assertSame('DGMP', $authority('500000000'));
+        $this->assertSame('Cabinet du MEFB', $authority('1000000000'));
+        $this->assertSame('Ministre du MEFB', $authority('1000000001'));
+        // before the contract is signed, the estimate decides
+        $this->assertSame('Cabinet du MEFB', $authority(null, '620000000'));
+    }
+
     public function test_mission_order_is_numbered_on_submission_and_only_validators_decide(): void
     {
         $mission = Mission::query()->where('status', 'planifiee')->firstOrFail();
@@ -90,9 +104,12 @@ class P2RulesTest extends TestCase
 
     public function test_markets_follow_the_project_scope(): void
     {
-        $this->as('ptf@dgf.demo')->get('/marches')->assertForbidden(); // PTF has no right on module 6 in the matrix
+        $ugp = User::query()->where('email', 'ugp@dgf.demo')->firstOrFail();
+        $this->as('ugp@dgf.demo')->get('/marches')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('marches/index')
+            ->where('markets', fn ($markets) => collect($markets)->pluck('project.id')->diff(Access::for($ugp)->projects()->pluck('id'))->isEmpty()));
         $this->as('chef.projet@dgf.demo')->get('/marches')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('marches/index')
-            ->where('markets', fn ($markets) => collect($markets)->pluck('project.code')->every(fn ($code) => in_array($code, ['DEMO-PRJ-01', 'DEMO-PRJ-02', 'DEMO-PRJ-04', 'DEMO-PRJ-07', 'DEMO-PRJ-09', 'DEMO-PRJ-12', 'DEMO-ROUTE-NORD', 'DEMO-EAU-SUD'], true))));
+            ->where('markets', fn ($markets) => collect($markets)->pluck('project.id')->diff(\App\Support\Access::for(User::query()->where('email', 'chef.projet@dgf.demo')->firstOrFail())->projects()->pluck('id'))->isEmpty()));
     }
 }

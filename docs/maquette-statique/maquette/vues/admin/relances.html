@@ -1,0 +1,371 @@
+<!--
+titre: Relances et escalades
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-bell-ring"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Relances et escalades</h1><p class="sous-titre">Qui est relancé, quand, et par quel canal. Chaque règle se modifie ici et s'applique dès l'enregistrement. Date simulée : 30/11/2026.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte" aria-labelledby="t-regles">
+    <div class="carte-tete">
+      <h2 id="t-regles"><span class="ico" aria-hidden="true"><span class="icone i-bell-ring"></span></span>Les 7 règles</h2>
+      <p>Jours ouvrés comptés à partir du lendemain, sur la date simulée</p>
+      <button type="button" class="bouton a-droite"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter une règle</button>
+    </div>
+    <div class="carte-corps">
+      <p class="rl-legende"><span>Dans chaque règle, de gauche à droite :</span> <span class="rl-type rl-t-rappel">Rappel</span> avant l'échéance, <span class="rl-type rl-t-relance">Relance</span> de la personne en charge, <span class="rl-type rl-t-escalade">Escalade</span> vers le niveau au-dessus.</p>
+      <input class="onglet-radio" type="radio" name="regle" id="ad-r0" aria-label="Aucune règle en modification">
+      <ul class="rl-regles">
+
+        <!-- Règle 1 : visa du Contrôle financier -->
+        <li class="rl-regle">
+          <input class="onglet-radio rl-bascule" type="radio" name="regle" id="ad-r1" aria-label="Modifier la règle du visa du Contrôle financier" checked>
+          <div class="rl-lecture">
+            <span class="ico" aria-hidden="true"><span class="icone i-stamp"></span></span>
+            <div class="rl-corps">
+              <div class="rl-tete"><h3 class="rl-nom">Visa du Contrôle financier</h3><span class="rl-origine rl-o-atelier">Atelier d'Assinie</span></div>
+              <p class="rl-quand">Quand un dossier de dépense attend le visa du Contrôle financier.</p>
+              <ol class="rl-sequence" aria-label="Déroulé de la règle">
+                <li class="rl-etape rl-e-relance"><span class="rl-type rl-t-relance">Relance</span><strong class="rl-jour">Jour <span data-dgf="relance-jour">4</span></strong><span class="rl-qui">Contrôleur financier</span><span class="rl-canal"><span class="icone icone-petite i-smartphone" aria-hidden="true"></span>SMS simulé</span></li>
+                <li class="rl-etape rl-e-escalade"><span class="rl-type rl-t-escalade">Escalade</span><strong class="rl-jour">Jour <span data-dgf="escalade-jour">6</span></strong><span class="rl-qui">Direction générale</span><span class="rl-canal"><span class="icone icone-petite i-smartphone" aria-hidden="true"></span>SMS simulé</span></li>
+              </ol>
+              <p class="rl-note">Délai de l'étape : <span data-dgf="delai">5 jours ouvrés</span>, fixé dans les <a href="admin-circuits.html">circuits</a>.</p>
+            </div>
+            <label class="bouton rl-modifier" for="ad-r1">Modifier</label>
+          </div>
+          <div class="rl-edition">
+            <div class="rl-edition-tete">
+              <span class="ico" aria-hidden="true"><span class="icone i-stamp"></span></span>
+              <div><h3 class="rl-nom">Visa du Contrôle financier</h3><p class="rl-quand">Quand un dossier de dépense attend le visa du Contrôle financier.</p></div>
+              <span class="rl-en-cours">En cours de modification</span>
+            </div>
+            <p class="rl-note"><span class="icone icone-petite i-clock" aria-hidden="true"></span>Délai de l'étape : <span data-dgf="delai">5 jours ouvrés</span>. Il se change dans les <a href="admin-circuits.html">circuits</a>, pas ici.</p>
+            <div class="rl-colonnes">
+              <fieldset class="rl-bloc rl-e-relance">
+                <legend class="rl-bloc-titre"><span class="rl-num">1</span>Relance</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl1-relance-jour">Jour de la relance</label><span class="rl-saisie"><input type="number" id="rl1-relance-jour" name="rl1-relance-jour" min="1" max="30" value="4"><span class="rl-unite">jours ouvrés après réception</span></span></div>
+                  <div class="rl-champ"><label for="rl1-relance-qui">Destinataire</label><select id="rl1-relance-qui" name="rl1-relance-qui"><option selected>le contrôleur financier</option><option>le coordonnateur d'UGP</option><option>le chargé de suivi</option><option>le responsable DSEPPP</option></select></div>
+                  <div class="rl-champ"><label for="rl1-relance-canal">Canal</label><select id="rl1-relance-canal" name="rl1-relance-canal"><option>écran</option><option>courriel simulé</option><option selected>SMS simulé</option></select></div>
+                  <div class="rl-champ rl-large"><label for="rl1-relance-message">Message de relance</label><textarea id="rl1-relance-message" name="rl1-relance-message" rows="4">Le dossier {numéro} attend votre visa. Il reste {jours restants} jour.</textarea></div>
+                </div>
+              </fieldset>
+              <fieldset class="rl-bloc rl-e-escalade">
+                <legend class="rl-bloc-titre"><span class="rl-num">2</span>Escalade</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl1-escalade-jour">Jour de l'escalade</label><span class="rl-saisie"><input type="number" id="rl1-escalade-jour" name="rl1-escalade-jour" min="1" max="30" value="6"><span class="rl-unite">jours ouvrés après réception</span></span></div>
+                  <div class="rl-champ"><label for="rl1-escalade-qui">Destinataire</label><select id="rl1-escalade-qui" name="rl1-escalade-qui"><option>le responsable DSEPPP</option><option selected>la Direction générale</option></select></div>
+                  <div class="rl-champ"><label for="rl1-escalade-canal">Canal</label><select id="rl1-escalade-canal" name="rl1-escalade-canal"><option>écran</option><option>courriel simulé</option><option selected>SMS simulé</option></select></div>
+                  <div class="rl-champ rl-large"><label for="rl1-escalade-message">Message d'escalade</label><textarea id="rl1-escalade-message" name="rl1-escalade-message" rows="4">Le dossier {numéro} attend le visa du Contrôle financier depuis {jours} jours ouvrés, au-delà du délai de {délai} jours.</textarea></div>
+                </div>
+              </fieldset>
+            </div>
+            <p class="rl-mots">Mots remplacés à l'envoi : <code>{numéro}</code> <code>{projet}</code> <code>{jours}</code> <code>{jours restants}</code> <code>{délai}</code>. Le texte est envoyé tel quel, rien n'y est exécuté.</p>
+            <section class="rl-apercu" aria-labelledby="rl1-apercu-titre">
+              <h4 id="rl1-apercu-titre" class="rl-apercu-titre"><span class="icone icone-petite i-message-square" aria-hidden="true"></span>Aperçu sur le dossier n° 2026-0412, reçu au Contrôle financier le 19/11/2026</h4>
+              <div class="rl-messages">
+                <div class="rl-message">
+                  <p class="rl-message-meta"><span class="icone icone-petite i-smartphone" aria-hidden="true"></span>SMS simulé reçu le <span data-dgf="apercu-relance-date">25/11/2026</span> par le contrôleur financier</p>
+                  <p class="rl-bulle" data-dgf="apercu-relance">Le dossier 2026-0412 attend votre visa. Il reste 1 jour.</p>
+                </div>
+                <div class="rl-message">
+                  <p class="rl-message-meta"><span class="icone icone-petite i-smartphone" aria-hidden="true"></span>SMS simulé reçu le <span data-dgf="apercu-escalade-date">27/11/2026</span> par la Direction générale</p>
+                  <p class="rl-bulle" data-dgf="apercu-escalade">Le dossier 2026-0412 attend le visa du Contrôle financier depuis 6 jours ouvrés, au-delà du délai de 5 jours.</p>
+                </div>
+              </div>
+            </section>
+            <div class="rl-actions">
+              <button type="button" class="bouton bouton-principal" data-dgf="enregistrer-visa"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la règle</button>
+              <label class="bouton rl-modifier" for="ad-r0">Annuler</label>
+              <p>Les alertes à venir sont recalculées aussitôt ; celles déjà parties restent dans le journal.</p>
+            </div>
+          </div>
+        </li>
+
+        <!-- Règle 2 : condition préalable -->
+        <li class="rl-regle">
+          <input class="onglet-radio rl-bascule" type="radio" name="regle" id="ad-r2" aria-label="Modifier la règle des conditions préalables">
+          <div class="rl-lecture">
+            <span class="ico" aria-hidden="true"><span class="icone i-list-checks"></span></span>
+            <div class="rl-corps">
+              <div class="rl-tete"><h3 class="rl-nom">Condition préalable</h3><span class="rl-origine">À valider par la DSEPPP</span></div>
+              <p class="rl-quand">Avant puis après l'échéance d'une condition préalable, tant qu'elle n'est pas levée.</p>
+              <ol class="rl-sequence" aria-label="Déroulé de la règle">
+                <li class="rl-etape rl-e-rappel"><span class="rl-type rl-t-rappel">Rappel</span><strong class="rl-jour">15 jours ouvrés avant l'échéance</strong><span class="rl-qui">Coordonnateur d'UGP</span><span class="rl-canal"><span class="icone icone-petite i-send" aria-hidden="true"></span>Courriel simulé</span></li>
+                <li class="rl-etape rl-e-relance"><span class="rl-type rl-t-relance">Relance</span><strong class="rl-jour">1 jour ouvré après l'échéance, puis tous les 5 jours ouvrés</strong><span class="rl-qui">Coordonnateur d'UGP</span><span class="rl-canal"><span class="icone icone-petite i-smartphone" aria-hidden="true"></span>SMS simulé</span></li>
+                <li class="rl-etape rl-e-escalade"><span class="rl-type rl-t-escalade">Escalade possible</span><strong class="rl-jour">Après 2 relances sans réponse</strong><span class="rl-qui">Responsable DSEPPP</span><span class="rl-canal rl-manuel">Au choix du chargé de suivi</span></li>
+              </ol>
+            </div>
+            <label class="bouton rl-modifier" for="ad-r2">Modifier</label>
+          </div>
+          <div class="rl-edition">
+            <div class="rl-edition-tete">
+              <span class="ico" aria-hidden="true"><span class="icone i-list-checks"></span></span>
+              <div><h3 class="rl-nom">Condition préalable</h3><p class="rl-quand">Avant puis après l'échéance d'une condition préalable, tant qu'elle n'est pas levée.</p></div>
+              <span class="rl-en-cours">En cours de modification</span>
+            </div>
+            <div class="rl-colonnes">
+              <fieldset class="rl-bloc rl-e-rappel">
+                <legend class="rl-bloc-titre"><span class="rl-num">1</span>Rappel avant l'échéance</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl2-rappel-jours">Prévenir</label><span class="rl-saisie"><input type="number" id="rl2-rappel-jours" name="rl2-rappel-jours" min="1" max="60" value="15"><span class="rl-unite">jours ouvrés avant l'échéance</span></span></div>
+                  <div class="rl-champ"><label for="rl2-qui">Destinataire</label><select id="rl2-qui" name="rl2-qui"><option selected>le coordonnateur d'UGP</option><option>le chargé de suivi</option></select></div>
+                  <div class="rl-champ"><label for="rl2-rappel-canal">Canal</label><select id="rl2-rappel-canal" name="rl2-rappel-canal"><option>écran</option><option selected>courriel simulé</option><option>SMS simulé</option></select></div>
+                </div>
+              </fieldset>
+              <fieldset class="rl-bloc rl-e-relance">
+                <legend class="rl-bloc-titre"><span class="rl-num">2</span>Relance si la condition n'est pas levée</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl2-relance-jours">Première relance</label><span class="rl-saisie"><input type="number" id="rl2-relance-jours" name="rl2-relance-jours" min="1" max="30" value="1"><span class="rl-unite">jour ouvré après l'échéance</span></span></div>
+                  <div class="rl-champ"><label for="rl2-relance-intervalle">Puis tous les</label><span class="rl-saisie"><input type="number" id="rl2-relance-intervalle" name="rl2-relance-intervalle" min="1" max="30" value="5"><span class="rl-unite">jours ouvrés</span></span></div>
+                  <div class="rl-champ"><label for="rl2-relance-canal">Canal</label><select id="rl2-relance-canal" name="rl2-relance-canal"><option>écran</option><option>courriel simulé</option><option selected>SMS simulé</option></select></div>
+                </div>
+              </fieldset>
+              <fieldset class="rl-bloc rl-e-escalade">
+                <legend class="rl-bloc-titre"><span class="rl-num">3</span>Escalade possible</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl2-escalade-nombre">Après</label><span class="rl-saisie"><input type="number" id="rl2-escalade-nombre" name="rl2-escalade-nombre" min="1" max="10" value="2"><span class="rl-unite">relances sans réponse</span></span></div>
+                  <div class="rl-champ"><label for="rl2-escalade-qui">Le chargé de suivi peut escalader au</label><select id="rl2-escalade-qui" name="rl2-escalade-qui"><option selected>responsable DSEPPP</option><option>la Direction générale</option></select></div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="rl-champ rl-message-seul"><label for="rl2-message">Message de relance</label><textarea id="rl2-message" name="rl2-message" rows="3">La condition « {condition} » du financement {financement} est attendue depuis le {échéance}. Merci d'envoyer la pièce à la DSEPPP.</textarea></div>
+            <div class="rl-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la règle</button>
+              <label class="bouton rl-modifier" for="ad-r0">Annuler</label>
+            </div>
+          </div>
+        </li>
+
+        <!-- Règle 3 : date limite de décaissement -->
+        <li class="rl-regle">
+          <input class="onglet-radio rl-bascule" type="radio" name="regle" id="ad-r3" aria-label="Modifier la règle de la date limite de décaissement">
+          <div class="rl-lecture">
+            <span class="ico" aria-hidden="true"><span class="icone i-calendar-clock"></span></span>
+            <div class="rl-corps">
+              <div class="rl-tete"><h3 class="rl-nom">Date limite de décaissement</h3><span class="rl-origine rl-o-atelier">Atelier d'Assinie</span></div>
+              <p class="rl-quand">Avant la date limite de décaissement d'un financement.</p>
+              <ol class="rl-sequence" aria-label="Déroulé de la règle">
+                <li class="rl-etape rl-e-rappel"><span class="rl-type rl-t-rappel">Rappel</span><strong class="rl-jour">180 jours avant</strong><span class="rl-qui">Chargé de suivi</span><span class="rl-canal"><span class="icone icone-petite i-bell" aria-hidden="true"></span>Écran</span></li>
+                <li class="rl-etape rl-e-rappel"><span class="rl-type rl-t-rappel">Rappel</span><strong class="rl-jour">90 jours avant</strong><span class="rl-qui">Chargé de suivi</span><span class="rl-canal"><span class="icone icone-petite i-bell" aria-hidden="true"></span>Écran</span></li>
+                <li class="rl-etape rl-e-rappel"><span class="rl-type rl-t-rappel">Rappel</span><strong class="rl-jour">30 jours avant</strong><span class="rl-qui">Chargé de suivi</span><span class="rl-canal"><span class="icone icone-petite i-bell" aria-hidden="true"></span>Écran</span></li>
+              </ol>
+              <p class="rl-note">Jours calendaires : une alerte qui tombe un samedi ou un dimanche part le lundi suivant.</p>
+            </div>
+            <label class="bouton rl-modifier" for="ad-r3">Modifier</label>
+          </div>
+          <div class="rl-edition">
+            <div class="rl-edition-tete">
+              <span class="ico" aria-hidden="true"><span class="icone i-calendar-clock"></span></span>
+              <div><h3 class="rl-nom">Date limite de décaissement</h3><p class="rl-quand">Avant la date limite de décaissement d'un financement.</p></div>
+              <span class="rl-en-cours">En cours de modification</span>
+            </div>
+            <p class="rl-note"><span class="icone icone-petite i-calendar" aria-hidden="true"></span>Jours calendaires : une alerte qui tombe un samedi ou un dimanche part le lundi suivant.</p>
+            <div class="rl-colonnes">
+              <fieldset class="rl-bloc rl-e-rappel">
+                <legend class="rl-bloc-titre">Qui et comment</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl3-qui">Destinataire</label><select id="rl3-qui" name="rl3-qui"><option selected>le chargé de suivi</option><option>le coordonnateur d'UGP</option><option>le responsable DSEPPP</option></select></div>
+                  <div class="rl-champ"><label for="rl3-canal">Canal</label><select id="rl3-canal" name="rl3-canal"><option selected>écran</option><option>courriel simulé</option><option>SMS simulé</option></select></div>
+                </div>
+              </fieldset>
+              <fieldset class="rl-bloc rl-e-rappel">
+                <legend class="rl-bloc-titre">Quand, en jours avant la date limite</legend>
+                <div class="rl-champs rl-champs-trois">
+                  <div class="rl-champ"><label for="rl3-rappel-1">Premier rappel</label><span class="rl-saisie"><input type="number" id="rl3-rappel-1" name="rl3-rappel-1" min="1" max="720" value="180"><span class="rl-unite">jours</span></span></div>
+                  <div class="rl-champ"><label for="rl3-rappel-2">Deuxième rappel</label><span class="rl-saisie"><input type="number" id="rl3-rappel-2" name="rl3-rappel-2" min="1" max="720" value="90"><span class="rl-unite">jours</span></span></div>
+                  <div class="rl-champ"><label for="rl3-rappel-3">Dernier rappel</label><span class="rl-saisie"><input type="number" id="rl3-rappel-3" name="rl3-rappel-3" min="1" max="720" value="30"><span class="rl-unite">jours</span></span></div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="rl-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la règle</button>
+              <label class="bouton rl-modifier" for="ad-r0">Annuler</label>
+            </div>
+          </div>
+        </li>
+
+        <!-- Règle 4 : déclaration mensuelle -->
+        <li class="rl-regle">
+          <input class="onglet-radio rl-bascule" type="radio" name="regle" id="ad-r4" aria-label="Modifier la règle de la déclaration mensuelle">
+          <div class="rl-lecture">
+            <span class="ico" aria-hidden="true"><span class="icone i-file-bar-chart"></span></span>
+            <div class="rl-corps">
+              <div class="rl-tete"><h3 class="rl-nom">Déclaration mensuelle de l'UGP</h3><span class="rl-origine">À valider par la DSEPPP</span></div>
+              <p class="rl-quand">Chaque UGP déclare son mois au plus tard le 25 du mois suivant.</p>
+              <ol class="rl-sequence" aria-label="Déroulé de la règle">
+                <li class="rl-etape rl-e-rappel"><span class="rl-type rl-t-rappel">Échéance</span><strong class="rl-jour">Le 25 du mois suivant</strong><span class="rl-qui">Coordonnateur d'UGP</span><span class="rl-canal"><span class="icone icone-petite i-house" aria-hidden="true"></span>Affichée sur son accueil</span></li>
+                <li class="rl-etape rl-e-relance"><span class="rl-type rl-t-relance">Relance</span><strong class="rl-jour">2 jours ouvrés après, sans déclaration</strong><span class="rl-qui">Coordonnateur d'UGP</span><span class="rl-canal"><span class="icone icone-petite i-smartphone" aria-hidden="true"></span>SMS simulé</span></li>
+                <li class="rl-etape rl-e-rappel"><span class="rl-type rl-t-rappel">Alerte</span><strong class="rl-jour">Jusqu'à réception</strong><span class="rl-qui">Chargé de suivi</span><span class="rl-canal"><span class="icone icone-petite i-bell" aria-hidden="true"></span>Écran</span></li>
+              </ol>
+            </div>
+            <label class="bouton rl-modifier" for="ad-r4">Modifier</label>
+          </div>
+          <div class="rl-edition">
+            <div class="rl-edition-tete">
+              <span class="ico" aria-hidden="true"><span class="icone i-file-bar-chart"></span></span>
+              <div><h3 class="rl-nom">Déclaration mensuelle de l'UGP</h3><p class="rl-quand">L'alerte reste sur l'écran du chargé de suivi jusqu'à réception.</p></div>
+              <span class="rl-en-cours">En cours de modification</span>
+            </div>
+            <div class="rl-colonnes">
+              <fieldset class="rl-bloc rl-e-rappel">
+                <legend class="rl-bloc-titre"><span class="rl-num">1</span>Échéance</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl4-echeance">Chaque UGP déclare son mois au plus tard le</label><span class="rl-saisie"><input type="number" id="rl4-echeance" name="rl4-echeance" min="1" max="28" value="25"><span class="rl-unite">du mois suivant</span></span></div>
+                </div>
+              </fieldset>
+              <fieldset class="rl-bloc rl-e-relance">
+                <legend class="rl-bloc-titre"><span class="rl-num">2</span>Relance sans déclaration</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl4-jours">Relancer</label><span class="rl-saisie"><input type="number" id="rl4-jours" name="rl4-jours" min="1" max="30" value="2"><span class="rl-unite">jours ouvrés après l'échéance</span></span></div>
+                  <div class="rl-champ"><label for="rl4-qui">Destinataire</label><select id="rl4-qui" name="rl4-qui"><option selected>le coordonnateur d'UGP</option><option>le chargé de suivi</option></select></div>
+                  <div class="rl-champ"><label for="rl4-canal">Canal</label><select id="rl4-canal" name="rl4-canal"><option>écran</option><option>courriel simulé</option><option selected>SMS simulé</option></select></div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="rl-champ rl-message-seul"><label for="rl4-message">Message de relance</label><textarea id="rl4-message" name="rl4-message" rows="3">La déclaration de {mois} du projet {projet} était attendue le {échéance}. Merci de la saisir dans la plateforme.</textarea></div>
+            <div class="rl-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la règle</button>
+              <label class="bouton rl-modifier" for="ad-r0">Annuler</label>
+            </div>
+          </div>
+        </li>
+
+        <!-- Règle 5 : avis de non-objection -->
+        <li class="rl-regle">
+          <input class="onglet-radio rl-bascule" type="radio" name="regle" id="ad-r5" aria-label="Modifier la règle de l'avis de non-objection">
+          <div class="rl-lecture">
+            <span class="ico" aria-hidden="true"><span class="icone i-shield-check"></span></span>
+            <div class="rl-corps">
+              <div class="rl-tete"><h3 class="rl-nom">Avis de non-objection du bailleur</h3><span class="rl-origine">À valider par la DSEPPP</span></div>
+              <p class="rl-quand">Quand un projet attend l'avis de non-objection d'un bailleur.</p>
+              <ol class="rl-sequence" aria-label="Déroulé de la règle">
+                <li class="rl-etape rl-e-relance"><span class="rl-type rl-t-relance">Relance</span><strong class="rl-jour">Jour 10 après la demande</strong><span class="rl-qui">Bailleur</span><span class="rl-canal"><span class="icone icone-petite i-send" aria-hidden="true"></span>Courriel simulé</span></li>
+                <li class="rl-etape rl-e-relance"><span class="rl-type rl-t-relance">Relance</span><strong class="rl-jour">À l'échéance</strong><span class="rl-qui">Bailleur</span><span class="rl-canal"><span class="icone icone-petite i-send" aria-hidden="true"></span>Courriel simulé</span></li>
+                <li class="rl-etape rl-e-relance"><span class="rl-type rl-t-relance">Relance</span><strong class="rl-jour">2 jours ouvrés après l'échéance</strong><span class="rl-qui">Bailleur</span><span class="rl-canal"><span class="icone icone-petite i-send" aria-hidden="true"></span>Courriel simulé</span></li>
+                <li class="rl-etape rl-e-escalade"><span class="rl-type rl-t-escalade">Escalade possible</span><strong class="rl-jour">Après 2 relances sans réponse</strong><span class="rl-qui">Responsable DSEPPP</span><span class="rl-canal rl-manuel">Au choix du chargé de suivi</span></li>
+              </ol>
+            </div>
+            <label class="bouton rl-modifier" for="ad-r5">Modifier</label>
+          </div>
+          <div class="rl-edition">
+            <div class="rl-edition-tete">
+              <span class="ico" aria-hidden="true"><span class="icone i-shield-check"></span></span>
+              <div><h3 class="rl-nom">Avis de non-objection du bailleur</h3><p class="rl-quand">Le bailleur est relancé après la demande, à l'échéance, puis après l'échéance.</p></div>
+              <span class="rl-en-cours">En cours de modification</span>
+            </div>
+            <div class="rl-colonnes">
+              <fieldset class="rl-bloc rl-e-relance">
+                <legend class="rl-bloc-titre"><span class="rl-num">1</span>Relances du bailleur</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl5-jour">Première relance au jour</label><span class="rl-saisie"><input type="number" id="rl5-jour" name="rl5-jour" min="1" max="60" value="10"><span class="rl-unite">après la demande</span></span></div>
+                  <div class="rl-champ"><label for="rl5-canal">Canal</label><select id="rl5-canal" name="rl5-canal"><option>écran</option><option selected>courriel simulé</option></select></div>
+                  <div class="rl-champ"><label for="rl5-apres">Puis à l'échéance, et encore</label><span class="rl-saisie"><input type="number" id="rl5-apres" name="rl5-apres" min="1" max="30" value="2"><span class="rl-unite">jours ouvrés après</span></span></div>
+                </div>
+              </fieldset>
+              <fieldset class="rl-bloc rl-e-escalade">
+                <legend class="rl-bloc-titre"><span class="rl-num">2</span>Escalade possible</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl5-nombre">Après</label><span class="rl-saisie"><input type="number" id="rl5-nombre" name="rl5-nombre" min="1" max="10" value="2"><span class="rl-unite">relances sans réponse</span></span></div>
+                  <div class="rl-champ"><label for="rl5-escalade-qui">Le chargé de suivi peut escalader au</label><select id="rl5-escalade-qui" name="rl5-escalade-qui"><option selected>responsable DSEPPP</option><option>la Direction générale</option></select></div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="rl-champ rl-message-seul"><label for="rl5-message">Message de relance</label><textarea id="rl5-message" name="rl5-message" rows="3">Le projet {projet} attend votre avis de non-objection, demandé le {date de demande}.</textarea></div>
+            <div class="rl-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la règle</button>
+              <label class="bouton rl-modifier" for="ad-r0">Annuler</label>
+            </div>
+          </div>
+        </li>
+
+        <!-- Règle 6 : paiement du bailleur -->
+        <li class="rl-regle">
+          <input class="onglet-radio rl-bascule" type="radio" name="regle" id="ad-r6" aria-label="Modifier la règle du paiement du bailleur">
+          <div class="rl-lecture">
+            <span class="ico" aria-hidden="true"><span class="icone i-hand-coins"></span></span>
+            <div class="rl-corps">
+              <div class="rl-tete"><h3 class="rl-nom">Paiement du bailleur</h3><span class="rl-origine">À valider par la DSEPPP</span></div>
+              <p class="rl-quand">Quand un paiement attendu d'un bailleur n'est pas arrivé à l'échéance.</p>
+              <ol class="rl-sequence" aria-label="Déroulé de la règle">
+                <li class="rl-etape rl-e-relance"><span class="rl-type rl-t-relance">Relance</span><strong class="rl-jour">2 jours ouvrés après l'échéance</strong><span class="rl-qui">Bailleur</span><span class="rl-canal"><span class="icone icone-petite i-send" aria-hidden="true"></span>Courriel simulé</span></li>
+              </ol>
+            </div>
+            <label class="bouton rl-modifier" for="ad-r6">Modifier</label>
+          </div>
+          <div class="rl-edition">
+            <div class="rl-edition-tete">
+              <span class="ico" aria-hidden="true"><span class="icone i-hand-coins"></span></span>
+              <div><h3 class="rl-nom">Paiement du bailleur</h3><p class="rl-quand">Quand un paiement attendu d'un bailleur n'est pas arrivé à l'échéance.</p></div>
+              <span class="rl-en-cours">En cours de modification</span>
+            </div>
+            <div class="rl-colonnes">
+              <fieldset class="rl-bloc rl-e-relance">
+                <legend class="rl-bloc-titre"><span class="rl-num">1</span>Relance du bailleur</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl6-jours">Relancer</label><span class="rl-saisie"><input type="number" id="rl6-jours" name="rl6-jours" min="1" max="30" value="2"><span class="rl-unite">jours ouvrés après l'échéance</span></span></div>
+                  <div class="rl-champ"><label for="rl6-canal">Canal</label><select id="rl6-canal" name="rl6-canal"><option>écran</option><option selected>courriel simulé</option></select></div>
+                </div>
+              </fieldset>
+              <div class="rl-champ rl-message-colonne"><label for="rl6-message">Message de relance</label><textarea id="rl6-message" name="rl6-message" rows="3">Le paiement {objet} du projet {projet}, attendu le {échéance}, n'est pas encore reçu.</textarea></div>
+            </div>
+            <div class="rl-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la règle</button>
+              <label class="bouton rl-modifier" for="ad-r0">Annuler</label>
+            </div>
+          </div>
+        </li>
+
+        <!-- Règle 7 : changement d'état d'un projet -->
+        <li class="rl-regle">
+          <input class="onglet-radio rl-bascule" type="radio" name="regle" id="ad-r7" aria-label="Modifier la règle du changement d'état d'un projet">
+          <div class="rl-lecture">
+            <span class="ico" aria-hidden="true"><span class="icone i-activity"></span></span>
+            <div class="rl-corps">
+              <div class="rl-tete"><h3 class="rl-nom">Changement d'état d'un projet</h3><span class="rl-origine">À valider par la DSEPPP</span></div>
+              <p class="rl-quand">Quand un projet passe en retard.</p>
+              <ol class="rl-sequence" aria-label="Déroulé de la règle">
+                <li class="rl-etape rl-e-rappel"><span class="rl-type rl-t-retard">Retard</span><strong class="rl-jour">Dès le passage en retard</strong><span class="rl-qui">Chargé de suivi</span><span class="rl-canal"><span class="icone icone-petite i-bell" aria-hidden="true"></span>Écran</span></li>
+                <li class="rl-etape rl-e-critique"><span class="rl-type rl-t-critique">Retard critique</span><strong class="rl-jour">Au-delà de 10 jours ouvrés de retard</strong><span class="rl-qui">Responsable DSEPPP</span><span class="rl-canal"><span class="icone icone-petite i-bell" aria-hidden="true"></span>Écran</span></li>
+              </ol>
+              <p class="rl-note">Seul le retard critique s'affiche en rouge sur les écrans.</p>
+            </div>
+            <label class="bouton rl-modifier" for="ad-r7">Modifier</label>
+          </div>
+          <div class="rl-edition">
+            <div class="rl-edition-tete">
+              <span class="ico" aria-hidden="true"><span class="icone i-activity"></span></span>
+              <div><h3 class="rl-nom">Changement d'état d'un projet</h3><p class="rl-quand">Seul le retard critique s'affiche en rouge sur les écrans.</p></div>
+              <span class="rl-en-cours">En cours de modification</span>
+            </div>
+            <div class="rl-colonnes">
+              <fieldset class="rl-bloc rl-e-rappel">
+                <legend class="rl-bloc-titre"><span class="rl-num">1</span>Passage en retard</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl7-retard-qui">Prévenir</label><select id="rl7-retard-qui" name="rl7-retard-qui"><option selected>le chargé de suivi</option><option>le responsable DSEPPP</option></select></div>
+                  <div class="rl-champ"><label for="rl7-retard-canal">Canal</label><select id="rl7-retard-canal" name="rl7-retard-canal"><option selected>écran</option><option>courriel simulé</option></select></div>
+                </div>
+              </fieldset>
+              <fieldset class="rl-bloc rl-e-critique">
+                <legend class="rl-bloc-titre"><span class="rl-num">2</span>Passage en retard critique</legend>
+                <div class="rl-champs">
+                  <div class="rl-champ"><label for="rl7-seuil">Au-delà de</label><span class="rl-saisie"><input type="number" id="rl7-seuil" name="rl7-seuil" min="1" max="60" value="10"><span class="rl-unite">jours ouvrés de retard</span></span></div>
+                  <div class="rl-champ"><label for="rl7-critique-qui">Prévenir</label><select id="rl7-critique-qui" name="rl7-critique-qui"><option selected>le responsable DSEPPP</option><option>la Direction générale</option></select></div>
+                  <div class="rl-champ"><label for="rl7-critique-canal">Canal</label><select id="rl7-critique-canal" name="rl7-critique-canal"><option selected>écran</option><option>courriel simulé</option><option>SMS simulé</option></select></div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="rl-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer la règle</button>
+              <label class="bouton rl-modifier" for="ad-r0">Annuler</label>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="origine">Règles de la démonstration. Délais du Contrôle financier et de la date limite de décaissement repris de l'atelier d'Assinie ; les autres valeurs sont à valider par la DSEPPP. Toutes restent modifiables ici. SMS et courriels simulés : aucun message ne part réellement.</p>
+</main>

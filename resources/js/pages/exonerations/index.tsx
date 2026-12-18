@@ -1,11 +1,14 @@
-import { Btn, StatTile, Tabs } from '@/components/dgf/form';
+import { confirmDialog } from '@/components/dgf/ask';
 import { CountUp } from '@/components/dgf/count-up';
-import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
-import AppLayout from '@/layouts/app-layout';
+import { ExemptionReviews, type Review } from '@/components/dgf/exemption-reviews';
+import { Btn, Field, FilterChip, SelectInput, StatTile, TextInput } from '@/components/dgf/form';
+import { ModulePage } from '@/components/dgf/module-page';
+import { Empty, Section, Tag } from '@/components/dgf/registre';
 import { date, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { router, usePage } from '@inertiajs/react';
-import { CheckSquare, Clock, Landmark, ReceiptText, Send, Square, TriangleAlert, Wallet } from 'lucide-react';
+import { type SharedData } from '@/types';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { CheckSquare, Clock, Landmark, Plus, ReceiptText, Send, Square, TriangleAlert, Wallet } from 'lucide-react';
 import { useState } from 'react';
 
 type Exemption = {
@@ -23,9 +26,38 @@ type Exemption = {
     max_days: number;
     late: boolean;
     project: { id: number; code: string; title: string };
+    reviews: Review[];
+    blockers: number;
 };
-type Counterpart = { project: { id: number; code: string; title: string }; months: { month: number; need: number; budgeted: number; mobilized: number }[]; need: number; budgeted: number; mobilized: number };
-type Props = { exemptions: Exemption[]; delays: Record<string, number>; year: number; counterpart: Counterpart[]; can: { update: boolean; validate: boolean } };
+type Options = {
+    projects: { id: number; code: string; title: string; markets: { id: number; reference: string; title: string }[] }[];
+    administrations: string[];
+    pieces: string[];
+    maxDays: number;
+};
+type Counterpart = {
+    project: { id: number; code: string; title: string };
+    months: { month: number; need: number; budgeted: number; mobilized: number }[];
+    need: number;
+    budgeted: number;
+    mobilized: number;
+};
+type Props = {
+    exemptions: Exemption[];
+    delays: Record<string, number>;
+    year: number;
+    counterpart: Counterpart[];
+    can: { create: boolean; update: boolean; validate: boolean };
+    options: Options;
+};
+
+const PIECE_OWNER: Record<string, string> = {
+    'Demande signée du coordonnateur': 'UGP',
+    'Copie de l’accord de financement': 'DGF',
+    'Marché approuvé': 'PGDP',
+    'Liste quantitative des biens': 'DGI',
+    'Factures pro forma': 'DGD',
+};
 
 const STATUS: Record<Exemption['status'], { label: string; tone: 'neutral' | 'warn' | 'done' | 'danger' }> = {
     constitution: { label: 'Dossier en constitution', tone: 'neutral' },
@@ -33,174 +65,327 @@ const STATUS: Record<Exemption['status'], { label: string; tone: 'neutral' | 'wa
     approuve: { label: 'Arrêté obtenu', tone: 'done' },
     rejete: { label: 'Rejeté', tone: 'danger' },
 };
-const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const NATURE: Record<string, string> = { douaniere: 'douanière', fiscale: 'fiscale', autre: 'autre' };
 
-export default function Exemptions({ exemptions, delays, year, counterpart, can }: Props) {
-    const [tab, setTab] = useState<'exo' | 'cp'>('exo');
-    const errors = usePage().props.errors as Record<string, string>;
+/** Delay bar (02 § 2.2): green within the delay, orange when exceeded but obtained, red when exceeded and still pending. */
+// `late` only flags pending files (A06); a file obtained after its delay is exceeded too.
+const exceeded = (e: Exemption) => (e.elapsed ?? 0) > e.max_days;
+const delayTone = (e: Exemption) => (!exceeded(e) ? 'bg-dgf-green' : e.decided_on ? 'bg-dgf-orange' : 'bg-dgf-danger');
+
+type Filter = 'tous' | Exemption['status'];
+
+export default function Exemptions({ exemptions, delays, year, counterpart, can, options }: Props) {
+    const page = usePage<SharedData>();
+    const errors = page.props.errors as Record<string, string>;
+    const direction = page.props.activeContext === 'ugp' ? 'UGP' : page.props.activeContext === 'dseppp' ? 'DGF' : null;
+    const [creating, setCreating] = useState(false);
+    const [filter, setFilter] = useState<Filter>('tous');
+    const shown = exemptions.filter((e) => filter === 'tous' || e.status === filter);
+    const transmit = async (e: Exemption) =>
+        (await confirmDialog({
+            title: `Transmettre le dossier ${e.reference} ?`,
+            message: 'Le dossier part aux administrations ; les pièces ne pourront plus être modifiées.',
+            confirmLabel: 'Transmettre',
+        })) &&
+        router.post(`/exonerations/${e.id}/transmettre`, {}, { preserveScroll: true });
     const need = counterpart.reduce((a, c) => a + c.need, 0);
+    const budgeted = counterpart.reduce((a, c) => a + c.budgeted, 0);
     const mobilized = counterpart.reduce((a, c) => a + c.mobilized, 0);
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Exonérations et contrepartie', href: '/exonerations' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
-                <PageHead icon={ReceiptText} eyebrow="Module 07 · Exonérations et contrepartie de l’État" title="Exonérations et contrepartie" meta="Procédures d’exonération tracées pièce par pièce ; besoins de contrepartie rapprochés des dotations." />
-                <DemoNotice />
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <StatTile icon={ReceiptText} label="Dossiers d’exonération" value={exemptions.length} note={`${exemptions.filter((e) => e.status === 'instruction').length} en instruction`} />
-                    <StatTile icon={Clock} label="Hors délai" value={exemptions.filter((e) => e.late).length} note="au-delà du délai maximal" tone={exemptions.some((e) => e.late) ? 'alert' : 'green'} />
-                    <StatTile icon={Wallet} label={`Besoins de contrepartie ${year}`} value={moneyShort(need)} note="FCFA, issus des PTBA" tone="ink" />
-                    <StatTile icon={Landmark} label="Contrepartie mobilisée" value={need ? pct((mobilized / need) * 100) : '—'} note={`${moneyShort(mobilized)} FCFA`} tone="green" />
-                </div>
-
-                <Tabs<'exo' | 'cp'>
-                    label="Rubriques"
-                    value={tab}
-                    onChange={setTab}
-                    tabs={[
-                        { key: 'exo', label: 'Dossiers d’exonération', icon: ReceiptText, count: exemptions.length },
-                        { key: 'cp', label: 'Contrepartie de l’État', icon: Landmark, count: counterpart.length },
-                    ]}
+        <ModulePage
+            module="exonerations"
+            title="Exonérations et contrepartie de l’État"
+            tab="Dossiers d’exonération"
+            meta="Procédures d’exonération tracées pièce par pièce ; besoins de contrepartie rapprochés des dotations."
+            actions={
+                can.create && (
+                    <Btn icon={Plus} onClick={() => setCreating(true)}>
+                        Nouveau dossier
+                    </Btn>
+                )
+            }
+        >
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatTile
+                    icon={ReceiptText}
+                    label="Dossiers d’exonération"
+                    value={exemptions.length}
+                    note={`${exemptions.filter((e) => e.status === 'instruction').length} en instruction`}
                 />
-
-                {tab === 'exo' && (
-                    <>
-                        {errors.checklist && <p className="rounded-xl bg-dgf-danger-soft p-3 text-sm font-medium text-dgf-danger">{errors.checklist}</p>}
-                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                            {exemptions.map((e) => {
-                                const done = e.checklist.filter((c) => c.done).length;
-                                return (
-                                    <article key={e.id} className="dgf-panel flex flex-col gap-3 p-5">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div>
-                                                <p className="font-mono text-xs text-dgf-muted">{e.reference} · {e.project.code}</p>
-                                                <p className="font-semibold">Exonération {e.nature} · {e.administration}</p>
-                                                <p className="dgf-num font-serif text-xl font-bold text-[#9C5118]">{money(e.amount)}</p>
-                                            </div>
-                                            <Tag tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Tag>
-                                        </div>
-                                        <div>
-                                            <div className="mb-1.5 flex items-center justify-between text-xs">
-                                                <span className="font-semibold text-[#4A5363]">Pièces requises (EXO-03)</span>
-                                                <span className={cn('font-bold', e.complete ? 'text-dgf-green-ink' : 'text-[#9C5118]')}>
-                                                    {done}/{e.checklist.length}
-                                                </span>
-                                            </div>
-                                            <ul className="grid gap-1">
-                                                {e.checklist.map((c, i) => (
-                                                    <li key={i}>
-                                                        <button
-                                                            type="button"
-                                                            disabled={!can.update || e.status !== 'constitution'}
-                                                            onClick={() => router.post(`/exonerations/${e.id}/piece`, { index: i }, { preserveScroll: true })}
-                                                            className="flex w-full items-center gap-2 px-1 py-0.5 text-left text-sm enabled:hover:bg-dgf-orange-wash disabled:cursor-default"
-                                                        >
-                                                            {c.done ? <CheckSquare className="size-4 shrink-0 text-dgf-green" /> : <Square className="size-4 shrink-0 text-[#D6D3CC]" />}
-                                                            <span className={cn(c.done ? 'text-dgf-ink' : 'text-dgf-muted')}>{c.label}</span>
-                                                        </button>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                        {e.submitted_on && (
-                                            <div>
-                                                <div className="mb-1 flex justify-between text-xs text-dgf-muted">
-                                                    <span>Transmis le {date(e.submitted_on)}</span>
-                                                    <span className={cn('font-bold', e.late ? 'text-dgf-danger' : 'text-dgf-ink')}>
-                                                        {e.elapsed} j / {e.max_days} j max
-                                                    </span>
-                                                </div>
-                                                <span className="block h-2 rounded-full bg-[#F1EFEA]">
-                                                    <span className={cn('block h-full rounded-full', e.late ? 'bg-dgf-danger' : e.decided_on ? 'bg-dgf-green' : 'bg-dgf-orange')} style={{ width: `${Math.min((e.elapsed ?? 0) / e.max_days, 1) * 100}%` }} />
-                                                </span>
-                                            </div>
-                                        )}
-                                        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#F1EFEA] pt-3">
-                                            {e.status === 'constitution' && can.update && (
-                                                <Btn icon={Send} className="flex-1" disabled={!e.complete} title={e.complete ? undefined : 'Pièces manquantes'} onClick={() => router.post(`/exonerations/${e.id}/transmettre`, {}, { preserveScroll: true })}>
-                                                    Transmettre
-                                                </Btn>
-                                            )}
-                                            {e.status === 'instruction' && can.validate && (
-                                                <>
-                                                    <Btn variant="green" className="flex-1" onClick={() => router.post(`/exonerations/${e.id}/decision`, { status: 'approuve' }, { preserveScroll: true })}>
-                                                        Arrêté obtenu
-                                                    </Btn>
-                                                    <Btn variant="danger" className="flex-1" onClick={() => router.post(`/exonerations/${e.id}/decision`, { status: 'rejete' }, { preserveScroll: true })}>
-                                                        Rejet
-                                                    </Btn>
-                                                </>
-                                            )}
-                                            {e.late && (
-                                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-dgf-danger">
-                                                    <TriangleAlert className="size-3.5" /> Délai maximal dépassé
-                                                </span>
-                                            )}
-                                        </div>
-                                    </article>
-                                );
-                            })}
-                        </div>
-                        <Section title="Délais moyens de traitement" aside="EXO-04 · dossiers décidés, par administration">
-                            {Object.keys(delays).length === 0 ? (
-                                <Empty>Aucun dossier décidé.</Empty>
-                            ) : (
-                                <div className="flex flex-wrap gap-3">
-                                    {Object.entries(delays).map(([a, v]) => (
-                                        <div key={a} className="rounded-2xl border border-[#E8E7E3] px-4 py-3">
-                                            <p className="text-xs font-semibold text-dgf-muted">{a}</p>
-                                            <p className="dgf-num font-serif text-2xl font-bold"><CountUp value={`${String(v).replace('.', ',')} j`} /></p>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </Section>
-                    </>
-                )}
-
-                {tab === 'cp' && (
-                    <div className="grid gap-4 lg:grid-cols-2">
-                        {counterpart.length === 0 && <Empty>Aucun besoin de contrepartie saisi pour {year}.</Empty>}
-                        {counterpart.map((c) => {
-                            const gap = c.need - c.mobilized;
-                            const max = Math.max(...c.months.map((m) => m.need), 1);
-                            return (
-                                <Section key={c.project.id} title={`${c.project.code} · contrepartie ${year}`} aside={gap > c.need * 0.25 ? <span className="font-semibold text-dgf-danger">écart {pct((gap / c.need) * 100)}</span> : 'EXO-05 à EXO-07'}>
-                                    <div className="mb-4 grid grid-cols-3 gap-3 text-center">
-                                        {[
-                                            ['Besoin (PTBA)', c.need, 'text-dgf-ink'],
-                                            ['Inscrit au budget', c.budgeted, 'text-[#9C5118]'],
-                                            ['Mobilisé', c.mobilized, 'text-dgf-green-ink'],
-                                        ].map(([label, v, cls]) => (
-                                            <div key={label as string} className="rounded-xl bg-[#FAF9F6] p-2">
-                                                <p className="text-[0.68rem] font-semibold text-dgf-muted uppercase">{label}</p>
-                                                <p className={cn('dgf-num font-serif text-lg font-bold', cls as string)}><CountUp value={moneyShort(v as number)} /></p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="flex h-28 items-end gap-1.5" role="img" aria-label="Besoin, inscription et mobilisation par mois">
-                                        {c.months.map((m) => (
-                                            <div key={m.month} className="flex h-full flex-1 flex-col items-center justify-end gap-0.5" title={`${MONTHS[m.month - 1]} : besoin ${money(m.need)}, inscrit ${money(m.budgeted)}, mobilisé ${money(m.mobilized)}`}>
-                                                <div className="flex h-full w-full items-end gap-0.5">
-                                                    <span className="flex-1 rounded-t-sm bg-[#E3E1DC]" style={{ height: `${(m.need / max) * 100}%` }} />
-                                                    <span className="flex-1 rounded-t-sm bg-gradient-to-t from-[#D9772A] to-[#E98735]" style={{ height: `${(m.budgeted / max) * 100}%` }} />
-                                                    <span className="flex-1 rounded-t-sm bg-dgf-green" style={{ height: `${(m.mobilized / max) * 100}%` }} />
-                                                </div>
-                                                <span className="text-[0.6rem] text-dgf-muted">{MONTHS[m.month - 1]}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <p className="mt-2 flex flex-wrap gap-3 text-xs text-dgf-muted">
-                                        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-[#E3E1DC]" /> Besoin</span>
-                                        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-dgf-orange" /> Inscrit</span>
-                                        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-dgf-green" /> Mobilisé</span>
-                                    </p>
-                                </Section>
-                            );
-                        })}
-                    </div>
-                )}
+                <StatTile
+                    icon={Clock}
+                    label="Hors délai"
+                    value={exemptions.filter((e) => e.late).length}
+                    note="au-delà du délai maximal"
+                    tone={exemptions.some((e) => e.late) ? 'alert' : 'green'}
+                />
+                <StatTile icon={Wallet} label={`Besoins de contrepartie ${year}`} value={moneyShort(need)} note="FCFA, issus des PTBA" tone="ink" />
+                <StatTile
+                    icon={Landmark}
+                    // taux de mobilisation = mobilisé ÷ inscrit (02 § 2.2), as on the counterpart tab
+                    label="Taux de mobilisation"
+                    value={budgeted ? pct((mobilized / budgeted) * 100) : 'Non calculable'}
+                    note={
+                        <Link href="/exonerations/contrepartie" className="dgf-link">
+                            {moneyShort(mobilized)} mobilisés sur {moneyShort(budgeted)} inscrits · détail
+                        </Link>
+                    }
+                    tone="green"
+                />
             </div>
-        </AppLayout>
+
+            <>
+                {creating && <NewExemption options={options} onClose={() => setCreating(false)} />}
+                {errors.checklist && <p className="bg-dgf-danger-soft text-dgf-danger rounded-xl p-3 text-sm font-medium">{errors.checklist}</p>}
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par statut">
+                    {(['tous', 'constitution', 'instruction', 'approuve', 'rejete'] as Filter[]).map((f) => (
+                        <FilterChip
+                            key={f}
+                            active={filter === f}
+                            onClick={() => setFilter(f)}
+                            count={f === 'tous' ? exemptions.length : exemptions.filter((e) => e.status === f).length}
+                        >
+                            {f === 'tous' ? 'Tous' : STATUS[f].label}
+                        </FilterChip>
+                    ))}
+                </div>
+                {shown.length === 0 && <Empty>Aucun dossier pour ce filtre.</Empty>}
+                <div className="grid gap-4 xl:grid-cols-2">
+                    {shown.map((e) => {
+                        const done = e.checklist.filter((c) => c.done).length;
+                        return (
+                            <article key={e.id} className="dgf-panel flex flex-col gap-3 p-5">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div>
+                                        <p className="text-dgf-muted font-mono text-xs">
+                                            {e.reference} · {e.project.code}
+                                        </p>
+                                        <p className="font-semibold">
+                                            Exonération {NATURE[e.nature] ?? e.nature} · {e.administration}
+                                        </p>
+                                        <p className="dgf-num font-serif text-xl font-bold text-[#9C5118]">{money(e.amount)}</p>
+                                    </div>
+                                    <span className="flex flex-col items-end gap-1">
+                                        <Tag tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Tag>
+                                        {e.blockers > 0 && <Tag tone="danger">Blocage signalé par l’UGP</Tag>}
+                                    </span>
+                                </div>
+                                <Link href={`/projets/${e.project.id}#finances`} className="dgf-link -mt-2 text-xs">
+                                    {e.project.title}
+                                </Link>
+                                <div>
+                                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                                        <span className="font-semibold text-[#4A5363]">Pièces requises</span>
+                                        <span className={cn('font-bold', e.complete ? 'text-dgf-green-ink' : 'text-[#9C5118]')}>
+                                            {done}/{e.checklist.length}
+                                        </span>
+                                    </div>
+                                    <ul className="grid gap-1">
+                                        {e.checklist.map((c, i) => {
+                                            const owner = PIECE_OWNER[c.label] ?? 'UGP';
+                                            const assembling = direction === 'UGP';
+                                            const foreign = !assembling && owner !== direction;
+                                            const canTick = can.update && e.status === 'constitution' && (assembling || owner === direction);
+                                            return (
+                                                <li key={i}>
+                                                    <button
+                                                        type="button"
+                                                        disabled={!canTick}
+                                                        onClick={() => router.post(`/exonerations/${e.id}/piece`, { index: i }, { preserveScroll: true })}
+                                                        className="enabled:hover:bg-dgf-orange-wash flex w-full items-center gap-2 px-1 py-0.5 text-left text-sm disabled:cursor-default"
+                                                    >
+                                                        {c.done ? (
+                                                            <CheckSquare className="text-dgf-green size-4 shrink-0" />
+                                                        ) : (
+                                                            <Square className="size-4 shrink-0 text-[#D6D3CC]" />
+                                                        )}
+                                                        <span className="min-w-0">
+                                                            <span className={cn('block', c.done ? 'text-dgf-ink' : 'text-dgf-muted')}>{c.label}</span>
+                                                            <span className={cn('block text-[0.68rem]', foreign ? 'text-[#9C5118]' : 'text-dgf-green-ink')}>
+                                                                Ressort : {owner}
+                                                                {foreign ? ' — hors de la direction connectée' : assembling && owner !== 'UGP' ? ' — l’UGP constitue la pièce, le visa reste à l’administration' : ''}
+                                                            </span>
+                                                        </span>
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                                {e.submitted_on && (
+                                    <div>
+                                        <div className="text-dgf-muted mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
+                                            <span className="whitespace-nowrap">Transmis le {date(e.submitted_on)}</span>
+                                            <span
+                                                className={cn(
+                                                    'dgf-num font-bold whitespace-nowrap',
+                                                    exceeded(e)
+                                                        ? e.decided_on
+                                                            ? 'text-[#9C5118] dark:text-[#FFB36B]'
+                                                            : 'text-dgf-danger'
+                                                        : 'text-dgf-ink',
+                                                )}
+                                            >
+                                                {e.decided_on
+                                                    ? `Obtenu en ${e.elapsed} j (max ${e.max_days} j${exceeded(e) ? `, +${(e.elapsed ?? 0) - e.max_days} j` : ''})`
+                                                    : `${e.elapsed} j / ${e.max_days} j max`}
+                                            </span>
+                                        </div>
+                                        <span className="block h-2 rounded-full bg-[#F1EFEA] dark:bg-white/10">
+                                            <span
+                                                className={cn('block h-full rounded-full', delayTone(e))}
+                                                style={{ width: `${Math.min((e.elapsed ?? 0) / e.max_days, 1) * 100}%` }}
+                                            />
+                                        </span>
+                                    </div>
+                                )}
+                                {e.reviews.length > 0 && (
+                                    <ExemptionReviews
+                                        id={e.id}
+                                        reference={e.reference}
+                                        reviews={e.reviews}
+                                        direction={direction ?? ''}
+                                        canReview={can.validate && e.status === 'instruction'}
+                                    />
+                                )}
+                                <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#F1EFEA] pt-3">
+                                    {e.status === 'constitution' && can.update && (
+                                        <Btn
+                                            icon={Send}
+                                            className="flex-1"
+                                            disabled={!e.complete}
+                                            title={e.complete ? undefined : 'Pièces manquantes'}
+                                            onClick={() => transmit(e)}
+                                        >
+                                            {e.complete
+                                                ? 'Transmettre aux administrations'
+                                                : `Transmettre (${e.checklist.length - done} pièce(s) manquante(s))`}
+                                        </Btn>
+                                    )}
+                                    {e.status === 'constitution' && !can.update && (
+                                        <span className="text-dgf-muted text-xs">En constitution par l’unité de gestion du projet.</span>
+                                    )}
+                                    {e.late && (
+                                        <span className="text-dgf-danger inline-flex items-center gap-1 text-xs font-semibold">
+                                            <TriangleAlert className="size-3.5" /> Délai maximal dépassé
+                                        </span>
+                                    )}
+                                </div>
+                            </article>
+                        );
+                    })}
+                </div>
+                <Section title="Délais moyens de traitement" aside="dossiers décidés, par administration">
+                    {Object.keys(delays).length === 0 ? (
+                        <Empty>Aucun dossier décidé.</Empty>
+                    ) : (
+                        <div className="flex flex-wrap gap-3">
+                            {Object.entries(delays).map(([a, v]) => (
+                                <div key={a} className="rounded-2xl border border-[#E8E7E3] px-4 py-3">
+                                    <p className="text-dgf-muted text-xs font-semibold">{a}</p>
+                                    <p className="dgf-num font-serif text-2xl font-bold">
+                                        <CountUp value={`${String(v).replace('.', ',')} j`} />
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </Section>
+            </>
+        </ModulePage>
+    );
+}
+
+/** A new exemption file: project, purchase, nature, lead administration and amount; the pieces to collect come from the settings. */
+function NewExemption({ options, onClose }: { options: Options; onClose: () => void }) {
+    const form = useForm({
+        project_id: String(options.projects[0]?.id ?? ''),
+        market_id: '',
+        nature: 'douaniere',
+        administration: 'DGD',
+        amount_xof: '',
+        max_days: String(options.maxDays),
+    });
+    const markets = options.projects.find((p) => String(p.id) === form.data.project_id)?.markets ?? [];
+
+    return (
+        <form
+            className="dgf-panel grid gap-3 p-5 md:grid-cols-3"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post('/exonerations', { preserveScroll: true, onSuccess: onClose });
+            }}
+        >
+            <p className="text-dgf-ink font-semibold md:col-span-3">Nouveau dossier d’exonération</p>
+            <Field label="Projet" error={form.errors.project_id}>
+                {(id) => (
+                    <SelectInput
+                        id={id}
+                        value={form.data.project_id}
+                        onChange={(e) => form.setData({ ...form.data, project_id: e.target.value, market_id: '' })}
+                    >
+                        {options.projects.map((p) => (
+                            <option key={p.id} value={p.id}>
+                                {p.code} · {p.title}
+                            </option>
+                        ))}
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Marché concerné (facultatif)" error={form.errors.market_id}>
+                {(id) => (
+                    <SelectInput id={id} value={form.data.market_id} onChange={(e) => form.setData('market_id', e.target.value)}>
+                        <option value="">Aucun marché</option>
+                        {markets.map((m) => (
+                            <option key={m.id} value={m.id}>
+                                {m.reference} · {m.title}
+                            </option>
+                        ))}
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Nature" error={form.errors.nature}>
+                {(id) => (
+                    <SelectInput id={id} value={form.data.nature} onChange={(e) => form.setData('nature', e.target.value)}>
+                        <option value="douaniere">Douanière</option>
+                        <option value="fiscale">Fiscale</option>
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Administration chef de file" error={form.errors.administration}>
+                {(id) => (
+                    <SelectInput id={id} value={form.data.administration} onChange={(e) => form.setData('administration', e.target.value)}>
+                        {options.administrations.map((a) => (
+                            <option key={a}>{a}</option>
+                        ))}
+                    </SelectInput>
+                )}
+            </Field>
+            <Field label="Montant des biens (FCFA)" error={form.errors.amount_xof}>
+                {(id) => (
+                    <TextInput
+                        id={id}
+                        inputMode="numeric"
+                        value={form.data.amount_xof}
+                        onChange={(e) => form.setData('amount_xof', e.target.value)}
+                    />
+                )}
+            </Field>
+            <Field label="Délai maximal (jours)" error={form.errors.max_days}>
+                {(id) => (
+                    <TextInput id={id} type="number" min={1} value={form.data.max_days} onChange={(e) => form.setData('max_days', e.target.value)} />
+                )}
+            </Field>
+            <p className="text-dgf-muted text-xs md:col-span-3">Pièces à réunir avant transmission : {options.pieces.join(' · ')}.</p>
+            <div className="flex justify-end gap-2 md:col-span-3">
+                <Btn variant="secondary" type="button" onClick={onClose}>
+                    Annuler
+                </Btn>
+                <Btn type="submit" busy={form.processing}>
+                    Créer le dossier
+                </Btn>
+            </div>
+        </form>
     );
 }

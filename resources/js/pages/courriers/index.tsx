@@ -1,6 +1,6 @@
 import { Btn, Field, Initials, SelectInput, Tabs, TextInput } from '@/components/dgf/form';
 import { CountUp } from '@/components/dgf/count-up';
-import { DemoNotice, Empty, PageHead } from '@/components/dgf/registre';
+import { Empty, PageHead } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, dueIn, MAIL_TONE as STATUS_TONE } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -30,8 +30,6 @@ type Props = {
 
 const clean = (s: string | null | undefined) => (s ?? '—').replace(/\s*—\s*(démonstration|fictif)$/u, '');
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const RAIL: Record<string, string> = { urgente: 'bg-[#C2410C]', haute: 'bg-[#E98735]', normale: 'bg-[#E8E7E3]' };
-
 export default function Mails(props: Props) {
     const { register, mails, dashboard: D, filters, options, canCreate, mine } = props;
     const [creating, setCreating] = useState(false);
@@ -39,15 +37,13 @@ export default function Mails(props: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Courriers', href: '/courriers' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Mail}
-                    eyebrow="Module 03 · Gestion électronique du courrier"
                     title="Registres du courrier"
                     meta={`${D.counts.entrant} arrivée(s) · ${D.counts.sortant} départ(s) · ${D.counts.interne} note(s) interne(s) · délai moyen de traitement ${D.counts.averageDays ?? '—'} j`}
                     actions={canCreate && <Btn icon={Plus} onClick={() => setCreating(true)}>Nouveau courrier</Btn>}
                 />
-                <DemoNotice />
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <Counter icon={Inbox} label="En attente d’imputation" value={D.counts.attente} tone="ink" onClick={() => go({ register: 'entrant', status: 'enregistre', late: undefined })} />
@@ -159,7 +155,6 @@ function MailRow({ m, statuses }: { m: Row; statuses: Record<string, string> }) 
     return (
         <li>
             <Link href={`/courriers/${m.id}`} className="group relative grid min-w-0 gap-3 overflow-hidden rounded-2xl bg-white py-3 pr-4 pl-5 ring-1 ring-[#EFEEEA] transition hover:ring-[#E98735] md:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,13rem)_8.5rem] md:items-center">
-                <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1.5', RAIL[m.priority] ?? RAIL.normale)} />
                 <div className="min-w-0">
                     <p className="flex items-center gap-1.5 font-mono text-xs font-bold text-[#9C5118]">
                         <Dir className={cn('size-3.5', m.direction === 'sortant' ? 'text-[#27865B]' : 'text-[#E98735]')} /> {m.number}
@@ -223,7 +218,7 @@ function CreateMail({ options, register, onClose }: { options: Options; register
                     <button type="button" onClick={onClose} aria-label="Fermer" className="flex size-9 items-center justify-center bg-white/50 text-[#273142] hover:bg-white/80"><X className="size-4" /></button>
                 </div>
                 <div className="grid gap-4 p-5">
-                    <div role="radiogroup" aria-label="Registre" className="grid grid-cols-3 gap-1 rounded-[18px] bg-white p-1 ring-1 ring-[#E8E7E3]">
+                    <div role="radiogroup" aria-label="Registre" className="grid grid-cols-3 gap-1 rounded-[5px] bg-white p-1 ring-1 ring-[#E8E7E3]">
                         {(['entrant', 'sortant', 'interne'] as const).map((k) => (
                             <button key={k} type="button" role="radio" aria-checked={d.direction === k} onClick={() => form.setData('direction', k)} className={cn('py-2 text-sm font-semibold', d.direction === k ? 'bg-[#E98735] text-[#273142]' : 'text-dgf-muted hover:bg-[#FFF1E5]')}>
                                 {{ entrant: 'Arrivée', sortant: 'Départ', interne: 'Note interne' }[k]}

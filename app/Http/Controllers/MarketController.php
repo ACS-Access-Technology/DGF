@@ -47,6 +47,7 @@ class MarketController extends Controller
                 'estimated' => (float) $m->estimated_xof,
                 'contract' => $m->contract_xof === null ? null : (float) $m->contract_xof,
                 'contractor' => $m->contractor,
+                'approval' => $m->approvalAuthority(),
                 'stage' => $m->stage,
                 'planned' => $m->planned ?? [],
                 'actual' => $m->actual ?? [],
@@ -56,6 +57,7 @@ class MarketController extends Controller
                 'anos' => $m->noObjections->map(fn (NoObjection $a) => [
                     'id' => $a->id, 'authority' => $a->authority, 'subject' => $a->subject, 'requested_on' => $a->requested_on->toDateString(),
                     'answered_on' => $a->answered_on?->toDateString(), 'decision' => $a->decision, 'elapsed' => $a->elapsedDays(), 'target' => $a->target_days, 'late' => $a->isLate(),
+                    'canAnswer' => $a->answered_on === null && self::canAnswer($access, $a->setRelation('market', $m)),
                 ]),
             ]),
             'delays' => $delays,
@@ -98,13 +100,30 @@ class MarketController extends Controller
 
     public function answerAno(Request $request, NoObjection $ano): RedirectResponse
     {
-        $this->authorizeMarket($request, $ano->market, 'V');
+        abort_unless(self::canAnswer(Access::for($request->user()), $ano), 403);
         abort_if($ano->answered_on !== null, 422, 'Cet avis a déjà reçu une réponse.');
         $data = $request->validate(['decision' => ['required', 'in:favorable,defavorable,reserve']]);
         $ano->update(['decision' => $data['decision'], 'answered_on' => now()->toDateString()]);
         Audit::write('ano.answer', $ano, null, $data);
+        \App\Services\Blockers::liftForAno($ano, $request->user());
 
         return back();
+    }
+
+    /**
+     * Who answers an ANO (PROJECT_BASELINE § 5 D): the PTF for its own ANO on a project it finances, the DGMP for a national
+     * ANO on its projects, or an internal profile holding « V » on procurement who transcribes the answer.
+     */
+    public static function canAnswer(Access $access, NoObjection $ano): bool
+    {
+        if (! $access->projects()->whereKey($ano->market->project_id)->exists()) {
+            return false;
+        }
+        $roles = $access->roleCodes();
+
+        return ($ano->authority === 'PTF' && in_array('ptf', $roles, true))
+            || ($ano->authority === 'DGMP' && in_array('dgmp', $roles, true))
+            || (! $access->isExternal() && $access->allows('marches', 'V'));
     }
 
     private function authorizeMarket(Request $request, Market $market, string $action): void

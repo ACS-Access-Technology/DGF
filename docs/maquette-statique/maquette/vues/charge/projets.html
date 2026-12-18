@@ -1,0 +1,370 @@
+<!--
+titre: Projets
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-folder-kanban"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Mes projets</h1><p class="sous-titre">Les 12 projets du portefeuille Afrique, 17 financements, coût total 444,5 Md FCFA. Situation au 30/11/2026.</p></div>
+    <div class="boutons"><button type="button" class="bouton"><span class="icone i-download" aria-hidden="true"></span>Exporter la liste</button><button type="button" class="bouton bouton-vert"><span class="icone i-plus" aria-hidden="true"></span>Créer un projet</button></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte fp-fiche" aria-labelledby="t-liste">
+    <input class="onglet-radio" type="radio" name="vue" id="pj-vue-cartes" aria-label="Afficher les projets en cartes" checked>
+    <input class="onglet-radio" type="radio" name="vue" id="pj-vue-liste" aria-label="Afficher les projets en liste">
+    <input class="onglet-radio" type="radio" name="liste" id="fp-o1" checked>
+    <input class="onglet-radio" type="radio" name="liste" id="fp-o2">
+    <input class="onglet-radio" type="radio" name="liste" id="fp-o3">
+    <input class="onglet-radio" type="radio" name="liste" id="fp-o4">
+    <div class="carte-tete liste-tete pj-tete">
+      <h2 id="t-liste"><span class="ico " aria-hidden="true"><span class="icone i-folder-kanban"></span></span>Les 12 projets du portefeuille Afrique</h2>
+      <label class="recherche"><span class="icone icone-petite i-search" aria-hidden="true"></span><input type="search" placeholder="Rechercher un projet, une ville, un bailleur" aria-label="Rechercher un projet, une ville ou un bailleur"></label>
+      <div class="pj-bascule">
+        <label for="pj-vue-cartes"><span class="icone icone-petite i-layers" aria-hidden="true"></span>Cartes</label>
+        <label for="pj-vue-liste"><span class="icone icone-petite i-table" aria-hidden="true"></span>Liste</label>
+      </div>
+    </div>
+    <div class="onglets">
+      <label for="fp-o1">Tous<b>12</b></label>
+      <label for="fp-o2">En retard<b>3</b></label>
+      <label for="fp-o3">À surveiller<b>2</b></label>
+      <label for="fp-o4">Dans les délais<b>7</b></label>
+    </div>
+    <div class="pa-corps">
+      <div class="pj-vue-cartes">
+      <ul class="pj-cartes pj-filtre">
+        <li class="pj-carte pa-retard">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/routes.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-r"><span class="icone icone-petite i-triangle-alert" aria-hidden="true"></span><span>Retard critique<small>+ 11 jours ouvrés</small></span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">85,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Désenclavement des zones cacaoyères</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Soubré, Nawa</span><span class="pj-ref">N° 1, Routes</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BAD</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>71 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="71" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>22 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="pj-crit" width="22" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance pj-depasse-r"><span class="pj-echeance-lib">Échéance dépassée<small>Condition préalable n° 3, compte spécial</small></span><strong>13/11/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=1" aria-label="Ouvrir la fiche du projet Désenclavement des zones cacaoyères">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-retard">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/routes.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-o"><span class="icone icone-petite i-clock" aria-hidden="true"></span><span>En retard<small>+ 4 jours ouvrés</small></span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">96,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Route Man-Danané</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Man, Tonkpi</span><span class="pj-ref">N° 9, Routes</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BAD</span><span class="bailleur">BOAD</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>58 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="58" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>34 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="34" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance pj-depasse"><span class="pj-echeance-lib">Échéance dépassée<small>Rapport d'avancement pour la BAD</small></span><strong>24/11/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=9" aria-label="Ouvrir la fiche du projet Route Man-Danané">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-retard">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/eau.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-o"><span class="icone icone-petite i-clock" aria-hidden="true"></span><span>En retard<small>+ 2 jours ouvrés</small></span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">70,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Eau potable des villes du Nord</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Korhogo, Poro</span><span class="pj-ref">N° 2, Eau</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">Banque mondiale</span><span class="bailleur">AFD</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>60 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="60" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>48 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="48" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Mise en vigueur du prêt AFD</small></span><strong>15/12/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html" aria-label="Ouvrir la fiche du projet Eau potable des villes du Nord">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-surveiller">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/sante.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-o"><span class="icone icone-petite i-hourglass" aria-hidden="true"></span><span>À surveiller<small>Date limite dans 28 jours</small></span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">24,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Centres de santé du Gôh</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Gagnoa, Goh</span><span class="pj-ref">N° 3, Santé</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BID</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>96 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="96" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>59 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="59" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Date limite de décaissement BID</small></span><strong>28/12/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=3" aria-label="Ouvrir la fiche du projet Centres de santé du Gôh">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-surveiller">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/sante.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-o"><span class="icone icone-petite i-hourglass" aria-hidden="true"></span><span>À surveiller<small>Déclaration d'octobre non reçue</small></span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">16,5 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Centres de santé du Bounkani</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Bouna, Bounkani</span><span class="pj-ref">N° 16, Santé</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BID</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>44 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="44" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>27 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="27" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance pj-depasse"><span class="pj-echeance-lib">Échéance dépassée<small>Déclaration d'octobre de l'UGP</small></span><strong>25/11/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=16" aria-label="Ouvrir la fiche du projet Centres de santé du Bounkani">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-delais">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/energie.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-v"><span class="icone icone-petite i-circle-check" aria-hidden="true"></span><span>Dans les délais</span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">27,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Électrification rurale du Centre-Est</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Abengourou, Indenie-Djuablin</span><span class="pj-ref">N° 7, Énergie</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BOAD</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>60 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="60" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>63 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="63" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Revue semestrielle BOAD</small></span><strong>14/12/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=7" aria-label="Ouvrir la fiche du projet Électrification rurale du Centre-Est">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-delais">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/routes.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-v"><span class="icone icone-petite i-circle-check" aria-hidden="true"></span><span>Dans les délais</span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">21,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Pistes rurales du Worodougou</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Séguéla, Worodougou</span><span class="pj-ref">N° 14, Routes</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BAD</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>36 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="36" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>38 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="38" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Démarrage des travaux, lot 3</small></span><strong>11/01/2027</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=14" aria-label="Ouvrir la fiche du projet Pistes rurales du Worodougou">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-delais">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/energie.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-v"><span class="icone icone-petite i-circle-check" aria-hidden="true"></span><span>Dans les délais</span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">19,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Électrification du N'Zi</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Dimbokro, N'Zi</span><span class="pj-ref">N° 20, Énergie</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BOAD</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>55 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="55" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>57 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="57" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Revue semestrielle BOAD</small></span><strong>17/12/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=20" aria-label="Ouvrir la fiche du projet Électrification du N'Zi">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-delais">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/agriculture.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-v"><span class="icone icone-petite i-circle-check" aria-hidden="true"></span><span>Dans les délais</span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">26,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Filière coton de la Bagoué</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Boundiali, Bagoue</span><span class="pj-ref">N° 22, Agriculture</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">Banque mondiale</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>58 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="58" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>61 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="61" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Revue semestrielle Banque mondiale</small></span><strong>09/12/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=22" aria-label="Ouvrir la fiche du projet Filière coton de la Bagoué">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-delais">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/eau.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-v"><span class="icone icone-petite i-circle-check" aria-hidden="true"></span><span>Dans les délais</span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">17,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Eau potable d'Adzopé</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Adzopé, Me</span><span class="pj-ref">N° 26, Eau</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">Banque mondiale</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>55 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="55" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>58 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="58" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Revue semestrielle Banque mondiale</small></span><strong>09/12/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=26" aria-label="Ouvrir la fiche du projet Eau potable d'Adzopé">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-delais">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/routes.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-v"><span class="icone icone-petite i-circle-check" aria-hidden="true"></span><span>Dans les délais</span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">15,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Pistes rurales de Tabou</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Tabou, San Pedro</span><span class="pj-ref">N° 30, Routes</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BAD</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>49 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="49" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>51 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="51" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Réception des pistes, lot 1</small></span><strong>22/12/2026</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=30" aria-label="Ouvrir la fiche du projet Pistes rurales de Tabou">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+        <li class="pj-carte pa-delais">
+          <div class="pj-visuel">
+            <img class="pj-image" src="images/projets/agriculture.svg" alt="" width="640" height="350">
+            <p class="pj-pastille pj-etat-v"><span class="icone icone-petite i-circle-check" aria-hidden="true"></span><span>Dans les délais</span></p>
+          </div>
+          <div class="pj-infos">
+            <p class="pj-montant">28,0 <small>Md FCFA</small></p>
+            <h3 class="pj-nom">Barrage agricole du Béré</h3>
+            <p class="pj-lieu"><span class="icone icone-petite i-map-pin" aria-hidden="true"></span><span>Mankono, Bere</span><span class="pj-ref">N° 31, Agriculture</span></p>
+            <div class="pj-financeurs"><span>Bailleurs</span><span class="bailleurs"><span class="bailleur">BOAD</span><span class="bailleur">BID</span></span></div>
+            <div class="pj-reperes">
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-clock"></span></span><p><strong>30 %</strong><span>Temps écoulé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="30" height="6"/></svg></div>
+              <div class="pj-repere"><span class="ico pj-ico-neutre" aria-hidden="true"><span class="icone i-wallet"></span></span><p><strong>33 %</strong><span>Décaissé</span></p><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="33" height="6"/></svg></div>
+            </div>
+            <p class="pj-echeance"><span class="pj-echeance-lib">Prochaine échéance<small>Mise en vigueur du prêt BID</small></span><strong>29/01/2027</strong></p>
+            <a class="bouton pj-ouvrir" href="charge-fiche-projet.html?p=31" aria-label="Ouvrir la fiche du projet Barrage agricole du Béré">Ouvrir la fiche<span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></a>
+          </div>
+        </li>
+      </ul>
+      </div>
+      <div class="pj-vue-liste">
+        <table class="pj-table">
+          <thead><tr>
+            <th scope="col">Projet<span class="pj-tri" aria-hidden="true"></span></th><th scope="col">Lieu<span class="pj-tri" aria-hidden="true"></span></th>
+            <th scope="col">Montant et bailleurs<span class="pj-tri" aria-hidden="true"></span></th><th scope="col">Temps écoulé et décaissé<span class="pj-tri" aria-hidden="true"></span></th>
+            <th scope="col" aria-sort="descending">État<span class="pj-tri pj-tri-actif" aria-hidden="true"></span></th>
+            <th scope="col">Échéance<span class="pj-tri" aria-hidden="true"></span></th>
+          </tr></thead>
+          <tbody class="pj-filtre">
+            <tr class="pa-retard">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/routes.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=1">Désenclavement des zones cacaoyères</a><small>N° 1, Routes</small></span></span></th>
+              <td>Soubré<small>Nawa</small></td>
+              <td class="pj-fin"><strong>85,0 <span>Md FCFA</span></strong><small>BAD</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="71" height="6"/></svg><b>71 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="pj-crit" width="22" height="6"/></svg><b>22 %</b></span></td>
+              <td><span class="pj-statut pj-etat-r"><span class="ico critique" aria-hidden="true"><span class="icone i-triangle-alert"></span></span><span>Retard critique<small>+ 11 jours ouvrés</small></span></span></td>
+              <td class="pj-ech pj-depasse-r"><span class="pj-ech-lib">Échéance dépassée</span><strong>13/11/2026</strong><small>Condition préalable n° 3, compte spécial</small></td>
+            </tr>
+            <tr class="pa-retard">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/routes.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=9">Route Man-Danané</a><small>N° 9, Routes</small></span></span></th>
+              <td>Man<small>Tonkpi</small></td>
+              <td class="pj-fin"><strong>96,0 <span>Md FCFA</span></strong><small>BAD, BOAD</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="58" height="6"/></svg><b>58 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="34" height="6"/></svg><b>34 %</b></span></td>
+              <td><span class="pj-statut pj-etat-o"><span class="ico orange" aria-hidden="true"><span class="icone i-clock"></span></span><span>En retard<small>+ 4 jours ouvrés</small></span></span></td>
+              <td class="pj-ech pj-depasse"><span class="pj-ech-lib">Échéance dépassée</span><strong>24/11/2026</strong><small>Rapport d'avancement pour la BAD</small></td>
+            </tr>
+            <tr class="pa-retard">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/eau.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html">Eau potable des villes du Nord</a><small>N° 2, Eau</small></span></span></th>
+              <td>Korhogo<small>Poro</small></td>
+              <td class="pj-fin"><strong>70,0 <span>Md FCFA</span></strong><small>Banque mondiale, AFD</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="60" height="6"/></svg><b>60 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="48" height="6"/></svg><b>48 %</b></span></td>
+              <td><span class="pj-statut pj-etat-o"><span class="ico orange" aria-hidden="true"><span class="icone i-clock"></span></span><span>En retard<small>+ 2 jours ouvrés</small></span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>15/12/2026</strong><small>Mise en vigueur du prêt AFD</small></td>
+            </tr>
+            <tr class="pa-surveiller">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/sante.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=3">Centres de santé du Gôh</a><small>N° 3, Santé</small></span></span></th>
+              <td>Gagnoa<small>Goh</small></td>
+              <td class="pj-fin"><strong>24,0 <span>Md FCFA</span></strong><small>BID</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="96" height="6"/></svg><b>96 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="59" height="6"/></svg><b>59 %</b></span></td>
+              <td><span class="pj-statut pj-etat-o"><span class="ico orange" aria-hidden="true"><span class="icone i-hourglass"></span></span><span>À surveiller<small>Date limite dans 28 jours</small></span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>28/12/2026</strong><small>Date limite de décaissement BID</small></td>
+            </tr>
+            <tr class="pa-surveiller">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/sante.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=16">Centres de santé du Bounkani</a><small>N° 16, Santé</small></span></span></th>
+              <td>Bouna<small>Bounkani</small></td>
+              <td class="pj-fin"><strong>16,5 <span>Md FCFA</span></strong><small>BID</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="44" height="6"/></svg><b>44 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="orange" width="27" height="6"/></svg><b>27 %</b></span></td>
+              <td><span class="pj-statut pj-etat-o"><span class="ico orange" aria-hidden="true"><span class="icone i-hourglass"></span></span><span>À surveiller<small>Déclaration d'octobre non reçue</small></span></span></td>
+              <td class="pj-ech pj-depasse"><span class="pj-ech-lib">Échéance dépassée</span><strong>25/11/2026</strong><small>Déclaration d'octobre de l'UGP</small></td>
+            </tr>
+            <tr class="pa-delais">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/energie.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=7">Électrification rurale du Centre-Est</a><small>N° 7, Énergie</small></span></span></th>
+              <td>Abengourou<small>Indenie-Djuablin</small></td>
+              <td class="pj-fin"><strong>27,0 <span>Md FCFA</span></strong><small>BOAD</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="60" height="6"/></svg><b>60 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="63" height="6"/></svg><b>63 %</b></span></td>
+              <td><span class="pj-statut pj-etat-v"><span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span><span>Dans les délais</span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>14/12/2026</strong><small>Revue semestrielle BOAD</small></td>
+            </tr>
+            <tr class="pa-delais">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/routes.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=14">Pistes rurales du Worodougou</a><small>N° 14, Routes</small></span></span></th>
+              <td>Séguéla<small>Worodougou</small></td>
+              <td class="pj-fin"><strong>21,0 <span>Md FCFA</span></strong><small>BAD</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="36" height="6"/></svg><b>36 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="38" height="6"/></svg><b>38 %</b></span></td>
+              <td><span class="pj-statut pj-etat-v"><span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span><span>Dans les délais</span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>11/01/2027</strong><small>Démarrage des travaux, lot 3</small></td>
+            </tr>
+            <tr class="pa-delais">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/energie.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=20">Électrification du N'Zi</a><small>N° 20, Énergie</small></span></span></th>
+              <td>Dimbokro<small>N'Zi</small></td>
+              <td class="pj-fin"><strong>19,0 <span>Md FCFA</span></strong><small>BOAD</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="55" height="6"/></svg><b>55 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="57" height="6"/></svg><b>57 %</b></span></td>
+              <td><span class="pj-statut pj-etat-v"><span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span><span>Dans les délais</span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>17/12/2026</strong><small>Revue semestrielle BOAD</small></td>
+            </tr>
+            <tr class="pa-delais">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/agriculture.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=22">Filière coton de la Bagoué</a><small>N° 22, Agriculture</small></span></span></th>
+              <td>Boundiali<small>Bagoue</small></td>
+              <td class="pj-fin"><strong>26,0 <span>Md FCFA</span></strong><small>Banque mondiale</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="58" height="6"/></svg><b>58 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="61" height="6"/></svg><b>61 %</b></span></td>
+              <td><span class="pj-statut pj-etat-v"><span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span><span>Dans les délais</span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>09/12/2026</strong><small>Revue semestrielle Banque mondiale</small></td>
+            </tr>
+            <tr class="pa-delais">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/eau.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=26">Eau potable d'Adzopé</a><small>N° 26, Eau</small></span></span></th>
+              <td>Adzopé<small>Me</small></td>
+              <td class="pj-fin"><strong>17,0 <span>Md FCFA</span></strong><small>Banque mondiale</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="55" height="6"/></svg><b>55 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="58" height="6"/></svg><b>58 %</b></span></td>
+              <td><span class="pj-statut pj-etat-v"><span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span><span>Dans les délais</span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>09/12/2026</strong><small>Revue semestrielle Banque mondiale</small></td>
+            </tr>
+            <tr class="pa-delais">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/routes.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=30">Pistes rurales de Tabou</a><small>N° 30, Routes</small></span></span></th>
+              <td>Tabou<small>San Pedro</small></td>
+              <td class="pj-fin"><strong>15,0 <span>Md FCFA</span></strong><small>BAD</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="49" height="6"/></svg><b>49 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="51" height="6"/></svg><b>51 %</b></span></td>
+              <td><span class="pj-statut pj-etat-v"><span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span><span>Dans les délais</span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>22/12/2026</strong><small>Réception des pistes, lot 1</small></td>
+            </tr>
+            <tr class="pa-delais">
+              <th scope="row"><span class="pj-projet"><span class="pj-vignette"><img src="images/projets/agriculture.svg" alt="" width="56" height="31"></span><span><a href="charge-fiche-projet.html?p=31">Barrage agricole du Béré</a><small>N° 31, Agriculture</small></span></span></th>
+              <td>Mankono<small>Bere</small></td>
+              <td class="pj-fin"><strong>28,0 <span>Md FCFA</span></strong><small>BOAD, BID</small></td>
+              <td><span class="pj-mini"><span>Temps</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="encre" width="30" height="6"/></svg><b>30 %</b><span>Décaissé</span><svg class="progres" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="33" height="6"/></svg><b>33 %</b></span></td>
+              <td><span class="pj-statut pj-etat-v"><span class="ico" aria-hidden="true"><span class="icone i-circle-check"></span></span><span>Dans les délais</span></span></td>
+              <td class="pj-ech"><span class="pj-ech-lib">Prochaine échéance</span><strong>29/01/2027</strong><small>Mise en vigueur du prêt BID</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-pied">
+        <p>Classés du plus grave au moins grave. Retards comptés en jours ouvrés au 30/11/2026. Montant : coût total du projet, en FCFA. Temps écoulé : jours passés depuis la mise en vigueur du premier financement, divisés par la durée jusqu'à la date limite de décaissement, au 30/11/2026. Décaissé : cumul déclaré par les UGP et vérifié par vous, sur le montant des financements extérieurs, au 27/11/2026.</p>
+        <nav class="pages" aria-label="Pagination"><button type="button" class="bouton" disabled>Précédent</button><span>Page 1 sur 1</span><button type="button" class="bouton" disabled>Suivant</button></nav>
+      </div>
+    </div>
+  </section>
+
+  <p class="origine">Projets, montants et dates fictifs, repris du jeu de données de la démonstration. Seuls les projets de votre portefeuille sont transmis à cet écran. Rouge : retard critique, plus de 10 jours ouvrés. Les images illustrent le secteur du projet : dans l'application, chaque projet montrera la photo de la dernière visite de terrain.</p>
+</main>

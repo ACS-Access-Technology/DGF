@@ -3,17 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alert;
-use App\Models\Correspondence;
-use App\Models\FinancingAgreement;
-use App\Models\Project;
-use App\Models\ReferentialItem;
-use App\Models\WorkflowInstance;
-use App\Services\Alerts;
+use App\Services\Attention;
+use App\Services\Dashboards;
+use App\Services\Overview;
 use App\Services\Portfolio;
-use App\Services\Rates;
 use App\Support\Access;
 use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,27 +22,28 @@ use Inertia\Response;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request): Response|RedirectResponse
     {
-        // shortcut: alert refresh on page load keeps the POC current without a running scheduler; move to dgf:alerts only once a worker runs.
-        Alerts::refresh();
-        $user = $request->user();
-        $access = Access::for($user);
-        $projects = $access->projects()
-            ->with(Portfolio::WITH)
-            ->get();
-        $today = now()->toDateString();
-
-        $rows = $projects->map(fn (Project $project) => Portfolio::row($project, $today));
+        // the technical supervisor has no business module (DT-28): its home is the administration
+        $access = Access::for($request->user());
+        if (! $access->allows('projets', 'L') && $access->allows('administration', 'L')) {
+            return redirect('/administration');
+        }
+        $projects = $access->projects()->with(Portfolio::WITH)->get();
+        $rows = Attention::rows($projects, now()->toDateString());
         $roles = $access->roleCodes();
         $profile = match (true) {
             in_array('dg', $roles, true) => 'dg',
             in_array('directeur', $roles, true) => 'directeur',
+            in_array('directeur_dseppp', $roles, true) => 'directeur',
             in_array('sous_directeur', $roles, true) => 'sous_directeur',
             in_array('chef_projet', $roles, true) => 'chef_projet',
             in_array('suivi_evaluation', $roles, true) => 'suivi',
             in_array('superviseur', $roles, true) => 'superviseur',
-            in_array('ugp', $roles, true) || in_array('ptf', $roles, true) || in_array('ministere', $roles, true) => 'externe',
+            in_array('ugp', $roles, true) => 'ugp',
+            in_array('ptf', $roles, true) => 'ptf',
+            in_array('ministere', $roles, true) => 'ministere',
+            $access->isExternal() => 'externe',
             default => 'standard',
         };
 
@@ -55,37 +54,42 @@ class DashboardController extends Controller
             'envelope' => $this->sum($active, 'envelope'),
             'disbursed' => $this->sum($active, 'disbursed'),
             'committed' => $this->sum($active, 'committed'),
-            'counterpartEnvelope' => $this->sum($active, 'counterpartEnvelope'),
-            'counterpartDisbursed' => $this->sum($active, 'counterpartDisbursed'),
         ];
-        $totals['remaining'] = Money::sub($totals['envelope'], $totals['disbursed']);
         $totals['rate'] = Money::percent($totals['disbursed'], $totals['envelope']);
         $physical = $active->pluck('physical')->filter(fn ($v) => $v !== null);
         $totals['physical'] = $physical->count() ? round($physical->avg(), 1) : null;
 
-        $openAlerts = Alert::query()->with('project:id,code,title')->where('status', 'nouvelle')
-            ->whereIn('project_id', $projects->pluck('id')->all() ?: [0])
-            ->orderByRaw('due_on is null, due_on')->limit(8)->get(['id', 'code', 'subject', 'message', 'project_id', 'due_on']);
-
         return Inertia::render('dashboard', [
             'profile' => $profile,
             'asOf' => now()->format('d/m/Y'),
-            'byStatus' => $rows->countBy('status'),
             'totals' => $totals,
-            'monthly' => $this->monthly($projects),
-            'donors' => $this->groupFinance($rows, 'donors'),
-            'sectors' => $this->groupFinance($rows, 'sector'),
-            'regions' => $this->regions($rows),
+            'monthly' => $this->monthly($projects, now()),
             'deadlines' => $this->deadlines($projects),
-            'atRisk' => $rows->filter(fn ($row) => $row['suspensionRisk'] || $row['status'] === 'suspendu')->sortBy('rate')->values()->take(6),
-            'alerts' => $openAlerts,
-            'alertCount' => Alert::query()->where('status', 'nouvelle')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->count(),
-            'portfolio' => $rows->sortBy('code')->values(),
-            'queue' => $this->queue($user, $roles),
-            'mail' => $this->mail($user),
-            'quality' => $profile === 'suivi' || $profile === 'superviseur' ? $this->quality($projects) : [],
-            'demo' => $projects->contains('is_demo', true),
+            // same definition as the menu badge (HandleInertiaRequests::alertCounts): open = new or acknowledged
+            'alertCount' => \App\Services\Alerts::published(
+                Alert::query()->whereIn('status', ['nouvelle', 'prise_en_compte'])->whereNotNull('severity')->whereIn('project_id', $projects->pluck('id')->all() ?: [0])->get(),
+            )->count(),
+            'focus' => $this->focus($profile, $projects, $rows, $access),
+            'portfolio' => $rows->sortBy('code')->map(fn ($r) => [
+                ...collect($r)->except(['items', 'zones'])->all(),
+                'donors' => collect($r['donors'])->pluck('label')->filter()->unique()->values()->all(),
+            ])->values(),
+            // owner request of 30/11/2026: the static mock-up's dashboard, for every profile
+            'overview' => Overview::build($projects, $rows, $access),
+            'canIndicators' => $access->allows('indicateurs', 'L'),
         ]);
+    }
+
+    /** The block proper to each of the four dashboards (PROJECT_BASELINE § 3). */
+    private function focus(string $profile, Collection $projects, Collection $rows, Access $access): array
+    {
+        return match ($profile) {
+            'ugp' => Dashboards::ugp($projects),
+            'ptf' => Dashboards::ptf($projects, $access),
+            'ministere' => Dashboards::ministry($projects),
+            'externe', 'standard' => [],
+            default => Dashboards::dseppp($projects, $rows),
+        };
     }
 
     private function sum(Collection $rows, string $key): string
@@ -93,10 +97,10 @@ class DashboardController extends Controller
         return $rows->reduce(fn (string $carry, array $row) => Money::add($carry, $row[$key]), '0');
     }
 
-    /** Last 12 months of disbursements (FCFA at dated rate), excluding the State counterpart. */
-    private function monthly(Collection $projects): array
+    /** 12 months of disbursements up to the selected period (FCFA at dated rate), excluding the State counterpart. */
+    private function monthly(Collection $projects, Carbon $end): array
     {
-        $months = collect(range(11, 0))->mapWithKeys(fn ($i) => [now()->startOfMonth()->subMonths($i)->format('Y-m') => '0']);
+        $months = collect(range(11, 0))->mapWithKeys(fn ($i) => [$end->copy()->startOfMonth()->subMonths($i)->format('Y-m') => '0']);
         foreach ($projects as $project) {
             foreach ($project->agreements->where('is_counterpart', false) as $agreement) {
                 foreach ($agreement->disbursements->where('kind', 'disbursement') as $row) {
@@ -116,49 +120,6 @@ class DashboardController extends Controller
         ])->values()->all();
     }
 
-    private function groupFinance(Collection $rows, string $by): array
-    {
-        $groups = [];
-        foreach ($rows->where('status', '!=', 'cloture') as $row) {
-            $parts = $by === 'donors' ? $row['donors'] : [['id' => $row['sectorId'], 'label' => $row['sector'], 'envelope' => $row['envelope'], 'disbursed' => $row['disbursed']]];
-            foreach ($parts as $part) {
-                $key = $part['id'] ?? 0;
-                $groups[$key] ??= ['key' => $key, 'label' => $part['label'] ?? 'Non renseigné', 'envelope' => '0', 'disbursed' => '0', 'projects' => []];
-                $groups[$key]['envelope'] = Money::add($groups[$key]['envelope'], $part['envelope']);
-                $groups[$key]['disbursed'] = Money::add($groups[$key]['disbursed'], $part['disbursed']);
-                $groups[$key]['projects'][$row['id']] = true;
-            }
-        }
-
-        return collect($groups)->map(fn ($g) => [
-            'key' => $g['key'],
-            'label' => $g['label'],
-            'envelope' => (float) $g['envelope'],
-            'disbursed' => (float) $g['disbursed'],
-            'rate' => Money::percent($g['disbursed'], $g['envelope']),
-            'projects' => count($g['projects']),
-        ])->sortByDesc('envelope')->values()->all();
-    }
-
-    /** Projects and envelope per region. A multi-region project counts in each region, so totals are not additive. */
-    private function regions(Collection $rows): array
-    {
-        $zones = ReferentialItem::query()->where('type', 'zone')->get(['id', 'label'])->keyBy('id');
-        $out = [];
-        foreach ($rows->where('status', '!=', 'cloture') as $row) {
-            foreach ($row['zones'] as $zoneId) {
-                if (! $zones->has($zoneId)) {
-                    continue;
-                }
-                $out[$zoneId] ??= ['key' => $zoneId, 'label' => $zones[$zoneId]->label, 'projects' => 0, 'envelope' => '0'];
-                $out[$zoneId]['projects']++;
-                $out[$zoneId]['envelope'] = Money::add($out[$zoneId]['envelope'], $row['envelope']);
-            }
-        }
-
-        return collect($out)->map(fn ($r) => [...$r, 'envelope' => (float) $r['envelope']])->sortByDesc('envelope')->values()->all();
-    }
-
     /** Disbursement deadlines and planned closings in the next 12 months, plus overdue ones (PRJ-24, PRJ-25, PRJ-28). */
     private function deadlines(Collection $projects): array
     {
@@ -175,47 +136,6 @@ class DashboardController extends Controller
             }
         }
 
-        return collect($items)->sortBy('date')->values()->take(8)->all();
-    }
-
-    /** Workflow steps currently waiting on one of the user's roles (validation queue). */
-    private function queue($user, array $roles): array
-    {
-        return WorkflowInstance::query()->with(['definition.steps'])->where('status', 'en_cours')->get()
-            ->filter(fn (WorkflowInstance $instance) => in_array($instance->definition->steps->firstWhere('position', $instance->current_position)?->role_code, $roles, true))
-            ->map(function (WorkflowInstance $instance) {
-                $mail = Correspondence::query()->find($instance->subject_id);
-
-                return $mail ? ['id' => $mail->id, 'number' => $mail->number, 'subject' => $mail->subject, 'since' => $instance->updated_at->toDateString(), 'circuit' => $instance->definition->name] : null;
-            })->filter()->values()->all();
-    }
-
-    /** Correspondence imputed to the user and not closed (COU-12). */
-    private function mail($user): array
-    {
-        $open = fn ($q) => $q->where('user_id', $user->id)->where('active', true)->whereNull('done_at');
-
-        return \App\Services\Mailroom::visible($user)->whereHas('assignments', $open)
-            ->with(['assignments' => $open])
-            ->latest()->limit(6)->get()
-            ->map(fn ($mail) => ['id' => $mail->id, 'number' => $mail->number, 'subject' => $mail->subject, 'priority' => $mail->priority, 'due' => $mail->assignments->first()?->due_on?->toDateString()])
-            ->all();
-    }
-
-    /** Data-quality controls for the M&E officer (§ 4.8): completeness checks on each record in scope. */
-    private function quality(Collection $projects): array
-    {
-        $checks = [
-            'Sans PTBA de l’année' => fn (Project $p) => ! in_array($p->status, ['en_maturation', 'signe', 'cloture'], true) && ! $p->ptbas->contains('year', now()->year),
-            'Sans indicateur de cadre logique' => fn (Project $p) => $p->status !== 'en_maturation' && $p->logicalIndicators->isEmpty(),
-            'Sans zone d’intervention' => fn (Project $p) => empty($p->zone_ids),
-            'Activités sans taux d’exécution' => fn (Project $p) => $p->ptbas->flatMap->activities->contains(fn ($a) => $a->physical_rate === null),
-            'Fiche non validée' => fn (Project $p) => $p->validated_at === null,
-        ];
-
-        return collect($checks)->map(fn ($check, $label) => [
-            'label' => $label,
-            'projects' => $projects->filter($check)->map(fn (Project $p) => ['id' => $p->id, 'code' => $p->code])->values()->all(),
-        ])->values()->all();
+        return collect($items)->unique(fn ($item) => $item['projectId'].'|'.$item['kind'].'|'.$item['date'])->sortBy('date')->values()->take(8)->all();
     }
 }

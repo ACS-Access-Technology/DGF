@@ -3,19 +3,14 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem as BreadcrumbItemType, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useAppearance } from '@/hooks/use-appearance';
-import { Bell, Moon, Search, Sun, TriangleAlert } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { Bell, LogOut, Moon, Sun, TriangleAlert } from 'lucide-react';
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
-    const { unreadNotifications, unreadAlerts, announcement, environment } = usePage<SharedData>().props;
-    const [q, setQ] = useState('');
+    const { unreadNotifications, alertCounts = {}, announcement, context, contexts = {}, activeContext } = usePage<SharedData>().props;
+    const unreadAlerts = Object.values(alertCounts).reduce((n, v) => n + (v ?? 0), 0);
+    const breakdown = `Alertes ouvertes : ${alertCounts.critique ?? 0} critique(s), ${alertCounts.haute ?? 0} haute(s), ${alertCounts.moyenne ?? 0} moyenne(s), ${alertCounts.information ?? 0} information(s)`;
     const { appearance, updateAppearance } = useAppearance();
     const dark = appearance === 'dark' || (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-    const search = (event: FormEvent) => {
-        event.preventDefault();
-        if (q.trim()) router.get('/recherche', { q: q.trim() });
-    };
 
     return (
         <header className="sticky top-0 z-20 flex shrink-0 flex-col bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
@@ -24,37 +19,35 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                     <strong className="font-semibold">{announcement.title}.</strong> {announcement.body}
                 </div>
             )}
-            <div className="flex h-14 items-center gap-2 px-3 md:gap-3 md:px-5">
+            <div className="flex h-14 items-center gap-3 px-4 md:gap-4 md:px-7">
                 <SidebarTrigger className="-ml-1 text-dgf-muted hover:text-dgf-ink" />
                 <span aria-hidden className="hidden h-5 w-px bg-dgf-line md:block" />
                 <div className="min-w-0 flex-1">
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
-                {environment && (
+                {context && (
                     <span
-                        className="hidden rounded-sm border border-dashed border-dgf-orange px-1.5 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-dgf-orange-ink sm:inline"
-                        title="Environnement hors production — données fictives"
+                        className="border-dgf-orange-soft bg-dgf-orange-wash text-dgf-orange-ink hidden max-w-[22rem] truncate rounded-full border px-3 py-1 text-xs font-semibold md:inline dark:border-white/15 dark:bg-white/5 dark:text-[#F6B47A]"
+                        title={`Profil connecté : ${context}`}
                     >
-                        {environment}
+                        {context}
                     </span>
                 )}
-                <form onSubmit={search} role="search" className="relative hidden md:block">
-                    <label className="sr-only" htmlFor="global-search">
-                        Rechercher dans la plateforme
-                    </label>
-                    <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-dgf-muted" />
-                    <input
-                        id="global-search"
-                        value={q}
-                        onChange={(event) => setQ(event.target.value)}
-                        placeholder="Projet, convention, document…"
-                        className="h-9 w-64 rounded-full border border-[#E8E7E3] bg-[#F8F7F4] pr-3 pl-8 text-sm text-dgf-ink outline-none placeholder:text-dgf-muted focus:border-dgf-orange focus:bg-white lg:w-80 dark:border-white/10 dark:bg-white/5 dark:focus:bg-white/10"
-                    />
-                </form>
-                <Link href="/recherche" className="rounded-sm p-2 text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink md:hidden" aria-label="Rechercher">
-                    <Search className="size-4" />
-                </Link>
-                <HeaderCounter href="/alertes" label="Alertes ouvertes" count={unreadAlerts ?? 0} icon={<TriangleAlert className="size-4" />} />
+                {Object.keys(contexts).length > 1 && (
+                    <select
+                        aria-label="Changer de contexte"
+                        value={activeContext ?? ''}
+                        onChange={(e) => router.post('/contexte', { context: e.target.value })}
+                        className="border-dgf-line text-dgf-ink rounded-full border bg-white px-2 py-1 text-xs font-semibold dark:bg-white/5 dark:text-white"
+                    >
+                        {Object.entries(contexts).map(([key, label]) => (
+                            <option key={key} value={key}>
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+                )}
+                <HeaderCounter href="/alertes" label={breakdown} count={unreadAlerts} icon={<TriangleAlert className="size-4" />} />
                 <HeaderCounter href="/notifications" label="Notifications non lues" count={unreadNotifications} icon={<Bell className="size-4" />} />
                 <button
                     type="button"
@@ -66,6 +59,17 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                 >
                     {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
                 </button>
+                {/* one click back to the profile picker */}
+                <Link
+                    href={route('logout')}
+                    method="post"
+                    as="button"
+                    className="text-dgf-muted hover:bg-dgf-orange-wash hover:text-dgf-ink inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-xs font-semibold"
+                    title="Se déconnecter pour changer de profil"
+                >
+                    <LogOut className="size-4" />
+                    <span className="hidden lg:inline">Changer de profil</span>
+                </Link>
             </div>
             {/* orange → white → green hairline, the platform signature */}
             <span aria-hidden className="h-[3px] w-full bg-gradient-to-r from-[#E98735] via-[#F6B47A] to-[#FFF1E5]" />

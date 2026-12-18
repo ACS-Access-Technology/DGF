@@ -7,7 +7,13 @@ use Illuminate\Validation\ValidationException;
 
 class Rates
 {
+    /** Rate in force at a date. Memoised per request and per (currency, date): pages ask it once per agreement. */
     public static function at(string $currency, string $date): array
+    {
+        return once(fn () => self::lookup($currency, $date));
+    }
+
+    private static function lookup(string $currency, string $date): array
     {
         if ($currency === 'XOF') {
             return ['rate' => '1', 'date' => $date];

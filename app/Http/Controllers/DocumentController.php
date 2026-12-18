@@ -44,11 +44,12 @@ class DocumentController extends Controller
             'categories' => config('dgf.document_categories'),
             'projects' => Access::for($request->user())->projects()->orderBy('code')->get(['id', 'code', 'title']),
             'canCreate' => Access::for($request->user())->allows('ged', 'C'),
+            'canUpdate' => Access::for($request->user())->allows('ged', 'M'),
+            'canDelete' => Access::for($request->user())->allows('ged', 'S'),
             'stats' => [
                 'total' => $scoped()->count(),
                 'validated' => $scoped()->whereNotNull('validated_at')->count(),
                 'archived' => $scoped()->where('archive_state', '!=', 'courant')->count(),
-                'shared' => $scoped()->whereNotNull('share_token')->where('share_until', '>=', now())->count(),
                 'byCategory' => $scoped()->selectRaw('category, count(*) as n')->groupBy('category')->pluck('n', 'category'),
                 'byProject' => $scoped()->selectRaw('project_id, count(*) as n')->groupBy('project_id')->pluck('n', 'project_id'),
             ],
@@ -87,8 +88,27 @@ class DocumentController extends Controller
             'document' => $document,
             'canUpdate' => Access::for($request->user())->allows('ged', 'M'),
             'canRestore' => Access::for($request->user())->allows('ged', 'S'),
+            'categories' => config('dgf.document_categories'),
             'previewable' => $this->previewable($document->versions()->latest()->first()),
         ]);
+    }
+
+    /** Edits the document's details; the file itself changes only through a new version, the old ones are kept. */
+    public function update(Request $request, Document $document): RedirectResponse
+    {
+        abort_unless(Access::for($request->user())->allows('ged', 'M'), 403);
+        $this->authorizeDocument($request, $document);
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'in:'.implode(',', config('dgf.document_categories'))],
+            'keywords' => ['nullable', 'string', 'max:500'],
+            'confidentiality' => ['nullable', 'string', 'max:40'],
+        ]);
+        $before = $document->only(array_keys($data));
+        $document->update($data);
+        Audit::write('document.update', $document, $before, $data);
+
+        return back();
     }
 
     public function version(Request $request, Document $document): RedirectResponse
@@ -103,30 +123,6 @@ class DocumentController extends Controller
         Audit::write('document.version', $document, null, ['version' => $request->input('version_label')]);
 
         return back();
-    }
-
-    public function share(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorizeDocument($request, $document);
-        abort_unless(Access::for($request->user())->allows('ged', 'M') || Access::for($request->user())->allows('ged', 'L'), 403);
-        $days = (int) $request->validate(['days' => ['required', 'integer', 'min:1', 'max:90']])['days'];
-        $token = Ged::share($document, $days);
-
-        return back()->with('share_url', url('/documents/partage/'.$token));
-    }
-
-    public function shared(Request $request, string $token): Response
-    {
-        $document = Document::query()->where('share_token', $token)->where('share_until', '>=', now())->firstOrFail();
-        $this->authorizeDocument($request, $document);
-        $document->load('versions');
-
-        return Inertia::render('documents/show', [
-            'document' => $document,
-            'canUpdate' => false,
-            'canRestore' => false,
-            'previewable' => $this->previewable($document->versions()->latest()->first()),
-        ]);
     }
 
     public function file(Request $request, DocumentVersion $version): StreamedResponse
@@ -146,7 +142,7 @@ class DocumentController extends Controller
         $document->delete();
         Audit::write('document.delete', $document);
 
-        return redirect()->route('documents.index');
+        return redirect()->route('documents.index')->with('status', 'Document supprimé.');
     }
 
     public function restore(Request $request, int $document): RedirectResponse

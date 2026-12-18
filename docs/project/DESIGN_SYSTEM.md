@@ -3,6 +3,8 @@
 Source du code : `resources/css/app.css` (jetons), `resources/js/components/dgf/registre.tsx` (composants), `resources/js/lib/dgf.ts` (formats, cycle de vie).
 Le CDC (§ 6.9) renvoie à une charte DGF non fournie hors logo (Q15). Ce système en tient lieu pour le POC.
 
+> **30/11/2026 — visuel de la maquette statique.** Décision du maître d'ouvrage : l'application prend le visuel de `docs/maquette-statique` et garde le contenu de la plateforme. Police Plus Jakarta Sans partout (titres compris, `public/fonts`, licence OFL) ; fond `#ECEEEC` ; cartes blanches à 5 px (`.dgf-panel`) ; boutons à 5 px ; pastilles d'icône en relief vert ou orange (`.dgf-ico`, `.dgf-ico-orange`) ; entrée de menu et onglet actifs en relief vert (`dgf-selected`) ; titres de section en gras précédés d'un carré vert ; bandeau de page orange à vague verte, filigrane du globe, actions dans le bandeau à droite ; tuiles d'indicateur blanches à quadrillage discret. La page de connexion garde son style (classe `.dgf-entry`) et son diaporama. Les sections ci-dessous qui parlent de serif, de fond blanc ou de rayon de 15 px sont remplacées par ce paragraphe.
+
 ## Principes
 
 1. Blanc dominant, orange identifiable, vert complémentaire et rare.
@@ -87,3 +89,8 @@ Méthode du skill `dataviz` appliquée, palette passée au validateur :
 - Migrer les écrans hérités (projets, documents, courriers, administration, alertes) vers ces composants. Ils restent pour l'instant sur l'ancien style, à travers des alias de jetons conservés.
 - Jauges et carte (TDB-06) : à concevoir avec le module 10.
 - Audit d'accessibilité complet au clavier et au lecteur d'écran.
+
+## Gravité des alertes et filtres (30/11/2026)
+
+- **Gravité** (`components/dgf/attention.tsx` › `LEVEL`) : la couleur suit la gravité sur toute la carte, pas seulement sur un liseré. Critique : badge rouge plein `#B42318` texte blanc (6,6:1), carte teintée `#FDECEA` ; haute : badge orange `#E98735` texte `#273142` (5,6:1), carte `#FFF1E5` ; moyenne : badge ambre `#F2C94C` texte `#273142` (8,6:1), carte `#FDF6DC` ; information : neutre, carte blanche. Libellé et icône toujours présents. Le centre d'alertes filtre par des tuiles de gravité teintées avec le nombre en grand.
+- **Filtres** : toujours `FilterChip` (`components/dgf/form.tsx`) : au repos, pastille blanche bordée `#D9D4CC` qui se réchauffe au survol (bordure orange, fond `#FFF6ED`) ; active, orange plein avec une coche ; compteur intégré. Les onglets (`Tabs`, `ModuleTabs`) inactifs ont un fond `#F7F6F3` et un contour visible. Curseur « main » rétabli sur tous les boutons, onglets et listes déroulantes (Tailwind 4 l'avait retiré).

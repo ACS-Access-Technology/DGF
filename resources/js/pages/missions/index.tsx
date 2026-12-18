@@ -1,5 +1,6 @@
-import { Btn, Field, SelectInput, StatTile, Tabs, TextInput } from '@/components/dgf/form';
-import { DemoNotice, Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
+import { promptDialog } from '@/components/dgf/ask';
+import { Btn, Field, FilterChip, SelectInput, StatTile, Tabs, TextInput } from '@/components/dgf/form';
+import { Empty, PageHead, Section, Tag } from '@/components/dgf/registre';
 import AppLayout from '@/layouts/app-layout';
 import { date, money, moneyShort, pct } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
@@ -47,14 +48,13 @@ export default function Missions(props: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Missions', href: '/missions' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
-                <PageHead icon={PlaneTakeoff} eyebrow="Module 08 · Missions, supervision et recommandations" title="Missions et recommandations" meta="Ordres de mission validés électroniquement, rapports normalisés, recommandations suivies jusqu’à leur mise en œuvre." />
-                <DemoNotice />
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
+                <PageHead icon={PlaneTakeoff} title="Missions et recommandations" meta="Ordres de mission validés électroniquement, rapports normalisés, recommandations suivies jusqu’à leur mise en œuvre." />
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatTile icon={CalendarRange} label="Missions" value={missions.length} note={`${missions.filter((m) => ['validee', 'en_cours'].includes(m.status)).length} validées ou en cours`} />
                     <StatTile icon={Stamp} label="Ordres à valider" value={missions.filter((m) => m.status === 'soumise').length} note="DG, Directeur, Sous-directeur" tone="ink" />
                     <StatTile icon={ListChecks} label="Recommandations mises en œuvre" value={rate === null ? '—' : pct(rate)} note={`indicateur 7 · ${recommendations.filter((r) => r.late).length} en retard`} tone="green" />
-                    <StatTile icon={CheckCircle2} label="Coût réalisé / prévu" value={budget ? pct((spent / budget) * 100) : '—'} note={`${moneyShort(spent)} sur ${moneyShort(budget)} FCFA (MIS-11)`} tone="orange" />
+                    <StatTile icon={CheckCircle2} label="Coût réalisé / prévu" value={budget ? pct((spent / budget) * 100) : '—'} note={`${moneyShort(spent)} sur ${moneyShort(budget)} FCFA`} tone="orange" />
                 </div>
 
                 <Tabs<TabKey>
@@ -110,7 +110,7 @@ function Timeline({ missions, statuses, can }: Props) {
                                         close.post(`/missions/${m.id}/cloture`, { preserveScroll: true, onSuccess: () => setClosing(null) });
                                     }}
                                 >
-                                    <Field label="Rapport de mission (MIS-04)" error={close.errors.report}>{(id) => <textarea id={id} rows={3} value={close.data.report} onChange={(e) => close.setData('report', e.target.value)} className="w-full rounded-xl border border-[#E3E1DC] bg-[#FAF9F6] p-3 text-sm outline-none focus:border-dgf-orange" />}</Field>
+                                    <Field label="Rapport de mission" error={close.errors.report}>{(id) => <textarea id={id} rows={3} value={close.data.report} onChange={(e) => close.setData('report', e.target.value)} className="w-full rounded-xl border border-[#E3E1DC] bg-[#FAF9F6] p-3 text-sm outline-none focus:border-dgf-orange" />}</Field>
                                     <Field label="Coût réel (FCFA)" error={close.errors.actual_cost_xof}>{(id) => <TextInput id={id} inputMode="numeric" value={close.data.actual_cost_xof} onChange={(e) => close.setData('actual_cost_xof', e.target.value)} />}</Field>
                                     <Btn type="submit" variant="green" busy={close.processing}>Clôturer la mission</Btn>
                                 </form>
@@ -125,8 +125,8 @@ function Timeline({ missions, statuses, can }: Props) {
                                     <Btn variant="green" icon={Stamp} onClick={() => router.post(`/missions/${m.id}/decision`, { decision: 'valider' }, { preserveScroll: true })}>Valider l’ordre</Btn>
                                     <Btn
                                         variant="danger"
-                                        onClick={() => {
-                                            const reason = window.prompt('Motif du retour (obligatoire)');
+                                        onClick={async () => {
+                                            const reason = await promptDialog({ title: 'Retourner l’ordre de mission ?', label: 'Motif du retour', required: true, confirmLabel: 'Retourner', tone: 'danger' });
                                             if (reason) router.post(`/missions/${m.id}/decision`, { decision: 'retourner', reason }, { preserveScroll: true });
                                         }}
                                     >
@@ -146,14 +146,17 @@ function Timeline({ missions, statuses, can }: Props) {
 }
 
 function Recommendations({ recommendations, can }: { recommendations: Reco[]; can: Props['can'] }) {
-    const update = (r: Reco, status: string) => {
-        const evidence = status === 'realisee' ? window.prompt('Preuve de mise en œuvre (référence du document, constat…)') : r.evidence;
+    const update = async (r: Reco, status: string) => {
+        const evidence =
+            status === 'realisee'
+                ? await promptDialog({ title: 'Marquer la recommandation comme réalisée', label: 'Preuve de mise en œuvre (référence du document, constat…)', required: true, confirmLabel: 'Enregistrer', tone: 'green' })
+                : r.evidence;
         if (status === 'realisee' && !evidence) return;
         router.post(`/recommandations/${r.id}`, { status, evidence }, { preserveScroll: true });
     };
     if (!recommendations.length) return <Empty>Aucune recommandation.</Empty>;
     return (
-        <Section title="Suivi des recommandations" aside="MIS-06 à MIS-09">
+        <Section title="Suivi des recommandations">
             <div className="-mx-5 -my-5 overflow-x-auto">
                 <table className="w-full min-w-[860px] text-sm">
                     <thead>
@@ -207,7 +210,7 @@ function NewMission({ projects, users, onDone }: Props & { onDone: () => void })
     const form = useForm({ object: '', kind: 'supervision', location: '', starts_on: '', ends_on: '', budget_xof: '', project_ids: [] as number[], participant_ids: [] as number[] });
     const toggle = (key: 'project_ids' | 'participant_ids', id: number) => form.setData(key, form.data[key].includes(id) ? form.data[key].filter((x) => x !== id) : [...form.data[key], id]);
     return (
-        <Section title="Demande de mission" aside="MIS-01">
+        <Section title="Demande de mission">
             <form
                 className="grid gap-4 lg:grid-cols-2"
                 onSubmit={(e) => {
@@ -235,17 +238,17 @@ function NewMission({ projects, users, onDone }: Props & { onDone: () => void })
                     <p className="text-[0.78rem] font-semibold text-[#4A5363]">Projets concernés</p>
                     <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
                         {projects.map((p) => (
-                            <button type="button" key={p.id} onClick={() => toggle('project_ids', p.id)} className={cn('px-2.5 py-1 font-mono text-xs', form.data.project_ids.includes(p.id) ? 'bg-dgf-orange text-dgf-ink' : 'bg-[#F1EFEA] text-[#4A5363]')} aria-pressed={form.data.project_ids.includes(p.id)}>
+                            <FilterChip key={p.id} active={form.data.project_ids.includes(p.id)} onClick={() => toggle('project_ids', p.id)} className="h-8 px-3 font-mono text-xs">
                                 {p.code}
-                            </button>
+                            </FilterChip>
                         ))}
                     </div>
                     <p className="text-[0.78rem] font-semibold text-[#4A5363]">Participants</p>
                     <div className="flex flex-wrap gap-1.5">
                         {users.map((u) => (
-                            <button type="button" key={u.id} onClick={() => toggle('participant_ids', u.id)} className={cn('px-2.5 py-1 text-xs', form.data.participant_ids.includes(u.id) ? 'bg-[#27865B] text-white' : 'bg-[#F1EFEA] text-[#4A5363]')} aria-pressed={form.data.participant_ids.includes(u.id)}>
+                            <FilterChip key={u.id} active={form.data.participant_ids.includes(u.id)} onClick={() => toggle('participant_ids', u.id)} className="h-8 px-3 text-xs">
                                 {u.name.replace(/\s*\(démonstration\)/u, '')}
-                            </button>
+                            </FilterChip>
                         ))}
                     </div>
                     <Btn type="submit" busy={form.processing} icon={Plus} className="mt-2">Enregistrer la mission</Btn>

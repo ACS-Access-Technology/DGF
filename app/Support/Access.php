@@ -33,6 +33,19 @@ class Access
         return $this->assignments()->pluck('role_code')->unique()->values()->all();
     }
 
+    public function hasRole(string $code): bool
+    {
+        return in_array($code, $this->roleCodes(), true);
+    }
+
+    /** True when every role of the user is an external contributor profile (CDC v2 § 4.3). */
+    public function isExternal(): bool
+    {
+        $codes = $this->roleCodes();
+
+        return $codes !== [] && array_diff($codes, config('dgf.external_roles')) === [];
+    }
+
     public function requiresTwoFactor(): bool
     {
         return $this->assignments()->contains(function (RoleAssignment $assignment) {
@@ -78,48 +91,112 @@ class Access
         });
     }
 
-    public function navigation(): array
+    /** Top-bar context badge: the profile family and the scope it is locked to (« UGP – Pistes rurales du Nord »). */
+    public function context(): ?string
     {
-        $items = [[
-            'key' => 'dashboard',
-            'title' => 'Tableau de bord',
-            'url' => '/dashboard',
-            'planned' => false,
-            'lot' => null,
-            'number' => null,
-        ]];
-
-        $number = 0;
-        foreach (config('dgf.modules') as $key => $module) {
-            $number++;
-            if (! $this->allows($key, 'L') && ! $this->allows($key, 'C')) {
-                continue;
-            }
-            $items[] = [
-                'key' => $key,
-                'title' => $module['label'],
-                'url' => $module['url'],
-                'planned' => (bool) ($module['planned'] ?? false),
-                'lot' => $module['lot'],
-                'number' => $number,
-            ];
+        $assignments = $this->assignments();
+        $assignment = $assignments->first();
+        if (! $assignment) {
+            return null;
         }
+        $same = $assignments->where('role_code', $assignment->role_code)->count();
+        $scope = $same > 1 && $assignment->scope_type === 'project' ? "{$same} projets" : match ($assignment->scope_type) {
+            'project' => Project::query()->whereKey($assignment->scope_id)->value('title'),
+            'donor', 'sector', 'ministry' => \App\Models\ReferentialItem::query()->whereKey($assignment->scope_id)->value('label'),
+            default => 'Vue portefeuille',
+        };
+        $family = match ($assignment->role_code) {
+            'ugp' => 'UGP',
+            'ptf' => 'PTF',
+            'ministere' => 'Ministère technique',
+            'dgmp' => 'DGMP',
+            'acteur_depense' => 'Contrôleur financier',
+            'prestataire' => 'Prestataire',
+            'admin' => 'Administration',
+            'dg' => 'DGF',
+            default => 'DSEPPP',
+        };
 
-        if ($this->allows('indicateurs', 'L') || $this->allows('projets', 'L')) {
-            $items[] = [
-                'key' => 'alertes',
-                'title' => 'Alertes',
-                'url' => '/alertes',
-                'planned' => false,
-                'lot' => null,
-                'number' => null,
-            ];
-        }
-
-        return $items;
+        return $scope ? "{$family} – {$scope}" : $family;
     }
 
+    /** Menu groups of config('dgf.menu'), keeping only the entries the user may open (read right on the entry's module). */
+    public function navigation(): array
+    {
+        return collect(config('dgf.menu'))
+            ->map(fn ($group) => [
+                'group' => $group['group'],
+                'key' => $group['key'] ?? null,
+                'collapsible' => (bool) ($group['collapsible'] ?? false),
+                'items' => collect($group['items'])
+                    ->filter(fn ($item) => ($item['right'] === null || $this->allows($item['right'], 'L')) && ! $this->profileIn($item['hide'] ?? []))
+                    ->map(fn ($item) => [
+                        'key' => $item['key'],
+                        'title' => $this->forProfile($item['as'] ?? []) ?? $item['label'],
+                        'url' => $this->entryUrl($item),
+                        'match' => $item['match'] ?? [$item['url']],
+                    ])
+                    ->values()->all(),
+            ])
+            ->filter(fn ($group) => $group['items'] !== [])
+            ->values()->all();
+    }
+
+    /** The account is only one of these roles (an internal profile holding another role keeps the common menu). */
+    private function profileIn(array $roles): bool
+    {
+        $codes = $this->roleCodes();
+
+        return $codes !== [] && array_diff($codes, $roles) === [];
+    }
+
+    /** Value of a per-role menu override (`as`, `to`) for a single-role account. */
+    private function forProfile(array $values): ?string
+    {
+        $codes = $this->roleCodes();
+
+        return count($codes) === 1 ? ($values[$codes[0]] ?? null) : null;
+    }
+
+    /** Entry URL: the role override, or the single project of the account (mock-up « Mon projet »). */
+    private function entryUrl(array $item): string
+    {
+        if ($this->profileIn($item['own_project'] ?? []) && ($ids = $this->projects()->pluck('projects.id'))->count() === 1) {
+            return "{$item['url']}/{$ids->first()}";
+        }
+
+        return $this->forProfile($item['to'] ?? []) ?? $item['url'];
+    }
+
+    /** Contexts of the login selector this account holds at least one active assignment for (PROJECT_BASELINE § 2). */
+    public function contexts(): array
+    {
+        $roles = $this->allAssignments()->pluck('role_code')->unique()->all();
+
+        return collect(config('dgf.contexts'))->filter(fn ($c) => array_intersect($c['roles'], $roles) !== [])->keys()->values()->all();
+    }
+
+    /** The context active for the signed-in user (session), when the account holds it. */
+    public function activeContext(): ?string
+    {
+        if (auth()->id() !== $this->user->id || ! app()->bound('session') || ! session()->has('context')) {
+            return null;
+        }
+        $context = session('context');
+
+        return in_array($context, $this->contexts(), true) ? $context : null;
+    }
+
+    /** Active assignments, narrowed to the roles of the selected context: a context selects among the account's rights, never adds one. */
     private function assignments()
+    {
+        $all = $this->allAssignments();
+        $context = $this->activeContext();
+
+        return $context ? $all->whereIn('role_code', config("dgf.contexts.{$context}.roles"))->values() : $all;
+    }
+
+    private function allAssignments()
     {
         return $this->user->assignments()
             ->where(function ($query) {

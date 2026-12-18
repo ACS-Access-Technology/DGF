@@ -87,7 +87,7 @@ export function EntryCanvas({ title, children }: { title: string; children: Reac
         : 'bg-[linear-gradient(100deg,rgba(150,66,0,0.95)_0%,rgba(196,92,0,0.9)_27%,rgba(236,118,0,0.62)_44%,rgba(244,127,0,0.2)_60%,rgba(244,127,0,0)_76%)]';
 
     return (
-        <div className="relative isolate flex min-h-svh flex-col overflow-hidden text-dgf-ink" style={{ background: dark ? FIELD_NIGHT : FIELD }}>
+        <div className="dgf-entry relative isolate flex min-h-svh flex-col overflow-hidden text-dgf-ink" style={{ background: dark ? FIELD_NIGHT : FIELD }}>
             <Head title={title} />
 
             <div className="absolute inset-0 -z-10">
@@ -109,8 +109,8 @@ export function EntryCanvas({ title, children }: { title: string; children: Reac
 
             <header className="flex items-center justify-between gap-4 px-5 pt-5 md:px-10 md:pt-7">
                 <div className="flex items-center gap-4 text-white [filter:drop-shadow(0_2px_8px_rgba(90,35,0,0.35))]">
-                    {/* white version of the official logo (colour removed, shapes unchanged) for the orange field */}
-                    <img src="/brand/dgf-blanc.png" alt="Direction Générale des Financements" className="h-14 w-auto md:h-16" />
+                    {/* official colour logo, on a white plate so its colours stay true on the orange field */}
+                    <img src="/brand/dgf.png" alt="Direction Générale des Financements" className="h-14 w-auto rounded-xl bg-white px-2 py-1 md:h-16" />
                     <span aria-hidden className="hidden h-10 w-px bg-white/60 sm:block" />
                     <div className="hidden leading-tight sm:block">
                         <p className="text-[0.82rem] font-semibold">République de Côte d’Ivoire</p>

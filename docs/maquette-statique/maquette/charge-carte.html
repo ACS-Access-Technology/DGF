@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.opentopomap.org https://b.tile.opentopomap.org https://c.tile.opentopomap.org; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Carte des projets · Suivi des projets DGF</title>
+  <link rel="stylesheet" href="dgf.css?v=8a48c37d9e">
+  <link rel="stylesheet" href="dgf-ajouts.css?v=38fa4ec57b">
+  <link rel="stylesheet" href="carte/leaflet.css?v=a783710282">
+  <link rel="stylesheet" href="carte/carte.css?v=33907c62f2">
+</head>
+<body>
+<div class="application">
+
+  <aside class="barre">
+    <div class="barre-marque">
+      <span class="barre-logo"><img src="images/dgf.png" alt="DGF"></span>
+      <span>Suivi des projets<small>DSEPPP</small></span>
+    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <p class="menu-titre">Mon travail</p>
+      <a href="charge-accueil.html"><span class="icone i-house" aria-hidden="true"></span>Tableau de bord<span class="compte">7</span></a>
+      <a href="charge-projets.html"><span class="icone i-folder-kanban" aria-hidden="true"></span>Projets</a>
+      <a href="charge-conditions.html"><span class="icone i-list-checks" aria-hidden="true"></span>Conditions préalables</a>
+      <a href="charge-dossiers.html"><span class="icone i-file-text" aria-hidden="true"></span>Dossiers de dépense</a>
+      <a href="charge-echeances.html"><span class="icone i-calendar-clock" aria-hidden="true"></span>Échéances</a>
+      <p class="menu-titre">Suivi</p>
+      <a href="charge-indicateurs.html"><span class="icone i-trending-up" aria-hidden="true"></span>Indicateurs</a>
+      <a href="charge-carte.html" aria-current="page"><span class="icone i-map-pin" aria-hidden="true"></span>Carte des projets</a>
+      <a href="charge-bailleurs.html"><span class="icone i-landmark" aria-hidden="true"></span>Bailleurs</a>
+      <a href="charge-alertes.html"><span class="icone i-bell" aria-hidden="true"></span>Alertes</a>
+      <a href="charge-rapports.html"><span class="icone i-file-bar-chart" aria-hidden="true"></span>Rapports</a>
+    </nav>
+    <div class="barre-pied">
+      <span class="initiales" aria-hidden="true">AK</span>
+      <span><strong>Awa Koné</strong>Chargée de suivi</span>
+    </div>
+  </aside>
+
+  <div class="colonne-carte">
+    <header class="entete">
+      <div class="entete-groupe">Profil <strong>Chargé de suivi</strong><a class="entete-bouton" href="profils.html">Changer</a></div>
+      <div class="entete-groupe">
+        <span class="icone icone-petite i-calendar" aria-hidden="true"></span>
+        Date simulée <strong data-dgf="date-simulee">lundi 30 novembre 2026</strong>
+        <button type="button" data-dgf="avancer">Avancer d'un jour</button>
+      </div>
+      <span class="entete-espace"></span>
+      <span class="entete-demo" data-dgf="annonce" aria-live="polite">Démonstration, données fictives</span>
+      <a class="entete-cloche" href="charge-alertes.html" data-dgf="cloche" aria-label="7 alertes ouvertes">
+        <span class="icone i-bell" aria-hidden="true"></span><span class="pastille" aria-hidden="true">7</span>
+      </a>
+    </header>
+
+    <main class="contenu contenu-carte">
+  <h1 class="masque">Carte des projets</h1>
+  <div id="carte" class="fond-carte" data-fiche="charge-fiche-projet.html" data-portefeuille="Afrique" aria-label="Carte de la Côte d'Ivoire, projets suivis"></div>
+
+  <section class="cp-donnees" id="cp-donnees" aria-labelledby="cp-titre">
+    <div class="cp-tete">
+      <h2 id="cp-titre">Carte des projets</h2>
+      <button type="button" id="cp-replier" aria-expanded="true" aria-controls="cp-corps" aria-label="Replier ou déplier le panneau"><span class="icone icone-petite i-chevron-right" aria-hidden="true"></span></button>
+    </div>
+    <div class="cp-corps" id="cp-corps">
+      <fieldset><legend>Découpage administratif</legend>
+        <label class="cp-choix"><input type="radio" name="niveau" value="district">Districts</label>
+        <label class="cp-choix"><input type="radio" name="niveau" value="region" checked>Régions</label>
+        <label class="cp-choix"><input type="radio" name="niveau" value="sp">Sous-préfectures</label>
+      </fieldset>
+      <fieldset><legend>Colorer les zones selon</legend>
+        <label class="cp-choix"><input type="radio" name="indicateur" value="aucun" checked>Rien, limites seules</label>
+        <label class="cp-choix"><input type="radio" name="indicateur" value="nombre">Nombre de projets</label>
+        <label class="cp-choix"><input type="radio" name="indicateur" value="montant">Montant des projets</label>
+        <label class="cp-choix"><input type="radio" name="indicateur" value="decaisse">Taux de décaissement</label>
+        <label class="cp-choix"><input type="radio" name="indicateur" value="retard">Projets en retard</label>
+      </fieldset>
+      <fieldset><legend>Projets à afficher</legend>
+        <label class="cp-choix"><input type="checkbox" name="etat" value="vert" checked><span class="cp-pastille point-vert" aria-hidden="true"></span>Dans les délais</label>
+        <label class="cp-choix"><input type="checkbox" name="etat" value="orange" checked><span class="cp-pastille point-orange" aria-hidden="true"></span>En retard ou à surveiller</label>
+        <label class="cp-choix"><input type="checkbox" name="etat" value="rouge" checked><span class="cp-pastille point-rouge" aria-hidden="true"></span>Retard critique</label>
+        <label class="cp-champ">Portefeuille<select id="cp-portefeuille"><option value="">Tous les portefeuilles</option></select></label>
+        <label class="cp-champ">Bailleur<select id="cp-bailleur"><option value="">Tous les bailleurs</option></select></label>
+      </fieldset>
+      <p class="cp-bilan" id="cp-bilan" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="cp-encart" id="cp-encart"></div>
+
+  <div class="cp-outils" role="toolbar" aria-label="Outils de la carte" aria-orientation="vertical">
+    <button type="button" id="cp-outil-tableau" aria-pressed="false" title="Tableau par zone" aria-label="Tableau par zone"><span class="icone i-table" aria-hidden="true"></span></button>
+    <button type="button" id="cp-outil-fonds" aria-pressed="false" title="Fonds de carte" aria-label="Fonds de carte"><span class="icone i-layers" aria-hidden="true"></span></button>
+    <button type="button" id="cp-outil-ensemble" title="Revenir à la vue d'ensemble" aria-label="Revenir à la vue d'ensemble"><span class="icone i-maximize" aria-hidden="true"></span></button>
+    <button type="button" id="cp-outil-imprimer" title="Imprimer la carte" aria-label="Imprimer la carte"><span class="icone i-printer" aria-hidden="true"></span></button>
+  </div>
+
+  <aside class="cp-volet" id="cp-volet" aria-labelledby="cp-volet-titre" hidden>
+    <div class="cp-volet-tete">
+      <h2 id="cp-volet-titre">Détail</h2>
+      <button type="button" id="cp-volet-fermer" aria-label="Fermer le volet"><span class="icone icone-petite i-x" aria-hidden="true"></span></button>
+    </div>
+    <div class="cp-volet-corps">
+      <section id="cp-volet-fonds" hidden>
+        <label class="cp-fond"><input type="radio" name="fond" value="aucun" checked><span><strong>Sans fond</strong><small>Limites administratives et projets seuls. Fonctionne sans connexion.</small></span></label>
+        <label class="cp-fond"><input type="radio" name="fond" value="osm"><span><strong>OpenStreetMap</strong><small>Plan : routes, villes, cours d'eau. Demande une connexion.</small></span></label>
+        <label class="cp-fond"><input type="radio" name="fond" value="topo"><span><strong>OpenTopoMap</strong><small>Relief et courbes de niveau. Demande une connexion.</small></span></label>
+        <p>Imagerie satellite : pas encore proposée, conditions d'utilisation du fournisseur à vérifier.</p>
+      </section>
+      <section id="cp-volet-tableau" hidden>
+        <table class="cp-table">
+          <thead><tr><th scope="col">Zone</th><th scope="col">Projets</th><th scope="col">Montant</th><th scope="col">Décaissé</th><th scope="col">En retard</th></tr></thead>
+          <tbody id="cp-table-corps"></tbody>
+        </table>
+        <p class="table-note" id="cp-table-note"></p>
+      </section>
+      <section id="cp-volet-detail" hidden></section>
+    </div>
+  </aside>
+
+  <div class="cp-legende" id="cp-legende" hidden>
+    <div id="cp-legende-zones" hidden>
+      <h3 id="cp-legende-titre"></h3>
+      <ul id="cp-legende-classes"></ul>
+    </div>
+    <p class="masque">Projets : vert dans les délais, orange en retard ou à surveiller, rouge en retard critique. Emplacements et montants fictifs.</p>
+  </div>
+
+  <p class="cp-erreur" id="cp-erreur" role="alert" hidden></p>
+</main>
+  </div>
+</div>
+<script src="carte/leaflet.js"></script>
+<script src="carte/carte.js"></script>
+<script src="js/dgf-dates.js?v=48e0ac6118"></script>
+<script src="js/dgf-donnees.js?v=be00a6eddd"></script>
+<script src="js/dgf-projets.js?v=ba759017e4"></script>
+<script src="js/dgf-moteur.js?v=05d0d3aba1"></script>
+<script src="js/dgf-stockage.js?v=0af26be8a5"></script>
+<script src="js/dgf-ecrans.js?v=c58308c206"></script>
+</body>
+</html>

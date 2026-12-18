@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 640 350" width="640" height="350">
+  <!-- Routes : piste revêtue qui traverse les collines vers l'horizon, cacaoyers et palmier, borne kilométrique -->
+  <rect width="640" height="400" fill="#fbefe2"/>
+  <circle cx="486" cy="104" r="44" fill="#f8d3ad"/>
+  <circle cx="486" cy="104" r="28" fill="#f09a4c"/>
+  <path d="M0 226 C 70 196, 150 204, 230 216 S 390 186, 470 202 S 590 216, 640 196 L640 400 L0 400Z" fill="#d4e6d9"/>
+  <path d="M0 258 C 96 232, 196 248, 300 242 S 486 222, 640 246 L640 400 L0 400Z" fill="#9fcdb0"/>
+  <path d="M0 284 C 130 272, 250 280, 330 276 S 540 266, 640 280 L640 400 L0 400Z" fill="#4aa577"/>
+  <path d="M0 330 C 120 316, 220 322, 300 330 L 290 400 L0 400Z" fill="#3a9468"/>
+  <path d="M640 326 C 540 314, 440 320, 380 330 L 420 400 L640 400Z" fill="#3a9468"/>
+  <!-- Accotements en latérite puis chaussée -->
+  <path d="M188 400 C 246 342, 298 300, 321 262 L 339 262 C 354 300, 404 342, 494 400 Z" fill="#cf8650"/>
+  <path d="M222 400 C 268 346, 310 302, 326 262 L 334 262 C 346 302, 384 346, 460 400 Z" fill="#5f6b7c"/>
+  <path d="M330 264 C 331 300, 335 346, 341 400" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="18 14"/>
+  <!-- Cacaoyers à gauche -->
+  <rect x="78" y="252" width="6" height="30" fill="#6e4e33"/>
+  <circle cx="81" cy="242" r="24" fill="#27865b"/>
+  <circle cx="66" cy="252" r="16" fill="#1f6e4a"/>
+  <circle cx="98" cy="250" r="15" fill="#2f8f62"/>
+  <rect x="146" y="262" width="5" height="22" fill="#6e4e33"/>
+  <circle cx="148" cy="254" r="18" fill="#1f6e4a"/>
+  <circle cx="162" cy="260" r="12" fill="#27865b"/>
+  <rect x="34" y="300" width="7" height="40" fill="#6e4e33"/>
+  <circle cx="37" cy="286" r="30" fill="#1f6e4a"/>
+  <circle cx="16" cy="300" r="20" fill="#17553a"/>
+  <circle cx="60" cy="300" r="19" fill="#27865b"/>
+  <!-- Palmier à droite -->
+  <path d="M548 336 C 552 300, 556 262, 566 226" fill="none" stroke="#6e4e33" stroke-width="7" stroke-linecap="round"/>
+  <path d="M566 226 C 540 214, 516 220, 500 236 C 524 226, 546 228, 566 226Z" fill="#27865b"/>
+  <path d="M566 226 C 588 208, 614 210, 630 226 C 608 220, 586 222, 566 226Z" fill="#27865b"/>
+  <path d="M566 226 C 556 202, 562 182, 578 170 C 570 190, 568 208, 566 226Z" fill="#1f6e4a"/>
+  <path d="M566 226 C 584 228, 602 242, 608 262 C 594 246, 580 236, 566 226Z" fill="#1f6e4a"/>
+  <path d="M566 226 C 548 232, 534 248, 530 266 C 542 250, 554 238, 566 226Z" fill="#1f6e4a"/>
+  <!-- Arbres lointains -->
+  <circle cx="420" cy="238" r="12" fill="#3a9468"/>
+  <circle cx="436" cy="241" r="9" fill="#2f8f62"/>
+  <circle cx="232" cy="240" r="10" fill="#3a9468"/>
+  <!-- Borne kilométrique -->
+  <path d="M470 352 L 470 324 Q 470 312, 482 312 Q 494 312, 494 324 L 494 352 Z" fill="#ffffff"/>
+  <path d="M470 324 Q 470 312, 482 312 Q 494 312, 494 324 Z" fill="#e98735"/>
+  <rect x="466" y="350" width="32" height="5" fill="#c9cfcc"/>
+  <!-- Herbes du premier plan -->
+  <path d="M0 400 L0 372 C 60 362, 120 366, 176 380 L 168 400 Z" fill="#27865b"/>
+  <path d="M640 400 L640 368 C 590 360, 540 366, 506 382 L 516 400 Z" fill="#27865b"/>
+</svg>

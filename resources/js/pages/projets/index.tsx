@@ -1,472 +1,257 @@
-import { Btn, btnLink, SelectInput, TextInput } from '@/components/dgf/form';
-import { CountUp } from '@/components/dgf/count-up';
-import { DemoNotice, Empty, ExecutionBar, PageHead, StatusPill } from '@/components/dgf/registre';
+import { btnLink } from '@/components/dgf/form';
+import { ProjectGrid, type ProjectRow } from '@/components/dgf/project-card';
+import { ModuleTabs } from '@/components/dgf/module-tabs';
+import { Empty, MeterBar, PageHead } from '@/components/dgf/registre';
+import { Counter } from '@/components/dgf/module-page';
 import AppLayout from '@/layouts/app-layout';
-import { date, dueIn, LIFECYCLE, money, moneyShort, pct, statusLabel } from '@/lib/dgf';
+import { date, moneyShort, pct, statusLabel } from '@/lib/dgf';
 import { cn } from '@/lib/utils';
-import { Link, router } from '@inertiajs/react';
-import { AlertTriangle, ArrowDownUp, Briefcase, CalendarClock, Download, LayoutGrid, List, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type SharedData } from '@/types';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { Briefcase, Download, FileSpreadsheet, Grid2X2, Plus, Table2, Upload } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 
-type Row = {
-    id: number; code: string; title: string; status: string; sector: string | null; ministry: string | null; programme: string | null; responsible: string | null;
-    envelope: string; disbursed: string; committed: string; remaining: string; rate: string | null; physical: number | null; deadline: string | null;
-    suspensionRisk: boolean; risks: number; highRisks: number; donors: { id: number; label: string | null; envelope: string; disbursed: string }[];
-};
-type Group = { label: string; count?: number; envelope: number; disbursed: number };
+type ImportResult = { created: string[]; errors: string[] };
+type ListRow = ProjectRow & { state: 'critique' | 'retard' | 'surveiller' | 'delais'; donors: string[]; next: { date: string; label: string } | null };
+
 type Props = {
-    rows: Row[];
-    pagination: { page: number; pages: number; total: number };
+    rows: ListRow[];
     summary: {
-        projects: number; preparation: number; execution: number; risk: number; envelope: string; disbursed: string; remaining: string; committed: string;
-        financial: string | null; physical: number | null; byStatus: Record<string, number>; bySector: Group[]; byDonor: Group[]; counterpart: number; attention: Row[]; deadlines: Row[];
-    };
-    filters: Record<string, string | undefined>;
-    options: {
-        statuses: Record<string, string>; sectors: { id: number; label: string }[]; ministries: { id: number; label: string }[]; donors: { id: number; label: string }[];
-        zones: { id: number; label: string }[]; programmes: { id: number; name: string }[]; managers: { id: number; name: string }[];
+        projects: number;
+        preparation: number;
+        execution: number;
+        risk: number;
+        envelope: string;
+        committed: string;
+        disbursed: string;
+        remaining: string;
+        financial: string | null;
+        physical: number | null;
+        counterpart: string;
     };
     canCreate: boolean;
 };
 
-const clean = (s: string | null | undefined) => (s ?? '—').replace(/\s*[—(]\s*(démonstration|fictif)\)?\s*$/u, '').replace(/ — fictif$/u, '');
-const ORDER = LIFECYCLE.map((s) => s.key as string);
-
-export default function Projects({ rows, pagination, summary: s, filters, options, canCreate }: Props) {
-    const view = filters.view === 'table' ? 'table' : 'cards';
-    const [q, setQ] = useState(filters.q ?? '');
-    const [open, setOpen] = useState(false);
-    const go = (next: Record<string, string | undefined>) => router.get('/projets', { ...filters, page: undefined, ...next }, { preserveState: true, preserveScroll: true });
-    const active = Object.entries(filters).filter(([k, v]) => v && !['view', 'sort', 'dir', 'q'].includes(k)).length;
-    const exportUrl = `/projets?${new URLSearchParams({ ...(Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) as Record<string, string>), export: 'csv' })}`;
-
+export default function ProjectsIndex({ rows, summary: s, canCreate }: Props) {
+    const result = usePage<SharedData & { flash?: { import?: ImportResult | null } }>().props.flash?.import ?? null;
+    const [importing, setImporting] = useState(false);
     return (
         <AppLayout breadcrumbs={[{ title: 'Projets', href: '/projets' }]}>
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-3 md:px-5 md:py-4">
                 <PageHead
                     icon={Briefcase}
-                    eyebrow="Module 04 · Projets et programmes"
                     title="Portefeuille des projets"
-                    meta={`${s.projects} projet(s) dans votre périmètre${active ? ` · ${active} filtre(s) actif(s)` : ''} · contre-valeur FCFA`}
-                    actions={
-                        <>
-                            <a href={exportUrl} className={btnLink('secondary')}>
-                                <Download className="size-4" /> Exporter
-                            </a>
-                            {canCreate && (
-                                <Link href="/projets/creer" className={btnLink('green')}>
-                                    <Plus className="size-4" /> Nouveau projet
-                                </Link>
-                            )}
-                        </>
-                    }
+                    meta={<>{s.projects} projet(s) dans votre périmètre · contre-valeur FCFA</>}
                 />
-                <DemoNotice />
+                <ModuleTabs module="projets" />
 
-                {/* Financing ribbon: one coloured band, not four cards */}
-                <section className="grid gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#FFF1E5] via-[#FFF6EE] to-[#EAF5EE] p-5 ring-1 ring-[#F2D3B4] lg:grid-cols-[auto_minmax(0,1fr)]">
-                    <div className="flex items-center gap-5">
-                        <Ring value={s.financial === null ? null : Number(s.financial)} color="#E98735" label="Exécution financière" />
-                        <Ring value={s.physical} color="#27865B" label="Exécution physique" sub="moyenne indicative" />
-                    </div>
-                    <div className="grid min-w-0 gap-3">
-                        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                            <Figure label="Financements" value={moneyShort(s.envelope)} unit="FCFA" />
-                            <Figure label="Engagé" value={moneyShort(s.committed)} unit="FCFA" />
-                            <Figure label="Décaissé" value={moneyShort(s.disbursed)} unit="FCFA" tone="green" />
-                            <Figure label="Reste à décaisser" value={moneyShort(s.remaining)} unit="FCFA" />
-                        </div>
-                        <ExecutionBar ceiling={Number(s.envelope)} disbursed={Number(s.disbursed)} committed={Number(s.committed)} />
-                        <div className="flex flex-wrap gap-2 text-xs">
-                            <Chip onClick={() => go({ status: undefined })}>{s.projects} projets</Chip>
-                            <Chip onClick={() => go({ status: 'en_maturation' })}>{s.preparation} en préparation</Chip>
-                            <Chip onClick={() => go({ status: 'en_execution' })}>{s.execution} en vigueur ou en exécution</Chip>
-                            <Chip tone="alert" onClick={() => go({ status: 'suspendu' })}>
-                                {s.risk} suspendus ou à risque
-                            </Chip>
-                            {s.counterpart > 0 && <Chip tone="green">Contrepartie de l’État : {moneyShort(s.counterpart)} FCFA</Chip>}
-                        </div>
-                    </div>
+                {/* key figures of the portfolio, the same tiles and bars as the project sheet (projects not yet closed) */}
+                <section aria-label="Chiffres clés du portefeuille" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <Counter label="Exécution financière" value={pct(s.financial, 1)} note={`${moneyShort(s.disbursed)} décaissés sur ${moneyShort(s.envelope)} FCFA`}>
+                        <MeterBar value={s.financial === null ? null : Number(s.financial)} extra={Number(s.envelope) > 0 ? (Number(s.committed) / Number(s.envelope)) * 100 : null} label="Exécution financière" />
+                    </Counter>
+                    <Counter label="Exécution physique" value={pct(s.physical, 1)} note="moyenne des activités, indicative">
+                        <MeterBar value={s.physical} label="Exécution physique" />
+                    </Counter>
+                    <Counter label="Financements" value={`${moneyShort(s.envelope)} FCFA`} note={`${moneyShort(s.committed)} engagés par contrat`} />
+                    <Counter label="Reste à décaisser" value={`${moneyShort(s.remaining)} FCFA`} note={`${s.projects} projets · ${s.execution} en vigueur ou en exécution · ${s.preparation} en préparation · ${s.risk} suspendu(s) ou à risque`} tone={s.risk ? 'orange' : 'ink'} />
                 </section>
 
-                <div className="grid gap-5 xl:grid-cols-3">
-                    <Panel title="Cycle de vie" hint="cliquer un statut filtre le répertoire">
-                        <div className="flex h-4 overflow-hidden rounded-full">
-                            {ORDER.filter((k) => s.byStatus[k]).map((k, i) => (
-                                <button key={k} type="button" title={`${statusLabel(k)} : ${s.byStatus[k]}`} onClick={() => go({ status: k })} style={{ flexGrow: s.byStatus[k], opacity: 0.45 + (i / ORDER.length) * 0.55 }} className={cn('h-full', k === 'suspendu' ? 'bg-dgf-danger' : k === 'proroge' ? 'bg-[#C9A227]' : ['en_cloture', 'cloture'].includes(k) ? 'bg-[#27865B]' : 'bg-[#E98735]')} />
-                            ))}
-                        </div>
-                        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-                            {ORDER.map((k) => (
-                                <li key={k}>
-                                    <button type="button" onClick={() => go({ status: k })} className={cn('flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-white/70', filters.status === k && 'bg-white font-semibold')}>
-                                        <span className="truncate">{statusLabel(k)}</span>
-                                        <b className="dgf-num">{s.byStatus[k] ?? 0}</b>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </Panel>
-                    <Panel title="Par secteur" hint="enveloppe et part décaissée">
-                        <Bars groups={s.bySector} onPick={(label) => go({ sector_id: String(options.sectors.find((x) => x.label === label)?.id ?? '') || undefined })} />
-                    </Panel>
-                    <Panel title="Par bailleur" hint="composition des financements">
-                        <Bars groups={s.byDonor} onPick={(label) => go({ donor_id: String(options.donors.find((x) => x.label === label)?.id ?? '') || undefined })} />
-                    </Panel>
-                </div>
-
-                <div className="grid gap-5 lg:grid-cols-2">
-                    <section className="rounded-3xl bg-[#FDF1EE] p-5 ring-1 ring-[#F5C9C2]">
-                        <h2 className="flex items-center gap-2 text-sm font-bold text-dgf-danger">
-                            <AlertTriangle className="size-4" /> Projets requérant une attention immédiate
-                        </h2>
-                        {s.attention.length === 0 ? (
-                            <p className="mt-3 text-sm text-dgf-muted">Aucun projet signalé.</p>
-                        ) : (
-                            <ul className="mt-3 grid gap-2">
-                                {s.attention.map((r) => (
-                                    <li key={r.id}>
-                                        <Link href={`/projets/${r.id}`} className="block rounded-2xl bg-white/85 p-3 transition hover:bg-white hover:shadow-sm">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <span className="min-w-0 flex-1 text-sm font-semibold break-words">{clean(r.title)}</span>
-                                                <StatusPill status={r.status} />
-                                            </div>
-                                            <p className="mt-1 text-xs text-dgf-muted">
-                                                {r.code} · décaissé {pct(r.rate, 1)} · {r.highRisks} risque(s) élevé(s){r.suspensionRisk && ' · risque de suspension'}
-                                            </p>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
+                {/* actions sit with the list they act on, not in the header band */}
+                <div className="flex items-center justify-between gap-3">
+                    <h2 className="dgf-eyebrow text-dgf-ink">Répertoire des projets</h2>
+                    <div className="flex gap-2">
+                        <a href="/projets?export=csv" className={btnLink('secondary')}>
+                            <Download className="size-4" /> Exporter
+                        </a>
+                        {canCreate && (
+                            <button type="button" className={btnLink('secondary')} aria-expanded={importing} onClick={() => setImporting((v) => !v)}>
+                                <Upload className="size-4" /> Importer
+                            </button>
                         )}
-                    </section>
-                    <section className="rounded-3xl bg-[#EEF6F1] p-5 ring-1 ring-[#CFE6D9]">
-                        <h2 className="flex items-center gap-2 text-sm font-bold text-[#1F6E4A]">
-                            <CalendarClock className="size-4" /> Prochaines dates limites de décaissement
-                        </h2>
-                        {s.deadlines.length === 0 ? (
-                            <p className="mt-3 text-sm text-dgf-muted">Aucune échéance dans les douze mois.</p>
-                        ) : (
-                            <ol className="mt-3 grid gap-2">
-                                {s.deadlines.map((r) => {
-                                    const late = r.deadline !== null && new Date(r.deadline) < new Date();
-                                    return (
-                                        <li key={r.id}>
-                                            <Link href={`/projets/${r.id}`} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 rounded-2xl bg-white/85 p-3 hover:bg-white">
-                                                <span className={cn('rounded-xl py-1 text-center text-xs font-bold', late ? 'bg-dgf-danger-soft text-dgf-danger' : 'bg-[#FFF1E5] text-[#9C5118]')}>{dueIn(r.deadline)}</span>
-                                                <span className="min-w-0">
-                                                    <span className="block text-sm font-semibold break-words">{clean(r.title)}</span>
-                                                    <span className="text-xs text-dgf-muted">
-                                                        {r.code} · {date(r.deadline)} · reste {moneyShort(r.remaining)} FCFA
-                                                    </span>
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    );
-                                })}
-                            </ol>
+                        {canCreate && (
+                            <Link href="/projets/creer" className={btnLink('green')}>
+                                <Plus className="size-4" /> Nouveau projet
+                            </Link>
                         )}
-                    </section>
-                </div>
-
-                {/* Directory */}
-                <section className="flex flex-col gap-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="mr-auto font-serif text-xl font-bold">Répertoire</h2>
-                        <form
-                            className="relative"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                go({ q: q || undefined });
-                            }}
-                        >
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-dgf-muted" />
-                            <TextInput aria-label="Rechercher un projet" placeholder="Code ou intitulé…" value={q} onChange={(e) => setQ(e.target.value)} className="w-56 pl-9" />
-                        </form>
-                        <Btn variant="secondary" icon={SlidersHorizontal} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-                            Filtres{active ? ` (${active})` : ''}
-                        </Btn>
-                        <SelectInput aria-label="Trier par" value={`${filters.sort ?? 'code'}:${filters.dir ?? 'asc'}`} onChange={(e) => { const [sort, dir] = e.target.value.split(':'); go({ sort, dir }); }} className="w-52">
-                            <option value="code:asc">Code</option>
-                            <option value="envelope:desc">Enveloppe décroissante</option>
-                            <option value="rate:asc">Taux décaissé croissant</option>
-                            <option value="physical:asc">Exécution physique croissante</option>
-                            <option value="deadline:asc">Date limite la plus proche</option>
-                            <option value="remaining:desc">Reste à décaisser</option>
-                        </SelectInput>
-                        <div className="flex rounded-[15px] bg-white p-1 ring-1 ring-[#E8E7E3]" role="group" aria-label="Présentation">
-                            {(
-                                [
-                                    ['cards', LayoutGrid, 'Cartes'],
-                                    ['table', List, 'Tableau'],
-                                ] as const
-                            ).map(([k, Icon, label]) => (
-                                <button key={k} type="button" aria-pressed={view === k} aria-label={label} onClick={() => go({ view: k === 'cards' ? undefined : k })} className={cn('p-2', view === k ? 'bg-[#FFF1E5] text-[#9C5118]' : 'text-dgf-muted')}>
-                                    <Icon className="size-4" />
-                                </button>
-                            ))}
-                        </div>
                     </div>
-                    {open && <FilterPanel filters={filters} options={options} go={go} />}
+                </div>
+                {canCreate && (importing || result) && <ImportPanel result={result} />}
 
-                    {rows.length === 0 ? (
-                        <Empty>Aucun projet ne correspond. Élargissez les filtres.</Empty>
-                    ) : view === 'cards' ? (
-                        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                            {rows.map((r) => (
-                                <ProjectCard key={r.id} r={r} />
-                            ))}
-                        </ul>
-                    ) : (
-                        <ProjectTable rows={rows} go={go} filters={filters} />
-                    )}
-
-                    {pagination.pages > 1 && (
-                        <nav className="flex flex-wrap items-center justify-center gap-1" aria-label="Pagination">
-                            {Array.from({ length: pagination.pages }, (_, i) => i + 1).map((n) => (
-                                <button key={n} type="button" onClick={() => router.get('/projets', { ...filters, page: n }, { preserveState: true })} aria-current={n === pagination.page ? 'page' : undefined} className={cn('min-w-9 px-3 py-1.5 text-sm font-semibold', n === pagination.page ? 'bg-[#E98735] text-[#273142]' : 'bg-white text-dgf-ink ring-1 ring-[#E8E7E3]')}>
-                                    {n}
-                                </button>
-                            ))}
-                            <span className="ml-2 text-xs text-dgf-muted">{pagination.total} projet(s)</span>
-                        </nav>
-                    )}
-                </section>
+                {rows.length === 0 ? <Empty>Aucun projet dans votre périmètre.</Empty> : <ProjectBrowser rows={rows} />}
             </div>
         </AppLayout>
     );
 }
 
-function Ring({ value, color, label, sub }: { value: number | null; color: string; label: string; sub?: string }) {
-    const r = 34;
-    const c = 2 * Math.PI * r;
-    const v = value === null ? 0 : Math.min(value, 100) / 100;
-    return (
-        <figure className="flex flex-col items-center gap-1.5 text-center">
-            <svg viewBox="0 0 84 84" className="size-24" role="img" aria-label={`${label} : ${pct(value, 1)}`}>
-                <circle cx="42" cy="42" r={r} fill="none" stroke="#FFFFFF" strokeWidth="9" />
-                <circle cx="42" cy="42" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${v * c} ${c}`} transform="rotate(-90 42 42)" />
-                <text x="42" y="47" textAnchor="middle" fontSize="16" fontWeight="700" fill="#273142">
-                    {value === null ? '—' : <CountUp svg value={`${Math.round(value)}%`} />}
-                </text>
-            </svg>
-            <figcaption className="text-xs leading-tight font-semibold text-dgf-ink">
-                {label}
-                {sub && <span className="block font-normal text-dgf-muted">{sub}</span>}
-            </figcaption>
-        </figure>
-    );
+const STATE: Record<ListRow['state'], { label: string; cls: string }> = {
+    critique: { label: 'Retard critique', cls: 'bg-[#FDECEA] text-[#B42318] dark:bg-[#3D1714] dark:text-[#FF8A80]' },
+    retard: { label: 'En retard', cls: 'bg-[#FFE6D1] text-[#9C5118] dark:bg-[#3B2614] dark:text-[#FFB36B]' },
+    surveiller: { label: 'À surveiller', cls: 'bg-[#FFF4E8] text-[#9C5118] ring-1 ring-[#F3B27A] dark:bg-[#2A1D12] dark:text-[#FFB36B]' },
+    delais: { label: 'Dans les délais', cls: 'bg-[#EAF5EE] text-[#1F6E4A] dark:bg-[#11301F] dark:text-[#6FDC9F]' },
+};
+const FILTERS = [
+    { key: 'tous', label: 'Tous' },
+    { key: 'retard', label: 'En retard' },
+    { key: 'surveiller', label: 'À surveiller' },
+    { key: 'delais', label: 'Dans les délais' },
+] as const;
+
+function etatFromUrl(url: string): (typeof FILTERS)[number]['key'] {
+    const value = new URL(url, 'http://localhost').searchParams.get('etat');
+    return FILTERS.some((f) => f.key === value) ? (value as (typeof FILTERS)[number]['key']) : 'tous';
 }
 
-function Figure({ label, value, unit, tone }: { label: string; value: string; unit: string; tone?: 'green' }) {
+/** Cards of the static mock-up, with the dense register kept one click away. */
+function ProjectBrowser({ rows }: { rows: ListRow[] }) {
+    const { url } = usePage();
+    const [view, setView] = useState<'cartes' | 'tableau'>('cartes');
+    const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>(etatFromUrl(url));
+    const match = (r: ListRow) => filter === 'tous' || (filter === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === filter);
+    const shown = rows.filter(match);
+    const count = (k: (typeof FILTERS)[number]['key']) => rows.filter((r) => k === 'tous' || (k === 'retard' ? ['retard', 'critique'].includes(r.state) : r.state === k)).length;
     return (
-        <div className="min-w-0 rounded-2xl bg-white/80 px-3 py-2.5">
-            <p className="text-[0.68rem] font-semibold tracking-wide text-dgf-muted uppercase">{label}</p>
-            <p className={cn('dgf-num font-serif text-xl font-bold break-words', tone === 'green' ? 'text-[#1F6E4A]' : 'text-dgf-ink')}>
-                <CountUp value={value} /> <span className="text-xs font-medium text-dgf-muted">{unit}</span>
-            </p>
+        <div className="flex flex-col gap-3">
+            <div role="tablist" aria-label="Filtrer par état" className="flex flex-wrap items-center gap-1.5">
+                {FILTERS.map((f) => (
+                    <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)} className={cn('inline-flex items-center gap-2 rounded-[3px] px-3 py-1.5 text-[0.82rem] font-semibold ring-1 ring-inset', filter === f.key ? 'dgf-selected ring-transparent' : 'bg-white text-[#5F6B7C] ring-[#DFE2E7] hover:text-[#1F6E4A] dark:bg-white/5 dark:text-white/80 dark:ring-white/10')}>
+                        {f.label}
+                        <b className={cn('rounded-[3px] px-1.5 text-[0.72rem]', filter === f.key ? 'bg-white/25' : 'bg-[#F1F2F4] text-[#273142] dark:bg-white/10 dark:text-white')}>{count(f.key)}</b>
+                    </button>
+                ))}
+                {filter !== 'tous' && <button type="button" onClick={() => setFilter('tous')} className="text-dgf-muted text-xs font-semibold underline">Retirer le filtre</button>}
+            </div>
+            <div className="flex justify-end gap-1" role="group" aria-label="Présentation">
+                <button type="button" aria-pressed={view === 'cartes'} onClick={() => setView('cartes')} className={cn('inline-flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-xs font-semibold', view === 'cartes' ? 'bg-[#273142] text-white' : 'bg-white text-[#5F6B7C] ring-1 ring-[#DFE2E7]')}>
+                    <Grid2X2 className="size-3.5" /> Cartes
+                </button>
+                <button type="button" aria-pressed={view === 'tableau'} onClick={() => setView('tableau')} className={cn('inline-flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-xs font-semibold', view === 'tableau' ? 'bg-[#273142] text-white' : 'bg-white text-[#5F6B7C] ring-1 ring-[#DFE2E7]')}>
+                    <Table2 className="size-3.5" /> Tableau
+                </button>
+            </div>
+            {shown.length === 0 ? <Empty>Aucun projet pour ce filtre.</Empty> : view === 'cartes' ? <ProjectGrid rows={shown} /> : <ProjectTable rows={shown} />}
         </div>
     );
 }
 
-function Chip({ children, onClick, tone }: { children: ReactNode; onClick?: () => void; tone?: 'alert' | 'green' }) {
-    const cls = cn('rounded-full px-3 py-1 font-semibold', tone === 'alert' ? 'bg-dgf-danger-soft text-dgf-danger' : tone === 'green' ? 'bg-[#EAF5EE] text-[#1F6E4A]' : 'bg-white/90 text-dgf-ink');
-    return onClick ? (
-        <button type="button" onClick={onClick} className={cn(cls, 'hover:ring-1 hover:ring-[#E98735]')}>
-            {children}
-        </button>
-    ) : (
-        <span className={cls}>{children}</span>
-    );
-}
-
-function Panel({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/** List of the static mock-up: state of each project, its next deadline and what is disbursed, filtered by state. */
+function ProjectTable({ rows }: { rows: ListRow[] }) {
+    const order = { critique: 0, retard: 1, surveiller: 2, delais: 3 };
+    const shown = rows.slice().sort((a, b) => order[a.state] - order[b.state] || a.code.localeCompare(b.code));
     return (
-        <section className="min-w-0 rounded-3xl bg-[#FAF6F0] p-5 ring-1 ring-[#EFE6DA]">
-            <h2 className="text-sm font-bold">{title}</h2>
-            {hint && <p className="mb-3 text-xs text-dgf-muted">{hint}</p>}
-            {children}
+        <section className="dgf-panel px-6 py-5">
+            <div className="-mx-6 overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead className="text-dgf-muted text-left text-xs">
+                        <tr className="border-y border-[#EFEEEA] dark:border-white/10">
+                            <th className="px-6 py-2.5 font-semibold">Projet</th>
+                            <th className="px-3 py-2.5 font-semibold">Bailleurs</th>
+                            <th className="px-3 py-2.5 font-semibold">État</th>
+                            <th className="px-3 py-2.5 font-semibold">Prochaine échéance</th>
+                            <th className="px-6 py-2.5 font-semibold">Décaissé depuis l’origine</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EFEEEA] dark:divide-white/10">
+                        {shown.map((r) => (
+                            <tr key={r.id} className="align-top hover:bg-[#F7F8F7] dark:hover:bg-white/[0.03]">
+                                <td className="px-6 py-3">
+                                    <Link href={`/projets/${r.id}`} className="text-dgf-ink font-bold hover:text-[#9C5118]">
+                                        {r.title}
+                                    </Link>
+                                    <span className="text-dgf-muted block text-xs">
+                                        <span className="font-mono">{r.code}</span> · {statusLabel(r.status)}
+                                        {r.sector && ` · ${r.sector}`}
+                                    </span>
+                                </td>
+                                <td className="px-3 py-3 text-xs">{r.donors.length ? r.donors.join(', ') : '—'}</td>
+                                <td className="px-3 py-3">
+                                    <span className={cn('inline-block rounded-[3px] px-2 py-0.5 text-xs font-bold', STATE[r.state].cls)}>{STATE[r.state].label}</span>
+                                    {r.reasons[0] && <span className="text-dgf-muted mt-1 block max-w-[16rem] text-xs">{r.reasons[0]}</span>}
+                                </td>
+                                <td className="px-3 py-3 text-xs">
+                                    {r.next ? (
+                                        <>
+                                            <b className="dgf-num text-dgf-ink block">{date(r.next.date)}</b>
+                                            <span className="text-dgf-muted">{r.next.label}</span>
+                                        </>
+                                    ) : (
+                                        <span className="text-dgf-muted">—</span>
+                                    )}
+                                </td>
+                                <td className="px-6 py-3">
+                                    <span className="flex items-center gap-2">
+                                        <span className="h-2 w-20 overflow-hidden rounded-full bg-[#E6E9E7] dark:bg-white/10" aria-hidden>
+                                            <span className="block h-full rounded-full bg-[#27865B]" style={{ width: `${Math.min(Number(r.rate ?? 0), 100)}%` }} />
+                                        </span>
+                                        <b className="dgf-num">{pct(r.rate, 0)}</b>
+                                    </span>
+                                    <span className="text-dgf-muted text-xs">
+                                        {moneyShort(r.disbursed)} sur {moneyShort(r.envelope)} FCFA
+                                    </span>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <p className="text-dgf-muted mt-4 text-xs">
+                État calculé à partir des alertes ouvertes du projet : une alerte critique signale un retard critique, une alerte haute un retard, une alerte moyenne ou une échéance proche un projet à surveiller.
+            </p>
         </section>
     );
 }
 
-function Bars({ groups, onPick }: { groups: Group[]; onPick: (label: string) => void }) {
-    if (!groups.length) return <p className="text-sm text-dgf-muted">Aucune donnée.</p>;
-    const max = Math.max(...groups.map((g) => g.envelope), 1);
+/** CSV import: one line = one project and its initial agreement, checked like the form; refused lines are listed. */
+function ImportPanel({ result }: { result: ImportResult | null }) {
+    const form = useForm<{ file: File | null }>({ file: null });
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.post('/projets/import', { forceFormData: true, preserveScroll: true, onSuccess: () => form.reset() });
+    };
     return (
-        <ul className="grid grid-cols-1 gap-2.5">
-            {groups.slice(0, 7).map((g) => (
-                <li key={g.label}>
-                    <button type="button" onClick={() => onPick(g.label)} className="block w-full rounded-lg px-1 py-0.5 text-left hover:bg-white/70" title={`${clean(g.label)} : ${money(g.envelope)}, décaissé ${money(g.disbursed)}`}>
-                        <span className="flex items-baseline justify-between gap-2 text-sm">
-                            <span className="min-w-0 truncate">{clean(g.label)}</span>
-                            <span className="dgf-num shrink-0 text-xs font-semibold">
-                                {moneyShort(g.envelope)} · {pct(g.envelope ? (g.disbursed / g.envelope) * 100 : null)}
-                            </span>
-                        </span>
-                        <span className="mt-1 block h-2.5 overflow-hidden rounded-full bg-white" style={{ width: `${Math.max((g.envelope / max) * 100, 4)}%` }}>
-                            <span className="block h-full rounded-full bg-gradient-to-r from-[#E98735] to-[#F19A50]" style={{ width: `${g.envelope ? (g.disbursed / g.envelope) * 100 : 0}%` }} />
-                        </span>
-                    </button>
-                </li>
-            ))}
-        </ul>
-    );
-}
-
-function FilterPanel({ filters, options, go }: { filters: Props['filters']; options: Props['options']; go: (n: Record<string, string | undefined>) => void }) {
-    const year = new Date().getFullYear();
-    const fields: [string, string, { id: number | string; label: string }[]][] = [
-        ['ministry_id', 'Ministère', options.ministries],
-        ['sector_id', 'Secteur', options.sectors],
-        ['donor_id', 'Bailleur', options.donors],
-        ['status', 'Statut', Object.entries(options.statuses).map(([id, label]) => ({ id, label }))],
-        ['programme_id', 'Programme', options.programmes.map((p) => ({ id: p.id, label: p.name }))],
-        ['responsible_user_id', 'Chargé de portefeuille', options.managers.map((m) => ({ id: m.id, label: m.name }))],
-        ['zone_id', 'Zone géographique', options.zones],
-        ['year', 'Année de démarrage', Array.from({ length: 8 }, (_, i) => ({ id: String(year - 6 + i), label: String(year - 6 + i) }))],
-    ];
-    return (
-        <div className="grid gap-3 rounded-3xl bg-[#FAF6F0] p-4 ring-1 ring-[#EFE6DA] sm:grid-cols-2 lg:grid-cols-4">
-            {fields.map(([key, label, opts]) => (
-                <label key={key} className="grid min-w-0 gap-1 text-xs font-semibold text-dgf-muted">
-                    {label}
-                    <SelectInput value={filters[key] ?? ''} onChange={(e) => go({ [key]: e.target.value || undefined })} className="h-9 min-w-0 text-sm">
-                        <option value="">Tous</option>
-                        {opts.map((o) => (
-                            <option key={o.id} value={o.id}>
-                                {clean(o.label)}
-                            </option>
-                        ))}
-                    </SelectInput>
-                </label>
-            ))}
-            <Btn variant="ghost" icon={X} className="justify-self-start sm:col-span-2 lg:col-span-4" onClick={() => go({ ministry_id: undefined, sector_id: undefined, donor_id: undefined, status: undefined, programme_id: undefined, responsible_user_id: undefined, zone_id: undefined, year: undefined, q: undefined })}>
-                Réinitialiser les filtres
-            </Btn>
-        </div>
-    );
-}
-
-function Steps({ status }: { status: string }) {
-    const main = ORDER.filter((k) => k !== 'suspendu' && k !== 'proroge');
-    const at = main.indexOf(['suspendu', 'proroge'].includes(status) ? 'en_execution' : status);
-    return (
-        <div className="flex gap-0.5" aria-label={`Cycle de vie : ${statusLabel(status)}`}>
-            {main.map((k, i) => (
-                <span key={k} title={statusLabel(k)} className={cn('h-1.5 flex-1 rounded-full', i < at ? 'bg-[#F19A50]' : i === at ? (status === 'suspendu' ? 'bg-dgf-danger' : 'bg-[#E98735]') : 'bg-[#EFEEEA]')} />
-            ))}
-        </div>
-    );
-}
-
-function ProjectCard({ r }: { r: Row }) {
-    const late = r.deadline !== null && new Date(r.deadline) < new Date();
-    return (
-        <li>
-            <Link href={`/projets/${r.id}`} className="group flex h-full flex-col gap-3 rounded-3xl bg-white p-5 ring-1 ring-[#E8E7E3] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(201,104,30,0.6)] hover:ring-[#F2D3B4]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg bg-[#FFF1E5] px-2 py-0.5 font-mono text-[0.7rem] font-bold text-[#9C5118]">{r.code}</span>
-                    <StatusPill status={r.status} />
+        <section className="dgf-panel grid gap-3 p-5" aria-label="Importer des projets">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 className="text-dgf-ink font-semibold">Importer des projets depuis un fichier</h3>
+                    <p className="text-dgf-muted text-sm">
+                        Une ligne par projet avec sa convention initiale, au format du modèle (CSV, ouvrable et enregistrable dans Excel). Chaque
+                        ligne est contrôlée comme le formulaire.
+                    </p>
                 </div>
-                <p className="line-clamp-2 font-semibold break-words group-hover:text-[#9C5118]" title={r.title}>
-                    {clean(r.title)}
-                </p>
-                <p className="text-xs break-words text-dgf-muted">
-                    {clean(r.ministry)} · {r.donors.map((d) => clean(d.label)).join(', ') || '—'}
-                </p>
-                <Steps status={r.status} />
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div>
-                        <p className="text-dgf-muted">Financier</p>
-                        <p className="dgf-num text-base font-bold">{pct(r.rate)}</p>
-                        <span className="mt-1 block h-1.5 rounded-full bg-[#F1EFEA]">
-                            <span className="block h-full rounded-full bg-[#E98735]" style={{ width: `${Math.min(Number(r.rate ?? 0), 100)}%` }} />
-                        </span>
-                    </div>
-                    <div>
-                        <p className="text-dgf-muted">Physique</p>
-                        <p className="dgf-num text-base font-bold">{pct(r.physical)}</p>
-                        <span className="mt-1 block h-1.5 rounded-full bg-[#F1EFEA]">
-                            <span className="block h-full rounded-full bg-[#27865B]" style={{ width: `${Math.min(r.physical ?? 0, 100)}%` }} />
-                        </span>
-                    </div>
-                </div>
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#F1EFEA] pt-3 text-xs">
-                    <span className="text-dgf-muted">
-                        Reste <b className="text-dgf-ink">{moneyShort(r.remaining)}</b> FCFA
-                    </span>
-                    <span className={cn(late ? 'font-semibold text-dgf-danger' : 'text-dgf-muted')}>{r.deadline ? `limite ${date(r.deadline)}` : 'pas d’échéance'}</span>
-                    {(r.suspensionRisk || r.highRisks > 0) && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-dgf-danger-soft px-2 py-0.5 font-semibold text-dgf-danger">
-                            <AlertTriangle className="size-3" /> {r.suspensionRisk ? 'suspension' : `${r.highRisks} risque(s)`}
-                        </span>
+                <a href="/projets/import/modele" className={btnLink('ghost')}>
+                    <FileSpreadsheet className="size-4" /> Télécharger le modèle
+                </a>
+            </div>
+            <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
+                <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    aria-label="Fichier CSV des projets"
+                    onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)}
+                    className="text-sm file:mr-3 file:rounded-[5px] file:border-0 file:bg-[#FFF1E5] file:px-3 file:py-2 file:font-semibold file:text-[#9C5118]"
+                />
+                <button type="submit" disabled={!form.data.file || form.processing} className={btnLink('primary')}>
+                    <Upload className="size-4" /> {form.processing ? 'Import en cours…' : 'Importer'}
+                </button>
+                {form.errors.file && <p className="text-dgf-danger text-sm">{form.errors.file}</p>}
+            </form>
+            {result && (
+                <div role="status" className="grid gap-2 text-sm">
+                    <p className={cn('font-semibold', result.created.length ? 'text-dgf-green-ink' : 'text-dgf-muted')}>
+                        {result.created.length} projet(s) créé(s){result.created.length ? ` : ${result.created.join(', ')}` : ''}.
+                    </p>
+                    {result.errors.length > 0 && (
+                        <div className="bg-dgf-danger-soft text-dgf-danger rounded-xl p-3">
+                            <b>{result.errors.length} ligne(s) refusée(s) :</b>
+                            <ul className="mt-1 list-disc pl-5">
+                                {result.errors.map((e) => (
+                                    <li key={e}>{e}</li>
+                                ))}
+                            </ul>
+                        </div>
                     )}
                 </div>
-            </Link>
-        </li>
-    );
-}
-
-function ProjectTable({ rows, go, filters }: { rows: Row[]; go: (n: Record<string, string | undefined>) => void; filters: Props['filters'] }) {
-    const sortBy = (key: string) => go({ sort: key, dir: filters.sort === key && filters.dir !== 'desc' ? 'desc' : 'asc' });
-    const H = ({ k, children, right }: { k: string; children: ReactNode; right?: boolean }) => (
-        <th className={cn('px-3 py-2.5 font-semibold', right && 'text-right')}>
-            <button type="button" onClick={() => sortBy(k)} className="inline-flex items-center gap-1 uppercase hover:text-dgf-ink">
-                {children} <ArrowDownUp className={cn('size-3', filters.sort === k ? 'text-[#C9681E]' : 'opacity-40')} />
-            </button>
-        </th>
-    );
-    return (
-        <div className="overflow-x-auto rounded-3xl bg-white ring-1 ring-[#E8E7E3]">
-            <table className="w-full min-w-[980px] text-sm">
-                <thead>
-                    <tr className="border-b border-[#E8E7E3] bg-[#FAF6F0] text-left text-[0.66rem] tracking-wide text-dgf-muted">
-                        <H k="title">Projet</H>
-                        <th className="px-3 py-2.5 font-semibold uppercase">Statut</th>
-                        <H k="envelope" right>Enveloppe</H>
-                        <H k="rate">Financier</H>
-                        <H k="physical" right>Physique</H>
-                        <H k="remaining" right>Reste</H>
-                        <H k="deadline" right>Échéance</H>
-                        <th className="px-4 py-2.5 font-semibold uppercase">Risque</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F1EFEA]">
-                    {rows.map((r) => (
-                        <tr key={r.id} className="hover:bg-dgf-orange-wash">
-                            <td className="max-w-80 px-3 py-2.5">
-                                <Link href={`/projets/${r.id}`} className="block">
-                                    <span className="block font-semibold break-words hover:text-[#9C5118]">{clean(r.title)}</span>
-                                    <span className="block text-xs break-words text-dgf-muted">
-                                        <span className="font-mono">{r.code}</span> · {clean(r.ministry)} · {r.donors.map((d) => clean(d.label)).join(', ')}
-                                    </span>
-                                </Link>
-                            </td>
-                            <td className="px-3 py-2.5">
-                                <StatusPill status={r.status} />
-                            </td>
-                            <td className="dgf-num px-3 py-2.5 text-right" title={money(r.envelope)}>
-                                {moneyShort(r.envelope)}
-                            </td>
-                            <td className="w-40 px-3 py-2.5">
-                                <div className="flex items-center gap-2">
-                                    <div className="flex-1">
-                                        <ExecutionBar compact ceiling={Number(r.envelope)} disbursed={Number(r.disbursed)} committed={Number(r.committed)} />
-                                    </div>
-                                    <span className="dgf-num w-10 text-right text-xs font-semibold">{pct(r.rate)}</span>
-                                </div>
-                            </td>
-                            <td className="dgf-num px-3 py-2.5 text-right">{pct(r.physical)}</td>
-                            <td className="dgf-num px-3 py-2.5 text-right">{moneyShort(r.remaining)}</td>
-                            <td className="dgf-num px-3 py-2.5 text-right whitespace-nowrap">{date(r.deadline)}</td>
-                            <td className="px-4 py-2.5">
-                                {r.suspensionRisk ? <span className="text-xs font-semibold text-dgf-danger">Suspension</span> : r.highRisks ? <span className="text-xs font-semibold text-[#9C5118]">{r.highRisks} élevé(s)</span> : <span className="text-xs text-dgf-muted">—</span>}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+            )}
+        </section>
     );
 }

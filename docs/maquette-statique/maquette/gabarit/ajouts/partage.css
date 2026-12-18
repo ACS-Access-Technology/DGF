@@ -1,0 +1,44 @@
+/* Lot partage : liste des projets (P1), fiche d'un dossier de dépense (P3), alertes (P4).
+   Les onglets réutilisent les radios fp-o1 à fp-o4 de la fiche projet ; ici, seuls le filtrage
+   des lignes et quelques marques d'état sont ajoutés. Couleurs par variables uniquement. */
+
+/* Corps d'une liste à onglets, aligné sur les onglets de .fp-fiche */
+.pa-corps { padding: 0 26px 24px; }
+
+/* Filtrage des lignes du tableau des projets par onglet (fp-o1 : tous) */
+#fp-o2:checked ~ .pa-corps .pa-filtre tbody tr:not(.pa-retard),
+#fp-o3:checked ~ .pa-corps .pa-filtre tbody tr:not(.pa-surveiller),
+#fp-o4:checked ~ .pa-corps .pa-filtre tbody tr:not(.pa-delais) { display: none; }
+
+/* État écrit avec sa pastille : vert dans les délais, orange en retard ou à surveiller,
+   rouge réservé au retard critique */
+.pa-etat { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pa-etat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--vert); }
+.pa-etat-o::before { background: var(--orange); }
+.pa-etat-r { color: var(--critique); font-weight: 700; }
+.pa-etat-r::before { background: var(--critique); }
+.pa-critique { color: var(--critique); font-weight: 700; }
+
+/* Seconde ligne d'une cellule (motif, date, précision) */
+.pa-sous { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--encre-douce); white-space: normal; }
+
+/* Ligne de circuit : fonds des étapes passés par les variables, pour suivre le thème sombre */
+.circuit .pa-etape-faite { background: var(--carte); }
+.circuit .pa-etape-avenir { background: var(--carte); }
+
+/* Tableau des projets : lignes basses, la colonne d'échéance garde sa précision sur une ligne ou deux */
+.pa-filtre td:nth-child(5) { min-width: 270px; }
+.pa-filtre tbody th, .pa-filtre tbody td { padding-top: 11px; padding-bottom: 11px; }
+.pa-corps .recherche, .fp-fiche .recherche { min-width: 360px; }
+
+/* Cellule de texte libre dans un tableau : passe à la ligne et s'aligne à gauche. */
+.table-bailleurs th.pa-texte, .table-bailleurs td.pa-texte { width: 32%; white-space: normal; text-align: left; }
+.table-bailleurs:has(.pa-texte) th:first-child { width: auto; white-space: nowrap; }
+
+/* Liens et boutons de démonstration : filtre de liste, action simulée, onglet sans détail. */
+[hidden] { display: none !important; }
+a[data-dgf-action] { cursor: pointer; }
+.avis-demo { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2000; max-width: min(560px, calc(100vw - 32px)); padding: 12px 18px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 3px; background: #1d2a24; color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); opacity: 0; visibility: hidden; transition: opacity 0.15s ease; pointer-events: none; }
+.avis-demo.avis-visible { opacity: 1; visibility: visible; }
+.fp-vide { margin: 0; padding: 18px 20px; color: var(--encre-douce); }
+.fp-vide + .fiche, .fp-panneau > .fiche, .fp-panneau > .pieces { margin: 0; padding: 18px 20px; }

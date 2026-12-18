@@ -1,0 +1,45 @@
+<!--
+titre: Dossiers de dépense
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-file-text"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Mes dossiers de dépense</h1><p class="sous-titre">Projet Eau potable des villes du Nord. 1 dossier en cours et les 3 derniers payés. Situation au 30/11/2026.</p></div>
+    <div class="boutons"><button type="button" class="bouton bouton-vert"><span class="icone i-plus" aria-hidden="true"></span>Déposer un dossier</button></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte fp-fiche" aria-labelledby="t-dossiers">
+    <input class="onglet-radio" type="radio" name="dossiers" id="fp-o1" checked>
+    <input class="onglet-radio" type="radio" name="dossiers" id="fp-o2">
+    <div class="carte-tete"><h2 id="t-dossiers"><span class="ico " aria-hidden="true"><span class="icone i-file-text"></span></span>Où sont mes dossiers ?</h2><p>Jours ouvrés passés sur jours accordés</p></div>
+    <div class="onglets">
+      <label for="fp-o1">En cours<b>1</b></label>
+      <label for="fp-o2">Derniers payés<b>3</b></label>
+    </div>
+
+    <div class="fp-panneau fp-p1">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Dossier</th><th scope="col">Montant</th><th scope="col">Financement</th><th scope="col">Étape en cours</th><th scope="col">Délai de l'étape</th><th scope="col">Depuis la facture</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="ugp-fiche-dossier.html">N° 2026-0412</a><small>Décompte n° 4, château d'eau de Ferkessédougou</small></th><td>186 400 000 FCFA</td><td>Banque mondiale, IDA</td><td>Étape 2 sur 4, visa du Contrôle financier<span class="pa-sous">Il manque l'avis de non-objection de la Banque mondiale</span></td><td class="en-retard">7 jours sur 5<span class="pa-sous">Escaladé le 27/11/2026</span></td><td>9 jours sur 15</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Le circuit compte 4 étapes : vous transmettez, le Contrôle financier vise, vous signez, l'agent comptable paie. Cible : 15 jours ouvrés depuis la facture.</p>
+    </div>
+
+    <div class="fp-panneau fp-p2">
+      <table class="table-bailleurs table-page">
+        <thead><tr><th scope="col">Dossier</th><th scope="col">Montant</th><th scope="col">Financement</th><th scope="col">Payé le</th><th scope="col">Durée du circuit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">N° 2026-0364<small>Décompte n° 3, château d'eau de Ferkessédougou</small></th><td>212 500 000 FCFA</td><td>Banque mondiale, IDA</td><td>06/11/2026</td><td>13 jours sur 15</td></tr>
+          <tr><th scope="row">N° 2026-0349<small>Honoraires de la mission de contrôle, 3e trimestre</small></th><td>48 300 000 FCFA</td><td>Banque mondiale, IDA</td><td>27/10/2026</td><td>11 jours sur 15</td></tr>
+          <tr><th scope="row">N° 2026-0318<small>Branchements sociaux de Korhogo, lot 1</small></th><td>96 750 000 FCFA</td><td>Banque mondiale, IDA</td><td>02/10/2026</td><td>14 jours sur 15</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Les 3 derniers dossiers payés. Les autres paiements de l'année figurent dans vos déclarations mensuelles.</p>
+    </div>
+  </section>
+
+  <p class="origine">Dossiers, montants et dates fictifs. Délais du circuit repris de l'atelier d'Assinie et du décret n° 2015-475, modifiables par l'administrateur.</p>
+</main>

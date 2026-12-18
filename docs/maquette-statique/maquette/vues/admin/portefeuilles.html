@@ -1,0 +1,113 @@
+<!--
+titre: Portefeuilles
+-->
+<main class="contenu">
+  <div class="entete-page">
+    <span class="entete-page-ico" aria-hidden="true"><span class="icone i-wallet"></span></span>
+    <div class="entete-page-texte"><h1 class="titre-page">Portefeuilles</h1><p class="sous-titre">Le découpage de la DSEPPP en 4 portefeuilles, 31 projets en tout. Chaque chargé de suivi ne voit que le sien.</p></div>
+    <svg class="entete-page-vague" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="v-fond" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12 L1200 30 L0 30 Z"/><path class="v-trait" d="M0 14 C 220 4, 420 22, 640 14 S 1020 4, 1200 12"/></svg>
+  </div>
+
+  <section class="carte" aria-labelledby="t-port">
+    <div class="carte-tete">
+      <h2 id="t-port"><span class="ico" aria-hidden="true"><span class="icone i-wallet"></span></span>Les 4 portefeuilles</h2>
+      <p>Un projet appartient à un seul portefeuille</p>
+      <button type="button" class="bouton a-droite"><span class="icone icone-petite i-plus" aria-hidden="true"></span>Ajouter un portefeuille</button>
+    </div>
+    <div class="carte-corps">
+      <input class="onglet-radio" type="radio" name="portefeuille" id="ad-p0" aria-label="Aucun portefeuille en modification">
+      <ul class="ad-lignes">
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="portefeuille" id="ad-p1" aria-label="Modifier le portefeuille Afrique" checked>
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Portefeuille Afrique</p>
+              <p class="ad-phrase">Suivi par <span class="ad-valeur">Awa Koné</span>. <span class="ad-valeur">12 projets</span>, financés par 6 bailleurs :</p>
+              <ul class="ad-puces"><li class="ad-puce">Banque mondiale</li><li class="ad-puce">BAD</li><li class="ad-puce">AFD</li><li class="ad-puce">BOAD</li><li class="ad-puce">BID</li><li class="ad-puce">Société Générale Côte d'Ivoire</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-p1">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase">Le portefeuille <label class="ad-champ"><span class="masque">Nom du portefeuille</span><input type="text" value="Afrique"></label>
+              est suivi par <label class="ad-champ"><span class="masque">Chargé de suivi du portefeuille Afrique</span><select><option selected>Awa Koné</option><option>Serge Aka</option><option>Fatou Bamba</option><option>Yao Kouadio</option><option>personne pour l'instant</option></select></label>.</p>
+            <p class="ad-note">12 projets. Bailleurs de ces projets :</p>
+            <ul class="ad-puces"><li class="ad-puce">Banque mondiale</li><li class="ad-puce">BAD</li><li class="ad-puce">AFD</li><li class="ad-puce">BOAD</li><li class="ad-puce">BID</li><li class="ad-puce">Société Générale Côte d'Ivoire</li></ul>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer les portefeuilles</button>
+              <label class="bouton ad-modifier" for="ad-p0">Annuler</label>
+              <p>Un nouveau chargé reprend les alertes ouvertes du portefeuille. Un projet change de portefeuille depuis sa fiche.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="portefeuille" id="ad-p2" aria-label="Modifier le portefeuille Europe">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Portefeuille Europe</p>
+              <p class="ad-phrase">Suivi par <span class="ad-valeur">Serge Aka</span>. <span class="ad-valeur">8 projets</span>, financés par 4 bailleurs :</p>
+              <ul class="ad-puces"><li class="ad-puce">AFD</li><li class="ad-puce">KfW</li><li class="ad-puce">Union européenne</li><li class="ad-puce">BEI</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-p2">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase">Le portefeuille <label class="ad-champ"><span class="masque">Nom du portefeuille</span><input type="text" value="Europe"></label>
+              est suivi par <label class="ad-champ"><span class="masque">Chargé de suivi du portefeuille Europe</span><select><option>Awa Koné</option><option selected>Serge Aka</option><option>Fatou Bamba</option><option>Yao Kouadio</option><option>personne pour l'instant</option></select></label>.</p>
+            <p class="ad-note">8 projets. Bailleurs de ces projets :</p>
+            <ul class="ad-puces"><li class="ad-puce">AFD</li><li class="ad-puce">KfW</li><li class="ad-puce">Union européenne</li><li class="ad-puce">BEI</li></ul>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer les portefeuilles</button>
+              <label class="bouton ad-modifier" for="ad-p0">Annuler</label>
+              <p>Un nouveau chargé reprend les alertes ouvertes du portefeuille. Un projet change de portefeuille depuis sa fiche.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="portefeuille" id="ad-p3" aria-label="Modifier le portefeuille Asie">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Portefeuille Asie</p>
+              <p class="ad-phrase">Suivi par <span class="ad-valeur">Fatou Bamba</span>. <span class="ad-valeur">7 projets</span>, financés par 3 bailleurs :</p>
+              <ul class="ad-puces"><li class="ad-puce">JICA</li><li class="ad-puce">Eximbank Inde</li><li class="ad-puce">Eximbank Chine</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-p3">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase">Le portefeuille <label class="ad-champ"><span class="masque">Nom du portefeuille</span><input type="text" value="Asie"></label>
+              est suivi par <label class="ad-champ"><span class="masque">Chargé de suivi du portefeuille Asie</span><select><option>Awa Koné</option><option>Serge Aka</option><option selected>Fatou Bamba</option><option>Yao Kouadio</option><option>personne pour l'instant</option></select></label>.</p>
+            <p class="ad-note">7 projets. Bailleurs de ces projets :</p>
+            <ul class="ad-puces"><li class="ad-puce">JICA</li><li class="ad-puce">Eximbank Inde</li><li class="ad-puce">Eximbank Chine</li></ul>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer les portefeuilles</button>
+              <label class="bouton ad-modifier" for="ad-p0">Annuler</label>
+              <p>Un nouveau chargé reprend les alertes ouvertes du portefeuille. Un projet change de portefeuille depuis sa fiche.</p>
+            </div>
+          </div>
+        </li>
+        <li class="ad-ligne">
+          <input class="onglet-radio ad-bascule" type="radio" name="portefeuille" id="ad-p4" aria-label="Modifier le portefeuille Amériques">
+          <div class="ad-lecture">
+            <div>
+              <p class="ad-objet">Portefeuille Amériques</p>
+              <p class="ad-phrase">Suivi par <span class="ad-valeur">Yao Kouadio</span>. <span class="ad-valeur">4 projets</span>, financés par 3 bailleurs :</p>
+              <ul class="ad-puces"><li class="ad-puce">BID Amériques</li><li class="ad-puce">Banque mondiale</li><li class="ad-puce">MCC</li></ul>
+            </div>
+            <label class="bouton ad-modifier" for="ad-p4">Modifier</label>
+          </div>
+          <div class="ad-edition">
+            <p class="ad-phrase">Le portefeuille <label class="ad-champ"><span class="masque">Nom du portefeuille</span><input type="text" value="Amériques"></label>
+              est suivi par <label class="ad-champ"><span class="masque">Chargé de suivi du portefeuille Amériques</span><select><option>Awa Koné</option><option>Serge Aka</option><option>Fatou Bamba</option><option selected>Yao Kouadio</option><option>personne pour l'instant</option></select></label>.</p>
+            <p class="ad-note">4 projets. Bailleurs de ces projets :</p>
+            <ul class="ad-puces"><li class="ad-puce">BID Amériques</li><li class="ad-puce">Banque mondiale</li><li class="ad-puce">MCC</li></ul>
+            <div class="ad-actions">
+              <button type="button" class="bouton bouton-principal"><span class="icone icone-petite i-check" aria-hidden="true"></span>Enregistrer les portefeuilles</button>
+              <label class="bouton ad-modifier" for="ad-p0">Annuler</label>
+              <p>Un nouveau chargé reprend les alertes ouvertes du portefeuille. Un projet change de portefeuille depuis sa fiche.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="origine">Découpage en quatre portefeuilles (Afrique, Europe, Asie, Amériques) : hypothèse à confirmer par la DSEPPP. Le rapport d'atelier parle de deux sous-directions, le décret de 2021 de quatre par zone. Projets fictifs, noms des bailleurs réels. Bailleurs du portefeuille Afrique repris de l'écran Bailleurs du chargé de suivi, cofinanceurs compris.</p>
+</main>

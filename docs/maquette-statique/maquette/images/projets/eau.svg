@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 640 350" width="640" height="350">
+  <!-- Eau : château d'eau sur la colline, village, canalisation en tranchée et borne-fontaine -->
+  <rect width="640" height="400" fill="#f4f1ea"/>
+  <circle cx="330" cy="100" r="40" fill="#f8d3ad"/>
+  <circle cx="330" cy="100" r="25" fill="#f09a4c"/>
+  <path d="M0 232 C 90 206, 180 214, 260 224 S 420 196, 520 206 S 610 222, 640 214 L640 400 L0 400Z" fill="#d4e6d9"/>
+  <path d="M0 266 C 120 246, 230 258, 330 250 C 400 244, 440 214, 500 214 C 560 214, 600 240, 640 250 L640 400 L0 400Z" fill="#9fcdb0"/>
+  <!-- Château d'eau -->
+  <path d="M488 214 L 496 130 L 504 130 L 512 214 Z" fill="#c9cfcc"/>
+  <path d="M492 214 L 497 150 M 508 214 L 503 150" stroke="#aab3ae" stroke-width="2"/>
+  <path d="M462 130 C 462 92, 538 92, 538 130 L 524 146 L 476 146 Z" fill="#ffffff"/>
+  <path d="M462 120 L 538 120 L 538 130 L 524 146 L 476 146 L 462 130 Z" fill="#e8e7e3"/>
+  <rect x="462" y="112" width="76" height="8" fill="#27865b"/>
+  <path d="M470 98 C 484 88, 516 88, 530 98" fill="none" stroke="#e8e7e3" stroke-width="3"/>
+  <!-- Village -->
+  <rect x="190" y="236" width="40" height="26" fill="#ffffff"/>
+  <path d="M184 238 L 210 220 L 236 238 Z" fill="#d9772a"/>
+  <rect x="204" y="248" width="10" height="14" fill="#5f6b7c"/>
+  <rect x="244" y="242" width="32" height="22" fill="#f1ede4"/>
+  <path d="M240 244 L 260 230 L 280 244 Z" fill="#c9cfcc"/>
+  <rect x="380" y="232" width="36" height="24" fill="#ffffff"/>
+  <path d="M374 234 L 398 218 L 422 234 Z" fill="#d9772a"/>
+  <rect x="392" y="242" width="9" height="14" fill="#5f6b7c"/>
+  <!-- Prairie du premier plan -->
+  <path d="M0 296 C 140 284, 280 292, 380 288 S 560 280, 640 292 L640 400 L0 400Z" fill="#4aa577"/>
+  <!-- Canalisation en tranchée -->
+  <path d="M0 352 C 160 330, 330 324, 640 318 L 640 334 C 330 340, 170 346, 0 370 Z" fill="#d8b48f"/>
+  <path d="M0 360 C 160 338, 330 332, 640 326" fill="none" stroke="#5f6b7c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M0 360 C 160 338, 330 332, 640 326" fill="none" stroke="#8a96a3" stroke-width="2"/>
+  <!-- Borne-fontaine et bassin -->
+  <ellipse cx="128" cy="382" rx="58" ry="10" fill="#cfe0e3"/>
+  <rect x="116" y="318" width="20" height="58" rx="3" fill="#e8e7e3"/>
+  <rect x="116" y="318" width="20" height="10" rx="3" fill="#27865b"/>
+  <path d="M136 336 L 152 336 L 152 346" fill="none" stroke="#5f6b7c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M152 352 C 148 360, 156 360, 152 352 Z" fill="#9fc3c9"/>
+  <!-- Arbres -->
+  <rect x="566" y="300" width="7" height="34" fill="#6e4e33"/>
+  <circle cx="569" cy="288" r="28" fill="#1f6e4a"/>
+  <circle cx="590" cy="300" r="18" fill="#27865b"/>
+  <circle cx="320" cy="250" r="12" fill="#3a9468"/>
+  <circle cx="334" cy="253" r="9" fill="#2f8f62"/>
+  <path d="M0 400 L0 384 C 60 376, 150 380, 220 392 L 224 400 Z" fill="#27865b"/>
+  <path d="M640 400 L640 376 C 590 370, 520 376, 470 392 L 470 400 Z" fill="#27865b"/>
+</svg>

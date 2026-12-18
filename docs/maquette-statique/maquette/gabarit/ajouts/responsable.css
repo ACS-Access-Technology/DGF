@@ -1,0 +1,47 @@
+/* Lot responsable : écrans de décision (avis sur une prorogation, suite d'une escalade).
+   Aucun formulaire de décision n'existait dans dgf.css : choix exclusif en cartes, champ de motif,
+   barre d'actions dont le bouton plein n'apparaît qu'une fois un choix fait et un motif écrit
+   (radios + :has, sans script). Couleurs par variables uniquement. */
+
+/* Formulaire de décision */
+.rs-decision { margin: 0; }
+.rs-choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+.rs-legende { margin: 0 0 10px; padding: 0; font-size: 13.5px; font-weight: 700; color: var(--encre); }
+.rs-option { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--carte); cursor: pointer; }
+.rs-option input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--vert); }
+.rs-option strong { display: block; font-size: 14px; color: var(--encre); }
+.rs-option small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--encre-douce); }
+.rs-option:hover strong { color: var(--orange-texte); }
+.rs-option:has(input:checked) { border-color: var(--vert); box-shadow: 0 0 0 3px var(--vert-pale); }
+.rs-option:has(input:focus-visible) { outline: 2px solid var(--vert); outline-offset: 2px; }
+
+/* Champ de motif, obligatoire */
+.rs-champ { display: block; margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--encre); }
+.rs-requis { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: var(--orange-texte); }
+.rs-motif { display: block; width: 100%; min-height: 104px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 3px; background: var(--carte); font: inherit; font-size: 13.5px; color: var(--encre); resize: vertical; }
+.rs-motif:hover { border-color: var(--vert); }
+.rs-motif:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+.rs-aide { margin: 6px 0 0; font-size: 12.5px; color: var(--encre-douce); }
+
+/* Barre d'actions : un seul bouton plein visible à la fois */
+.rs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--filet); }
+.rs-actions .rs-retour { margin-left: auto; }
+.rs-decision .rs-envoi { display: none; }
+.rs-decision .rs-attente:disabled { opacity: 0.5; cursor: not-allowed; }
+.rs-decision:has(.rs-motif:valid):has(.rs-choix input:checked) .rs-attente { display: none; }
+.rs-decision:has(.rs-motif:valid):has(.rs-r1:checked) .rs-e1,
+.rs-decision:has(.rs-motif:valid):has(.rs-r2:checked) .rs-e2,
+.rs-decision:has(.rs-motif:valid):has(.rs-r3:checked) .rs-e3,
+.rs-decision:has(.rs-motif:valid):has(.rs-r4:checked) .rs-e4 { display: inline-flex; }
+
+/* Repère en retard critique dans les repères de fiche (seul usage du rouge vif) */
+.fp-reperes dd.rs-critique { color: var(--critique); }
+
+/* Jauges d'étape intermédiaires */
+.rs-j-60 { width: 60%; }
+.rs-j-80 { width: 80%; }
+
+@media (max-width: 760px) {
+  .rs-choix { grid-template-columns: 1fr; }
+  .rs-actions .rs-retour { margin-left: 0; }
+}

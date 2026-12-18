@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 640 350" width="640" height="350">
+  <!-- Agriculture : retenue d'eau au pied des collines, champs en sillons, cotonniers et grenier à toit de paille -->
+  <rect width="640" height="400" fill="#fbefe2"/>
+  <circle cx="320" cy="112" r="42" fill="#f8d3ad"/>
+  <circle cx="320" cy="112" r="27" fill="#f09a4c"/>
+  <path d="M0 214 C 100 186, 200 198, 300 210 S 480 184, 640 200 L640 400 L0 400Z" fill="#d4e6d9"/>
+  <path d="M0 240 C 120 224, 240 234, 340 230 S 540 218, 640 232 L640 400 L0 400Z" fill="#9fcdb0"/>
+  <!-- Retenue et digue -->
+  <path d="M360 246 C 420 236, 520 234, 640 240 L 640 262 C 540 258, 440 260, 360 262 Z" fill="#cfe0e3"/>
+  <path d="M380 252 L 420 252 M 470 248 L 520 248 M 560 252 L 600 252" stroke="#ffffff" stroke-width="2"/>
+  <path d="M348 264 L 640 264 L 640 272 L 344 272 Z" fill="#c9cfcc"/>
+  <!-- Champs en sillons -->
+  <path d="M0 264 C 120 254, 240 258, 344 262 L 344 300 L 0 300 Z" fill="#8cc3a2"/>
+  <path d="M0 300 L 640 272 L 640 400 L 0 400 Z" fill="#4aa577"/>
+  <g stroke="#3a9468" stroke-width="3" fill="none">
+    <path d="M0 274 C 110 266, 230 268, 344 270"/>
+    <path d="M0 284 C 110 276, 230 278, 344 280"/>
+    <path d="M0 294 C 110 286, 230 288, 344 290"/>
+  </g>
+  <g stroke="#3a9468" stroke-width="4" fill="none">
+    <path d="M0 322 L 640 292"/>
+    <path d="M0 346 L 640 312"/>
+    <path d="M0 372 L 640 334"/>
+    <path d="M0 400 L 640 360"/>
+  </g>
+  <!-- Grenier rond -->
+  <rect x="452" y="290" width="54" height="40" fill="#e3cfb4"/>
+  <path d="M444 292 L 479 252 L 514 292 Z" fill="#c9a46a"/>
+  <path d="M452 292 L 479 262 L 506 292" fill="none" stroke="#b08a52" stroke-width="2"/>
+  <rect x="471" y="306" width="16" height="24" fill="#6e4e33"/>
+  <!-- Cotonniers du premier plan -->
+  <g>
+    <circle cx="60" cy="372" r="16" fill="#27865b"/>
+    <circle cx="96" cy="366" r="18" fill="#1f6e4a"/>
+    <circle cx="134" cy="370" r="15" fill="#27865b"/>
+    <circle cx="170" cy="362" r="17" fill="#1f6e4a"/>
+    <circle cx="208" cy="366" r="14" fill="#27865b"/>
+    <circle cx="56" cy="364" r="5" fill="#ffffff"/>
+    <circle cx="68" cy="374" r="4" fill="#ffffff"/>
+    <circle cx="92" cy="356" r="5" fill="#ffffff"/>
+    <circle cx="104" cy="368" r="4" fill="#ffffff"/>
+    <circle cx="130" cy="362" r="5" fill="#ffffff"/>
+    <circle cx="166" cy="354" r="5" fill="#ffffff"/>
+    <circle cx="178" cy="366" r="4" fill="#ffffff"/>
+    <circle cx="204" cy="360" r="5" fill="#ffffff"/>
+  </g>
+  <!-- Karités -->
+  <rect x="580" y="292" width="7" height="34" fill="#6e4e33"/>
+  <circle cx="584" cy="280" r="26" fill="#1f6e4a"/>
+  <circle cx="604" cy="292" r="15" fill="#27865b"/>
+  <circle cx="34" cy="246" r="12" fill="#3a9468"/>
+  <circle cx="48" cy="249" r="9" fill="#2f8f62"/>
+  <path d="M0 400 L0 386 C 120 378, 260 384, 360 396 L 360 400 Z" fill="#27865b"/>
+</svg>

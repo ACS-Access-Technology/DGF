@@ -11,7 +11,7 @@ class Exemption extends Model
 
     protected function casts(): array
     {
-        return ['checklist' => 'array', 'submitted_on' => 'date', 'decided_on' => 'date', 'amount_xof' => 'decimal:2', 'is_demo' => 'boolean'];
+        return ['checklist' => 'array', 'submitted_on' => 'date', 'decided_on' => 'date', 'held_since' => 'date', 'act_signed_on' => 'date', 'amount_xof' => 'decimal:2', 'taxes_xof' => 'decimal:2', 'is_demo' => 'boolean'];
     }
 
     public function project(): BelongsTo
@@ -22,6 +22,17 @@ class Exemption extends Model
     public function market(): BelongsTo
     {
         return $this->belongsTo(Market::class);
+    }
+
+    /** The administrations' visas on this single shared file, in circuit order. */
+    public function reviews(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ExemptionReview::class)->orderBy('position');
+    }
+
+    public function blockers(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ProjectBlocker::class);
     }
 
     /** EXO-03: every required document must be present before transmission. */

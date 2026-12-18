@@ -2,6 +2,9 @@
 
 export const LIFECYCLE = [
     { key: 'en_maturation', label: 'En maturation', short: 'Maturation' },
+    { key: 'en_preparation', label: 'En préparation', short: 'Préparation' },
+    { key: 'en_negociation', label: 'En évaluation et négociation', short: 'Négociation' },
+    { key: 'en_approbation', label: 'En approbation', short: 'Approbation' },
     { key: 'signe', label: 'Signé', short: 'Signé' },
     { key: 'en_vigueur', label: 'En vigueur', short: 'En vigueur' },
     { key: 'en_execution', label: 'En exécution', short: 'Exécution' },
@@ -13,6 +16,9 @@ export const LIFECYCLE = [
 
 export type ProjectStatus = (typeof LIFECYCLE)[number]['key'];
 
+/** The four steps before signature (owner's note « Cycle de vie d'un projet DGF »): nothing is signed yet. */
+export const isPreSignature = (status: string) => ['en_maturation', 'en_preparation', 'en_negociation', 'en_approbation'].includes(status);
+
 export const statusLabel = (status: string) => LIFECYCLE.find((s) => s.key === status)?.label ?? status;
 
 /** Tone drives the status pill; green only for completed/valid states, red only for a blocking state. */
@@ -20,6 +26,9 @@ export const statusTone = (status: string): 'neutral' | 'progress' | 'active' | 
     (
         ({
             en_maturation: 'neutral',
+            en_preparation: 'neutral',
+            en_negociation: 'progress',
+            en_approbation: 'progress',
             signe: 'progress',
             en_vigueur: 'progress',
             en_execution: 'active',
@@ -30,12 +39,15 @@ export const statusTone = (status: string): 'neutral' | 'progress' | 'active' | 
         }) as const
     )[status as ProjectStatus] ?? 'neutral';
 
-const nf0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-/** Full amount, no decimals: « 12 450 000 FCFA ». Intl uses a narrow no-break space as thousands separator. */
-export const money = (value: number | string | null | undefined, currency = 'FCFA') =>
-    value === null || value === undefined || value === '' ? '—' : `${nf0.format(Number(value))} ${currency}`;
+/** Full amount, no decimals: « 1.522.544.433 FCFA ». The dot groups the thousands. */
+export const money = (value: number | string | null | undefined, currency = 'FCFA') => {
+    if (value === null || value === undefined || value === '') return '—';
+    const n = Number(value);
+    const body = Math.trunc(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return `${n < 0 ? '-' : ''}${body} ${currency}`;
+};
 
 /** Compact amount for headline figures: « 12,4 Md », « 845,0 M ». */
 export const moneyShort = (value: number | string | null | undefined) => {
@@ -44,10 +56,11 @@ export const moneyShort = (value: number | string | null | undefined) => {
     const abs = Math.abs(n);
     if (abs >= 1e9) return `${nf1.format(n / 1e9)} Md`;
     if (abs >= 1e6) return `${nf1.format(n / 1e6)} M`;
-    return nf0.format(n);
+    const body = Math.trunc(abs).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return `${n < 0 ? '-' : ''}${body}`;
 };
 
-export const pct = (value: number | string | null | undefined, digits = 0) =>
+export const pct = (value: number | string | null | undefined, digits = 1) =>
     value === null || value === undefined || value === ''
         ? '—'
         : `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(Number(value))} %`;
@@ -70,6 +83,7 @@ export const dueIn = (value: string | null | undefined) => {
 };
 
 /** Status chips of the correspondence registers. */
+
 export const MAIL_TONE: Record<string, string> = {
     enregistre: 'bg-[#EEF0F3] text-[#3A4354]',
     impute: 'bg-[#FFF1E5] text-[#9C5118]',

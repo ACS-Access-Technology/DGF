@@ -11,6 +11,12 @@ class FinancingAgreement extends Model
 {
     protected $guarded = ['id'];
 
+    /** Signature creates the six precedent conditions (01 § 5.4, acceptance criterion 6). */
+    protected static function booted(): void
+    {
+        static::saved(fn (FinancingAgreement $agreement) => $agreement->signed_on && \App\Services\ProjectRules::ensureConditions($agreement));
+    }
+
     protected function casts(): array
     {
         return [

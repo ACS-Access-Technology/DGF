@@ -10,6 +10,11 @@ class PrecedentCondition extends Model
 
     protected function casts(): array
     {
-        return ["due_on" => "date"];
+        return ["due_on" => "date", "satisfied_on" => "date"];
+    }
+
+    public function agreement(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(FinancingAgreement::class, 'financing_agreement_id');
     }
 }

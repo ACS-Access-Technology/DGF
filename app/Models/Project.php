@@ -20,6 +20,7 @@ class Project extends Model
             'ends_on' => 'date',
             'validated_at' => 'datetime',
             'zone_ids' => 'array',
+            'maturity' => 'array',
             'is_demo' => 'boolean',
             'total_cost_xof' => 'decimal:2',
         ];
@@ -87,7 +88,8 @@ class Project extends Model
 
     public function closureChecks(): HasMany
     {
-        return $this->hasMany(ClosureCheck::class);
+        // order of the specification: operational, financial, administrative (01 § 5.7)
+        return $this->hasMany(ClosureCheck::class)->orderByRaw("case component when 'operationnel' then 1 when 'financier' then 2 else 3 end");
     }
 
     public function reports(): HasMany
@@ -110,6 +112,16 @@ class Project extends Model
         return $this->hasMany(Exemption::class);
     }
 
+    public function blockers(): HasMany
+    {
+        return $this->hasMany(ProjectBlocker::class);
+    }
+
+    public function monthlyReports(): HasMany
+    {
+        return $this->hasMany(MonthlyReport::class);
+    }
+
     public function counterpartLines(): HasMany
     {
         return $this->hasMany(CounterpartLine::class);
@@ -123,6 +135,11 @@ class Project extends Model
     public function meetings(): HasMany
     {
         return $this->hasMany(Meeting::class);
+    }
+
+    public function steps(): HasMany
+    {
+        return $this->hasMany(ProjectStep::class)->orderBy('phase')->orderBy('position');
     }
 
     public function comments()

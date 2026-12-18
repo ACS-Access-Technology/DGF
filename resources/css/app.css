@@ -8,13 +8,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Typeface of the static mock-up (docs/maquette-statique), SIL Open Font License (public/fonts/PlusJakartaSans-OFL.txt). */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('/fonts/PlusJakartaSans-wght.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
 /*
   DGF « Registre » — see docs/project/DESIGN_SYSTEM.md.
   Brand fills (orange, green) are for marks and surfaces; text uses the *-ink variants (WCAG AA).
 */
 @theme {
-    --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+    /* Visual of the static mock-up (owner decision 30/11/2026): one sans typeface, titles included; small radii. */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --radius-xl: 6px;
+    --radius-2xl: 7px;
+    --radius-3xl: 8px;
 
     --color-dgf-orange: #e98735;
     --color-dgf-orange-deep: #d9772a;
@@ -22,7 +34,7 @@
     --color-dgf-orange-soft: #fff1e5;
     --color-dgf-orange-wash: #fffaf5;
     --color-dgf-orange-light: #f19a50;
-    --color-dgf-paper: #f8f7f4;
+    --color-dgf-paper: #ffffff;
     --color-dgf-green: #27865b;
     --color-dgf-green-ink: #1f6e4a;
     --color-dgf-green-soft: #eaf5ee;
@@ -79,7 +91,7 @@
 }
 
 :root {
-    --background: #f8f7f4;
+    --background: #eceeec;
     --foreground: #273142;
     --card: #ffffff;
     --card-foreground: #202733;
@@ -164,6 +176,16 @@
         border-color: var(--border);
     }
 
+    /* Tailwind 4 dropped the pointer cursor on buttons: every control that acts shows it again */
+    button:not(:disabled),
+    [role='button'],
+    [role='tab'],
+    select:not(:disabled),
+    summary,
+    label[for] {
+        cursor: pointer;
+    }
+
     body {
         @apply bg-background text-foreground;
         font-feature-settings: 'tnum' 0;
@@ -193,20 +215,44 @@
         @apply font-serif text-[1.65rem] leading-tight font-semibold tracking-[-0.01em] text-dgf-ink;
     }
 
-    /* Small-caps section label preceded by the orange seal. */
+    /* Section title of the mock-up: bold ink title preceded by a small green relief square. */
     .dgf-eyebrow {
-        @apply flex items-center gap-2 text-[0.68rem] font-semibold tracking-[0.14em] text-dgf-muted uppercase;
+        @apply flex items-center gap-2.5 text-[0.95rem] font-bold tracking-[-0.005em] text-dgf-ink;
     }
     .dgf-eyebrow::before {
         content: '';
-        @apply inline-block size-2.5 shrink-0 rounded-full;
-        background: #e98735;
+        @apply inline-block size-3 shrink-0 rounded-[3px];
+        background: linear-gradient(160deg, #379468 0%, #27865b 55%, #1f6e4a 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 4px -2px rgba(23, 85, 58, 0.4);
     }
 
-    /* A ledger panel: white sheet, hairline border, no shadow stack. */
+    /* Card of the mock-up: white sheet, 5 px radius, hairline border, soft shadow. */
     .dgf-panel {
-        @apply rounded-2xl border border-[#e8e7e3] bg-white shadow-[0_1px_2px_rgba(39,49,66,0.04),0_8px_24px_-18px_rgba(39,49,66,0.25)];
+        @apply rounded-[5px] border border-[#dfe2e7] bg-white shadow-[0_1px_2px_rgba(23,30,42,0.08),0_6px_16px_-8px_rgba(23,30,42,0.18)];
     }
+
+    /* A fieldset legend is min-content and spills out of a narrow card. Keep every title inside. */
+    fieldset {
+        min-width: 0;
+        max-width: 100%;
+    }
+    fieldset > legend {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    /* Icon square of the mock-up: green relief (orange for a delay), white icon. */
+    .dgf-ico {
+        @apply inline-flex shrink-0 items-center justify-center rounded-[3px] text-white;
+        background: linear-gradient(160deg, #379468 0%, #27865b 55%, #1f6e4a 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 8px -4px rgba(23, 85, 58, 0.4), 0 1px 2px rgba(23, 85, 58, 0.16);
+    }
+    .dgf-ico-orange {
+        background: linear-gradient(160deg, #f09a4c 0%, #e98735 55%, #d9772a 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 8px -4px rgba(194, 86, 15, 0.4), 0 1px 2px rgba(194, 86, 15, 0.16);
+        color: #273142;
+    }
+
 
     /* Module header band: softened orange field, ink text. */
     .dgf-hero {
@@ -222,6 +268,13 @@
     .dgf-link {
         @apply font-medium text-dgf-orange-ink underline-offset-4 hover:underline;
     }
+}
+
+/* Selected tab or menu entry of the mock-up: green relief, white text (a utility, so variants such as data-[active] apply). */
+@utility dgf-selected {
+    color: #ffffff;
+    background: linear-gradient(160deg, #379468 0%, #27865b 55%, #1f6e4a 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 8px -4px rgba(23, 85, 58, 0.4), 0 1px 2px rgba(23, 85, 58, 0.16);
 }
 
 @keyframes dgf-rise {
@@ -258,6 +311,40 @@
     animation: dgf-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+/* Dashboard globe, copied from the static mock-up: the map slides one full turn inside the disc, the call to action stays still. */
+.dgf-spin-globe {
+    width: 100%;
+    height: 100%;
+}
+.dgf-spin-globe .globe-mer {
+    fill: rgba(255, 255, 255, 0.14);
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 1;
+}
+.dgf-spin-globe .globe-tourne {
+    fill: rgba(255, 255, 255, 0.62);
+    animation: dgf-globe-spin 48s linear infinite;
+}
+.dgf-spin-globe .globe-pays {
+    fill: #1f6e4a;
+    stroke: #fff;
+    stroke-width: 1.2;
+}
+@keyframes dgf-globe-spin {
+    from {
+        transform: translateX(-463px);
+    }
+    to {
+        transform: translateX(-103px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dgf-spin-globe .globe-tourne {
+        animation: none;
+        transform: translateX(-103px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -275,14 +362,78 @@
     }
 }
 
-/* Buttons: one 15 px radius everywhere (user requirement). Unlayered so it wins over per-component utilities.
+/* File picker: one orange button, large enough to see, on every screen. Unlayered so it wins over file: utilities. */
+input[type='file']::file-selector-button {
+    height: 2.5rem;
+    margin-right: 0.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 5px;
+    background: #e98735;
+    color: #273142;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+input[type='file']::file-selector-button:hover {
+    background: #d6782c;
+}
+/* Labels that hide the native control and show their own text (Importer, Joindre la pièce…). */
+label:has(> input[type='file'].sr-only):not(.min-h-56) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 5px;
+    background: #e98735;
+    color: #273142;
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(23, 30, 42, 0.12), 0 8px 16px -10px rgba(201, 104, 30, 0.85);
+}
+
+/* Buttons: the mock-up's 5 px radius everywhere. Unlayered so it wins over per-component utilities.
    Checkboxes, switches and radios keep their own shape. */
 button:not([role='checkbox']):not([role='switch']):not([role='radio']),
 [role='button'],
 input[type='submit'],
 input[type='button'],
 .dgf-btn {
+    border-radius: 5px;
+}
+
+/* The sign-in / entry scene is frozen (owner decision 30/11/2026): it keeps its own typefaces, radii and 15 px buttons. */
+.dgf-entry {
+    --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+    font-family: var(--font-sans);
+}
+.dgf-entry button:not([role='checkbox']):not([role='switch']):not([role='radio']),
+.dgf-entry [role='button'],
+.dgf-entry .dgf-btn {
     border-radius: 15px;
+}
+
+/* PC monitors and the presentation screen (from 1600px). A laptop stays on the 1400px column.
+   The page uses the width, and the gaps between cards shrink. */
+@media (min-width: 1600px) {
+    .max-w-\[1400px\] {
+        max-width: none;
+    }
+    .max-w-\[1400px\].gap-3,
+    .max-w-\[1400px\] .gap-3 {
+        gap: 0.5rem;
+    }
+    .max-w-\[1400px\] .gap-4,
+    .max-w-\[1400px\] .gap-5 {
+        gap: 0.65rem;
+    }
 }
 
 /* ---------------------------------------------------------------- Dark mode (toggle on the entry screen and in
